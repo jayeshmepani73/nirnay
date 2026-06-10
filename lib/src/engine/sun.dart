@@ -1,0 +1,150 @@
+import 'dart:ffi';
+import 'package:ffi/ffi.dart';
+import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
+import 'package:nirnay_flutter/src/core/math.dart';
+
+class SunService {
+  final JmeEph jme;
+
+  SunService(this.jme);
+
+  /// Sets the Ayanamsa to Lahiri (which is the standard for authentic Hindu Panchanga).
+  void setAyanamsa(double jd) {
+    jme.bindings.jme_set_sidereal_mode(JME_SIDEREAL_LAHIRI, 0.0, 0.0);
+  }
+
+  /// Get sunrise and sunset as UTC Julian Days.
+  Map<String, double> getSunriseSunsetJd(double jd, double lat, double lon,
+      {double elevation = 0.0}) {
+    final geopos = calloc<Double>(3);
+    geopos[0] = lon;
+    geopos[1] = lat;
+    geopos[2] = elevation;
+
+    final tret = calloc<Double>(1);
+    final serr = calloc<Char>(256);
+
+    // Flags from PHP: JME_CALC_TRUE_POSITION (flags) | JME_RISE_RISE (event)
+    // PANCHANGA_VISIBLE_UPPER_LIMB_FLAGS = 0 (default)
+    const int riseTransFlags = JME_CALC_TRUE_POSITION;
+    const int panchangaVisibleUpperLimbFlags = 0;
+
+    // Sunrise
+    int rc = jme.bindings.jme_rise_trans(
+        jd,
+        JME_BODY_SUN,
+        nullptr, // null object name
+        riseTransFlags,
+        JME_RISE_RISE | panchangaVisibleUpperLimbFlags,
+        geopos,
+        1013.25, // pressure
+        15.0, // temp
+        tret,
+        serr);
+
+    if (rc != JME_OK) {
+      calloc.free(geopos);
+      calloc.free(tret);
+      calloc.free(serr);
+      throw Exception('Sunrise failed: ${serr.cast<Utf8>().toDartString()}');
+    }
+    double sunriseJd = tret[0];
+
+    // Sunset
+    rc = jme.bindings.jme_rise_trans(
+        jd,
+        JME_BODY_SUN,
+        nullptr,
+        riseTransFlags,
+        JME_RISE_SET | panchangaVisibleUpperLimbFlags,
+        geopos,
+        1013.25,
+        15.0,
+        tret,
+        serr);
+
+    if (rc != JME_OK) {
+      calloc.free(geopos);
+      calloc.free(tret);
+      calloc.free(serr);
+      throw Exception('Sunset failed: ${serr.cast<Utf8>().toDartString()}');
+    }
+    double sunsetJd = tret[0];
+
+    calloc.free(geopos);
+    calloc.free(tret);
+    calloc.free(serr);
+
+    return {'sunrise': sunriseJd, 'sunset': sunsetJd};
+  }
+
+  Map<String, double?> getMoonriseMoonsetJd(double jd, double lat, double lon,
+      {double elevation = 0.0}) {
+    final geopos = calloc<Double>(3);
+    geopos[0] = lon;
+    geopos[1] = lat;
+    geopos[2] = elevation;
+
+    final tret = calloc<Double>(1);
+    final serr = calloc<Char>(256);
+
+    const int riseTransFlags = JME_CALC_TRUE_POSITION;
+
+    // Moonrise
+    int rcRise = jme.bindings.jme_rise_trans(
+        jd,
+        JME_BODY_MOON,
+        nullptr,
+        riseTransFlags,
+        JME_RISE_RISE,
+        geopos,
+        1013.25,
+        15.0,
+        tret,
+        serr);
+    double? moonriseJd = (rcRise == JME_OK) ? tret[0] : null;
+
+    // Moonset
+    int rcSet = jme.bindings.jme_rise_trans(
+        jd,
+        JME_BODY_MOON,
+        nullptr,
+        riseTransFlags,
+        JME_RISE_SET,
+        geopos,
+        1013.25,
+        15.0,
+        tret,
+        serr);
+    double? moonsetJd = (rcSet == JME_OK) ? tret[0] : null;
+
+    calloc.free(geopos);
+    calloc.free(tret);
+    calloc.free(serr);
+
+    return {'moonrise': moonriseJd, 'moonset': moonsetJd};
+  }
+
+  /// Get planet longitude (Ayanamsa-adjusted if needed).
+  double getBodyLongitude(double jd, int planet,
+      {int flags = JME_CALC_HIGH_PRECISION | JME_CALC_SIDEREAL}) {
+    setAyanamsa(jd);
+
+    final results = calloc<Double>(6);
+    final error = calloc<Char>(256);
+
+    int rc = jme.bindings.jme_calc_ut(jd, planet, flags, results, error);
+
+    if (rc != JME_OK) {
+      calloc.free(results);
+      calloc.free(error);
+      throw Exception('Body calc failed: ${error.cast<Utf8>().toDartString()}');
+    }
+
+    double lon = AstroMath.normalize(results[0]); // Normalize as per PHP
+    calloc.free(results);
+    calloc.free(error);
+
+    return lon;
+  }
+}

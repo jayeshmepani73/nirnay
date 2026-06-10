@@ -1,0 +1,116 @@
+  List<Map<String, dynamic>> _resolveYearlyRules(
+      int year, double lat, double lon,
+      {required bool isVratOnly, int? month}) {
+    List<Map<String, dynamic>> results = [];
+    final Set<String> seen = {}; // To prevent duplicates: "name_YYYY-MM-DD"
+
+    DateTime start =
+        month != null ? DateTime(year, month, 1) : DateTime(year, 1, 1);
+    DateTime end =
+        month != null ? DateTime(year, month + 1, 0) : DateTime(year, 12, 31);
+
+    // 1. Pre-calculate snapshots (Lightweight mode with static caching)
+    Map<String, Map<String, dynamic>> snapshots = {};
+    for (DateTime d = start.subtract(const Duration(days: 2));
+        d.isBefore(end.add(const Duration(days: 2)));
+        d = d.add(const Duration(days: 1))) {
+      final String dateStr = d.toIso8601String().split('T')[0];
+      snapshots[dateStr] = _snapshotCache.putIfAbsent(
+        dateStr,
+        () => _getDailySnapshot(d, lat, lon, lightweight: true),
+      );
+    }
+
+    // 2. Resolve Rules from the Major Festivals Map
+    for (DateTime date = start;
+        date.isBefore(end.add(const Duration(days: 1)));
+        date = date.add(const Duration(days: 1))) {
+      final String dateStr = date.toIso8601String().split('T')[0];
+      final String tomorrowStr =
+          date.add(const Duration(days: 1)).toIso8601String().split('T')[0];
+
+      final todayDetails = snapshots[dateStr]!;
+      final tomorrowDetails = snapshots[tomorrowStr]!;
+      final currentAmantaMonth =
+          todayDetails['Hindu_Calendar']['Month_Amanta']?.toString();
+
+      FestivalData.festivals.forEach((name, rules) {
+        final bool isFastingRule = rules['fasting'] == true;
+        
+        // CATEGORIZATION: 
+        // Vrat Tab (isVratOnly=true) -> Only items with fasting=true
+        // Festival Tab (isVratOnly=false) -> Only items with fasting=false or missing
+        if (isVratOnly && !isFastingRule) return;
+        if (!isVratOnly && isFastingRule) return;
+
+        // OPTIMIZATION: Only check festivals valid for this month
+        final ruleAmanta = rules['month_amanta']?.toString();
+        if (ruleAmanta != null && ruleAmanta != currentAmantaMonth) {
+          return;
+        }
+
+        final resolved = rules['nakshatra_only'] == true
+            ? ruleEngine.resolveNakshatraBasedFestival(
+                name, rules, date, todayDetails, tomorrowDetails)
+            : ruleEngine.resolveMajorFestival(
+                name, rules, date, todayDetails, tomorrowDetails);
+
+        if (resolved != null && resolved['observance_date'] == dateStr) {
+          final String uniqueKey = "${name}_$dateStr";
+          if (!seen.contains(uniqueKey)) {
+            seen.add(uniqueKey);
+
+            int? tIdx = resolved['required_tithi'] as int?;
+            if (tIdx != null && rules['paksha'] == 'Krishna') {
+              tIdx += 15;
+            }
+
+            results.add({
+              'name': name,
+              'description': rules['description'] ?? '',
+              'deity': rules['deity'] ?? '',
+              'fasting': isFastingRule,
+              'aliases': rules['aliases'] ?? [],
+              'observance_note': resolved['observance_note'],
+              'is_major': true,
+              'date': dateStr,
+              'detail': {
+                if (tIdx != null) 'tithi_index': tIdx,
+                if (tIdx != null) 'tithi_name': OutputFormatter.tithiNameEn(tIdx),
+                'Month_Amanta': currentAmantaMonth,
+              },
+            });
+          }
+        }
+      });
+
+      // 3. Add Daily Tithi Vratas (Only for Vrat tab)
+      if (isVratOnly) {
+        final tithi = todayDetails['Tithi'] as Map<String, dynamic>;
+        final tithiIdx = tithi['index'] as int;
+        final tithiVrata = FestivalData.tithiVratas[tithiIdx];
+
+        if (tithiVrata != null) {
+          final String name = tithiVrata['vrata'];
+          final String uniqueKey = "${name}_$dateStr";
+
+          if (!seen.contains(uniqueKey)) {
+            seen.add(uniqueKey);
+            results.add({
+              'name': name,
+              'date': dateStr,
+              'description': tithiVrata['description'] ?? tithiVrata['benefit'],
+              'deity': tithiVrata['deity'],
+              'is_major': false,
+              'detail': {
+                'tithi_index': tithiIdx,
+                'tithi_name': OutputFormatter.tithiNameEn(tithiIdx),
+              },
+            });
+          }
+        }
+      }
+    }
+
+    return results;
+  }

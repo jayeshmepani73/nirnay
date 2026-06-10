@@ -1,0 +1,423 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
+import 'package:nirnay_flutter/src/services/panchang_service.dart';
+import 'package:nirnay_flutter/src/settings/app_settings.dart';
+import 'package:nirnay_flutter/src/settings/app_settings_controller.dart';
+import 'package:nirnay_flutter/src/services/view_cache_store.dart';
+import 'package:nirnay_flutter/ui/screens/home_screen.dart';
+import 'package:nirnay_flutter/ui/screens/settings_screen.dart';
+import 'package:nirnay_flutter/ui/theme/app_theme.dart';
+import 'package:path_provider/path_provider.dart';
+
+Future<String> _extractJplKernel() async {
+  final directory = await getApplicationDocumentsDirectory();
+  final path = '${directory.path}/de440s.bsp';
+  final file = File(path);
+
+  const int expectedSize = 32726016; // de440s.bsp actual byte size
+
+  bool needsExtraction = true;
+  if (await file.exists()) {
+    final size = await file.length();
+    if (size >= expectedSize) {
+      needsExtraction = false;
+    } else {
+      print('Main: Corrupt kernel detected (${size} bytes), re-extracting...');
+      await file.delete();
+    }
+  }
+
+  if (needsExtraction) {
+    print('Main: Extracting JPL kernel to local storage...');
+    final byteData = await rootBundle.load('assets/kernels/de440s.bsp');
+    final buffer = byteData.buffer.asUint8List();
+    // Use a temp file for atomic swap
+    final tempFile = File('${path}.tmp');
+    await tempFile.writeAsBytes(buffer, flush: true);
+    await tempFile.rename(path);
+    print('Main: Extraction complete.');
+  }
+
+  return path;
+}
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  PanchangService? service;
+  String? kernelPath;
+  try {
+    kernelPath = await _extractJplKernel();
+    final jme = JmeEph();
+    try {
+      jme.configureEngine('JPL', jplFile: kernelPath);
+      print('Main: Initialized JPL Engine');
+    } catch (e) {
+      print('Main: JPL failed, falling back to MOSHIER: $e');
+      jme.configureEngine('MOSHIER');
+    }
+    service = PanchangService(jme);
+  } catch (e, st) {
+    print('Failed to initialize PanchangService: $e');
+    print(st);
+  }
+
+  AppSettingsController? settingsController;
+  try {
+    settingsController = await AppSettingsController.load();
+    
+    // BACKGROUND PRE-CALCULATION (Serialized to avoid native thread conflicts)
+    if (service != null && settingsController != null) {
+      final settings = settingsController.settings;
+      final year = DateTime.now().year;
+
+      Future.microtask(() async {
+        try {
+          // 1. Warm up festivals (v5)
+          final Map<String, dynamic> festivals =
+              await PanchangService.computeTask<Map<String, dynamic>>(
+            'festivals',
+            {
+              'year': year,
+              'latitude': settings.latitude,
+              'longitude': settings.longitude,
+            },
+            kernelPath,
+          );
+          await viewCacheStore.writeJson(
+              'observances_festivals_v6', year.toString(), festivals);
+
+          // 2. Warm up vrats (v5)
+          final Map<String, dynamic> vrats =
+              await PanchangService.computeTask<Map<String, dynamic>>(
+            'vrats',
+            {
+              'year': year,
+              'latitude': settings.latitude,
+              'longitude': settings.longitude,
+            },
+            kernelPath,
+          );
+          await viewCacheStore.writeJson(
+              'observances_vrats_v6', year.toString(), vrats);
+          
+          print('Main: Background pre-calculation complete.');
+        } catch (e) {
+          print('Main: Background pre-calculation failed: $e');
+        }
+      });
+    }
+  } catch (e, st) {
+    print('Failed to load AppSettingsController: $e');
+    print(st);
+    // Fallback to manual load if possible, or keep it null to show error UI.
+  }
+
+  runApp(
+    NirnayApp(
+      panchangService: service,
+      settingsController: settingsController,
+      jplKernelPath: kernelPath,
+    ),
+  );
+}
+
+class NirnayApp extends StatelessWidget {
+  final PanchangService? panchangService;
+  final AppSettingsController? settingsController;
+  final String? jplKernelPath;
+
+  const NirnayApp({
+    super.key,
+    required this.panchangService,
+    required this.settingsController,
+    this.jplKernelPath,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (settingsController == null) {
+      return MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: Text(
+              'Failed to initialize application settings.\n'
+              'Please check if the app has required permissions.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return AnimatedBuilder(
+      animation: settingsController!,
+      builder: (context, _) {
+        return MaterialApp(
+          title: 'Nirnay',
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: settingsController!.settings.themeMode,
+          home: MainDashboard(
+            panchangService: panchangService,
+            settingsController: settingsController!,
+            jplKernelPath: jplKernelPath,
+          ),
+        );
+      },
+    );
+  }
+}
+
+class MainDashboard extends StatefulWidget {
+  final PanchangService? panchangService;
+  final AppSettingsController settingsController;
+  final String? jplKernelPath;
+
+  const MainDashboard({
+    super.key,
+    required this.panchangService,
+    required this.settingsController,
+    this.jplKernelPath,
+  });
+
+  @override
+  State<MainDashboard> createState() => _MainDashboardState();
+}
+
+class _MainDashboardState extends State<MainDashboard> {
+  int _currentIndex = 0;
+  Map<String, dynamic>? _todayDataCache;
+  DateTime? _lastCacheTime;
+
+  static const _titles = [
+    'Today',
+    'Calendar',
+    'Festivals',
+    'Vrats',
+    'Eclipses',
+    'Settings',
+  ];
+
+  bool _isTodayLoading = false;
+
+  Future<void> _refreshTodayCache(AppSettings settings) async {
+    if (widget.panchangService == null) return;
+
+    final now = DateTime.now();
+    // Cache for 1 minute or until coordinates change
+    if (_todayDataCache != null &&
+        _lastCacheTime != null &&
+        now.difference(_lastCacheTime!).inMinutes < 1) {
+      return;
+    }
+
+    if (_isTodayLoading) return;
+
+    setState(() {
+      _isTodayLoading = true;
+    });
+
+    try {
+      final data = await PanchangService.computeTask<Map<String, dynamic>>(
+        'today',
+        {
+          'latitude': settings.latitude,
+          'longitude': settings.longitude,
+          'time': now.toIso8601String(),
+        },
+        widget.jplKernelPath,
+      );
+
+      if (mounted) {
+        setState(() {
+          _todayDataCache = data;
+          _lastCacheTime = now;
+          _isTodayLoading = false;
+        });
+      }
+    } catch (e) {
+      print('Error refreshing today cache: $e');
+      if (mounted) {
+        setState(() {
+          _isTodayLoading = false;
+        });
+      }
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshTodayCache(widget.settingsController.settings);
+  }
+
+  @override
+  void didUpdateWidget(MainDashboard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _refreshTodayCache(widget.settingsController.settings);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.panchangService == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Initialization Error')),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24.0),
+            child: Text(
+              'Failed to load Native Astronomical Engine.\n\n'
+              'Please ensure the app has required permissions and enough disk space.\n'
+              'Try clearing app data or reinstalling.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return AnimatedBuilder(
+      animation: widget.settingsController,
+      builder: (context, _) {
+        final settings = widget.settingsController.settings;
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(_titles[_currentIndex]),
+          ),
+          body: _buildBody(settings),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: _currentIndex,
+            onDestinationSelected: (index) {
+              setState(() {
+                _currentIndex = index;
+              });
+            },
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.wb_sunny_rounded),
+                label: 'Today',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.calendar_month_rounded),
+                label: 'Month',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.celebration_rounded),
+                label: 'Festivals',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.self_improvement_rounded),
+                label: 'Vrats',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.dark_mode_rounded),
+                label: 'Eclipses',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.settings_rounded),
+                label: 'Settings',
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildBody(AppSettings settings) {
+    final lat = settings.latitude;
+    final lon = settings.longitude;
+
+    switch (_currentIndex) {
+      case 0:
+        if (_todayDataCache == null) {
+          return const Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                CircularProgressIndicator(),
+                SizedBox(height: 16),
+                Text('Calculating Today\'s Panchang...'),
+              ],
+            ),
+          );
+        }
+        final todayData = _todayDataCache!;
+        return SingleChildScrollView(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Text(
+                  todayData['metadata']['time'].split('T')[0],
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+              ),
+              PanchangCard(todayData: todayData),
+            ],
+          ),
+        );
+      case 1:
+        return MonthCalendarView(
+          key: const ValueKey('calendar'),
+          panchangService: widget.panchangService!,
+          latitude: lat,
+          longitude: lon,
+          monthType: settings.monthType,
+          yearType: settings.yearType,
+          jplKernelPath: widget.jplKernelPath,
+        );
+      case 2:
+        return YearObservanceView(
+          key: const ValueKey('festivals'),
+          title: 'Festivals',
+          emptyTitle: 'No festivals found',
+          accentColor: AppTheme.primaryColor,
+          leadingIcon: Icons.celebration_rounded,
+          panchangService: widget.panchangService!,
+          latitude: lat,
+          longitude: lon,
+          yearType: settings.yearType,
+          loader: (service, year, latitude, longitude) =>
+              service.getYearlyFestivals(year, latitude, longitude),
+          jplKernelPath: widget.jplKernelPath,
+        );
+      case 3:
+        return YearObservanceView(
+          key: const ValueKey('vrats'),
+          title: 'Vrats',
+          emptyTitle: 'No vrats found',
+          accentColor: AppTheme.vratAccent,
+          leadingIcon: Icons.self_improvement_rounded,
+          panchangService: widget.panchangService!,
+          latitude: lat,
+          longitude: lon,
+          yearType: settings.yearType,
+          loader: (service, year, latitude, longitude) =>
+              service.getYearlyVrats(year, latitude, longitude),
+          jplKernelPath: widget.jplKernelPath,
+        );
+      case 4:
+        return YearEclipseView(
+          key: const ValueKey('eclipses'),
+          panchangService: widget.panchangService!,
+          latitude: lat,
+          longitude: lon,
+          timezone: settings.timezone,
+          yearType: settings.yearType,
+          jplKernelPath: widget.jplKernelPath,
+        );
+      case 5:
+        return SettingsScreen(
+            key: const ValueKey('settings'),
+            controller: widget.settingsController);
+      default:
+        return const Center(child: Text('Unknown'));
+    }
+  }
+}
