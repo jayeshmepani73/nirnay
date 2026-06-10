@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
 import 'package:nirnay_flutter/src/services/panchang_service.dart';
 import 'package:nirnay_flutter/src/settings/app_settings.dart';
@@ -88,7 +89,7 @@ void main() async {
             kernelPath,
           );
           await viewCacheStore.writeJson(
-              'observances_festivals_v6', year.toString(), festivals);
+              'observances_festivals_v7', year.toString(), festivals);
 
           // 2. Warm up vrats (v5)
           final Map<String, dynamic> vrats =
@@ -102,7 +103,7 @@ void main() async {
             kernelPath,
           );
           await viewCacheStore.writeJson(
-              'observances_vrats_v6', year.toString(), vrats);
+              'observances_vrats_v7', year.toString(), vrats);
           
           print('Main: Background pre-calculation complete.');
         } catch (e) {
@@ -332,34 +333,54 @@ class _MainDashboardState extends State<MainDashboard> {
   Widget _buildBody(AppSettings settings) {
     final lat = settings.latitude;
     final lon = settings.longitude;
+    final scheme = Theme.of(context).colorScheme;
 
     switch (_currentIndex) {
       case 0:
         if (_todayDataCache == null) {
-          return const Center(
+          return Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                CircularProgressIndicator(),
-                SizedBox(height: 16),
-                Text('Calculating Today\'s Panchang...'),
+                CircularProgressIndicator(color: scheme.primary),
+                const SizedBox(height: 24),
+                Text(
+                  'Calculating Celestial Alignment...',
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: scheme.secondary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                ),
               ],
             ),
           );
         }
         final todayData = _todayDataCache!;
-        return SingleChildScrollView(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Text(
-                  todayData['metadata']['time'].split('T')[0],
-                  style: Theme.of(context).textTheme.headlineSmall,
+        final dateStr = todayData['metadata']['time'].split('T')[0];
+        final date = DateTime.tryParse(dateStr);
+        final formattedDate = date != null 
+            ? DateFormat('EEEE, MMMM d, yyyy').format(date)
+            : dateStr;
+
+        return RefreshIndicator(
+          onRefresh: () => _refreshTodayCache(settings),
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            child: Column(
+              children: [
+                const SizedBox(height: 16),
+                Text(
+                  formattedDate,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
-              ),
-              PanchangCard(todayData: todayData),
-            ],
+                const SizedBox(height: 16),
+                PanchangCard(todayData: todayData),
+              ],
+            ),
           ),
         );
       case 1:

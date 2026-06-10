@@ -8,6 +8,54 @@ import 'package:nirnay_flutter/src/services/view_cache_store.dart';
 import 'package:nirnay_flutter/ui/theme/app_theme.dart';
 import 'package:nirnay_flutter/ui/widgets/astro_symbols.dart';
 
+final DateFormat _astroDateTimeParser = DateFormat('dd/MM/yyyy hh:mm:ss a');
+final DateFormat _astroTileTimeFormat = DateFormat('hh:mm a');
+final DateFormat _astroTileDateFormat = DateFormat('d MMM');
+final DateFormat _astroInfoDateTimeFormat = DateFormat('d MMM yyyy, hh:mm a');
+
+String _formatAstroTileValue(String rawValue) {
+  final parsed = _tryParseAstroDateTime(rawValue);
+  if (parsed == null) {
+    return rawValue;
+  }
+
+  return '${_astroTileTimeFormat.format(parsed)}\n${_astroTileDateFormat.format(parsed)}';
+}
+
+String _formatAstroInfoValue(String? primaryValue, [String? fallbackValue]) {
+  final primaryParsed = _tryParseAstroDateTime(primaryValue);
+  if (primaryParsed != null) {
+    return _astroInfoDateTimeFormat.format(primaryParsed);
+  }
+
+  final fallbackParsed = _tryParseAstroDateTime(fallbackValue);
+  if (fallbackParsed != null) {
+    return _astroInfoDateTimeFormat.format(fallbackParsed);
+  }
+
+  if (primaryValue != null && primaryValue.isNotEmpty) {
+    return primaryValue;
+  }
+
+  if (fallbackValue != null && fallbackValue.isNotEmpty) {
+    return fallbackValue;
+  }
+
+  return 'Not available';
+}
+
+DateTime? _tryParseAstroDateTime(String? rawValue) {
+  if (rawValue == null || rawValue.isEmpty) {
+    return null;
+  }
+
+  try {
+    return _astroDateTimeParser.parseStrict(rawValue);
+  } catch (_) {
+    return null;
+  }
+}
+
 class PanchangCard extends StatelessWidget {
   final Map<String, dynamic> todayData;
 
@@ -15,86 +63,264 @@ class PanchangCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sunrise = todayData['sunrise_panchang'];
-    final tithi = sunrise['tithi'];
-    final moonrise = sunrise['moonrise_time'] ?? 'Not available';
-    final moonset = sunrise['moonset_time'] ?? 'Not available';
+    final sunrisePanchang = todayData['sunrise_panchang'];
+    final scheme = Theme.of(context).colorScheme;
 
-    // We are mocking sun/moon sign because the API payload in UI may need slight adaptation
+    final sunrise = sunrisePanchang['sunrise_time'] ?? 'N/A';
+    final sunset = sunrisePanchang['sunset_time'] ?? 'N/A';
+    final moonrise = sunrisePanchang['moonrise_time'] ?? 'Not available';
+    final moonset = sunrisePanchang['moonset_time'] ?? 'Not available';
+
+    final tithiIdx = sunrisePanchang['tithi'] ?? 0;
     final moonPhase =
-        AstroSymbols.buildMoonPhaseBadge(context, tithi, size: 28);
+        AstroSymbols.buildMoonPhaseBadge(context, tithiIdx, size: 40);
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Column(
+      children: [
+        _buildHinduHeader(context, todayData),
+        _buildActionStrip(context, todayData),
+        Card(
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+            side: BorderSide(color: scheme.outlineVariant),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
               children: [
-                Text(
-                  'Sunrise Panchang',
-                  style: Theme.of(context).textTheme.titleLarge,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Astro Dashboard',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: scheme.primary,
+                          ),
+                    ),
+                    moonPhase,
+                  ],
                 ),
-                moonPhase,
+                const SizedBox(height: 24),
+                GridView.count(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 16,
+                  crossAxisSpacing: 16,
+                  childAspectRatio: 2.2,
+                  children: [
+                    _buildAstroTile(context, Icons.wb_sunny_rounded, 'Sunrise',
+                        sunrise, Colors.orange),
+                    _buildAstroTile(context, Icons.wb_twilight_rounded,
+                        'Sunset', sunset, Colors.deepOrange),
+                    _buildAstroTile(context, Icons.brightness_3_rounded,
+                        'Moonrise', moonrise, Colors.indigo),
+                    _buildAstroTile(context, Icons.brightness_2_rounded,
+                        'Moonset', moonset, Colors.blueGrey),
+                  ],
+                ),
+                const Divider(height: 48),
+                _buildModernRow(context, Icons.calendar_today_rounded, 'Vara',
+                    sunrisePanchang['vara_name'] ?? ''),
+                _buildModernRow(context, Icons.auto_awesome_rounded, 'Tithi',
+                    sunrisePanchang['tithi_name'] ?? ''),
+                _buildModernRow(context, Icons.stars_rounded, 'Nakshatra',
+                    sunrisePanchang['nakshatra_name'] ?? ''),
+                _buildModernRow(context, Icons.join_inner_rounded, 'Yoga',
+                    sunrisePanchang['yoga_name'] ?? ''),
+                _buildModernRow(context, Icons.category_rounded, 'Karana',
+                    sunrisePanchang['karana_name'] ?? ''),
               ],
             ),
-            const Divider(height: 30),
-            _buildRow(context, 'Vara (Day)', sunrise['vara_name'] ?? ''),
-            _buildRow(context, 'Tithi', sunrise['tithi_name']),
-            _buildRow(context, 'Nakshatra', sunrise['nakshatra_name']),
-            _buildRow(context, 'Yoga', sunrise['yoga_name']),
-            _buildRow(context, 'Karana', sunrise['karana_name']),
-            const SizedBox(height: 16),
-            _buildRow(context, 'Moonrise', moonrise),
-            _buildRow(context, 'Moonset', moonset),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _buildSunMoonIcon(context, Icons.wb_twilight, 'Sunrise',
-                    sunrise['sunrise_time']),
-                _buildSunMoonIcon(context, Icons.nights_stay, 'Sunset',
-                    sunrise['sunset_time']),
-              ],
-            )
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 
-  Widget _buildRow(BuildContext context, String label, String value) {
+  Widget _buildHinduHeader(BuildContext context, Map<String, dynamic> data) {
+    final hindu = data['hindu_calendar'] ?? {};
+    final scheme = Theme.of(context).colorScheme;
+    final amanta = hindu['Month_Amanta'] ?? '';
+    final paksha = (hindu['Paksha'] ?? '') == 'Shukla' ? 'Sud' : 'Vad';
+    final tithiDay = hindu['Tithi_Day_Number']?.toString() ?? '';
+
+    // We can't easily get Samvat here without date, but we can try to infer or skip it if not in payload
+    // Actually todayData['metadata']['time'] has the date.
+    final dateStr = data['metadata']['time'] ?? '';
+    String samvatLabel = '';
+    if (dateStr.isNotEmpty) {
+      final date = DateTime.tryParse(dateStr);
+      if (date != null) {
+        final samvat = CivilCalendarService.getSamvat(date.year, date.month);
+        samvatLabel = 'Vikram Samvat ${samvat['Vikram_Samvat']}';
+      }
+    }
+
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(label,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyLarge
-                  ?.copyWith(fontWeight: FontWeight.bold)),
-          Text(value, style: Theme.of(context).textTheme.bodyLarge),
+          Text(
+            samvatLabel,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: scheme.secondary,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.2,
+                ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '$amanta $paksha $tithiDay',
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.w900,
+                  color: scheme.onSurface,
+                ),
+            textAlign: TextAlign.center,
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildSunMoonIcon(
-      BuildContext context, IconData icon, String label, String time) {
-    return Column(
-      children: [
-        Icon(icon, size: 32, color: Theme.of(context).colorScheme.primary),
-        const SizedBox(height: 8),
-        Text(label, style: Theme.of(context).textTheme.bodySmall),
-        Text(time,
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
-                ?.copyWith(fontWeight: FontWeight.bold)),
-      ],
+  Widget _buildActionStrip(BuildContext context, Map<String, dynamic> data) {
+    final List<Widget> chips = [];
+
+    if (data['is_ekadashi'] == true) {
+      chips.add(_statusChip(
+          context, 'Ekadashi', Colors.orange, Icons.wb_sunny_rounded));
+    }
+    if (data['is_purnima'] == true) {
+      chips.add(_statusChip(
+          context, 'Purnima', Colors.indigo, Icons.brightness_high_rounded));
+    }
+    if (data['is_amavasya'] == true) {
+      chips.add(_statusChip(
+          context, 'Amavasya', Colors.blueGrey, Icons.brightness_low_rounded));
+    }
+    if (data['is_festival'] == true) {
+      chips.add(_statusChip(
+          context, 'Festival', Colors.pink, Icons.celebration_rounded));
+    }
+    if (data['is_vrat'] == true) {
+      chips.add(_statusChip(
+          context, 'Vrat', Colors.teal, Icons.self_improvement_rounded));
+    }
+    if (data['is_eclipse'] == true) {
+      chips.add(
+          _statusChip(context, 'Eclipse', Colors.red, Icons.dark_mode_rounded));
+    }
+
+    if (chips.isEmpty) return const SizedBox.shrink();
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        children: chips
+            .map((c) =>
+                Padding(padding: const EdgeInsets.only(right: 8), child: c))
+            .toList(),
+      ),
+    );
+  }
+
+  Widget _statusChip(
+      BuildContext context, String label, Color color, IconData icon) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withOpacity(0.5)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: color),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.bold,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAstroTile(BuildContext context, IconData icon, String label,
+      String time, Color color) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withOpacity(0.1)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 28, color: color),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(label,
+                    style: Theme.of(context)
+                        .textTheme
+                        .labelSmall
+                        ?.copyWith(color: scheme.onSurfaceVariant)),
+                Text(
+                  _formatAstroTileValue(time),
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: scheme.onSurface,
+                      ),
+                  maxLines: 2,
+                  overflow: TextOverflow.fade,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildModernRow(
+      BuildContext context, IconData icon, String label, String value) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10.0),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: scheme.outline),
+          const SizedBox(width: 12),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w500,
+                ),
+          ),
+          const Spacer(),
+          Text(
+            value,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: scheme.onSurface,
+                ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -141,11 +367,32 @@ class _YearObservanceViewState extends State<YearObservanceView> {
   late int _visibleYear;
   bool _isLoading = false;
 
+  final TextEditingController _searchController = TextEditingController();
+  int? _selectedMonth;
+  DateTimeRange? _dateRange;
+
   @override
   void initState() {
     super.initState();
     _visibleYear = DateTime.now().year;
     _primeYear(_visibleYear);
+    _searchController.addListener(() {
+      setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _clearFilters() {
+    setState(() {
+      _searchController.clear();
+      _selectedMonth = null;
+      _dateRange = null;
+    });
   }
 
   Future<void> _primeYear(int year) async {
@@ -155,7 +402,7 @@ class _YearObservanceViewState extends State<YearObservanceView> {
     }
 
     final cached = await viewCacheStore.readMap(
-      'observances_${widget.title.toLowerCase()}_v6',
+      'observances_${widget.title.toLowerCase()}_v7',
       year.toString(),
     );
     if (cached != null && mounted) {
@@ -185,7 +432,7 @@ class _YearObservanceViewState extends State<YearObservanceView> {
       );
 
       await viewCacheStore.writeJson(
-        'observances_${widget.title.toLowerCase()}_v6',
+        'observances_${widget.title.toLowerCase()}_v7',
         year.toString(),
         computed,
       );
@@ -209,9 +456,44 @@ class _YearObservanceViewState extends State<YearObservanceView> {
   @override
   Widget build(BuildContext context) {
     final data = _yearCache[_visibleYear] ?? {};
-    final observances = (data['items'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+    final rawObservances =
+        (data['items'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+
+    // Filtering logic
+    final String query = _searchController.text.toLowerCase();
+    final List<Map<String, dynamic>> observances = rawObservances.where((item) {
+      // 1. Search
+      final name = item['name']?.toString().toLowerCase() ?? '';
+      final aliases = (item['aliases'] as List?)?.join(' ').toLowerCase() ?? '';
+      final matchesSearch = name.contains(query) || aliases.contains(query);
+
+      // 2. Month
+      bool matchesMonth = true;
+      DateTime? itemDate;
+      if (item['date'] != null) {
+        itemDate = DateTime.tryParse(item['date'].toString());
+      }
+      if (_selectedMonth != null && itemDate != null) {
+        matchesMonth = itemDate.month == _selectedMonth;
+      }
+
+      // 3. Date Range
+      bool matchesRange = true;
+      if (_dateRange != null && itemDate != null) {
+        matchesRange = (itemDate.isAfter(_dateRange!.start) ||
+                itemDate.isAtSameMomentAs(_dateRange!.start)) &&
+            (itemDate.isBefore(_dateRange!.end) ||
+                itemDate.isAtSameMomentAs(_dateRange!.end));
+      }
+
+      return matchesSearch && matchesMonth && matchesRange;
+    }).toList();
+
     final metadata = data['metadata'] as Map<String, dynamic>? ?? {};
-    final totalCount = metadata['total_festivals'] ?? observances.length;
+    final totalCount = metadata['total_festivals'] ?? rawObservances.length;
+    final filteredCount = observances.length;
+    final isFiltered =
+        query.isNotEmpty || _selectedMonth != null || _dateRange != null;
 
     final scheme = Theme.of(context).colorScheme;
     return Container(
@@ -227,6 +509,7 @@ class _YearObservanceViewState extends State<YearObservanceView> {
                     _navButton(Icons.arrow_back_rounded, () {
                       setState(() {
                         _visibleYear -= 1;
+                        _clearFilters();
                       });
                       _primeYear(_visibleYear);
                     }),
@@ -247,6 +530,7 @@ class _YearObservanceViewState extends State<YearObservanceView> {
                     _navButton(Icons.arrow_forward_rounded, () {
                       setState(() {
                         _visibleYear += 1;
+                        _clearFilters();
                       });
                       _primeYear(_visibleYear);
                     }),
@@ -258,15 +542,17 @@ class _YearObservanceViewState extends State<YearObservanceView> {
                   title: widget.title,
                   subtitle: _isLoading
                       ? 'Calculating...'
-                      : '$totalCount Unique ${widget.title} in $_visibleYear',
+                      : isFiltered
+                          ? '$filteredCount Results found'
+                          : '$totalCount Unique ${widget.title} in $_visibleYear',
                   icon: widget.leadingIcon,
                   color: widget.accentColor,
-                  yearLabel: _yearLabel
-(_visibleYear),
+                  yearLabel: _yearLabel(_visibleYear),
                 ),
               ],
             ),
           ),
+          if (!_isLoading) _buildDiscoveryBar(context),
           Expanded(
             child: _isLoading
                 ? const Center(
@@ -282,24 +568,179 @@ class _YearObservanceViewState extends State<YearObservanceView> {
                 : observances.isEmpty
                     ? Center(
                         child: Text(
-                          widget.emptyTitle,
+                          isFiltered
+                              ? 'No results match your filters'
+                              : widget.emptyTitle,
                           style:
                               Theme.of(context).textTheme.titleMedium?.copyWith(
                                     color: scheme.onSurfaceVariant,
                                   ),
                         ),
                       )
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(14, 0, 14, 20),
-                        itemCount: observances.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
-                        itemBuilder: (context, index) {
-                          final item = observances[index];
-                          return _observanceCard(context, item);
+                    : NotificationListener<ScrollNotification>(
+                        onNotification: (notification) {
+                          if (notification is ScrollStartNotification) {
+                            FocusScope.of(context).unfocus();
+                          }
+                          return false;
                         },
+                        child: ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(14, 0, 14, 20),
+                          itemCount: observances.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 12),
+                          itemBuilder: (context, index) {
+                            final item = observances[index];
+                            return _observanceCard(context, item);
+                          },
+                        ),
                       ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildDiscoveryBar(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isFiltered = _searchController.text.isNotEmpty ||
+        _selectedMonth != null ||
+        _dateRange != null;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: Column(
+        children: [
+          TextField(
+            controller: _searchController,
+            decoration: InputDecoration(
+              hintText: 'Search ${widget.title.toLowerCase()}...',
+              prefixIcon: const Icon(Icons.search_rounded),
+              filled: true,
+              fillColor: scheme.surfaceContainerHigh,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide.none,
+              ),
+              contentPadding: const EdgeInsets.symmetric(vertical: 0),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _buildMonthSelector(context),
+                      const SizedBox(width: 8),
+                      _buildDateRangeButton(context),
+                    ],
+                  ),
+                ),
+              ),
+              if (isFiltered)
+                TextButton.icon(
+                  onPressed: _clearFilters,
+                  icon: const Icon(Icons.clear_all_rounded, size: 18),
+                  label: const Text('Clear'),
+                  style: TextButton.styleFrom(foregroundColor: scheme.error),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMonthSelector(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: _selectedMonth != null
+            ? widget.accentColor.withValues(alpha: 0.1)
+            : scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(12),
+        border: _selectedMonth != null
+            ? Border.all(color: widget.accentColor.withValues(alpha: 0.5))
+            : null,
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<int?>(
+          value: _selectedMonth,
+          hint: Text('All Months',
+              style: TextStyle(
+                  fontSize: 13,
+                  color: scheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w500)),
+          onChanged: (val) => setState(() => _selectedMonth = val),
+          items: [
+            const DropdownMenuItem<int?>(
+              value: null,
+              child: Text('All Months', style: TextStyle(fontSize: 13)),
+            ),
+            ...List.generate(12, (i) => i + 1)
+                .map((m) => DropdownMenuItem<int?>(
+                      value: m,
+                      child: Text(DateFormat('MMMM').format(DateTime(2024, m)),
+                          style: const TextStyle(fontSize: 13)),
+                    )),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDateRangeButton(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isActive = _dateRange != null;
+    return ActionChip(
+      onPressed: () async {
+        final picked = await showDateRangePicker(
+          context: context,
+          firstDate: DateTime(_visibleYear, 1, 1),
+          lastDate: DateTime(_visibleYear, 12, 31),
+          initialDateRange: _dateRange,
+          builder: (context, child) {
+            return Theme(
+              data: Theme.of(context).copyWith(
+                colorScheme: scheme.copyWith(
+                  primary: widget.accentColor,
+                ),
+              ),
+              child: child!,
+            );
+          },
+        );
+        if (picked != null) {
+          setState(() => _dateRange = picked);
+        }
+      },
+      label: Text(
+        isActive
+            ? '${DateFormat('d MMM').format(_dateRange!.start)} - ${DateFormat('d MMM').format(_dateRange!.end)}'
+            : 'Select Range',
+        style: TextStyle(
+          fontSize: 13,
+          color: isActive ? widget.accentColor : scheme.onSurfaceVariant,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      avatar: Icon(
+        Icons.calendar_today_rounded,
+        size: 16,
+        color: isActive ? widget.accentColor : scheme.onSurfaceVariant,
+      ),
+      backgroundColor: isActive
+          ? widget.accentColor.withValues(alpha: 0.1)
+          : scheme.surfaceContainerHigh,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: isActive
+            ? BorderSide(color: widget.accentColor.withValues(alpha: 0.5))
+            : BorderSide.none,
       ),
     );
   }
@@ -389,12 +830,37 @@ class _YearObservanceViewState extends State<YearObservanceView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  item['name']?.toString() ?? '',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: widget.accentColor,
-                        fontWeight: FontWeight.w800,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        item['name']?.toString() ?? '',
+                        style:
+                            Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  color: widget.accentColor,
+                                  fontWeight: FontWeight.w800,
+                                ),
                       ),
+                    ),
+                    if ((item['aliases'] as List?)?.isNotEmpty ?? false)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: widget.accentColor.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          (item['aliases'] as List).first.toString(),
+                          style:
+                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    color: widget.accentColor,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                        ),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -600,9 +1066,10 @@ class _YearEclipseViewState extends State<YearEclipseView> {
                     ? Center(
                         child: Text(
                           'No visible eclipses found',
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
                         ),
                       )
                     : ListView.separated(
@@ -663,123 +1130,192 @@ class _YearEclipseViewState extends State<YearEclipseView> {
     final sutak = item['sutak'] as Map<String, dynamic>? ?? const {};
     final weekdayLabel = _weekdayForDisplayDate(dateKey);
 
-    final scheme = Theme.of(context).colorScheme;
+    final isSolar = type.toLowerCase().contains('solar');
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      margin: const EdgeInsets.symmetric(vertical: 6),
       decoration: BoxDecoration(
-        color: scheme.surface,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: scheme.outlineVariant),
+        gradient: const LinearGradient(
+          colors: [
+            Color(0xFF1A1A2E),
+            Color(0xFF16213E),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.3),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
-      child: Column(
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 54,
-                height: 54,
-                decoration: BoxDecoration(
-                  color: scheme.onSurface.withValues(alpha: 0.08),
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
-                child: Icon(
-                  Icons.dark_mode_rounded,
-                  size: 28,
-                  color: scheme.onSurface,
-                ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(28),
+        child: Stack(
+          children: [
+            Positioned(
+              right: -30,
+              top: -30,
+              child: Icon(
+                isSolar ? Icons.wb_sunny_rounded : Icons.brightness_2_rounded,
+                size: 140,
+                color: Colors.white.withOpacity(0.04),
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      type,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: scheme.onSurface,
-                            fontWeight: FontWeight.w800,
-                          ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      dateKey,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: scheme.secondary,
-                            fontWeight: FontWeight.w500,
-                          ),
-                    ),
-                    if (weekdayLabel.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Text(
-                          weekdayLabel,
-                          style:
-                              Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: scheme.onSurfaceVariant,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          isSolar
+                              ? Icons.wb_sunny_rounded
+                              : Icons.brightness_2_rounded,
+                          color: isSolar
+                              ? Colors.orangeAccent
+                              : Colors.lightBlueAccent,
+                          size: 28,
                         ),
                       ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              type,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleLarge
+                                  ?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                            ),
+                            Text(
+                              '$dateKey · $weekdayLabel',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .labelLarge
+                                  ?.copyWith(
+                                    color: Colors.white70,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  GridView.count(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    crossAxisCount: 2,
+                    childAspectRatio: 2.8,
+                    mainAxisSpacing: 16,
+                    crossAxisSpacing: 16,
+                    children: [
+                      _eclipseGridItem(context, 'Visibility',
+                          '${visibility['start']} - ${visibility['end']}'),
+                      _eclipseGridItem(context, 'Duration',
+                          item['durations']?.toString() ?? 'N/A'),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  _eclipseGridItem(context, 'Sutak Period',
+                      '${sutak['start']} - ${sutak['end']}'),
+                  if (sutak['relaxed_start'] != null) ...[
+                    const SizedBox(height: 20),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.05),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: Colors.white.withOpacity(0.1),
+                          style: BorderStyle.solid,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(Icons.info_outline_rounded,
+                                  size: 16,
+                                  color:
+                                      Colors.lightBlueAccent.withOpacity(0.8)),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Relaxed Sutak',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .labelMedium
+                                    ?.copyWith(
+                                      color: Colors.lightBlueAccent
+                                          .withOpacity(0.8),
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            '${sutak['relaxed_start']}  →  ${sutak['relaxed_end']}',
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
+                                ?.copyWith(
+                                  color: Colors.white.withOpacity(0.9),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
-                ),
+                ],
               ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          _eclipseInfoRow(
-            context,
-            'Visible',
-            '${visibility['start'] ?? 'N/A'}  →  ${visibility['end'] ?? 'N/A'}',
-          ),
-          const SizedBox(height: 6),
-          _eclipseInfoRow(
-            context,
-            'Duration',
-            item['durations']?.toString() ?? 'N/A',
-          ),
-          const SizedBox(height: 6),
-          _eclipseInfoRow(
-            context,
-            'Sutak',
-            '${sutak['start'] ?? 'N/A'}  →  ${sutak['end'] ?? 'N/A'}',
-          ),
-          if (sutak['relaxed_start'] != null) ...[
-            const SizedBox(height: 6),
-            _eclipseInfoRow(
-              context,
-              'Relaxed Sutak',
-              '${sutak['relaxed_start']}  →  ${sutak['relaxed_end']}',
             ),
           ],
-        ],
+        ),
       ),
     );
   }
 
-  Widget _eclipseInfoRow(BuildContext context, String label, String value) {
-    final scheme = Theme.of(context).colorScheme;
-    return Row(
+  Widget _eclipseGridItem(BuildContext context, String label, String value) {
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        SizedBox(
-          width: 64,
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w700,
-                ),
-          ),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: Colors.white54,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 0.5,
+              ),
         ),
-        Expanded(
-          child: Text(
-            value,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurface,
-                ),
-          ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
         ),
       ],
     );
@@ -915,9 +1451,11 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
     final monthData = monthPayload[monthKey] as Map<String, dynamic>? ?? {};
 
     // Standard calendar grid logic
-    final firstDayOfMonth = DateTime(_visibleMonth.year, _visibleMonth.month, 1);
-    final lastDayOfMonth = DateTime(_visibleMonth.year, _visibleMonth.month + 1, 0);
-    final int prefixDays = firstDayOfMonth.weekday % 7; 
+    final firstDayOfMonth =
+        DateTime(_visibleMonth.year, _visibleMonth.month, 1);
+    final lastDayOfMonth =
+        DateTime(_visibleMonth.year, _visibleMonth.month + 1, 0);
+    final int prefixDays = firstDayOfMonth.weekday % 7;
     final int totalCells = prefixDays + lastDayOfMonth.day;
     final int rows = (totalCells / 7).ceil();
 
@@ -933,7 +1471,8 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
                   children: [
                     _navButton(Icons.arrow_back_rounded, () {
                       setState(() {
-                        _visibleMonth = DateTime(_visibleMonth.year, _visibleMonth.month - 1);
+                        _visibleMonth = DateTime(
+                            _visibleMonth.year, _visibleMonth.month - 1);
                       });
                       _primeMonth(_visibleMonth);
                     }),
@@ -941,7 +1480,10 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
                       child: Center(
                         child: Text(
                           monthTitle,
-                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall
+                              ?.copyWith(
                                 fontWeight: FontWeight.w700,
                                 color: scheme.primary,
                               ),
@@ -950,7 +1492,8 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
                     ),
                     _navButton(Icons.arrow_forward_rounded, () {
                       setState(() {
-                        _visibleMonth = DateTime(_visibleMonth.year, _visibleMonth.month + 1);
+                        _visibleMonth = DateTime(
+                            _visibleMonth.year, _visibleMonth.month + 1);
                       });
                       _primeMonth(_visibleMonth);
                     }),
@@ -960,7 +1503,8 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
                 _sectionHero(
                   context,
                   title: monthTitle,
-                  subtitle: '${monthData.length} computed days cached for quick revisit',
+                  subtitle:
+                      '${monthData.length} computed days cached for quick revisit',
                   icon: Icons.calendar_month_rounded,
                   color: scheme.primary,
                   yearLabel: _yearLabelForMonth(_visibleMonth, monthData),
@@ -994,7 +1538,8 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
                 ? const Center(child: CircularProgressIndicator())
                 : GridView.builder(
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 20),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 7,
                       mainAxisSpacing: 10,
                       crossAxisSpacing: 10,
@@ -1007,8 +1552,10 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
                         return const SizedBox.shrink();
                       }
 
-                      final date = DateTime(_visibleMonth.year, _visibleMonth.month, dayNumber);
-                      final entry = monthData[_isoDate(date)] as Map<String, dynamic>?;
+                      final date = DateTime(
+                          _visibleMonth.year, _visibleMonth.month, dayNumber);
+                      final entry =
+                          monthData[_isoDate(date)] as Map<String, dynamic>?;
 
                       return _calendarCell(context, date, entry);
                     },
@@ -1019,7 +1566,8 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
     );
   }
 
-  Widget _calendarCell(BuildContext context, DateTime date, Map<String, dynamic>? entry) {
+  Widget _calendarCell(
+      BuildContext context, DateTime date, Map<String, dynamic>? entry) {
     final scheme = Theme.of(context).colorScheme;
     final isToday = _isToday(date);
     final hasEntry = entry != null;
@@ -1032,11 +1580,18 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
           color: isToday ? scheme.primaryContainer : scheme.surface,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isToday ? scheme.primary : scheme.outlineVariant.withValues(alpha: 0.4),
+            color: isToday
+                ? scheme.primary
+                : scheme.outlineVariant.withValues(alpha: 0.4),
             width: isToday ? 2 : 1,
           ),
-          boxShadow: isToday 
-              ? [BoxShadow(color: scheme.primary.withValues(alpha: 0.2), blurRadius: 4, offset: const Offset(0, 2))]
+          boxShadow: isToday
+              ? [
+                  BoxShadow(
+                      color: scheme.primary.withValues(alpha: 0.2),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2))
+                ]
               : null,
         ),
         child: Column(
@@ -1046,7 +1601,8 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
               date.day.toString(),
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: isToday ? scheme.onPrimaryContainer : scheme.onSurface,
+                    color:
+                        isToday ? scheme.onPrimaryContainer : scheme.onSurface,
                   ),
             ),
             if (hasEntry) ...[
@@ -1070,7 +1626,9 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
       margin: const EdgeInsets.symmetric(horizontal: 4),
       padding: const EdgeInsets.symmetric(vertical: 2),
       decoration: BoxDecoration(
-        color: paksha == 'Shukla' ? Colors.orange.withOpacity(0.08) : Colors.indigo.withOpacity(0.08),
+        color: paksha == 'Shukla'
+            ? Colors.orange.withOpacity(0.08)
+            : Colors.indigo.withOpacity(0.08),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
@@ -1089,10 +1647,13 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
 
   bool _isToday(DateTime date) {
     final now = DateTime.now();
-    return date.year == now.year && date.month == now.month && date.day == now.day;
+    return date.year == now.year &&
+        date.month == now.month &&
+        date.day == now.day;
   }
 
-  void _showDayDetails(BuildContext context, DateTime date, Map<String, dynamic> entry) {
+  void _showDayDetails(
+      BuildContext context, DateTime date, Map<String, dynamic> entry) {
     _showDayDetailsSheet(context, date, entry);
   }
 
@@ -1240,7 +1801,7 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
       final fullData = await PanchangService.computeTask<Map<String, dynamic>>(
         'detail',
         {
-          'date': widget.date.toIso8601String(),
+          'date': _detailRequestDateTime(widget.date).toIso8601String(),
           'latitude': widget.latitude,
           'longitude': widget.longitude,
         },
@@ -1253,10 +1814,19 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
           _currentEntry = {
             ..._currentEntry,
             ...fullData,
+            'sun_sign': fullData['sun_sign'] ?? fullData['Sun_Sign'],
+            'moon_sign': fullData['moon_sign'] ?? fullData['Moon_Sign'],
             'sunrise': fullData['sunrise'],
+            'sunrise_iso': fullData['sunrise_iso'] ??
+                fullData['Resolution_Context']?['sunrise_iso'],
             'sunset': fullData['sunset'],
+            'sunset_iso': fullData['sunset_iso'] ??
+                fullData['Resolution_Context']?['sunset_iso'],
             'moonrise': fullData['moonrise'],
             'moonset': fullData['moonset'],
+            'moonrise_iso':
+                fullData['moonrise_iso'] ?? fullData['Moonrise_ISO'],
+            'moonset_iso': fullData['moonset_iso'] ?? fullData['Moonset_ISO'],
             'tithi_windows': fullData['Tithi_Windows'],
             'nakshatra_windows': fullData['Nakshatra_Windows'],
             'nakshatra_padas': fullData['Nakshatra_Padas'],
@@ -1276,13 +1846,22 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
     }
   }
 
+  DateTime _detailRequestDateTime(DateTime date) {
+    final now = DateTime.now();
+    final isToday =
+        now.year == date.year && now.month == date.month && now.day == date.day;
+    return isToday ? now : date;
+  }
+
   @override
   Widget build(BuildContext context) {
     final entry = _currentEntry;
     final hinduCalendar =
         entry['hindu_calendar'] as Map<String, dynamic>? ?? const {};
-    final tithi = entry['tithi'] as Map<String, dynamic>? ?? (entry['Tithi'] as Map<String, dynamic>? ?? const {});
-    final vara = entry['vara'] as Map<String, dynamic>? ?? (entry['Vara'] as Map<String, dynamic>? ?? const {});
+    final tithi = entry['tithi'] as Map<String, dynamic>? ??
+        (entry['Tithi'] as Map<String, dynamic>? ?? const {});
+    final vara = entry['vara'] as Map<String, dynamic>? ??
+        (entry['Vara'] as Map<String, dynamic>? ?? const {});
     final tithiDisplay =
         (entry['tithi_display'] as Map<String, dynamic>?) ?? const {};
     final festivals =
@@ -1348,10 +1927,11 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
                           const SizedBox(width: 8),
                           Text(
                             'Refining astronomical data...',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: scheme.primary,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                            style:
+                                Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: scheme.primary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                           ),
                         ],
                       ),
@@ -1591,7 +2171,8 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
   }
 
   Widget _infoGrid(BuildContext context, Map<String, dynamic> entry) {
-    final tithi = entry['tithi'] as Map<String, dynamic>? ?? (entry['Tithi'] as Map<String, dynamic>? ?? const {});
+    final tithi = entry['tithi'] as Map<String, dynamic>? ??
+        (entry['Tithi'] as Map<String, dynamic>? ?? const {});
 
     return Wrap(
       spacing: 10,
@@ -1605,17 +2186,37 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
         ),
         _infoCard(context, 'Sun Sign', entry['sun_sign']?.toString() ?? ''),
         _infoCard(context, 'Moon Sign', entry['moon_sign']?.toString() ?? ''),
-        _infoCard(context, 'Sunrise', entry['sunrise']?.toString() ?? ''),
-        _infoCard(context, 'Sunset', entry['sunset']?.toString() ?? ''),
+        _infoCard(
+          context,
+          'Sunrise',
+          _formatAstroInfoValue(
+            entry['sunrise_iso']?.toString(),
+            entry['sunrise']?.toString(),
+          ),
+        ),
+        _infoCard(
+          context,
+          'Sunset',
+          _formatAstroInfoValue(
+            entry['sunset_iso']?.toString(),
+            entry['sunset']?.toString(),
+          ),
+        ),
         _infoCard(
           context,
           'Moonrise',
-          entry['moonrise']?.toString() ?? 'Not available',
+          _formatAstroInfoValue(
+            entry['moonrise_iso']?.toString(),
+            entry['moonrise']?.toString(),
+          ),
         ),
         _infoCard(
           context,
           'Moonset',
-          entry['moonset']?.toString() ?? 'Not available',
+          _formatAstroInfoValue(
+            entry['moonset_iso']?.toString(),
+            entry['moonset']?.toString(),
+          ),
         ),
         _flagCard(context, 'Festival', entry['is_festival'] == true),
         _flagCard(context, 'Vrat', entry['is_vrat'] == true),
@@ -1672,7 +2273,9 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
           color: enabled ? scheme.primaryContainer : scheme.surface,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: enabled ? scheme.primary.withValues(alpha: 0.5) : scheme.outlineVariant,
+            color: enabled
+                ? scheme.primary.withValues(alpha: 0.5)
+                : scheme.outlineVariant,
           ),
         ),
         child: Row(
@@ -1700,6 +2303,137 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
     );
   }
 
+  Widget _observanceSection(
+    BuildContext context, {
+    required String title,
+    required IconData icon,
+    required Color color,
+    required List<Map<String, dynamic>> items,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: color, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                title,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w900,
+                      color: color,
+                    ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          ...items.map((item) {
+            final isLast = items.indexOf(item) == items.length - 1;
+            return Padding(
+              padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
+              child: _observanceCard(context, item, color),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _observanceCard(
+      BuildContext context, Map<String, dynamic> item, Color accentColor) {
+    final scheme = Theme.of(context).colorScheme;
+    final name = item['name']?.toString() ?? '';
+    final description = item['description']?.toString() ?? '';
+    final note = item['observance_note']?.toString() ?? '';
+    final List<String> aliases =
+        (item['aliases'] as List?)?.cast<String>() ?? [];
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: accentColor.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: accentColor.withValues(alpha: 0.1)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  name,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: scheme.onSurface,
+                      ),
+                ),
+              ),
+              if (aliases.isNotEmpty)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: accentColor.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    aliases.join(', '),
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: accentColor,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 10,
+                        ),
+                  ),
+                ),
+            ],
+          ),
+          if (description.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              description,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+            ),
+          ],
+          if (note.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: accentColor.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                note,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: accentColor,
+                      fontWeight: FontWeight.bold,
+                    ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _windowSection(
     BuildContext context, {
     required String title,
@@ -1707,10 +2441,10 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
   }) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
       decoration: BoxDecoration(
         color: scheme.surface,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(color: scheme.outlineVariant),
       ),
       child: Column(
@@ -1719,11 +2453,11 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
           Text(
             title,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: scheme.onSurface,
+                  fontWeight: FontWeight.w900,
+                  color: scheme.primary,
                 ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 16),
           if (items.isEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -1735,146 +2469,135 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
               ),
             )
           else
-            ...items.map((item) => _windowRow(context, item)),
+            Column(
+              children: List.generate(items.length, (index) {
+                return _windowRow(context, items[index],
+                    isLast: index == items.length - 1);
+              }),
+            ),
         ],
       ),
     );
   }
 
-  Widget _observanceSection(
-    BuildContext context, {
-    required String title,
-    required IconData icon,
-    required Color color,
-    required List<Map<String, dynamic>> items,
-  }) {
+  Widget _windowRow(BuildContext context, Map<String, dynamic> item,
+      {bool isLast = false}) {
     final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
-      decoration: BoxDecoration(
-        color: scheme.surface,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: scheme.outlineVariant),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, color: color, size: 20),
-              const SizedBox(width: 8),
-              Text(
-                title,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: scheme.onSurface,
-                    ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          ...items.map((item) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: scheme.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(right: 10, top: 2),
-                        child: Icon(
-                          AstroSymbols.getObservanceVisual(
-                                  context, item['name']?.toString() ?? '')
-                              .icon,
-                          size: 18,
-                          color: color,
-                        ),
-                      ),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              item['name']?.toString() ?? '',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    color: scheme.onSurface,
-                                  ),
-                            ),
-                            if ((item['description']?.toString().isNotEmpty ??
-                                false))
-                              Padding(
-                                padding: const EdgeInsets.only(top: 6),
-                                child: Text(
-                                  item['description'].toString(),
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodySmall
-                                      ?.copyWith(
-                                        color: scheme.onSurfaceVariant,
-                                      ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              )),
-        ],
-      ),
-    );
-  }
+    String name = item['name']?.toString() ?? '';
+    // REMOVE the #number suffix
+    name = name.replaceAll(RegExp(r' #\d+'), '');
 
-  Widget _windowRow(BuildContext context, Map<String, dynamic> item) {
-    final scheme = Theme.of(context).colorScheme;
-    final title = item['name']?.toString() ?? '';
-    final index = item['index'];
+    String alias = item['alias']?.toString() ?? '';
+    // Use Tradition-friendly aliases
+    if (alias.isEmpty) {
+      if (name.contains('Purnima')) alias = 'Poonam';
+      if (name.contains('Amavasya')) alias = 'Amas';
+    }
+
     final start = item['start_iso']?.toString() ?? '';
     final end = item['end_iso']?.toString() ?? '';
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: scheme.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              index == null ? title : '$title  ·  #$index',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: scheme.onSurface,
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Column(
+            children: [
+              const SizedBox(height: 4),
+              Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: scheme.primary,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              if (!isLast)
+                Expanded(
+                  child: Container(
+                    width: 2,
+                    color: scheme.outlineVariant,
                   ),
+                ),
+            ],
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        name,
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: scheme.onSurface,
+                            ),
+                      ),
+                    ),
+                    if (alias.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: scheme.secondaryContainer,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          alias,
+                          style:
+                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    color: scheme.onSecondaryContainer,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Icon(Icons.login_rounded,
+                        size: 14, color: scheme.primary.withValues(alpha: 0.7)),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'From $start',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                              fontFamily: 'monospace',
+                              fontSize: 11,
+                            ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Icon(Icons.logout_rounded, size: 14, color: scheme.outline),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'To $end',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                              fontFamily: 'monospace',
+                              fontSize: 11,
+                            ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+              ],
             ),
-            const SizedBox(height: 6),
-            Text(
-              start,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              end,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

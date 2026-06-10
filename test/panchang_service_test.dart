@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
+import 'package:nirnay_flutter/src/services/output_formatter.dart';
 import 'package:nirnay_flutter/src/services/panchang_service.dart';
 
 bool _hasBundledHostJme() {
@@ -159,7 +160,9 @@ void main() {
     );
   });
 
-  test('Month calendar matches panchang-core reference for all 12 months in 2026', () {
+  test(
+      'Month calendar matches panchang-core reference for all 12 months in 2026',
+      () {
     if (!_hasBundledHostJme()) {
       return;
     }
@@ -174,8 +177,10 @@ void main() {
       final refFile = _referenceFile(fileName);
       expect(refFile, isNotNull, reason: 'Missing reference file $fileName');
 
-      final reference = jsonDecode(refFile!.readAsStringSync()) as Map<String, dynamic>;
-      final referenceCalendar = (reference['calendar'] as Map<String, dynamic>?) ?? reference;
+      final reference =
+          jsonDecode(refFile!.readAsStringSync()) as Map<String, dynamic>;
+      final referenceCalendar =
+          (reference['calendar'] as Map<String, dynamic>?) ?? reference;
 
       final generatedMonthMap = service.getMonthCalendar(
         year: 2026,
@@ -191,72 +196,164 @@ void main() {
         final refDay = referenceCalendar[dateKey] as Map<String, dynamic>;
         final genDay = generatedMonthMap[dateKey] as Map<String, dynamic>?;
 
-        expect(genDay, isNotNull, reason: 'Month $monthIdx date $dateKey is missing in generated calendar');
+        expect(genDay, isNotNull,
+            reason:
+                'Month $monthIdx date $dateKey is missing in generated calendar');
 
         // 1. Tithi index and name
         final refTithi = refDay['tithi'] as Map<String, dynamic>;
         final genTithi = genDay!['tithi'] as Map<String, dynamic>;
-        expect(genTithi['index'], refTithi['index'], reason: '$dateKey: tithi index mismatch');
-        expect(genTithi['name'], refTithi['name'], reason: '$dateKey: tithi name mismatch');
+        expect(genTithi['index'], refTithi['index'],
+            reason: '$dateKey: tithi index mismatch');
+        expect(genTithi['name'], refTithi['name'],
+            reason: '$dateKey: tithi name mismatch');
 
         // 2. Tithi display display, indexes, multiple/kshaya flags
         final refTithiDisplay = refDay['tithi_display'] as Map<String, dynamic>;
         final genTithiDisplay = genDay['tithi_display'] as Map<String, dynamic>;
-        expect(genTithiDisplay['display'], refTithiDisplay['display'], reason: '$dateKey: tithi_display.display mismatch');
-        expect(genTithiDisplay['has_multiple_tithis'], refTithiDisplay['has_multiple_tithis'], reason: '$dateKey: tithi_display.has_multiple_tithis mismatch');
-        expect(genTithiDisplay['has_kshaya_tithi'], refTithiDisplay['has_kshaya_tithi'], reason: '$dateKey: tithi_display.has_kshaya_tithi mismatch');
+        expect(genTithiDisplay['display'], refTithiDisplay['display'],
+            reason: '$dateKey: tithi_display.display mismatch');
+        expect(genTithiDisplay['has_multiple_tithis'],
+            refTithiDisplay['has_multiple_tithis'],
+            reason: '$dateKey: tithi_display.has_multiple_tithis mismatch');
+        expect(genTithiDisplay['has_kshaya_tithi'],
+            refTithiDisplay['has_kshaya_tithi'],
+            reason: '$dateKey: tithi_display.has_kshaya_tithi mismatch');
 
         // 3. Nakshatra name & pada
         final refNak = refDay['nakshatra'] as Map<String, dynamic>;
         final genNak = genDay['nakshatra'] as Map<String, dynamic>;
-        expect(genNak['name'], refNak['name'], reason: '$dateKey: nakshatra name mismatch');
-        expect(genNak['pada'], refNak['pada'], reason: '$dateKey: nakshatra pada mismatch');
+        expect(genNak['name'], refNak['name'],
+            reason: '$dateKey: nakshatra name mismatch');
+        expect(genNak['pada'], refNak['pada'],
+            reason: '$dateKey: nakshatra pada mismatch');
 
         // 4. Yoga and Karana name
         final refYoga = refDay['yoga'] as Map<String, dynamic>;
         final genYoga = genDay['yoga'] as Map<String, dynamic>;
-        expect(genYoga['name'], refYoga['name'], reason: '$dateKey: yoga name mismatch');
+        expect(genYoga['name'], refYoga['name'],
+            reason: '$dateKey: yoga name mismatch');
 
         final refKarana = refDay['karana'] as Map<String, dynamic>;
         final genKarana = genDay['karana'] as Map<String, dynamic>;
-        expect(genKarana['name'], refKarana['name'], reason: '$dateKey: karana name mismatch');
+        expect(genKarana['name'], refKarana['name'],
+            reason: '$dateKey: karana name mismatch');
 
         // 5. Sun/Moon sign
-        expect(genDay['sun_sign'], refDay['sun_sign'], reason: '$dateKey: sun_sign mismatch');
-        expect(genDay['moon_sign'], refDay['moon_sign'], reason: '$dateKey: moon_sign mismatch');
+        expect(genDay['sun_sign'], refDay['sun_sign'],
+            reason: '$dateKey: sun_sign mismatch');
+        expect(genDay['moon_sign'], refDay['moon_sign'],
+            reason: '$dateKey: moon_sign mismatch');
 
         // 6. Hindu calendar Month_Amanta, Is_Adhika
         final refHindu = refDay['hindu_calendar'] as Map<String, dynamic>;
         final genHindu = genDay['hindu_calendar'] as Map<String, dynamic>;
-        expect(genHindu['Month_Amanta'], refHindu['Month_Amanta'], reason: '$dateKey: Month_Amanta mismatch');
-        expect(genHindu['Is_Adhika'], refHindu['Is_Adhika'], reason: '$dateKey: Is_Adhika mismatch');
+        expect(genHindu['Month_Amanta'], refHindu['Month_Amanta'],
+            reason: '$dateKey: Month_Amanta mismatch');
+        expect(genHindu['Is_Adhika'], refHindu['Is_Adhika'],
+            reason: '$dateKey: Is_Adhika mismatch');
 
         // 7. Festivals, Vrats (verify list of names matches)
-        final List<Map<String, dynamic>> refFestsRaw = (refDay['festivals'] as List).cast<Map<String, dynamic>>();
+        final List<Map<String, dynamic>> refFestsRaw =
+            (refDay['festivals'] as List).cast<Map<String, dynamic>>();
         final List<Map<String, dynamic>> refFests = refDay['vrats'] != null
             ? refFestsRaw
             : refFestsRaw.where((f) => f['fasting'] != true).toList();
         final List<Map<String, dynamic>> refVrats = [];
         if (refDay['vrats'] != null) {
-          refVrats.addAll((refDay['vrats'] as List).cast<Map<String, dynamic>>());
+          refVrats
+              .addAll((refDay['vrats'] as List).cast<Map<String, dynamic>>());
         } else {
           refVrats.addAll(refFestsRaw.where((f) => f['fasting'] == true));
           if (refDay['daily_observances'] != null) {
-            refVrats.addAll((refDay['daily_observances'] as List).cast<Map<String, dynamic>>());
+            refVrats.addAll((refDay['daily_observances'] as List)
+                .cast<Map<String, dynamic>>());
           }
         }
 
-        final genFests = (genDay['festivals'] as List).cast<Map<String, dynamic>>();
-        final refFestNames = refFests.map((f) => f['name'] as String).toList()..sort();
-        final genFestNames = genFests.map((f) => f['name'] as String).toList()..sort();
-        expect(genFestNames, refFestNames, reason: '$dateKey: festivals list mismatch');
+        final genFests =
+            (genDay['festivals'] as List).cast<Map<String, dynamic>>();
+        final refFestNames = refFests.map((f) => f['name'] as String).toList()
+          ..sort();
+        final genFestNames = genFests.map((f) => f['name'] as String).toList()
+          ..sort();
+        expect(genFestNames, refFestNames,
+            reason: '$dateKey: festivals list mismatch');
 
         final genVrats = (genDay['vrats'] as List).cast<Map<String, dynamic>>();
-        final refVratNames = refVrats.map((v) => v['name'] as String).toList()..sort();
-        final genVratNames = genVrats.map((v) => v['name'] as String).toList()..sort();
-        expect(genVratNames, refVratNames, reason: '$dateKey: vrats list mismatch');
+        final refVratNames = refVrats.map((v) => v['name'] as String).toList()
+          ..sort();
+        final genVratNames = genVrats.map((v) => v['name'] as String).toList()
+          ..sort();
+        expect(genVratNames, refVratNames,
+            reason: '$dateKey: vrats list mismatch');
       }
     }
+  });
+
+  test(
+      'Daily panchang detail exposes full rise-set date-times and time-based live signs',
+      () {
+    if (!_hasBundledHostJme()) {
+      return;
+    }
+
+    final jme = JmeEph();
+    jme.configureEngine('MOSHIER');
+    final service = PanchangService(jme);
+    final detailMoment = DateTime(2026, 6, 10, 18, 16);
+
+    final result = service.getDailyPanchang(
+      date: detailMoment,
+      latitude: 23.2472446,
+      longitude: 69.668339,
+    );
+
+    final detailMomentUtc = detailMoment.toUtc();
+    final detailMomentJd = jme.bindings.jme_julian_day(
+      detailMomentUtc.year,
+      detailMomentUtc.month,
+      detailMomentUtc.day,
+      detailMomentUtc.hour +
+          detailMomentUtc.minute / 60.0 +
+          detailMomentUtc.second / 3600.0,
+      JME_CALENDAR_GREGORIAN,
+    );
+    final expectedSunSign = OutputFormatter.signName(
+      (service.sunService.getBodyLongitude(detailMomentJd, JME_BODY_SUN) / 30)
+          .floor(),
+    );
+    final expectedMoonSign = OutputFormatter.signName(
+      (service.sunService.getBodyLongitude(detailMomentJd, JME_BODY_MOON) / 30)
+          .floor(),
+    );
+
+    expect(result['sun_sign'], expectedSunSign);
+    expect(result['moon_sign'], expectedMoonSign);
+    expect(result['Sun_Sign'], expectedSunSign);
+    expect(result['Moon_Sign'], expectedMoonSign);
+    expect(
+      result['sunrise_iso'],
+      matches(RegExp(r'^\d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2} [AP]M$')),
+    );
+    expect(
+      result['sunset_iso'],
+      matches(RegExp(r'^\d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2} [AP]M$')),
+    );
+    expect(
+      result['moonrise_iso'],
+      anyOf(
+        isNull,
+        matches(RegExp(r'^\d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2} [AP]M$')),
+      ),
+    );
+    expect(
+      result['moonset_iso'],
+      anyOf(
+        isNull,
+        matches(RegExp(r'^\d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2} [AP]M$')),
+      ),
+    );
   });
 
   test('Yearly festivals and vrats match selected panchang-core references',
@@ -284,8 +381,12 @@ void main() {
     jme.configureEngine('MOSHIER');
     final service = PanchangService(jme);
 
-    final festivals = (service.getYearlyFestivals(2026, 23.2472446, 69.668339)['items'] as List).cast<Map<String, dynamic>>();
-    final vrats = (service.getYearlyVrats(2026, 23.2472446, 69.668339)['items'] as List).cast<Map<String, dynamic>>();
+    final festivals = (service.getYearlyFestivals(
+            2026, 23.2472446, 69.668339)['items'] as List)
+        .cast<Map<String, dynamic>>();
+    final vrats =
+        (service.getYearlyVrats(2026, 23.2472446, 69.668339)['items'] as List)
+            .cast<Map<String, dynamic>>();
 
     Map<String, dynamic>? findByNameAndDate(
       List<Map<String, dynamic>> rows,
@@ -356,8 +457,12 @@ void main() {
     jme.configureEngine('MOSHIER');
     final service = PanchangService(jme);
 
-    final festivals = (service.getYearlyFestivals(2026, 23.2472446, 69.668339)['items'] as List).cast<Map<String, dynamic>>();
-    final vrats = (service.getYearlyVrats(2026, 23.2472446, 69.668339)['items'] as List).cast<Map<String, dynamic>>();
+    final festivals = (service.getYearlyFestivals(
+            2026, 23.2472446, 69.668339)['items'] as List)
+        .cast<Map<String, dynamic>>();
+    final vrats =
+        (service.getYearlyVrats(2026, 23.2472446, 69.668339)['items'] as List)
+            .cast<Map<String, dynamic>>();
 
     Map<String, dynamic>? findByNameAndDate(
       List<Map<String, dynamic>> rows,
@@ -447,10 +552,12 @@ void main() {
     jme.configureEngine('MOSHIER');
     final service = PanchangService(jme);
 
-    final actualFestivals =
-        _groupByDate((service.getYearlyFestivals(2026, 23.2472446, 69.668339)['items'] as List).cast<Map<String, dynamic>>());
-    final actualVrats =
-        _groupByDate((service.getYearlyVrats(2026, 23.2472446, 69.668339)['items'] as List).cast<Map<String, dynamic>>());
+    final actualFestivals = _groupByDate((service.getYearlyFestivals(
+            2026, 23.2472446, 69.668339)['items'] as List)
+        .cast<Map<String, dynamic>>());
+    final actualVrats = _groupByDate(
+        (service.getYearlyVrats(2026, 23.2472446, 69.668339)['items'] as List)
+            .cast<Map<String, dynamic>>());
 
     void compareDataset(
       String label,
