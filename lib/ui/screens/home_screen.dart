@@ -104,22 +104,31 @@ class PanchangCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 24),
-                GridView.count(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 16,
-                  crossAxisSpacing: 16,
-                  childAspectRatio: 2.2,
+                Column(
                   children: [
-                    _buildAstroTile(context, Icons.wb_sunny_rounded, 'Sunrise',
-                        sunrise, Colors.orange),
-                    _buildAstroTile(context, Icons.wb_twilight_rounded,
-                        'Sunset', sunset, Colors.deepOrange),
-                    _buildAstroTile(context, Icons.brightness_3_rounded,
-                        'Moonrise', moonrise, Colors.indigo),
-                    _buildAstroTile(context, Icons.brightness_2_rounded,
-                        'Moonset', moonset, Colors.blueGrey),
+                    Row(
+                      children: [
+                        Expanded(
+                            child: _buildAstroTile(context, Icons.wb_sunny_rounded,
+                                'Sunrise', sunrise, Colors.orange)),
+                        const SizedBox(width: 16),
+                        Expanded(
+                            child: _buildAstroTile(context, Icons.wb_twilight_rounded,
+                                'Sunset', sunset, Colors.deepOrange)),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                            child: _buildAstroTile(context, Icons.brightness_3_rounded,
+                                'Moonrise', moonrise, Colors.indigo)),
+                        const SizedBox(width: 16),
+                        Expanded(
+                            child: _buildAstroTile(context, Icons.brightness_2_rounded,
+                                'Moonset', moonset, Colors.blueGrey)),
+                      ],
+                    ),
                   ],
                 ),
                 const Divider(height: 48),
@@ -1220,23 +1229,23 @@ class _YearEclipseViewState extends State<YearEclipseView> {
                     ],
                   ),
                   const SizedBox(height: 24),
-                  GridView.count(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    crossAxisCount: 2,
-                    childAspectRatio: 2.8,
-                    mainAxisSpacing: 16,
-                    crossAxisSpacing: 16,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _eclipseGridItem(context, 'Visibility',
-                          '${visibility['start']} - ${visibility['end']}'),
-                      _eclipseGridItem(context, 'Duration',
-                          item['durations']?.toString() ?? 'N/A'),
+                      Expanded(
+                        child: _eclipseGridItem(context, 'Visibility',
+                            '${_formatEclipseTime(visibility['start']?.toString())}\n- ${_formatEclipseTime(visibility['end']?.toString())}'),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: _eclipseGridItem(context, 'Duration',
+                            _formatDuration(item['durations']?.toString())),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 20),
                   _eclipseGridItem(context, 'Sutak Period',
-                      '${sutak['start']} - ${sutak['end']}'),
+                      '${_formatEclipseTime(sutak['start']?.toString())} - ${_formatEclipseTime(sutak['end']?.toString())}'),
                   if (sutak['relaxed_start'] != null) ...[
                     const SizedBox(height: 20),
                     Container(
@@ -1275,7 +1284,7 @@ class _YearEclipseViewState extends State<YearEclipseView> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            '${sutak['relaxed_start']}  →  ${sutak['relaxed_end']}',
+                            '${_formatEclipseTime(sutak['relaxed_start']?.toString())}  →  ${_formatEclipseTime(sutak['relaxed_end']?.toString())}',
                             style: Theme.of(context)
                                 .textTheme
                                 .bodyMedium
@@ -1295,6 +1304,49 @@ class _YearEclipseViewState extends State<YearEclipseView> {
         ),
       ),
     );
+  }
+
+  String _formatEclipseTime(String? raw) {
+    if (raw == null || raw.isEmpty || raw == 'null') return 'N/A';
+    try {
+      final parts = raw.split(' ');
+      if (parts.length >= 3) {
+        final date = parts[0]; 
+        final timeParts = parts[1].split(':'); 
+        final ampm = parts[2]; 
+        
+        String cleanDate = date.substring(0, 5);
+        final dateParts = date.split('/');
+        if (dateParts.length >= 2) {
+          final day = int.tryParse(dateParts[0]) ?? 1;
+          final monthIdx = int.tryParse(dateParts[1]) ?? 1;
+          const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+          if (monthIdx >= 1 && monthIdx <= 12) {
+            cleanDate = '$day ${months[monthIdx - 1]}';
+          }
+        }
+        
+        final cleanTime = '${timeParts[0]}:${timeParts[1]} $ampm';
+        return '$cleanDate, $cleanTime';
+      }
+    } catch (_) {}
+    return raw;
+  }
+
+  String _formatDuration(String? raw) {
+    if (raw == null || raw.isEmpty || raw == 'null') return 'N/A';
+    try {
+      final parts = raw.split(' ');
+      final cleanParts = parts.map((p) {
+        if (p.endsWith('s')) {
+          final sVal = double.tryParse(p.replaceAll('s', '')) ?? 0.0;
+          return '${sVal.toInt()}s';
+        }
+        return p;
+      }).toList();
+      return cleanParts.join(' ');
+    } catch (_) {}
+    return raw;
   }
 
   Widget _eclipseGridItem(BuildContext context, String label, String value) {
@@ -1443,6 +1495,23 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
     }
   }
 
+  Future<void> _pickMonthYear() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _visibleMonth,
+      firstDate: DateTime(1849),
+      lastDate: DateTime(2150),
+      initialDatePickerMode: DatePickerMode.year,
+      helpText: 'Jump to Month & Year',
+    );
+    if (picked != null) {
+      setState(() {
+        _visibleMonth = DateTime(picked.year, picked.month);
+      });
+      _primeMonth(_visibleMonth);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -1478,16 +1547,28 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
                       _primeMonth(_visibleMonth);
                     }),
                     Expanded(
-                      child: Center(
-                        child: Text(
-                          monthTitle,
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineSmall
-                              ?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: scheme.primary,
+                      child: InkWell(
+                        onTap: _pickMonthYear,
+                        borderRadius: BorderRadius.circular(8),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4.0),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                monthTitle,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headlineSmall
+                                    ?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      color: scheme.primary,
+                                    ),
                               ),
+                              const SizedBox(width: 4),
+                              Icon(Icons.arrow_drop_down_rounded, color: scheme.primary),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -2707,13 +2788,6 @@ Widget _sectionHero(
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: scheme.onSurface,
                       fontWeight: FontWeight.w800,
-                    ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                subtitle,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
                     ),
               ),
               const SizedBox(height: 3),

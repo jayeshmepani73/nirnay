@@ -70,14 +70,16 @@ void main() async {
   try {
     settingsController = await AppSettingsController.load();
     
-    // BACKGROUND PRE-CALCULATION (Serialized to avoid native thread conflicts)
+    // FOREGROUND PRE-CALCULATION (Holds splash screen until finished)
     if (service != null && settingsController != null) {
       final settings = settingsController.settings;
       final year = DateTime.now().year;
 
-      Future.microtask(() async {
-        try {
-          // 1. Warm up festivals (v5)
+      try {
+        // Guarantee at least 2 seconds of splash screen visibility for UX
+        final minSplashDelay = Future.delayed(const Duration(seconds: 2));
+
+        // 1. Warm up festivals (v5)
           final Map<String, dynamic> festivals =
               await PanchangService.computeTask<Map<String, dynamic>>(
             'festivals',
@@ -104,12 +106,35 @@ void main() async {
           );
           await viewCacheStore.writeJson(
               'observances_vrats_v7', year.toString(), vrats);
+              
+          // 3. Warm up months (prev, current, next)
+          final nowMonth = DateTime.now();
+          final currentMonth = DateTime(nowMonth.year, nowMonth.month);
+          final prevMonth = DateTime(nowMonth.year, nowMonth.month - 1);
+          final nextMonth = DateTime(nowMonth.year, nowMonth.month + 1);
           
-          print('Main: Background pre-calculation complete.');
-        } catch (e) {
-          print('Main: Background pre-calculation failed: $e');
-        }
-      });
+          for (final dt in [currentMonth, prevMonth, nextMonth]) {
+            final key = '${dt.year.toString().padLeft(4, '0')}-${dt.month.toString().padLeft(2, '0')}';
+            final computed = await PanchangService.computeTask<Map<String, dynamic>>(
+              'month',
+              {
+                'year': dt.year,
+                'month': dt.month,
+                'latitude': settings.latitude,
+                'longitude': settings.longitude,
+                'monthType': settings.monthType.name,
+                'yearType': settings.yearType.name,
+              },
+              kernelPath,
+            );
+            await viewCacheStore.writeJson('calendar_months', key, computed);
+          }
+          
+        await minSplashDelay;
+        print('Main: Pre-calculation and splash delay complete.');
+      } catch (e) {
+        print('Main: Pre-calculation failed: $e');
+      }
     }
   } catch (e, st) {
     print('Failed to load AppSettingsController: $e');

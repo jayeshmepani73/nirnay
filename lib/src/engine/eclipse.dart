@@ -3,6 +3,7 @@ import 'dart:ffi';
 import 'package:ffi/ffi.dart';
 import 'package:intl/intl.dart';
 import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
+import 'package:nirnay_flutter/src/engine/sun.dart';
 import 'package:nirnay_flutter/src/engine/jme_extensions.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
@@ -221,7 +222,9 @@ class EclipseService {
         'sutak': _buildSutak(
           startJd: isVisible ? visibilityStartJd : null,
           endJd: isVisible ? visibilityEndJd : null,
-          preHours: 12.0,
+          praharsBefore: 4,
+          latitude: latitude,
+          longitude: longitude,
           timezone: timezone,
           isVisible: isVisible,
         ),
@@ -335,7 +338,9 @@ class EclipseService {
         'sutak': _buildSutak(
           startJd: isVisible ? ritualVisibleStart : null,
           endJd: isVisible ? ritualVisibleEnd : null,
-          preHours: 9.0,
+          praharsBefore: 3,
+          latitude: latitude,
+          longitude: longitude,
           timezone: timezone,
           isVisible: isVisible,
         ),
@@ -376,7 +381,9 @@ class EclipseService {
   Map<String, dynamic> _buildSutak({
     required double? startJd,
     required double? endJd,
-    required double preHours,
+    required int praharsBefore,
+    required double latitude,
+    required double longitude,
     required String timezone,
     required bool isVisible,
   }) {
@@ -395,8 +402,9 @@ class EclipseService {
       };
     }
 
-    final sutakStartJd = startJd - (preHours / 24.0);
-    final relaxedStartJd = startJd - (3.0 / 24.0);
+    final anchors = _resolveSutakAnchors(startJd, latitude, longitude, timezone, praharsBefore);
+    final sutakStartJd = anchors['start_jd'] ?? (startJd - ((praharsBefore * 3.0) / 24.0));
+    final relaxedStartJd = anchors['relaxed_start_jd'] ?? (startJd - (3.0 / 24.0));
 
     return {
       'applicable': true,
@@ -409,8 +417,83 @@ class EclipseService {
       'relaxed_start':
           _dateTimeFormat.format(_jdToLocalDateTime(relaxedStartJd, timezone)),
       'relaxed_end': _dateTimeFormat.format(_jdToLocalDateTime(endJd, timezone)),
-      'duration_hours': preHours,
+      'duration_hours': praharsBefore * 3.0,
     };
+  }
+
+  Map<String, double?> _resolveSutakAnchors(double eclipseStartJd, double lat, double lon, String timezoneName, int praharsBefore) {
+    final boundaries = _buildPraharBoundaries(eclipseStartJd, lat, lon, timezoneName);
+    final count = boundaries.length;
+    if (count < 2) {
+      return {'start_jd': null, 'relaxed_start_jd': null};
+    }
+
+    var eventJd = eclipseStartJd;
+    for (final boundaryJd in boundaries) {
+      if ((boundaryJd - eventJd).abs() * 86400.0 <= 120.0) {
+        eventJd = boundaryJd;
+        break;
+      }
+    }
+
+    int? containingIndex;
+    for (int i = 0; i < count - 1; i++) {
+      if (eventJd >= boundaries[i] && eventJd < boundaries[i + 1]) {
+        containingIndex = i;
+        break;
+      }
+    }
+
+    if (containingIndex == null && eventJd == boundaries[count - 1]) {
+      containingIndex = count - 2;
+    }
+
+    if (containingIndex == null) {
+      return {'start_jd': null, 'relaxed_start_jd': null};
+    }
+
+    final startBoundaryIndex = containingIndex - praharsBefore;
+    final relaxedBoundaryIndex = containingIndex - 1;
+
+    return {
+      'start_jd': startBoundaryIndex >= 0 ? boundaries[startBoundaryIndex] : null,
+      'relaxed_start_jd': relaxedBoundaryIndex >= 0 ? boundaries[relaxedBoundaryIndex] : null,
+    };
+  }
+
+  List<double> _buildPraharBoundaries(double eventJd, double lat, double lon, String timezoneName) {
+    final localStart = _jdToLocalDateTime(eventJd, timezoneName) as tz.TZDateTime;
+    final localMidnight = tz.TZDateTime(localStart.location, localStart.year, localStart.month, localStart.day);
+    final localMidnightJd = _dateTimeToJd(localMidnight);
+
+    final sunService = SunService(jme);
+    
+    final prevSun = sunService.getSunriseSunsetJd(localMidnightJd - 1.0, lat, lon);
+    final currSun = sunService.getSunriseSunsetJd(localMidnightJd, lat, lon);
+    final nextSun = sunService.getSunriseSunsetJd(localMidnightJd + 1.0, lat, lon);
+
+    return [
+      ..._praharaSegmentBoundaries(prevSun['sunrise']!, prevSun['sunset']!, 4),
+      ..._praharaSegmentBoundaries(prevSun['sunset']!, currSun['sunrise']!, 4),
+      ..._praharaSegmentBoundaries(currSun['sunrise']!, currSun['sunset']!, 4),
+      ..._praharaSegmentBoundaries(currSun['sunset']!, nextSun['sunrise']!, 4),
+      nextSun['sunrise']!,
+    ];
+  }
+
+  List<double> _praharaSegmentBoundaries(double startJd, double endJd, int parts) {
+    final step = (endJd - startJd) / parts;
+    final boundaries = <double>[];
+    for (int i = 0; i < parts; i++) {
+      boundaries.add(startJd + (i * step));
+    }
+    return boundaries;
+  }
+
+  double _dateTimeToJd(DateTime time) {
+    final utc = time.toUtc();
+    final hourDecimal = utc.hour + (utc.minute / 60.0) + (utc.second + (utc.millisecond / 1000.0) + (utc.microsecond / 1000000.0)) / 3600.0;
+    return jme.bindings.jme_julian_day(utc.year, utc.month, utc.day, hourDecimal, JME_CALENDAR_GREGORIAN);
   }
 
   DateTime _jdToLocalDateTime(double jd, String timezone) {
