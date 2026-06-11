@@ -90,23 +90,24 @@ class SunService {
 
     const int riseTransFlags = JME_CALC_TRUE_POSITION;
 
-    // Moonrise
-    int rcRise = jme.bindings.jme_rise_trans(
-        jd,
-        JME_BODY_MOON,
-        nullptr,
-        riseTransFlags,
-        JME_RISE_RISE,
-        geopos,
-        1013.25,
-        15.0,
-        tret,
-        serr);
+    final dayEndJd = jd + 1.0;
+
+    // Moonrise inside the requested civil day.
+    int rcRise = jme.bindings.jme_rise_trans(jd, JME_BODY_MOON, nullptr,
+        riseTransFlags, JME_RISE_RISE, geopos, 1013.25, 15.0, tret, serr);
     double? moonriseJd = (rcRise == JME_OK) ? tret[0] : null;
 
-    // Moonset
+    if (moonriseJd == null || moonriseJd >= dayEndJd) {
+      calloc.free(geopos);
+      calloc.free(tret);
+      calloc.free(serr);
+      return {'moonrise': null, 'moonset': null};
+    }
+
+    // Moonset is searched only after the same interval's moonrise.
+    final moonsetSearchJd = moonriseJd + (1 / 86400.0);
     int rcSet = jme.bindings.jme_rise_trans(
-        jd,
+        moonsetSearchJd,
         JME_BODY_MOON,
         nullptr,
         riseTransFlags,

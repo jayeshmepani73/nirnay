@@ -320,6 +320,15 @@ class PanchangService {
         (sunService.getBodyLongitude(startJd, JME_BODY_SUN) / 30).floor();
     final nextSign =
         (sunService.getBodyLongitude(endJd, JME_BODY_SUN) / 30).floor();
+    final moonriseDate = moonRiseSet['moonrise'] != null
+        ? OutputFormatter.formatJdLocalDate(jme, moonRiseSet['moonrise']!)
+        : null;
+    final moonsetDate = moonRiseSet['moonset'] != null
+        ? OutputFormatter.formatJdLocalDate(jme, moonRiseSet['moonset']!)
+        : null;
+    final moonsetDayRelation = moonriseDate != null && moonsetDate != null
+        ? (moonriseDate == moonsetDate ? 'same_day' : 'next_day')
+        : null;
 
     return {
       'Tithi': {
@@ -375,12 +384,32 @@ class PanchangService {
           : null,
       'Moonrise_JD': moonRiseSet['moonrise'],
       'Moonset_JD': moonRiseSet['moonset'],
+      'Moonrise_Date': moonriseDate,
+      'Moonset_Date': moonsetDate,
       'Moonrise_ISO': moonRiseSet['moonrise'] != null
           ? OutputFormatter.formatJdIso(jme, moonRiseSet['moonrise']!)
           : null,
       'Moonset_ISO': moonRiseSet['moonset'] != null
           ? OutputFormatter.formatJdIso(jme, moonRiseSet['moonset']!)
           : null,
+      'Moonset_Day_Relation': moonsetDayRelation,
+      'Moon_Visibility': {
+        'starts_at': moonRiseSet['moonrise'] != null
+            ? OutputFormatter.formatJdTime(jme, moonRiseSet['moonrise']!)
+            : null,
+        'starts_on': moonriseDate,
+        'starts_iso': moonRiseSet['moonrise'] != null
+            ? OutputFormatter.formatJdIso(jme, moonRiseSet['moonrise']!)
+            : null,
+        'ends_at': moonRiseSet['moonset'] != null
+            ? OutputFormatter.formatJdTime(jme, moonRiseSet['moonset']!)
+            : null,
+        'ends_on': moonsetDate,
+        'ends_iso': moonRiseSet['moonset'] != null
+            ? OutputFormatter.formatJdIso(jme, moonRiseSet['moonset']!)
+            : null,
+        'ends_day_relation': moonsetDayRelation,
+      },
       'Resolution_Context': {
         'sunrise_jd': sunrise,
         'previous_sunrise_jd': previousSunrise,
@@ -476,8 +505,12 @@ class PanchangService {
       'moon_sign': liveMoonSign,
       'sunrise_iso': snapshot['Resolution_Context']['sunrise_iso'],
       'sunset_iso': snapshot['Resolution_Context']['sunset_iso'],
+      'moonrise_date': snapshot['Moonrise_Date'],
+      'moonset_date': snapshot['Moonset_Date'],
       'moonrise_iso': snapshot['Moonrise_ISO'],
       'moonset_iso': snapshot['Moonset_ISO'],
+      'moonset_day_relation': snapshot['Moonset_Day_Relation'],
+      'moon_visibility': snapshot['Moon_Visibility'],
     };
   }
 
@@ -1000,6 +1033,10 @@ class PanchangService {
       'moonset': snapshot['moonset'],
       'moonrise_iso': snapshot['Moonrise_ISO'],
       'moonset_iso': snapshot['Moonset_ISO'],
+      'moonrise_date': snapshot['Moonrise_Date'],
+      'moonset_date': snapshot['Moonset_Date'],
+      'moonset_day_relation': snapshot['Moonset_Day_Relation'],
+      'moon_visibility': snapshot['Moon_Visibility'],
       'hindu_calendar': {
         ...hinduCalendarBase,
         'Paksha': paksha,

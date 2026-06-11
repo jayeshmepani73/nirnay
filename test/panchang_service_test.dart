@@ -356,6 +356,65 @@ void main() {
     );
   });
 
+  test('Month calendar moon visibility matches panchang-core day semantics',
+      () {
+    if (!_hasBundledHostJme()) {
+      return;
+    }
+
+    final monthReference = _referenceFile('month_2026_06.json');
+    if (monthReference == null) {
+      return;
+    }
+
+    final reference =
+        jsonDecode(monthReference.readAsStringSync()) as Map<String, dynamic>;
+    final referenceCalendar =
+        (reference['calendar'] as Map<String, dynamic>?) ?? reference;
+
+    final jme = JmeEph();
+    jme.configureEngine('MOSHIER');
+    final service = PanchangService(jme);
+    final month = service.getMonthCalendar(
+      year: 2026,
+      month: 6,
+      latitude: 23.2472446,
+      longitude: 69.668339,
+    )['2026-06'] as Map<String, dynamic>;
+
+    for (final dateKey in ['2026-06-01', '2026-06-06', '2026-06-10']) {
+      final refDay = referenceCalendar[dateKey] as Map<String, dynamic>;
+      final genDay = month[dateKey] as Map<String, dynamic>;
+
+      expect(genDay['moonrise'] == null, refDay['moonrise'] == null,
+          reason: '$dateKey: moonrise nullability mismatch');
+      expect(genDay['moonset'] == null, refDay['moonset'] == null,
+          reason: '$dateKey: moonset nullability mismatch');
+      expect(genDay['moonrise_date'], refDay['moonrise_date'],
+          reason: '$dateKey: moonrise_date mismatch');
+      expect(genDay['moonset_date'], refDay['moonset_date'],
+          reason: '$dateKey: moonset_date mismatch');
+      expect(genDay['moonset_day_relation'], refDay['moonset_day_relation'],
+          reason: '$dateKey: moonset_day_relation mismatch');
+      expect(
+        (genDay['moon_visibility'] as Map<String, dynamic>)['starts_on'],
+        refDay['moonrise_date'],
+        reason: '$dateKey: moon_visibility.starts_on mismatch',
+      );
+      expect(
+        (genDay['moon_visibility'] as Map<String, dynamic>)['ends_on'],
+        refDay['moonset_date'],
+        reason: '$dateKey: moon_visibility.ends_on mismatch',
+      );
+      expect(
+        (genDay['moon_visibility']
+            as Map<String, dynamic>)['ends_day_relation'],
+        refDay['moonset_day_relation'],
+        reason: '$dateKey: moon_visibility.ends_day_relation mismatch',
+      );
+    }
+  });
+
   test('Yearly festivals and vrats match selected panchang-core references',
       () {
     if (!_hasBundledHostJme()) {

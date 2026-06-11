@@ -5,6 +5,7 @@ import 'package:nirnay_flutter/src/engine/jme_extensions.dart';
 class OutputFormatter {
   static final DateFormat _dateFormat = DateFormat('dd/MM/yyyy hh:mm:ss a');
   static final DateFormat _timeFormat = DateFormat('hh:mm:ss a');
+  static final DateFormat _localDateOnlyFormat = DateFormat('yyyy-MM-dd');
   static const Map<String, String> _compactMonthNames = {
     'Chaitra': 'Chaitra',
     'Vaishakha': 'Vaishakh',
@@ -34,6 +35,14 @@ class OutputFormatter {
     final utcDate = jme.jdToUtcDateTime(jd);
     final localDate = utcDate.add(offset);
     return _timeFormat.format(localDate);
+  }
+
+  static String formatJdLocalDate(JmeEph jme, double jd,
+      {Duration offset = const Duration(hours: 5, minutes: 30)}) {
+    if (jd == 0.0) return '';
+    final utcDate = jme.jdToUtcDateTime(jd);
+    final localDate = utcDate.add(offset);
+    return _localDateOnlyFormat.format(localDate);
   }
 
   static String tithiName(int index) {
