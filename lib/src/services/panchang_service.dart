@@ -12,7 +12,9 @@ import 'package:nirnay_flutter/src/engine/solar_windows.dart';
 import 'package:nirnay_flutter/src/engine/window_builder.dart';
 import 'package:nirnay_flutter/src/engine/civil_windows.dart';
 import 'package:nirnay_flutter/src/engine/festival_rule_engine.dart';
+import 'package:nirnay_flutter/src/engine/muhurta_engine.dart';
 import 'package:nirnay_flutter/src/engine/festival_data.dart';
+import 'package:nirnay_flutter/src/engine/jme_extensions.dart';
 import 'package:nirnay_flutter/src/services/output_formatter.dart';
 import 'package:nirnay_flutter/src/settings/app_settings.dart';
 
@@ -497,6 +499,14 @@ class PanchangService {
           )
         : snapshot['Moon_Sign'];
 
+    // Muhurta Engine Calculations
+    final sunriseDt = jme.jdToUtcDateTime(snapshot['Resolution_Context']['sunrise_jd']).toLocal();
+    final sunsetDt = jme.jdToUtcDateTime(snapshot['Resolution_Context']['sunset_jd']).toLocal();
+    final nextSunriseDt = jme.jdToUtcDateTime(snapshot['Resolution_Context']['next_sunrise_jd']).toLocal();
+    final weekday = sunriseDt.weekday % 7; // 0 = Sunday
+    final muhurtaEngine = MuhurtaEngine(jme);
+    final ayanamsa = jme.bindings.jme_get_ayanamsa(snapshot['Resolution_Context']['sunrise_jd']);
+
     return {
       ...snapshot,
       'Sun_Sign': liveSunSign,
@@ -511,6 +521,10 @@ class PanchangService {
       'moonset_iso': snapshot['Moonset_ISO'],
       'moonset_day_relation': snapshot['Moonset_Day_Relation'],
       'moon_visibility': snapshot['Moon_Visibility'],
+      'choghadiya_table': muhurtaEngine.calculateChoghadiyaTable(sunriseDt, sunsetDt, nextSunriseDt, weekday),
+      'hora_table': muhurtaEngine.calculateHoraTable(sunriseDt, sunsetDt, nextSunriseDt, weekday),
+      'muhurta_table': muhurtaEngine.calculateMuhurtaTable(sunriseDt, sunsetDt, nextSunriseDt),
+      'lagna_table': muhurtaEngine.calculateLagnaTable(sunriseDt, sunsetDt, nextSunriseDt, ayanamsa, latitude, longitude),
     };
   }
 

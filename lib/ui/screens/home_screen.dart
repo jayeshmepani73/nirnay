@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:nirnay_flutter/src/engine/civil_calendar.dart';
 import 'package:nirnay_flutter/src/services/panchang_service.dart';
+import 'package:nirnay_flutter/ui/screens/muhurta_tabs.dart';
 import 'package:nirnay_flutter/src/services/output_formatter.dart';
 import 'package:nirnay_flutter/src/settings/app_settings.dart';
 import 'package:nirnay_flutter/src/services/view_cache_store.dart';
@@ -1784,6 +1785,8 @@ class _DayDetailsSheet extends StatefulWidget {
 class _DayDetailsSheetState extends State<_DayDetailsSheet> {
   late Map<String, dynamic> _currentEntry;
   bool _isHighPrecisionLoading = false;
+  int _selectedTab = 0;
+  final List<String> _tabs = ['Day', 'Muhurt', 'Choghadiya', 'Hora', 'Lagna'];
 
   @override
   void initState() {
@@ -1894,124 +1897,178 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
             ),
           ),
           const SizedBox(height: 14),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: Row(
+              children: List.generate(_tabs.length, (index) {
+                final isSelected = _selectedTab == index;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(_tabs[index]),
+                    selected: isSelected,
+                    onSelected: (selected) {
+                      if (selected) {
+                        setState(() {
+                          _selectedTab = index;
+                        });
+                      }
+                    },
+                  ),
+                );
+              }),
+            ),
+          ),
+          const SizedBox(height: 14),
           Expanded(
-            child: ListView(
-              controller: widget.scrollController,
-              padding: const EdgeInsets.fromLTRB(18, 0, 18, 28),
-              children: [
-                _heroCard(
-                  context,
-                  date: widget.date,
-                  varaName: vara['name']?.toString() ?? '',
-                  moonPhaseBadge: moonPhaseBadge,
-                  hinduCalendar: hinduCalendar,
-                  tithiDisplay: tithiDisplay,
-                  monthType: widget.monthType,
-                  yearType: widget.yearType,
-                ),
-                if (_isHighPrecisionLoading)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Center(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SizedBox(
-                            width: 12,
-                            height: 12,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: scheme.primary,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Refining astronomical data...',
-                            style:
-                                Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: scheme.primary,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                const SizedBox(height: 14),
-                _infoGrid(context, entry),
-                const SizedBox(height: 14),
-                if (festivals.isNotEmpty)
-                  _observanceSection(
-                    context,
-                    title: 'Festivals',
-                    icon: Icons.celebration_rounded,
-                    color: AppTheme.primaryColor,
-                    items: festivals,
-                  ),
-                if (festivals.isNotEmpty) const SizedBox(height: 12),
-                if (vrats.isNotEmpty)
-                  _observanceSection(
-                    context,
-                    title: 'Vrats',
-                    icon: Icons.self_improvement_rounded,
-                    color: AppTheme.vratAccent,
-                    items: vrats,
-                  ),
-                if (vrats.isNotEmpty) const SizedBox(height: 12),
-                if (eclipses.isNotEmpty)
-                  _observanceSection(
-                    context,
-                    title: 'Eclipses',
-                    icon: Icons.dark_mode_rounded,
-                    color: scheme.onSurface,
-                    items: eclipses,
-                  ),
-                if (eclipses.isNotEmpty) const SizedBox(height: 12),
-                const SizedBox(height: 14),
-                _windowSection(
-                  context,
-                  title: 'Tithi Windows',
-                  items: (entry['tithi_windows'] as List?)
-                          ?.cast<Map<String, dynamic>>() ??
-                      const [],
-                ),
-                const SizedBox(height: 12),
-                _windowSection(
-                  context,
-                  title: 'Nakshatra Windows',
-                  items: (entry['nakshatra_windows'] as List?)
-                          ?.cast<Map<String, dynamic>>() ??
-                      const [],
-                ),
-                const SizedBox(height: 12),
-                _windowSection(
-                  context,
-                  title: 'Nakshatra Padas',
-                  items: (entry['nakshatra_padas'] as List?)
-                          ?.cast<Map<String, dynamic>>() ??
-                      const [],
-                ),
-                const SizedBox(height: 12),
-                _windowSection(
-                  context,
-                  title: 'Yoga Windows',
-                  items: (entry['yoga_windows'] as List?)
-                          ?.cast<Map<String, dynamic>>() ??
-                      const [],
-                ),
-                const SizedBox(height: 12),
-                _windowSection(
-                  context,
-                  title: 'Karana Windows',
-                  items: (entry['karana_windows'] as List?)
-                          ?.cast<Map<String, dynamic>>() ??
-                      const [],
-                ),
-              ],
+            child: _buildSelectedTabContent(
+              context: context,
+              entry: entry,
+              vara: vara,
+              moonPhaseBadge: moonPhaseBadge,
+              hinduCalendar: hinduCalendar,
+              tithiDisplay: tithiDisplay,
+              festivals: festivals,
+              vrats: vrats,
+              eclipses: eclipses,
+              scheme: scheme,
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildSelectedTabContent({
+    required BuildContext context,
+    required Map<String, dynamic> entry,
+    required Map<String, dynamic> vara,
+    required Widget moonPhaseBadge,
+    required Map<String, dynamic> hinduCalendar,
+    required Map<String, dynamic> tithiDisplay,
+    required List<Map<String, dynamic>> festivals,
+    required List<Map<String, dynamic>> vrats,
+    required List<Map<String, dynamic>> eclipses,
+    required ColorScheme scheme,
+  }) {
+    if (_selectedTab == 1) {
+      final items = (entry['muhurta_table'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      return MuhurtaTableTab(items: items, title: 'Muhurt');
+    } else if (_selectedTab == 2) {
+      final items = (entry['choghadiya_table'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      return MuhurtaTableTab(items: items, title: 'Choghadiya');
+    } else if (_selectedTab == 3) {
+      final items = (entry['hora_table'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      return MuhurtaTableTab(items: items, title: 'Hora');
+    } else if (_selectedTab == 4) {
+      final items = (entry['lagna_table'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      return MuhurtaTableTab(items: items, title: 'Lagna');
+    }
+
+    // Default Day tab
+    return ListView(
+      controller: widget.scrollController,
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, 28),
+      children: [
+        _heroCard(
+          context,
+          date: widget.date,
+          varaName: vara['name']?.toString() ?? '',
+          moonPhaseBadge: moonPhaseBadge,
+          hinduCalendar: hinduCalendar,
+          tithiDisplay: tithiDisplay,
+          monthType: widget.monthType,
+          yearType: widget.yearType,
+        ),
+        if (_isHighPrecisionLoading)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Center(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: 12,
+                    height: 12,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: scheme.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Refining astronomical data...',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: scheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        const SizedBox(height: 14),
+        _infoGrid(context, entry),
+        const SizedBox(height: 14),
+        if (festivals.isNotEmpty)
+          _observanceSection(
+            context,
+            title: 'Festivals',
+            icon: Icons.celebration_rounded,
+            color: AppTheme.primaryColor,
+            items: festivals,
+          ),
+        if (festivals.isNotEmpty) const SizedBox(height: 12),
+        if (vrats.isNotEmpty)
+          _observanceSection(
+            context,
+            title: 'Vrats',
+            icon: Icons.self_improvement_rounded,
+            color: AppTheme.vratAccent,
+            items: vrats,
+          ),
+        if (vrats.isNotEmpty) const SizedBox(height: 12),
+        if (eclipses.isNotEmpty)
+          _observanceSection(
+            context,
+            title: 'Eclipses',
+            icon: Icons.dark_mode_rounded,
+            color: scheme.onSurface,
+            items: eclipses,
+          ),
+        if (eclipses.isNotEmpty) const SizedBox(height: 12),
+        const SizedBox(height: 14),
+        _windowSection(
+          context,
+          title: 'Tithi Windows',
+          items: (entry['tithi_windows'] as List?)?.cast<Map<String, dynamic>>() ?? const [],
+        ),
+        const SizedBox(height: 12),
+        _windowSection(
+          context,
+          title: 'Nakshatra Windows',
+          items: (entry['nakshatra_windows'] as List?)?.cast<Map<String, dynamic>>() ?? const [],
+        ),
+        const SizedBox(height: 12),
+        _windowSection(
+          context,
+          title: 'Nakshatra Padas',
+          items: (entry['nakshatra_padas'] as List?)?.cast<Map<String, dynamic>>() ?? const [],
+        ),
+        const SizedBox(height: 12),
+        _windowSection(
+          context,
+          title: 'Yoga Windows',
+          items: (entry['yoga_windows'] as List?)?.cast<Map<String, dynamic>>() ?? const [],
+        ),
+        const SizedBox(height: 12),
+        _windowSection(
+          context,
+          title: 'Karana Windows',
+          items: (entry['karana_windows'] as List?)?.cast<Map<String, dynamic>>() ?? const [],
+        ),
+      ],
     );
   }
 
