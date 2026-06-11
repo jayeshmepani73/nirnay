@@ -29,7 +29,7 @@ class HinduMonthService {
     return AstroMath.normalize(moon - sun);
   }
 
-  Map<String, dynamic> getTrueHinduMonth(double jd) {
+  Map<String, dynamic> _computeMonthCore(double jd) {
     double startAmavasya =
         TransitEngine.findAngleCrossing(jd, 0.0, -1, getMoonSunAngle);
     double endAmavasya = TransitEngine.findAngleCrossing(
@@ -74,6 +74,8 @@ class HinduMonthService {
     }
 
     return {
+      'Start_Amavasya_JD': startAmavasya,
+      'End_Amavasya_JD': endAmavasya,
       'Month_Amanta': amantaName,
       'Month_Purnimanta': purnimantaName,
       'Amanta_Index': amantaIdx,
@@ -81,6 +83,22 @@ class HinduMonthService {
       'Is_Adhika': isAdhika,
       'Is_Kshaya': isKshaya,
       'Paksha': paksha,
+    };
+  }
+
+  Map<String, dynamic> getTrueHinduMonth(double jd) {
+    final current = _computeMonthCore(jd);
+    final previousSampleJd = (current['Start_Amavasya_JD'] as double) - 15.0;
+    final previous = _computeMonthCore(previousSampleJd);
+
+    final isNija = current['Is_Adhika'] != true &&
+        current['Is_Kshaya'] != true &&
+        previous['Is_Adhika'] == true &&
+        previous['Amanta_Index'] == current['Amanta_Index'];
+
+    return {
+      ...current,
+      'Is_Nija': isNija,
     };
   }
 

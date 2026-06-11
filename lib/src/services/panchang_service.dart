@@ -11,12 +11,12 @@ import 'package:nirnay_flutter/src/engine/hindu_month.dart';
 import 'package:nirnay_flutter/src/engine/solar_windows.dart';
 import 'package:nirnay_flutter/src/engine/window_builder.dart';
 import 'package:nirnay_flutter/src/engine/civil_windows.dart';
+import 'package:nirnay_flutter/src/engine/civil_calendar.dart';
 import 'package:nirnay_flutter/src/engine/festival_rule_engine.dart';
 import 'package:nirnay_flutter/src/engine/muhurta_engine.dart';
 import 'package:nirnay_flutter/src/engine/festival_data.dart';
 import 'package:nirnay_flutter/src/engine/jme_extensions.dart';
 import 'package:nirnay_flutter/src/services/output_formatter.dart';
-import 'package:nirnay_flutter/src/settings/app_settings.dart';
 
 class PanchangService {
   static const List<String> _varaNames = [
@@ -246,6 +246,9 @@ class PanchangService {
     }
 
     final sunLonAtSunrise = sunService.getBodyLongitude(sunrise, JME_BODY_SUN);
+    final sayanaSunLonAtSunrise = sunService.getBodyLongitude(
+        sunrise, JME_BODY_SUN,
+        flags: JME_CALC_HIGH_PRECISION);
     final moonLonAtSunrise =
         sunService.getBodyLongitude(sunrise, JME_BODY_MOON);
 
@@ -332,6 +335,19 @@ class PanchangService {
         ? (moonriseDate == moonsetDate ? 'same_day' : 'next_day')
         : null;
 
+    final samvatMap =
+        CivilCalendarService.getSamvat(civilDate.year, civilDate.month);
+    final vikramSamvat = samvatMap['Vikram_Samvat'] as int;
+    final sakaSamvat = samvatMap['Saka_Samvat'] as int;
+    final kaliSamvat = CivilCalendarService.getKaliSamvat(vikramSamvat);
+    final gujaratiSamvat = CivilCalendarService.getGujaratiSamvat(
+        vikramSamvat, hinduMonth['Amanta_Index']);
+    final samvatsara = CivilCalendarService.getSamvatsara(vikramSamvat);
+    final samvatsaraNorth =
+        CivilCalendarService.getSamvatsaraNorth(vikramSamvat);
+    final ayana = CivilCalendarService.getAyana(sayanaSunLonAtSunrise);
+    final ritu = CivilCalendarService.getRitu(sayanaSunLonAtSunrise);
+
     return {
       'Tithi': {
         'index': tithiIndex,
@@ -361,11 +377,20 @@ class PanchangService {
       'Moon_Sign': OutputFormatter.signName((moonLonAtSunrise / 30).floor()),
       'Moon_Sign_Index': (moonLonAtSunrise / 30).floor(),
       'Hindu_Calendar': {
+        'Ayana': ayana,
+        'Ritu': ritu,
+        'Vikram_Samvat': vikramSamvat,
+        'Gujarati_Samvat': gujaratiSamvat,
+        'Saka_Samvat': sakaSamvat,
+        'Kali_Samvat': kaliSamvat,
+        'Samvatsara': samvatsara,
+        'Samvatsara_North': samvatsaraNorth,
         'Month_Amanta': hinduMonth['Month_Amanta'],
         'Month_Amanta_En': hinduMonth['Month_Amanta'],
         'Month_Purnimanta': hinduMonth['Month_Purnimanta'],
         'Month_Purnimanta_En': hinduMonth['Month_Purnimanta'],
         'Is_Adhika': hinduMonth['Is_Adhika'],
+        'Is_Nija': hinduMonth['Is_Nija'],
         'Is_Kshaya': hinduMonth['Is_Kshaya'],
         'Amanta_Index': hinduMonth['Amanta_Index'],
         'Purnimanta_Index': hinduMonth['Purnimanta_Index'],
@@ -500,12 +525,19 @@ class PanchangService {
         : snapshot['Moon_Sign'];
 
     // Muhurta Engine Calculations
-    final sunriseDt = jme.jdToUtcDateTime(snapshot['Resolution_Context']['sunrise_jd']).toLocal();
-    final sunsetDt = jme.jdToUtcDateTime(snapshot['Resolution_Context']['sunset_jd']).toLocal();
-    final nextSunriseDt = jme.jdToUtcDateTime(snapshot['Resolution_Context']['next_sunrise_jd']).toLocal();
+    final sunriseDt = jme
+        .jdToUtcDateTime(snapshot['Resolution_Context']['sunrise_jd'])
+        .toLocal();
+    final sunsetDt = jme
+        .jdToUtcDateTime(snapshot['Resolution_Context']['sunset_jd'])
+        .toLocal();
+    final nextSunriseDt = jme
+        .jdToUtcDateTime(snapshot['Resolution_Context']['next_sunrise_jd'])
+        .toLocal();
     final weekday = sunriseDt.weekday % 7; // 0 = Sunday
     final muhurtaEngine = MuhurtaEngine(jme);
-    final ayanamsa = jme.bindings.jme_get_ayanamsa(snapshot['Resolution_Context']['sunrise_jd']);
+    final ayanamsa = jme.bindings
+        .jme_get_ayanamsa(snapshot['Resolution_Context']['sunrise_jd']);
 
     return {
       ...snapshot,
@@ -521,10 +553,14 @@ class PanchangService {
       'moonset_iso': snapshot['Moonset_ISO'],
       'moonset_day_relation': snapshot['Moonset_Day_Relation'],
       'moon_visibility': snapshot['Moon_Visibility'],
-      'choghadiya_table': muhurtaEngine.calculateChoghadiyaTable(sunriseDt, sunsetDt, nextSunriseDt, weekday),
-      'hora_table': muhurtaEngine.calculateHoraTable(sunriseDt, sunsetDt, nextSunriseDt, weekday),
-      'muhurta_table': muhurtaEngine.calculateMuhurtaTable(sunriseDt, sunsetDt, nextSunriseDt),
-      'lagna_table': muhurtaEngine.calculateLagnaTable(sunriseDt, sunsetDt, nextSunriseDt, ayanamsa, latitude, longitude),
+      'choghadiya_table': muhurtaEngine.calculateChoghadiyaTable(
+          sunriseDt, sunsetDt, nextSunriseDt, weekday),
+      'hora_table': muhurtaEngine.calculateHoraTable(
+          sunriseDt, sunsetDt, nextSunriseDt, weekday),
+      'muhurta_table': muhurtaEngine.calculateMuhurtaTable(
+          sunriseDt, sunsetDt, nextSunriseDt),
+      'lagna_table': muhurtaEngine.calculateLagnaTable(
+          sunriseDt, sunsetDt, nextSunriseDt, ayanamsa, latitude, longitude),
     };
   }
 
@@ -697,6 +733,7 @@ class PanchangService {
               'aliases': rules['aliases'],
               'is_major': isClassical || isNakshatra,
               'date': dateStr,
+              'standard_date': resolved?['standard_date'],
               'observance_note': resolved?['observance_note'],
               'decision': resolved?['decision'],
               'detail': {
@@ -766,7 +803,9 @@ class PanchangService {
 
         for (final parentItem in items) {
           if (parentItem['name'] == parentName) {
-            final parentDate = DateTime.parse(parentItem['date'] as String);
+            final parentDateStr =
+                (parentItem['standard_date'] ?? parentItem['date']) as String;
+            final parentDate = DateTime.parse(parentDateStr);
             final childDate = parentDate.add(Duration(days: daysAfter));
             final childDateStr = childDate.toIso8601String().split('T').first;
 
@@ -894,6 +933,10 @@ class PanchangService {
     }
 
     final tithiIdx = snapshot['Tithi']['index'];
+    final hinduCalendarBase =
+        snapshot['Hindu_Calendar'] as Map<String, dynamic>? ?? const {};
+    final paksha = snapshot['Tithi']['paksha'] as String? ?? 'Shukla';
+    final tithiDayNumber = tithiIdx > 15 ? tithiIdx - 15 : tithiIdx;
 
     return {
       'title': 'Today\'s Panchang',
@@ -908,7 +951,12 @@ class PanchangService {
       'is_festival': festivals.isNotEmpty,
       'is_vrat': vrats.isNotEmpty,
       'is_eclipse': isEclipse,
-      'hindu_calendar': snapshot['Hindu_Calendar'],
+      'hindu_calendar': {
+        ...hinduCalendarBase,
+        'Paksha': paksha,
+        'Tithi_Day_Number': tithiDayNumber,
+        'Is_Nija': hinduCalendarBase['Is_Nija'] ?? false,
+      },
       'sunrise_panchang': {
         'tithi': snapshot['Tithi']['index'],
         'tithi_name': snapshot['Tithi']['name'],
@@ -1011,7 +1059,7 @@ class PanchangService {
     final paksha = tithi['paksha'] as String? ?? 'Shukla';
     final tithiIdx = tithi['index'] as int? ?? 0;
     final tithiDayNumber = tithiIdx > 15 ? tithiIdx - 15 : tithiIdx;
-    final pakshaShort = paksha == 'Shukla' ? 'Sud' : 'Vad';
+    final pakshaShort = paksha == 'Shukla' ? 'Shukla' : 'Krishna';
     final amantaMonth = hinduCalendarBase['Month_Amanta']?.toString() ?? '';
     final purnimantaMonth =
         hinduCalendarBase['Month_Purnimanta']?.toString() ?? '';
@@ -1056,6 +1104,7 @@ class PanchangService {
         'Paksha': paksha,
         'Paksha_Short': pakshaShort,
         'Tithi_Day_Number': tithiDayNumber,
+        'Is_Nija': hinduCalendarBase['Is_Nija'] ?? false,
         'Lunar_Label_Amanta': '$amantaMonth $pakshaShort $tithiDayNumber',
         'Lunar_Label_Purnimanta':
             '$purnimantaMonth $pakshaShort $tithiDayNumber',

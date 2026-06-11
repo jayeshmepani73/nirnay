@@ -415,6 +415,57 @@ void main() {
     }
   });
 
+  test(
+      'Today payload exposes moonrise and moonset for known core reference date',
+      () {
+    if (!_hasBundledHostJme()) {
+      return;
+    }
+
+    final jme = JmeEph();
+    jme.configureEngine('MOSHIER');
+    final service = PanchangService(jme);
+
+    final result = service.getTodayPanchang(
+      latitude: 23.2472446,
+      longitude: 69.668339,
+      time: DateTime(2026, 6, 11, 17, 49),
+    );
+
+    final sunrisePanchang =
+        result['sunrise_panchang'] as Map<String, dynamic>? ?? const {};
+    final hinduCalendar =
+        result['hindu_calendar'] as Map<String, dynamic>? ?? const {};
+    expect(sunrisePanchang['moonrise_time'], isNotNull);
+    expect(sunrisePanchang['moonset_time'], isNotNull);
+    expect(hinduCalendar['Paksha'], 'Krishna');
+    expect(hinduCalendar['Tithi_Day_Number'], 11);
+  });
+
+  test('Month calendar marks post-Adhika Jyeshtha as Nij month', () {
+    if (!_hasBundledHostJme()) {
+      return;
+    }
+
+    final jme = JmeEph();
+    jme.configureEngine('MOSHIER');
+    final service = PanchangService(jme);
+    final month = service.getMonthCalendar(
+      year: 2026,
+      month: 6,
+      latitude: 23.2472446,
+      longitude: 69.668339,
+    )['2026-06'] as Map<String, dynamic>;
+
+    final day = month['2026-06-17'] as Map<String, dynamic>;
+    final hinduCalendar = day['hindu_calendar'] as Map<String, dynamic>;
+
+    expect(hinduCalendar['Month_Amanta'], 'Jyeshtha');
+    expect(hinduCalendar['Is_Adhika'], isFalse);
+    expect(hinduCalendar['Is_Nija'], isTrue);
+    expect(hinduCalendar['Tithi_Day_Number'], 3);
+  });
+
   test('Yearly festivals and vrats match selected panchang-core references',
       () {
     if (!_hasBundledHostJme()) {

@@ -92,32 +92,22 @@ class SunService {
 
     final dayEndJd = jd + 1.0;
 
-    // Moonrise inside the requested civil day.
     int rcRise = jme.bindings.jme_rise_trans(jd, JME_BODY_MOON, nullptr,
         riseTransFlags, JME_RISE_RISE, geopos, 1013.25, 15.0, tret, serr);
     double? moonriseJd = (rcRise == JME_OK) ? tret[0] : null;
+    if (moonriseJd != null && moonriseJd >= dayEndJd) moonriseJd = null;
 
-    if (moonriseJd == null || moonriseJd >= dayEndJd) {
-      calloc.free(geopos);
-      calloc.free(tret);
-      calloc.free(serr);
-      return {'moonrise': null, 'moonset': null};
+    double? moonsetJd;
+    if (moonriseJd != null) {
+      int rcSet = jme.bindings.jme_rise_trans(moonriseJd + (1.0 / 86400.0), JME_BODY_MOON, nullptr,
+          riseTransFlags, JME_RISE_SET, geopos, 1013.25, 15.0, tret, serr);
+      if (rcSet == JME_OK) moonsetJd = tret[0];
+    } else {
+      int rcSet = jme.bindings.jme_rise_trans(jd, JME_BODY_MOON, nullptr,
+          riseTransFlags, JME_RISE_SET, geopos, 1013.25, 15.0, tret, serr);
+      if (rcSet == JME_OK) moonsetJd = tret[0];
+      if (moonsetJd != null && moonsetJd >= dayEndJd) moonsetJd = null;
     }
-
-    // Moonset is searched only after the same interval's moonrise.
-    final moonsetSearchJd = moonriseJd + (1 / 86400.0);
-    int rcSet = jme.bindings.jme_rise_trans(
-        moonsetSearchJd,
-        JME_BODY_MOON,
-        nullptr,
-        riseTransFlags,
-        JME_RISE_SET,
-        geopos,
-        1013.25,
-        15.0,
-        tret,
-        serr);
-    double? moonsetJd = (rcSet == JME_OK) ? tret[0] : null;
 
     calloc.free(geopos);
     calloc.free(tret);

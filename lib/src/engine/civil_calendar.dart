@@ -79,8 +79,7 @@ class CivilCalendarService {
       'Akshaya'
     ];
     // Based on Surya Siddhanta approx 60-year Jovian cycle relative to Kali Yuga
-    int index = (vikramSamvat - 14) % 60;
-    if (index < 0) index += 60;
+    int index = ((vikramSamvat - 135 + 11) % 60 + 60) % 60;
     return names[index];
   }
 
@@ -147,8 +146,41 @@ class CivilCalendarService {
       'Krodhana',
       'Akshaya'
     ];
-    int index = (vikramSamvat + 14) % 60;
-    if (index < 0) index += 60;
+    int index = ((vikramSamvat + 9) % 60 + 60) % 60;
     return names[index];
+  }
+
+  static String getAyana(double sunLon) {
+    if (sunLon >= 90.0 && sunLon < 270.0) {
+      return 'Dakshinayana';
+    } else {
+      return 'Uttarayana';
+    }
+  }
+
+  static String getRitu(double sunLon) {
+    int sIdx = (sunLon / 30.0).floor();
+    switch (sIdx) {
+      case 0:
+      case 1:
+        return 'Vasant';
+      case 2:
+      case 3:
+        return 'Grishma';
+      case 4:
+      case 5:
+        return 'Varsha';
+      case 6:
+      case 7:
+        return 'Sharad';
+      case 8:
+      case 9:
+        return 'Hemant';
+      case 10:
+      case 11:
+        return 'Shishir';
+      default:
+        return '';
+    }
   }
 }

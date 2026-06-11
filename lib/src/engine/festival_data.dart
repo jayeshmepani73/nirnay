@@ -1330,7 +1330,7 @@ class FestivalData {
       "month_amanta": "Bhadrapada",
       "month_purnimanta": "Bhadrapada",
       "description":
-          "Saurashtra's famous matchmaking fair at Trinetreshwar Mahadev Temple; Bhadarva Sud 4-6",
+          "Saurashtra's famous matchmaking fair at Trinetreshwar Mahadev Temple; Bhadarva Shukla 4-6",
       "deity": "Shiva",
       "regions": ["Saurashtra", "Gujarat"]
     },
@@ -1341,7 +1341,7 @@ class FestivalData {
       "tithi": 5,
       "month_amanta": "Bhadrapada",
       "month_purnimanta": "Bhadrapada",
-      "description": "Second day of Tarnetar Fair (Bhadarva Sud 5)",
+      "description": "Second day of Tarnetar Fair (Bhadarva Shukla 5)",
       "deity": "Shiva",
       "regions": ["Saurashtra", "Gujarat"]
     },
@@ -1352,7 +1352,7 @@ class FestivalData {
       "tithi": 6,
       "month_amanta": "Bhadrapada",
       "month_purnimanta": "Bhadrapada",
-      "description": "Third day of Tarnetar Fair (Bhadarva Sud 6)",
+      "description": "Third day of Tarnetar Fair (Bhadarva Shukla 6)",
       "deity": "Shiva",
       "regions": ["Saurashtra", "Gujarat"]
     },
@@ -1364,7 +1364,7 @@ class FestivalData {
       "month_amanta": "Bhadrapada",
       "month_purnimanta": "Ashvina",
       "description":
-          "Largest fair in Kutch at Kakadbhit; honors 72 Yakshas who protected locals; Bhadarva Vad 12-14",
+          "Largest fair in Kutch at Kakadbhit; honors 72 Yakshas who protected locals; Bhadarva Krishna 12-14",
       "deity": "72 Yakshas",
       "regions": ["Kutch", "Gujarat"]
     },
@@ -1373,7 +1373,7 @@ class FestivalData {
       "parent_festival": "Mota Yaksh Fair (Jakh Bahotera)",
       "days_after": 1,
       "description":
-          "Second day of Mota Yaksh Fair at Kakadbhit (Bhadarva Vad 13)",
+          "Second day of Mota Yaksh Fair at Kakadbhit (Bhadarva Krishna 13)",
       "deity": "72 Yakshas",
       "regions": ["Kutch", "Gujarat"]
     },
@@ -1382,7 +1382,7 @@ class FestivalData {
       "parent_festival": "Mota Yaksh Fair (Jakh Bahotera)",
       "days_after": 2,
       "description":
-          "Third day of Mota Yaksh Fair at Kakadbhit (Bhadarva Vad 14)",
+          "Third day of Mota Yaksh Fair at Kakadbhit (Bhadarva Krishna 14)",
       "deity": "72 Yakshas",
       "regions": ["Kutch", "Gujarat"]
     },
@@ -3789,7 +3789,7 @@ class FestivalData {
       "month_amanta": "Bhadrapada",
       "month_purnimanta": "Ashvina",
       "description":
-          "Physical birth anniversary of Mahant Swami Maharaj (13 September 1933, Bhadarva Vad 9)",
+          "Physical birth anniversary of Mahant Swami Maharaj (13 September 1933, Bhadarva Krishna 9)",
       "deity": "Swaminarayan"
     },
     "Goga Navami": {
@@ -3820,7 +3820,7 @@ class FestivalData {
       "month_amanta": "Magha",
       "month_purnimanta": "Phalguna",
       "description":
-          "Official BAPS celebration of Mahant Swami Maharaj Jayanti on Parshadi Diksha Din (2 February 1957, Maha Vad 1)",
+          "Official BAPS celebration of Mahant Swami Maharaj Jayanti on Parshadi Diksha Din (2 February 1957, Maha Krishna 1)",
       "deity": "Swaminarayan"
     },
     "Vamana Jayanti": {
@@ -4208,7 +4208,7 @@ class FestivalData {
       "month_amanta": "Margashirsha",
       "month_purnimanta": "Margashirsha",
       "description":
-          "Birth anniversary of Pramukh Swami Maharaj (7 December 1921, Magshar Sud 8, VS 1978)",
+          "Birth anniversary of Pramukh Swami Maharaj (7 December 1921, Magshar Shukla 8, VS 1978)",
       "deity": "Swaminarayan"
     },
     "Devutthana (Prabodhini) Ekadashi": {

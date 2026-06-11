@@ -1162,7 +1162,7 @@ class FestivalRuleEngine {
         return 'afternoon';
       case 'midday':
       case 'madhyahna':
-        return 'midday';
+        return 'noon';
       default:
         return karmakalaType;
     }

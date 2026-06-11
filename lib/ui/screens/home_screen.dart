@@ -11,17 +11,9 @@ import 'package:nirnay_flutter/ui/widgets/astro_symbols.dart';
 
 final DateFormat _astroDateTimeParser = DateFormat('dd/MM/yyyy hh:mm:ss a');
 final DateFormat _astroTileTimeFormat = DateFormat('hh:mm a');
-final DateFormat _astroTileDateFormat = DateFormat('d MMM');
-final DateFormat _astroInfoDateTimeFormat = DateFormat('d MMM yyyy, hh:mm a');
-
-String _formatAstroTileValue(String rawValue) {
-  final parsed = _tryParseAstroDateTime(rawValue);
-  if (parsed == null) {
-    return rawValue;
-  }
-
-  return '${_astroTileTimeFormat.format(parsed)}\n${_astroTileDateFormat.format(parsed)}';
-}
+final DateFormat _astroTileDateFormat = DateFormat('d MMM yyyy');
+final DateFormat _astroInfoDateTimeFormat =
+    DateFormat('d MMM yyyy, hh:mm:ss a');
 
 String _formatAstroInfoValue(String? primaryValue, [String? fallbackValue]) {
   final primaryParsed = _tryParseAstroDateTime(primaryValue);
@@ -52,15 +44,21 @@ DateTime? _tryParseAstroDateTime(String? rawValue) {
 
   try {
     return _astroDateTimeParser.parseStrict(rawValue);
-  } catch (_) {
-    return null;
-  }
+  } catch (_) {}
+
+  try {
+    return DateTime.parse(rawValue).toLocal();
+  } catch (_) {}
+
+  return null;
 }
 
 class PanchangCard extends StatelessWidget {
   final Map<String, dynamic> todayData;
+  final AppSettings settings;
 
-  const PanchangCard({super.key, required this.todayData});
+  const PanchangCard(
+      {super.key, required this.todayData, required this.settings});
 
   @override
   Widget build(BuildContext context) {
@@ -69,8 +67,10 @@ class PanchangCard extends StatelessWidget {
 
     final sunrise = sunrisePanchang['sunrise_time'] ?? 'N/A';
     final sunset = sunrisePanchang['sunset_time'] ?? 'N/A';
-    final moonrise = sunrisePanchang['moonrise_time'] ?? 'Not available';
-    final moonset = sunrisePanchang['moonset_time'] ?? 'Not available';
+    final moonrise =
+        _formatAstroInfoValue(sunrisePanchang['moonrise_time']?.toString());
+    final moonset =
+        _formatAstroInfoValue(sunrisePanchang['moonset_time']?.toString());
 
     final tithiIdx = sunrisePanchang['tithi'] ?? 0;
     final moonPhase =
@@ -78,7 +78,7 @@ class PanchangCard extends StatelessWidget {
 
     return Column(
       children: [
-        _buildHinduHeader(context, todayData),
+        _buildHinduHeader(context, todayData, settings),
         _buildActionStrip(context, todayData),
         Card(
           elevation: 0,
@@ -109,24 +109,40 @@ class PanchangCard extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                            child: _buildAstroTile(context, Icons.wb_sunny_rounded,
-                                'Sunrise', sunrise, Colors.orange)),
+                            child: _buildAstroTile(
+                                context,
+                                Icons.wb_sunny_rounded,
+                                'Sunrise',
+                                sunrise,
+                                Colors.orange)),
                         const SizedBox(width: 16),
                         Expanded(
-                            child: _buildAstroTile(context, Icons.wb_twilight_rounded,
-                                'Sunset', sunset, Colors.deepOrange)),
+                            child: _buildAstroTile(
+                                context,
+                                Icons.wb_twilight_rounded,
+                                'Sunset',
+                                sunset,
+                                Colors.deepOrange)),
                       ],
                     ),
                     const SizedBox(height: 16),
                     Row(
                       children: [
                         Expanded(
-                            child: _buildAstroTile(context, Icons.brightness_3_rounded,
-                                'Moonrise', moonrise, Colors.indigo)),
+                            child: _buildAstroTile(
+                                context,
+                                Icons.brightness_3_rounded,
+                                'Moonrise',
+                                moonrise,
+                                Colors.indigo)),
                         const SizedBox(width: 16),
                         Expanded(
-                            child: _buildAstroTile(context, Icons.brightness_2_rounded,
-                                'Moonset', moonset, Colors.blueGrey)),
+                            child: _buildAstroTile(
+                                context,
+                                Icons.brightness_2_rounded,
+                                'Moonset',
+                                moonset,
+                                Colors.blueGrey)),
                       ],
                     ),
                   ],
@@ -150,22 +166,41 @@ class PanchangCard extends StatelessWidget {
     );
   }
 
-  Widget _buildHinduHeader(BuildContext context, Map<String, dynamic> data) {
+  Widget _buildHinduHeader(
+      BuildContext context, Map<String, dynamic> data, AppSettings settings) {
     final hindu = data['hindu_calendar'] ?? {};
     final scheme = Theme.of(context).colorScheme;
-    final amanta = hindu['Month_Amanta'] ?? '';
-    final paksha = (hindu['Paksha'] ?? '') == 'Shukla' ? 'Sud' : 'Vad';
+    final amantaRaw = hindu['Month_Amanta'] ?? '';
+    final amanta = OutputFormatter.fullLunarMonthName(
+      amantaRaw,
+      useNijPrefix: hindu['Is_Nija'] == true,
+    );
+    final paksha = (hindu['Paksha'] ?? '') == 'Shukla' ? 'Shukla' : 'Krishna';
     final tithiDay = hindu['Tithi_Day_Number']?.toString() ?? '';
+    final tithiName = OutputFormatter.bareTithiName(
+      (data['sunrise_panchang']?['tithi_name'] ?? '').toString(),
+    );
 
-    // We can't easily get Samvat here without date, but we can try to infer or skip it if not in payload
-    // Actually todayData['metadata']['time'] has the date.
-    final dateStr = data['metadata']['time'] ?? '';
     String samvatLabel = '';
-    if (dateStr.isNotEmpty) {
-      final date = DateTime.tryParse(dateStr);
-      if (date != null) {
-        final samvat = CivilCalendarService.getSamvat(date.year, date.month);
-        samvatLabel = 'Vikram Samvat ${samvat['Vikram_Samvat']}';
+    final vikramSamvat = hindu['Vikram_Samvat'];
+    final gujaratiSamvat = hindu['Gujarati_Samvat'];
+    final sakaSamvat = hindu['Saka_Samvat'];
+
+    if (vikramSamvat != null) {
+      switch (settings.yearType) {
+        case CalendarYearType.vikramSamvat:
+          samvatLabel = 'Vikram Samvat $vikramSamvat';
+          break;
+        case CalendarYearType.gujaratiSamvat:
+          samvatLabel = 'Gujarati Samvat ${gujaratiSamvat ?? vikramSamvat}';
+          break;
+        case CalendarYearType.sakaSamvat:
+          samvatLabel = 'Saka Samvat ${sakaSamvat ?? (vikramSamvat - 135)}';
+          break;
+        case CalendarYearType.kaliSamvat:
+          final kaliSamvat = hindu['Kali_Samvat'];
+          samvatLabel = 'Kali Samvat ${kaliSamvat ?? (vikramSamvat + 3044)}';
+          break;
       }
     }
 
@@ -184,13 +219,32 @@ class PanchangCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '$amanta $paksha $tithiDay',
+            '$amanta $paksha Paksha ${tithiName.isNotEmpty ? tithiName : tithiDay}',
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.w900,
                   color: scheme.onSurface,
                 ),
             textAlign: TextAlign.center,
           ),
+          if (hindu['Ayana'] != null ||
+              hindu['Ritu'] != null ||
+              hindu['Samvatsara'] != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8.0),
+              child: Text(
+                [
+                  if (hindu['Ayana'] != null) '${hindu['Ayana']} Ayana',
+                  if (hindu['Ritu'] != null) '${hindu['Ritu']} Ritu',
+                  if (hindu['Samvatsara'] != null)
+                    '${hindu['Samvatsara']} Samvatsara'
+                ].join(' • '),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      fontStyle: FontStyle.italic,
+                    ),
+                textAlign: TextAlign.center,
+              ),
+            ),
         ],
       ),
     );
@@ -267,41 +321,75 @@ class PanchangCard extends StatelessWidget {
   Widget _buildAstroTile(BuildContext context, IconData icon, String label,
       String time, Color color) {
     final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.05),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.1)),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 28, color: color),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(label,
-                    style: Theme.of(context)
-                        .textTheme
-                        .labelSmall
-                        ?.copyWith(color: scheme.onSurfaceVariant)),
-                Text(
-                  _formatAstroTileValue(time),
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: scheme.onSurface,
-                      ),
-                  maxLines: 2,
-                  overflow: TextOverflow.fade,
-                ),
-              ],
-            ),
+    final parsed = _tryParseAstroDateTime(time);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 170;
+        final iconSize = compact ? 22.0 : 26.0;
+        final contentGap = compact ? 10.0 : 12.0;
+        final timeStyle = (compact
+                ? Theme.of(context).textTheme.titleSmall
+                : Theme.of(context).textTheme.titleMedium)
+            ?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: scheme.onSurface,
+            );
+        final dateStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
+            );
+
+        return Container(
+          padding: EdgeInsets.all(compact ? 10 : 12),
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.05),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: color.withOpacity(0.1)),
           ),
-        ],
-      ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(icon, size: iconSize, color: color),
+                  SizedBox(width: contentGap),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: Theme.of(context)
+                          .textTheme
+                          .labelSmall
+                          ?.copyWith(color: scheme.onSurfaceVariant),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: compact ? 8 : 10),
+              if (parsed != null) ...[
+                Text(
+                  _astroTileTimeFormat.format(parsed),
+                  style: timeStyle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  _astroTileDateFormat.format(parsed),
+                  style: dateStyle,
+                  maxLines: compact ? 2 : 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ] else
+                Text(
+                  time,
+                  style: timeStyle,
+                  maxLines: compact ? 3 : 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -1084,14 +1172,113 @@ class _YearEclipseViewState extends State<YearEclipseView> {
                       )
                     : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(14, 0, 14, 20),
-                        itemCount: eclipses.length,
+                        itemCount: eclipses.length + 1,
                         separatorBuilder: (_, __) => const SizedBox(height: 12),
                         itemBuilder: (context, index) {
+                          if (index == eclipses.length) {
+                            return _buildSutakNote(context);
+                          }
                           final item = eclipses[index];
                           return _eclipseCard(context, item.key,
                               item.value as Map<String, dynamic>);
                         },
                       ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSutakNote(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      margin: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: scheme.surfaceVariant.withOpacity(0.5),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: scheme.outlineVariant.withOpacity(0.5)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.info_outline_rounded, color: scheme.primary, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                'Sutak vs Relaxed Sutak',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      fontWeight: FontWeight.bold,
+                    ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'During an eclipse, Sutak is a period of spiritual caution that begins 9 hours before a lunar eclipse and 12 hours before a solar eclipse. A relaxed Sutak modifies these ancient rules to ensure safety, health, and practicality in modern daily life.',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                  height: 1.5,
+                ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            '1. Strict Eclipse Sutak',
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                  fontWeight: FontWeight.bold,
+                ),
+          ),
+          const SizedBox(height: 4),
+          _bulletPoint(context,
+              'Total Fasting: No eating or drinking is permitted during the entire Sutak and eclipse period.'),
+          _bulletPoint(context,
+              'No Cooking: Cooking is completely stopped, and any pre-cooked food is typically discarded after the eclipse unless protected by holy basil (Tulsi leaves).'),
+          _bulletPoint(context,
+              'Isolation: People stay indoors, avoid sleeping, and spend the time chanting mantras or meditating.'),
+          _bulletPoint(context,
+              'Strict Post-Eclipse Cleaning: Everyone must take a full head bath immediately after the eclipse, and the entire house, including household deities, is purified.'),
+          const SizedBox(height: 12),
+          Text(
+            '2. Relaxed Eclipse Sutak',
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                  fontWeight: FontWeight.bold,
+                ),
+          ),
+          const SizedBox(height: 4),
+          _bulletPoint(context,
+              'Modified Fasting: Light, easily digestible vegetarian food or liquids are allowed, especially for children, the elderly, sick individuals, and pregnant women.'),
+          _bulletPoint(context,
+              'Practical Cooking: Food is cooked as needed, and adding Tulsi leaves to prepared food and water is considered sufficient for purification instead of discarding everything.'),
+          _bulletPoint(context,
+              'Flexible Activities: Essential daily tasks and work continue, with a focus on maintaining a calm and positive mindset.'),
+          _bulletPoint(context,
+              'Simple Cleansing: A regular shower after the eclipse and a brief prayer or simple purification of the home replace extensive rituals.'),
+        ],
+      ),
+    );
+  }
+
+  Widget _bulletPoint(BuildContext context, String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('• ',
+              style: TextStyle(
+                  color: Theme.of(context).colorScheme.primary,
+                  fontWeight: FontWeight.bold)),
+          Expanded(
+            child: Text(
+              text,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+            ),
           ),
         ],
       ),
@@ -1244,8 +1431,19 @@ class _YearEclipseViewState extends State<YearEclipseView> {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  _eclipseGridItem(context, 'Sutak Period',
-                      '${_formatEclipseTime(sutak['start']?.toString())} - ${_formatEclipseTime(sutak['end']?.toString())}'),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _eclipseGridItem(context, 'Sutak Period',
+                            '${_formatEclipseTime(sutak['start']?.toString())} - ${_formatEclipseTime(sutak['end']?.toString())}'),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.info_outline_rounded,
+                            color: Colors.white70),
+                        onPressed: () => _showSutakGuidelines(context),
+                      ),
+                    ],
+                  ),
                   if (sutak['relaxed_start'] != null) ...[
                     const SizedBox(height: 20),
                     Container(
@@ -1311,21 +1509,34 @@ class _YearEclipseViewState extends State<YearEclipseView> {
     try {
       final parts = raw.split(' ');
       if (parts.length >= 3) {
-        final date = parts[0]; 
-        final timeParts = parts[1].split(':'); 
-        final ampm = parts[2]; 
-        
+        final date = parts[0];
+        final timeParts = parts[1].split(':');
+        final ampm = parts[2];
+
         String cleanDate = date.substring(0, 5);
         final dateParts = date.split('/');
         if (dateParts.length >= 2) {
           final day = int.tryParse(dateParts[0]) ?? 1;
           final monthIdx = int.tryParse(dateParts[1]) ?? 1;
-          const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+          const months = [
+            'Jan',
+            'Feb',
+            'Mar',
+            'Apr',
+            'May',
+            'Jun',
+            'Jul',
+            'Aug',
+            'Sep',
+            'Oct',
+            'Nov',
+            'Dec'
+          ];
           if (monthIdx >= 1 && monthIdx <= 12) {
             cleanDate = '$day ${months[monthIdx - 1]}';
           }
         }
-        
+
         final cleanTime = '${timeParts[0]}:${timeParts[1]} $ampm';
         return '$cleanDate, $cleanTime';
       }
@@ -1347,6 +1558,119 @@ class _YearEclipseViewState extends State<YearEclipseView> {
       return cleanParts.join(' ');
     } catch (_) {}
     return raw;
+  }
+
+  void _showSutakGuidelines(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        padding: const EdgeInsets.all(24.0),
+        height: MediaQuery.of(context).size.height * 0.8,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Sutak Guidelines',
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleLarge
+                      ?.copyWith(fontWeight: FontWeight.bold),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'During an eclipse, Sutak is a period of spiritual caution that begins 9 hours before a lunar eclipse and 12 hours before a solar eclipse. A relaxed Sutak modifies these ancient rules to ensure safety, health, and practicality in modern daily life.',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 24),
+                    Text('1. Strict Eclipse Sutak',
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.orange)),
+                    const SizedBox(height: 8),
+                    _sutakPoint(context, 'Total Fasting',
+                        'No eating or drinking is permitted during the entire Sutak and eclipse period.'),
+                    _sutakPoint(context, 'No Cooking',
+                        'Cooking is completely stopped, and any pre-cooked food is typically discarded after the eclipse unless protected by holy basil (Tulsi leaves).'),
+                    _sutakPoint(context, 'Isolation',
+                        'People stay indoors, avoid sleeping, and spend the time chanting mantras or meditating.'),
+                    _sutakPoint(context, 'Strict Post-Eclipse Cleaning',
+                        'Everyone must take a full head bath immediately after the eclipse, and the entire house, including household deities, must be washed with holy water.'),
+                    const SizedBox(height: 24),
+                    Text('2. Relaxed Eclipse Sutak (Modern/Health-First)',
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.lightBlueAccent)),
+                    const SizedBox(height: 8),
+                    _sutakPoint(context, 'Exemptions for Vulnerable Groups',
+                        'Children, the elderly, sick individuals, and pregnant women are fully exempt from strict fasting and are allowed to eat light meals or drink water as needed.'),
+                    _sutakPoint(context, 'Tulsi Leaf Protection',
+                        'Placing Tulsi (holy basil) leaves in water containers, milk, and cooked food items is used to keep them ritually pure, avoiding food waste.'),
+                    _sutakPoint(context, 'Indoor Routine',
+                        'People continue their regular remote work or indoor household chores instead of sitting in continuous meditation.'),
+                    _sutakPoint(context, 'Mental Devotion',
+                        'Since physical idols cannot be touched, people perform mental prayers (Manas Puja) or simply listen to spiritual music.'),
+                    const SizedBox(height: 24),
+                    Text('Pregnancy Rules',
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 8),
+                    _sutakPoint(context, 'Strict',
+                        'Pregnant women must sit still, avoid sharp objects, and not look outside.'),
+                    _sutakPoint(context, 'Relaxed',
+                        'Pregnant women stay indoors out of direct sunlight but move around comfortably and eat/hydrate normally.'),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sutakPoint(BuildContext context, String title, String description) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12.0),
+      child: RichText(
+        text: TextSpan(
+          style: Theme.of(context).textTheme.bodyMedium,
+          children: [
+            TextSpan(
+                text: '• $title: ',
+                style: const TextStyle(fontWeight: FontWeight.bold)),
+            TextSpan(text: description),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _eclipseGridItem(BuildContext context, String label, String value) {
@@ -1452,7 +1776,7 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
       return;
     }
 
-    final cached = await viewCacheStore.readMap('calendar_months', key);
+    final cached = await viewCacheStore.readMap('calendar_months_v3', key);
     if (cached != null && mounted) {
       setState(() {
         _monthCache[key] = cached;
@@ -1477,7 +1801,7 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
         widget.jplKernelPath,
       );
 
-      await viewCacheStore.writeJson('calendar_months', key, computed);
+      await viewCacheStore.writeJson('calendar_months_v3', key, computed);
 
       if (mounted) {
         setState(() {
@@ -1566,7 +1890,8 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
                                     ),
                               ),
                               const SizedBox(width: 4),
-                              Icon(Icons.arrow_drop_down_rounded, color: scheme.primary),
+                              Icon(Icons.arrow_drop_down_rounded,
+                                  color: scheme.primary),
                             ],
                           ),
                         ),
@@ -1932,9 +2257,16 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
 
   DateTime _detailRequestDateTime(DateTime date) {
     final now = DateTime.now();
-    final isToday =
-        now.year == date.year && now.month == date.month && now.day == date.day;
-    return isToday ? now : date;
+    return DateTime(
+      date.year,
+      date.month,
+      date.day,
+      now.hour,
+      now.minute,
+      now.second,
+      now.millisecond,
+      now.microsecond,
+    );
   }
 
   @override
@@ -2006,6 +2338,7 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
             child: _buildSelectedTabContent(
               context: context,
               entry: entry,
+              tithi: tithi,
               vara: vara,
               moonPhaseBadge: moonPhaseBadge,
               hinduCalendar: hinduCalendar,
@@ -2024,6 +2357,7 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
   Widget _buildSelectedTabContent({
     required BuildContext context,
     required Map<String, dynamic> entry,
+    required Map<String, dynamic> tithi,
     required Map<String, dynamic> vara,
     required Widget moonPhaseBadge,
     required Map<String, dynamic> hinduCalendar,
@@ -2034,16 +2368,21 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
     required ColorScheme scheme,
   }) {
     if (_selectedTab == 1) {
-      final items = (entry['muhurta_table'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      final items =
+          (entry['muhurta_table'] as List?)?.cast<Map<String, dynamic>>() ?? [];
       return MuhurtaTableTab(items: items, title: 'Muhurt');
     } else if (_selectedTab == 2) {
-      final items = (entry['choghadiya_table'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      final items =
+          (entry['choghadiya_table'] as List?)?.cast<Map<String, dynamic>>() ??
+              [];
       return MuhurtaTableTab(items: items, title: 'Choghadiya');
     } else if (_selectedTab == 3) {
-      final items = (entry['hora_table'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      final items =
+          (entry['hora_table'] as List?)?.cast<Map<String, dynamic>>() ?? [];
       return MuhurtaTableTab(items: items, title: 'Hora');
     } else if (_selectedTab == 4) {
-      final items = (entry['lagna_table'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      final items =
+          (entry['lagna_table'] as List?)?.cast<Map<String, dynamic>>() ?? [];
       return MuhurtaTableTab(items: items, title: 'Lagna');
     }
 
@@ -2058,6 +2397,7 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
           varaName: vara['name']?.toString() ?? '',
           moonPhaseBadge: moonPhaseBadge,
           hinduCalendar: hinduCalendar,
+          tithiName: tithi['name']?.toString() ?? '',
           tithiDisplay: tithiDisplay,
           monthType: widget.monthType,
           yearType: widget.yearType,
@@ -2123,31 +2463,41 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
         _windowSection(
           context,
           title: 'Tithi Windows',
-          items: (entry['tithi_windows'] as List?)?.cast<Map<String, dynamic>>() ?? const [],
+          items:
+              (entry['tithi_windows'] as List?)?.cast<Map<String, dynamic>>() ??
+                  const [],
         ),
         const SizedBox(height: 12),
         _windowSection(
           context,
           title: 'Nakshatra Windows',
-          items: (entry['nakshatra_windows'] as List?)?.cast<Map<String, dynamic>>() ?? const [],
+          items: (entry['nakshatra_windows'] as List?)
+                  ?.cast<Map<String, dynamic>>() ??
+              const [],
         ),
         const SizedBox(height: 12),
         _windowSection(
           context,
           title: 'Nakshatra Padas',
-          items: (entry['nakshatra_padas'] as List?)?.cast<Map<String, dynamic>>() ?? const [],
+          items: (entry['nakshatra_padas'] as List?)
+                  ?.cast<Map<String, dynamic>>() ??
+              const [],
         ),
         const SizedBox(height: 12),
         _windowSection(
           context,
           title: 'Yoga Windows',
-          items: (entry['yoga_windows'] as List?)?.cast<Map<String, dynamic>>() ?? const [],
+          items:
+              (entry['yoga_windows'] as List?)?.cast<Map<String, dynamic>>() ??
+                  const [],
         ),
         const SizedBox(height: 12),
         _windowSection(
           context,
           title: 'Karana Windows',
-          items: (entry['karana_windows'] as List?)?.cast<Map<String, dynamic>>() ?? const [],
+          items: (entry['karana_windows'] as List?)
+                  ?.cast<Map<String, dynamic>>() ??
+              const [],
         ),
       ],
     );
@@ -2159,6 +2509,7 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
     required String varaName,
     required Widget moonPhaseBadge,
     required Map<String, dynamic> hinduCalendar,
+    required String tithiName,
     required Map<String, dynamic> tithiDisplay,
     required CalendarMonthType monthType,
     required CalendarYearType yearType,
@@ -2168,8 +2519,13 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
     final purnimanta = hinduCalendar['Month_Purnimanta']?.toString() ?? '';
     final paksha = hinduCalendar['Paksha']?.toString() ?? '';
     final tithiDay = hinduCalendar['Tithi_Day_Number']?.toString() ?? '';
-    final displayMonth =
+    final displayMonthRaw =
         monthType == CalendarMonthType.amanta ? amanta : purnimanta;
+    final displayMonth = OutputFormatter.fullLunarMonthName(
+      displayMonthRaw,
+      useNijPrefix: hinduCalendar['Is_Nija'] == true,
+    );
+    final detailedTithiName = OutputFormatter.bareTithiName(tithiName);
     final monthOrder = const [
       'Chaitra',
       'Vaishakha',
@@ -2270,7 +2626,7 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
               context,
               label: monthType.label,
               value:
-                  '${OutputFormatter.compactLunarMonthName(displayMonth)} ${paksha == 'Shukla' ? 'Sud' : 'Vad'} $tithiDay',
+                  '$displayMonth ${paksha == 'Shukla' ? 'Shukla Paksh' : 'Krishna Paksh'} ${detailedTithiName.isNotEmpty ? detailedTithiName : tithiDay}',
             ),
           ],
         ],
@@ -2327,18 +2683,12 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
         _infoCard(
           context,
           'Sunrise',
-          _formatAstroInfoValue(
-            entry['sunrise_iso']?.toString(),
-            entry['sunrise']?.toString(),
-          ),
+          entry['sunrise']?.toString() ?? 'Not available',
         ),
         _infoCard(
           context,
           'Sunset',
-          _formatAstroInfoValue(
-            entry['sunset_iso']?.toString(),
-            entry['sunset']?.toString(),
-          ),
+          entry['sunset']?.toString() ?? 'Not available',
         ),
         _infoCard(
           context,
@@ -2697,37 +3047,29 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                Row(
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 6,
                   children: [
                     Icon(Icons.login_rounded,
                         size: 14, color: scheme.primary.withValues(alpha: 0.7)),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        'From $start',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                              fontFamily: 'monospace',
-                              fontSize: 11,
-                            ),
-                      ),
+                    Text(
+                      'From ${_formatPreciseDate(start)}',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontFamily: 'monospace',
+                            fontSize: 11,
+                          ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
+                    const SizedBox(width: 4),
                     Icon(Icons.logout_rounded, size: 14, color: scheme.outline),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        'To $end',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                              fontFamily: 'monospace',
-                              fontSize: 11,
-                            ),
-                      ),
+                    Text(
+                      'To ${_formatPreciseDate(end)}',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontFamily: 'monospace',
+                            fontSize: 11,
+                          ),
                     ),
                   ],
                 ),
@@ -2738,6 +3080,14 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
         ],
       ),
     );
+  }
+
+  String _formatPreciseDate(String isoString) {
+    final parsed = _tryParseAstroDateTime(isoString);
+    if (parsed != null) {
+      return DateFormat('dd/MM/yyyy hh:mm:ss a').format(parsed);
+    }
+    return isoString;
   }
 
   int _compactTithiIndex(int index) {

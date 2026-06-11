@@ -12,6 +12,7 @@ import 'package:nirnay_flutter/ui/screens/home_screen.dart';
 import 'package:nirnay_flutter/ui/screens/settings_screen.dart';
 import 'package:nirnay_flutter/ui/theme/app_theme.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
 
 Future<String> _extractJplKernel() async {
   final directory = await getApplicationDocumentsDirectory();
@@ -46,7 +47,8 @@ Future<String> _extractJplKernel() async {
 }
 
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
   PanchangService? service;
   String? kernelPath;
@@ -69,17 +71,15 @@ void main() async {
   AppSettingsController? settingsController;
   try {
     settingsController = await AppSettingsController.load();
-    
-    // FOREGROUND PRE-CALCULATION (Holds splash screen until finished)
+
+    // BACKGROUND PRE-CALCULATION (Frees splash screen immediately)
     if (service != null && settingsController != null) {
-      final settings = settingsController.settings;
-      final year = DateTime.now().year;
+      Future.microtask(() async {
+        final settings = settingsController!.settings;
+        final year = DateTime.now().year;
 
-      try {
-        // Guarantee at least 2 seconds of splash screen visibility for UX
-        final minSplashDelay = Future.delayed(const Duration(seconds: 2));
-
-        // 1. Warm up festivals (v5)
+        try {
+          // 1. Warm up festivals (v5)
           final Map<String, dynamic> festivals =
               await PanchangService.computeTask<Map<String, dynamic>>(
             'festivals',
@@ -106,16 +106,18 @@ void main() async {
           );
           await viewCacheStore.writeJson(
               'observances_vrats_v7', year.toString(), vrats);
-              
+
           // 3. Warm up months (prev, current, next)
           final nowMonth = DateTime.now();
           final currentMonth = DateTime(nowMonth.year, nowMonth.month);
           final prevMonth = DateTime(nowMonth.year, nowMonth.month - 1);
           final nextMonth = DateTime(nowMonth.year, nowMonth.month + 1);
-          
+
           for (final dt in [currentMonth, prevMonth, nextMonth]) {
-            final key = '${dt.year.toString().padLeft(4, '0')}-${dt.month.toString().padLeft(2, '0')}';
-            final computed = await PanchangService.computeTask<Map<String, dynamic>>(
+            final key =
+                '${dt.year.toString().padLeft(4, '0')}-${dt.month.toString().padLeft(2, '0')}';
+            final computed =
+                await PanchangService.computeTask<Map<String, dynamic>>(
               'month',
               {
                 'year': dt.year,
@@ -127,14 +129,13 @@ void main() async {
               },
               kernelPath,
             );
-            await viewCacheStore.writeJson('calendar_months', key, computed);
+            await viewCacheStore.writeJson('calendar_months_v3', key, computed);
           }
-          
-        await minSplashDelay;
-        print('Main: Pre-calculation and splash delay complete.');
-      } catch (e) {
-        print('Main: Pre-calculation failed: $e');
-      }
+          print('Main: Background pre-calculation complete.');
+        } catch (e) {
+          print('Main: Background pre-calculation failed: $e');
+        }
+      });
     }
   } catch (e, st) {
     print('Failed to load AppSettingsController: $e');
@@ -166,6 +167,7 @@ class NirnayApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (settingsController == null) {
+      FlutterNativeSplash.remove();
       return MaterialApp(
         home: Scaffold(
           body: Center(
@@ -234,7 +236,7 @@ class _MainDashboardState extends State<MainDashboard> {
     if (widget.panchangService == null) return;
 
     final now = DateTime.now();
-    // Cache for 1 minute or until coordinates change
+    // Cache for 1 minute in memory to prevent rapid state changes
     if (_todayDataCache != null &&
         _lastCacheTime != null &&
         now.difference(_lastCacheTime!).inMinutes < 1) {
@@ -257,14 +259,20 @@ class _MainDashboardState extends State<MainDashboard> {
         },
         widget.jplKernelPath,
       );
+      final normalizedData = await _mergeTodayMoonDataFromMonth(
+        data,
+        settings,
+        now,
+      );
 
       if (mounted) {
         setState(() {
-          _todayDataCache = data;
+          _todayDataCache = normalizedData;
           _lastCacheTime = now;
           _isTodayLoading = false;
         });
       }
+      FlutterNativeSplash.remove();
     } catch (e) {
       print('Error refreshing today cache: $e');
       if (mounted) {
@@ -272,7 +280,56 @@ class _MainDashboardState extends State<MainDashboard> {
           _isTodayLoading = false;
         });
       }
+      FlutterNativeSplash.remove();
     }
+  }
+
+  Future<Map<String, dynamic>> _mergeTodayMoonDataFromMonth(
+    Map<String, dynamic> todayData,
+    AppSettings settings,
+    DateTime now,
+  ) async {
+    final sunrisePanchang =
+        todayData['sunrise_panchang'] as Map<String, dynamic>? ?? const {};
+
+    final monthKey =
+        '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}';
+    final isoDate = now.toIso8601String().split('T').first;
+    final monthData = await PanchangService.computeTask<Map<String, dynamic>>(
+      'month',
+      {
+        'year': now.year,
+        'month': now.month,
+        'latitude': settings.latitude,
+        'longitude': settings.longitude,
+      },
+      widget.jplKernelPath,
+    );
+    final monthEntries =
+        monthData[monthKey] as Map<String, dynamic>? ?? const {};
+    final todayEntry =
+        monthEntries[isoDate] as Map<String, dynamic>? ?? const {};
+    if (todayEntry.isEmpty) {
+      print('Today moon merge: no month entry for $isoDate in $monthKey');
+      return todayData;
+    }
+
+    print('Today moon merge: month entry for $isoDate -> '
+        'moonrise=${todayEntry['moonrise_iso'] ?? todayEntry['moonrise']} '
+        'moonset=${todayEntry['moonset_iso'] ?? todayEntry['moonset']}');
+
+    return {
+      ...todayData,
+      'hindu_calendar': {
+        ...(todayData['hindu_calendar'] as Map<String, dynamic>? ?? const {}),
+        ...(todayEntry['hindu_calendar'] as Map<String, dynamic>? ?? const {}),
+      },
+      'sunrise_panchang': {
+        ...sunrisePanchang,
+        'moonrise_time': todayEntry['moonrise_iso'] ?? todayEntry['moonrise'],
+        'moonset_time': todayEntry['moonset_iso'] ?? todayEntry['moonset'],
+      },
+    };
   }
 
   @override
@@ -290,6 +347,7 @@ class _MainDashboardState extends State<MainDashboard> {
   @override
   Widget build(BuildContext context) {
     if (widget.panchangService == null) {
+      FlutterNativeSplash.remove();
       return Scaffold(
         appBar: AppBar(title: const Text('Initialization Error')),
         body: const Center(
@@ -383,7 +441,7 @@ class _MainDashboardState extends State<MainDashboard> {
         final todayData = _todayDataCache!;
         final dateStr = todayData['metadata']['time'].split('T')[0];
         final date = DateTime.tryParse(dateStr);
-        final formattedDate = date != null 
+        final formattedDate = date != null
             ? DateFormat('EEEE, MMMM d, yyyy').format(date)
             : dateStr;
 
@@ -403,7 +461,9 @@ class _MainDashboardState extends State<MainDashboard> {
                       ),
                 ),
                 const SizedBox(height: 16),
-                PanchangCard(todayData: todayData),
+                PanchangCard(
+                    todayData: todayData,
+                    settings: widget.settingsController.settings),
               ],
             ),
           ),

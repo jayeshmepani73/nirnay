@@ -72,7 +72,7 @@ class OutputFormatter {
 
   static String tithiNameEn(int index) {
     int idx = index > 15 ? index - 15 : index;
-    String paksha = index <= 15 ? 'Shukla' : 'Vad';
+    String paksha = index <= 15 ? 'Shukla' : 'Krishna';
 
     const names = [
       'Pratipada',
@@ -194,18 +194,18 @@ class OutputFormatter {
 
   static String signName(int index) {
     const names = [
-      'Aries',
-      'Taurus',
-      'Gemini',
-      'Cancer',
-      'Leo',
-      'Virgo',
-      'Libra',
-      'Scorpio',
-      'Sagittarius',
-      'Capricorn',
-      'Aquarius',
-      'Pisces'
+      'Mesha',
+      'Vrishabha',
+      'Mithuna',
+      'Karka',
+      'Simha',
+      'Kanya',
+      'Tula',
+      'Vrischika',
+      'Dhanu',
+      'Makara',
+      'Kumbha',
+      'Meena'
     ];
     return names[index % 12];
   }
@@ -232,6 +232,37 @@ class OutputFormatter {
     }
 
     return compactBase;
+  }
+
+  static String fullLunarMonthName(
+    String rawMonthName, {
+    bool useNijPrefix = false,
+  }) {
+    final isAdhika = rawMonthName.contains('(Intercalary)');
+    final isKshaya = rawMonthName.contains('(Decayed)');
+    final baseName = rawMonthName
+        .replaceAll(' (Intercalary)', '')
+        .replaceAll(' (Decayed)', '');
+
+    if (isAdhika) {
+      return 'Adhik $baseName';
+    }
+    if (isKshaya) {
+      return 'Kshaya $baseName';
+    }
+    if (useNijPrefix) {
+      return 'Nij $baseName';
+    }
+
+    return baseName;
+  }
+
+  static String bareTithiName(String rawTithiName) {
+    final idx = rawTithiName.indexOf(' (');
+    if (idx > 0) {
+      return rawTithiName.substring(0, idx);
+    }
+    return rawTithiName.replaceAll(' Lunar Day', '');
   }
 
   static String pakshaNameEn(String paksha) {
