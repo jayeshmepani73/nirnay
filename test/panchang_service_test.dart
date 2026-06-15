@@ -65,6 +65,40 @@ void main() {
     expect(result['current_panchang']['nakshatra'], isNotNull);
   });
 
+  test('Today payload exposes Ekadashi observance details on an Ekadashi day',
+      () {
+    if (!_hasBundledHostJme()) {
+      return;
+    }
+
+    final jme = JmeEph();
+    jme.configureEngine('MOSHIER');
+
+    final service = PanchangService(jme);
+    final result = service.getTodayPanchang(
+      latitude: 23.2472446,
+      longitude: 69.668339,
+      time: DateTime(2026, 1, 14, 12, 0),
+    );
+
+    final observance = result['Ekadashi_Observance'] as Map<String, dynamic>?;
+    expect(observance, isNotNull);
+    expect(observance!['phase_tithi_number'], 11);
+    expect(
+      (observance['ekadashi_smarta'] as Map<String, dynamic>)['status'],
+      'Shuddha_Ekadashi',
+    );
+    expect(
+      ((observance['parana'] as Map<String, dynamic>)['parana_available']),
+      isTrue,
+    );
+    expect(
+      ((observance['parana']
+          as Map<String, dynamic>)['hari_vasara_classification_label']),
+      isNotEmpty,
+    );
+  });
+
   test('PanchangService returns visible eclipses for a known range', () {
     if (!_hasBundledHostJme()) {
       return;
@@ -88,6 +122,77 @@ void main() {
     expect(first['type'], anyOf('Solar', 'Lunar'));
     expect(first['visibility_window'], isA<Map<String, dynamic>>());
     expect(first['sutak'], isA<Map<String, dynamic>>());
+    expect(first['ritual_boundary'], isA<Map<String, dynamic>>());
+    expect(first['post_eclipse_ritual'], isA<Map<String, dynamic>>());
+  });
+
+  test('Visible eclipse output matches selected panchang-core references', () {
+    if (!_hasBundledHostJme()) {
+      return;
+    }
+
+    final jme = JmeEph();
+    jme.configureEngine('MOSHIER');
+
+    final service = PanchangService(jme);
+    final result = service.getEclipses(
+      startYear: 2026,
+      endYear: 2032,
+      latitude: 23.2472446,
+      longitude: 69.668339,
+      timezone: 'Asia/Kolkata',
+    );
+
+    expect(result.length, 9);
+    expect(
+        result.keys,
+        containsAll(<String>[
+          '02/08/2027',
+          '06/07/2028',
+          '31/12/2028',
+          '21/12/2029',
+          '01/06/2030',
+          '16/06/2030',
+          '21/05/2031',
+          '25/04/2032',
+          '19/10/2032',
+        ]));
+
+    final solar2027 = result['02/08/2027'] as Map<String, dynamic>;
+    expect(solar2027['type'], 'Solar');
+    expect(
+      (solar2027['visibility_window'] as Map<String, dynamic>)['start'],
+      matches(RegExp(r'^02/08/2027 03:4\d:\d{2} PM$')),
+    );
+    expect(
+      (solar2027['visibility_window'] as Map<String, dynamic>)['end'],
+      matches(RegExp(r'^02/08/2027 05:2\d:\d{2} PM$')),
+    );
+
+    final lunar2032 = result['25/04/2032'] as Map<String, dynamic>;
+    expect(lunar2032['type'], 'Lunar');
+    expect(
+      (lunar2032['visibility_window'] as Map<String, dynamic>)['start'],
+      matches(RegExp(r'^25/04/2032 07:1\d:\d{2} PM$')),
+    );
+    expect(
+      (lunar2032['visibility_window'] as Map<String, dynamic>)['end'],
+      matches(RegExp(r'^25/04/2032 10:3\d:\d{2} PM$')),
+    );
+    expect(
+      ((lunar2032['sutak'] as Map<String, dynamic>)['duration_hours'] as num)
+          .toDouble(),
+      greaterThan(10.0),
+    );
+    expect(
+      (solar2027['ritual_boundary'] as Map<String, dynamic>)['type'],
+      isNotNull,
+    );
+    expect(
+      (solar2027['post_eclipse_ritual']
+          as Map<String, dynamic>)['starts_after'],
+      isNotNull,
+    );
   });
 
   test('Month calendar exposes PHP-style tithi display metadata', () {
@@ -118,6 +223,25 @@ void main() {
       (startOfMonth['nakshatra_padas'] as List).isNotEmpty,
       isTrue,
     );
+  });
+
+  test('Yearly vrats include derived Vaishnava Ekadashi observances', () {
+    if (!_hasBundledHostJme()) {
+      return;
+    }
+
+    final jme = JmeEph();
+    jme.configureEngine('MOSHIER');
+
+    final service = PanchangService(jme);
+    final result = service.getYearlyVrats(2026, 23.2472446, 69.668339);
+    final items = (result['items'] as List).cast<Map<String, dynamic>>();
+    final names = items.map((row) => row['name'] as String).toSet();
+
+    expect(names, contains('ISKCON Ekadashi'));
+    expect(names, contains('Mahadwadashi'));
+    expect(names, contains('Padmini Ekadashi'));
+    expect(names, contains('Parama Ekadashi'));
   });
 
   test('Month calendar matches selected panchang-core reference dates', () {
@@ -635,6 +759,77 @@ void main() {
         expectRowMatches(vrats, row, entry.key);
       }
     }
+  });
+
+  test('Month calendars match 9.3.0 rule-refined observances', () {
+    if (!_hasBundledHostJme()) {
+      return;
+    }
+
+    final jme = JmeEph();
+    jme.configureEngine('MOSHIER');
+    final service = PanchangService(jme);
+
+    Map<String, dynamic> monthReference(int month) {
+      final file =
+          _referenceFile('month_2026_${month.toString().padLeft(2, '0')}.json');
+      expect(file, isNotNull, reason: 'Missing month reference for $month');
+      final json = jsonDecode(file!.readAsStringSync()) as Map<String, dynamic>;
+      return (json['calendar'] as Map<String, dynamic>?) ?? json;
+    }
+
+    Map<String, dynamic> generatedMonth(int month) {
+      final key = '2026-${month.toString().padLeft(2, '0')}';
+      return service.getMonthCalendar(
+        year: 2026,
+        month: month,
+        latitude: 23.2472446,
+        longitude: 69.668339,
+      )[key] as Map<String, dynamic>;
+    }
+
+    Map<String, dynamic> findByName(
+      List<Map<String, dynamic>> rows,
+      String name,
+    ) {
+      return rows.firstWhere((row) => row['name'] == name);
+    }
+
+    void expectFestivalRow(int month, String date, String name) {
+      final referenceDay = monthReference(month)[date] as Map<String, dynamic>;
+      final generatedDay = generatedMonth(month)[date] as Map<String, dynamic>;
+      final referenceRow = findByName(
+        (referenceDay['festivals'] as List).cast<Map<String, dynamic>>(),
+        name,
+      );
+      final actualRow = findByName(
+        (generatedDay['festivals'] as List).cast<Map<String, dynamic>>(),
+        name,
+      );
+      expect(actualRow['observance_note'], referenceRow['observance_note']);
+    }
+
+    void expectVratRow(int month, String date, String name) {
+      final referenceDay = monthReference(month)[date] as Map<String, dynamic>;
+      final generatedDay = generatedMonth(month)[date] as Map<String, dynamic>;
+      final referenceRow = findByName(
+        (referenceDay['vrats'] as List).cast<Map<String, dynamic>>(),
+        name,
+      );
+      final actualRow = findByName(
+        (generatedDay['vrats'] as List).cast<Map<String, dynamic>>(),
+        name,
+      );
+      expect(actualRow['observance_note'], referenceRow['observance_note']);
+    }
+
+    expectFestivalRow(9, '2026-09-13', 'Samaveda Upakarma');
+    expectFestivalRow(9, '2026-09-23', 'Vamana Jayanti');
+    expectFestivalRow(11, '2026-11-08', 'Lakshmi Puja (Deepavali)');
+    expectFestivalRow(11, '2026-11-10', 'Govardhan Puja');
+    expectFestivalRow(3, '2026-03-04', 'Phuldolotsava');
+    expectVratRow(3, '2026-03-27', 'Swaminarayan Jayanti (Hari-Nom)');
+    expectVratRow(3, '2026-03-26', 'Rama Navami');
   });
 
   test('Yearly festivals and vrats match full-year reference names and notes',

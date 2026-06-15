@@ -80,6 +80,14 @@ class PanchangCard extends StatelessWidget {
       children: [
         _buildHinduHeader(context, todayData, settings),
         _buildActionStrip(context, todayData),
+        if (todayData['Ekadashi_Observance'] != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: _buildEkadashiObservanceCard(
+              context,
+              todayData['Ekadashi_Observance'] as Map<String, dynamic>,
+            ),
+          ),
         Card(
           elevation: 0,
           shape: RoundedRectangleBorder(
@@ -163,6 +171,141 @@ class PanchangCard extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildEkadashiObservanceCard(
+    BuildContext context,
+    Map<String, dynamic> observance,
+  ) {
+    final scheme = Theme.of(context).colorScheme;
+    final smarta =
+        observance['ekadashi_smarta'] as Map<String, dynamic>? ?? const {};
+    final vaishnava =
+        observance['ekadashi_vaishnava'] as Map<String, dynamic>? ?? const {};
+    final parana = observance['parana'] as Map<String, dynamic>? ?? const {};
+    final preferredStart = parana['preferred_parana_start']?.toString();
+    final preferredEnd = parana['preferred_parana_end']?.toString();
+    final paranaStart = preferredStart ?? parana['parana_start']?.toString();
+    final paranaEnd = preferredEnd ?? parana['parana_end']?.toString();
+    final ruleLabel = ((parana['daytime_preference_rule']
+                as Map<String, dynamic>?)?['rule_label'])
+            ?.toString() ??
+        ((parana['daytime_preference_rule']
+                as Map<String, dynamic>?)?['rule_key'])
+            ?.toString() ??
+        'Standard Dwadashi Parana';
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.self_improvement_rounded,
+                  color: Colors.orange.shade700, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                'Ekadashi Observance',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: scheme.onSurface,
+                    ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              _buildEkadashiInfoCard(
+                context,
+                'Phase',
+                observance['phase_tithi_name']?.toString() ?? 'Ekadashi',
+              ),
+              _buildEkadashiInfoCard(
+                context,
+                'Smarta',
+                smarta['fasting_day_label']?.toString() ??
+                    smarta['fasting_day']?.toString() ??
+                    'Not applicable',
+              ),
+              _buildEkadashiInfoCard(
+                context,
+                'Vaishnava',
+                vaishnava['fasting_day_label']?.toString() ??
+                    vaishnava['fasting_day']?.toString() ??
+                    'Not applicable',
+              ),
+              _buildEkadashiInfoCard(
+                context,
+                'Parana Basis',
+                parana['hari_vasara_classification_label']?.toString() ??
+                    parana['hari_vasara_classification']?.toString() ??
+                    'Not available',
+              ),
+              _buildEkadashiInfoCard(
+                context,
+                'Parana Window',
+                (paranaStart != null && paranaEnd != null)
+                    ? '${_formatAstroInfoValue(paranaStart)} to ${_formatAstroInfoValue(paranaEnd)}'
+                    : 'Not available',
+              ),
+              _buildEkadashiInfoCard(
+                context,
+                'Preference',
+                ruleLabel,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEkadashiInfoCard(
+    BuildContext context,
+    String label,
+    String value,
+  ) {
+    final scheme = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: (MediaQuery.of(context).size.width - 68) / 2,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: scheme.outlineVariant),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              value,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurface,
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -331,9 +474,9 @@ class PanchangCard extends StatelessWidget {
                 ? Theme.of(context).textTheme.titleSmall
                 : Theme.of(context).textTheme.titleMedium)
             ?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: scheme.onSurface,
-            );
+          fontWeight: FontWeight.bold,
+          color: scheme.onSurface,
+        );
         final dateStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
               color: scheme.onSurfaceVariant,
               fontWeight: FontWeight.w600,
@@ -1176,7 +1319,7 @@ class _YearEclipseViewState extends State<YearEclipseView> {
                         separatorBuilder: (_, __) => const SizedBox(height: 12),
                         itemBuilder: (context, index) {
                           if (index == eclipses.length) {
-                            return _buildSutakNote(context);
+                            return _buildEclipseGuidanceNote(context);
                           }
                           final item = eclipses[index];
                           return _eclipseCard(context, item.key,
@@ -1189,7 +1332,7 @@ class _YearEclipseViewState extends State<YearEclipseView> {
     );
   }
 
-  Widget _buildSutakNote(BuildContext context) {
+  Widget _buildEclipseGuidanceNote(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
       margin: const EdgeInsets.only(top: 16),
@@ -1207,7 +1350,7 @@ class _YearEclipseViewState extends State<YearEclipseView> {
               Icon(Icons.info_outline_rounded, color: scheme.primary, size: 20),
               const SizedBox(width: 8),
               Text(
-                'Sutak vs Relaxed Sutak',
+                'Eclipse Sutak and Ritual Boundaries',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
                       fontWeight: FontWeight.bold,
@@ -1217,12 +1360,19 @@ class _YearEclipseViewState extends State<YearEclipseView> {
           ),
           const SizedBox(height: 12),
           Text(
-            'During an eclipse, Sutak is a period of spiritual caution that begins 9 hours before a lunar eclipse and 12 hours before a solar eclipse. A relaxed Sutak modifies these ancient rules to ensure safety, health, and practicality in modern daily life.',
+            'The timings shown on each eclipse card are event-specific. Sutak is derived from local prahara boundaries, not from a fixed 9-hour or 12-hour shortcut. Solar eclipses use a four-prahara strict Sutak rule and lunar eclipses use a three-prahara strict Sutak rule, both anchored to the actual local ritual visibility window.',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
                   height: 1.5,
                 ),
           ),
+          const SizedBox(height: 12),
+          _bulletPoint(context,
+              'Relaxed Sutak begins one prahara before the locally visible ritual start. The app shows both strict and relaxed windows when they are valid for that event.'),
+          _bulletPoint(context,
+              'Penumbral-only lunar events and very short visible windows are excluded from this screen, because they do not qualify for the stricter ritual visibility path.'),
+          _bulletPoint(context,
+              'Grast Uday means the eclipse is already in progress at sunrise. Grast Ast means it is still in progress at sunset. These cases carry special eating and post-eclipse instructions, which are shown on each eclipse card.'),
           const SizedBox(height: 12),
           Text(
             '1. Strict Eclipse Sutak',
@@ -1233,13 +1383,13 @@ class _YearEclipseViewState extends State<YearEclipseView> {
           ),
           const SizedBox(height: 4),
           _bulletPoint(context,
-              'Total Fasting: No eating or drinking is permitted during the entire Sutak and eclipse period.'),
+              'Strict fasting follows the exact computed Sutak start shown for that eclipse. It is not always a simple 9-hour or 12-hour block.'),
           _bulletPoint(context,
-              'No Cooking: Cooking is completely stopped, and any pre-cooked food is typically discarded after the eclipse unless protected by holy basil (Tulsi leaves).'),
+              'Traditional practice avoids cooking and eating through the strict Sutak and eclipse interval.'),
           _bulletPoint(context,
-              'Isolation: People stay indoors, avoid sleeping, and spend the time chanting mantras or meditating.'),
+              'People typically stay indoors, avoid sleeping, and spend the time in japa, prayer, or quiet observance.'),
           _bulletPoint(context,
-              'Strict Post-Eclipse Cleaning: Everyone must take a full head bath immediately after the eclipse, and the entire house, including household deities, is purified.'),
+              'After eclipse release, snana and fresh food preparation begin from the post-eclipse timing shown on the card.'),
           const SizedBox(height: 12),
           Text(
             '2. Relaxed Eclipse Sutak',
@@ -1250,13 +1400,13 @@ class _YearEclipseViewState extends State<YearEclipseView> {
           ),
           const SizedBox(height: 4),
           _bulletPoint(context,
-              'Modified Fasting: Light, easily digestible vegetarian food or liquids are allowed, especially for children, the elderly, sick individuals, and pregnant women.'),
+              'Relaxed observance follows the computed relaxed Sutak window shown on the card, mainly for health-first and household-practical use.'),
           _bulletPoint(context,
-              'Practical Cooking: Food is cooked as needed, and adding Tulsi leaves to prepared food and water is considered sufficient for purification instead of discarding everything.'),
+              'Light food, water, and essential cooking can continue where strict fasting is not practical.'),
           _bulletPoint(context,
-              'Flexible Activities: Essential daily tasks and work continue, with a focus on maintaining a calm and positive mindset.'),
+              'Daily work and household routines may continue, while still avoiding unnecessary exposure and keeping the period prayerful.'),
           _bulletPoint(context,
-              'Simple Cleansing: A regular shower after the eclipse and a brief prayer or simple purification of the home replace extensive rituals.'),
+              'Post-eclipse cleansing is still recommended, but the exact ritual response depends on whether the event is ordinary, Grast Uday, or Grast Ast.'),
         ],
       ),
     );
@@ -1325,6 +1475,10 @@ class _YearEclipseViewState extends State<YearEclipseView> {
     final visibility =
         item['visibility_window'] as Map<String, dynamic>? ?? const {};
     final sutak = item['sutak'] as Map<String, dynamic>? ?? const {};
+    final ritualBoundary =
+        item['ritual_boundary'] as Map<String, dynamic>? ?? const {};
+    final postEclipseRitual =
+        item['post_eclipse_ritual'] as Map<String, dynamic>? ?? const {};
     final weekdayLabel = _weekdayForDisplayDate(dateKey);
 
     final isSolar = type.toLowerCase().contains('solar');
@@ -1434,8 +1588,12 @@ class _YearEclipseViewState extends State<YearEclipseView> {
                   Row(
                     children: [
                       Expanded(
-                        child: _eclipseGridItem(context, 'Sutak Period',
-                            '${_formatEclipseTime(sutak['start']?.toString())} - ${_formatEclipseTime(sutak['end']?.toString())}'),
+                        child: _eclipseGridItem(
+                            context,
+                            'Sutak Period',
+                            sutak['applicable'] == true
+                                ? '${_formatEclipseTime(sutak['start']?.toString())} - ${_formatEclipseTime(sutak['end']?.toString())}'
+                                : 'Not applicable'),
                       ),
                       IconButton(
                         icon: const Icon(Icons.info_outline_rounded,
@@ -1444,6 +1602,84 @@ class _YearEclipseViewState extends State<YearEclipseView> {
                       ),
                     ],
                   ),
+                  if (ritualBoundary['type'] != null &&
+                      ritualBoundary['type'] != 'not_applicable') ...[
+                    const SizedBox(height: 20),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.orangeAccent.withOpacity(0.08),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: Colors.orangeAccent.withOpacity(0.18),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(Icons.event_repeat_rounded,
+                                  size: 16,
+                                  color: Colors.orangeAccent.withOpacity(0.9)),
+                              const SizedBox(width: 8),
+                              Text(
+                                _ritualBoundaryLabel(
+                                    ritualBoundary['type']?.toString()),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .labelLarge
+                                    ?.copyWith(
+                                      color: Colors.orangeAccent,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            ritualBoundary['scriptural_instructions']
+                                    ?.toString() ??
+                                'Special ritual boundary rules apply to this eclipse.',
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
+                                ?.copyWith(
+                                  color: Colors.white.withOpacity(0.92),
+                                  height: 1.45,
+                                ),
+                          ),
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 10,
+                            runSpacing: 10,
+                            children: [
+                              _eclipseMiniBadge(
+                                context,
+                                'Visible',
+                                '${_formatEclipseTime(ritualBoundary['visible_start']?.toString())} → ${_formatEclipseTime(ritualBoundary['visible_end']?.toString())}',
+                              ),
+                              if (ritualBoundary['grast_uday'] == true)
+                                _eclipseMiniBadge(
+                                  context,
+                                  'Sunrise Crossing',
+                                  _formatEclipseTime(
+                                      ritualBoundary['sunrise']?.toString()),
+                                ),
+                              if (ritualBoundary['grast_ast'] == true)
+                                _eclipseMiniBadge(
+                                  context,
+                                  'Sunset Crossing',
+                                  _formatEclipseTime(
+                                      ritualBoundary['sunset']?.toString()),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                   if (sutak['relaxed_start'] != null) ...[
                     const SizedBox(height: 20),
                     Container(
@@ -1489,6 +1725,46 @@ class _YearEclipseViewState extends State<YearEclipseView> {
                                 ?.copyWith(
                                   color: Colors.white.withOpacity(0.9),
                                   fontWeight: FontWeight.w600,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  if (postEclipseRitual['applicable'] == true) ...[
+                    const SizedBox(height: 20),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.05),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: Colors.white.withOpacity(0.1),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Post-Eclipse Ritual',
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelLarge
+                                ?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Snana: ${postEclipseRitual['snana_required'] == true ? 'Required' : 'Not required'}\nFresh Food: ${postEclipseRitual['fresh_food_after_eclipse'] == true ? 'After eclipse release' : 'Not applicable'}\nStarts: ${_formatEclipseTime(postEclipseRitual['starts_after']?.toString())}',
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
+                                ?.copyWith(
+                                  color: Colors.white.withOpacity(0.9),
+                                  height: 1.45,
                                 ),
                           ),
                         ],
@@ -1598,9 +1874,16 @@ class _YearEclipseViewState extends State<YearEclipseView> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'During an eclipse, Sutak is a period of spiritual caution that begins 9 hours before a lunar eclipse and 12 hours before a solar eclipse. A relaxed Sutak modifies these ancient rules to ensure safety, health, and practicality in modern daily life.',
+                      'Sutak on this screen is calculated from local prahara boundaries and local ritual visibility. Solar eclipses use a four-prahara strict Sutak rule, lunar eclipses use a three-prahara strict Sutak rule, and relaxed Sutak begins one prahara before the local ritual start.',
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
+                    const SizedBox(height: 24),
+                    _sutakPoint(context, 'Dynamic by Location',
+                        'The app does not assume a fixed 9-hour or 12-hour blanket rule. Each eclipse window is computed from its local visible start and the surrounding prahara boundaries.'),
+                    _sutakPoint(context, 'Boundary Cases',
+                        'Grast Uday and Grast Ast eclipses carry special instructions. The exact ritual note is shown on each eclipse card.'),
+                    _sutakPoint(context, 'Filtered Events',
+                        'Penumbral-only lunar events and very short locally visible windows are rejected from the ritual list.'),
                     const SizedBox(height: 24),
                     Text('1. Strict Eclipse Sutak',
                         style: Theme.of(context)
@@ -1611,13 +1894,13 @@ class _YearEclipseViewState extends State<YearEclipseView> {
                                 color: Colors.orange)),
                     const SizedBox(height: 8),
                     _sutakPoint(context, 'Total Fasting',
-                        'No eating or drinking is permitted during the entire Sutak and eclipse period.'),
+                        'Observe the strict Sutak start and end exactly as shown for that eclipse.'),
                     _sutakPoint(context, 'No Cooking',
-                        'Cooking is completely stopped, and any pre-cooked food is typically discarded after the eclipse unless protected by holy basil (Tulsi leaves).'),
+                        'Traditional observance avoids cooking and eating through the strict Sutak and eclipse interval.'),
                     _sutakPoint(context, 'Isolation',
-                        'People stay indoors, avoid sleeping, and spend the time chanting mantras or meditating.'),
+                        'People stay indoors, avoid sleeping, and spend the time chanting, praying, or meditating.'),
                     _sutakPoint(context, 'Strict Post-Eclipse Cleaning',
-                        'Everyone must take a full head bath immediately after the eclipse, and the entire house, including household deities, must be washed with holy water.'),
+                        'Snana and fresh food preparation begin from the post-eclipse timing shown for that event.'),
                     const SizedBox(height: 24),
                     Text('2. Relaxed Eclipse Sutak (Modern/Health-First)',
                         style: Theme.of(context)
@@ -1628,13 +1911,13 @@ class _YearEclipseViewState extends State<YearEclipseView> {
                                 color: Colors.lightBlueAccent)),
                     const SizedBox(height: 8),
                     _sutakPoint(context, 'Exemptions for Vulnerable Groups',
-                        'Children, the elderly, sick individuals, and pregnant women are fully exempt from strict fasting and are allowed to eat light meals or drink water as needed.'),
+                        'Children, the elderly, sick individuals, and pregnant women are not expected to follow the strict fasting version.'),
                     _sutakPoint(context, 'Tulsi Leaf Protection',
-                        'Placing Tulsi (holy basil) leaves in water containers, milk, and cooked food items is used to keep them ritually pure, avoiding food waste.'),
+                        'Tulsi protection and simple household purification are common relaxed observance practices.'),
                     _sutakPoint(context, 'Indoor Routine',
-                        'People continue their regular remote work or indoor household chores instead of sitting in continuous meditation.'),
+                        'Essential work and household tasks can continue while keeping the period calm and restrained.'),
                     _sutakPoint(context, 'Mental Devotion',
-                        'Since physical idols cannot be touched, people perform mental prayers (Manas Puja) or simply listen to spiritual music.'),
+                        'Mental prayer and quiet observance replace elaborate ritual handling during the eclipse.'),
                     const SizedBox(height: 24),
                     Text('Pregnancy Rules',
                         style: Theme.of(context)
@@ -1669,6 +1952,48 @@ class _YearEclipseViewState extends State<YearEclipseView> {
             TextSpan(text: description),
           ],
         ),
+      ),
+    );
+  }
+
+  String _ritualBoundaryLabel(String? type) {
+    return switch (type) {
+      'grast_uday' => 'Grast Uday',
+      'grast_ast' => 'Grast Ast',
+      'grast_uday_and_grast_ast' => 'Grast Uday and Ast',
+      'ordinary_visible_eclipse' => 'Ordinary Visible Eclipse',
+      _ => 'Ritual Boundary',
+    };
+  }
+
+  Widget _eclipseMiniBadge(BuildContext context, String label, String value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.06),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withOpacity(0.08)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: Colors.white70,
+                  fontWeight: FontWeight.w600,
+                ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                ),
+          ),
+        ],
       ),
     );
   }

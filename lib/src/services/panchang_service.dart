@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
@@ -210,6 +211,363 @@ class PanchangService {
     };
   }
 
+  Map<String, dynamic> _decorateSnapshotWithEkadashiObservance(
+    Map<String, dynamic> snapshot,
+  ) {
+    final observance = _buildEkadashiObservance(snapshot);
+    if (observance == null) {
+      return snapshot;
+    }
+
+    return {
+      ...snapshot,
+      'Ekadashi_Observance': observance,
+      'Dharma_Sindhu': {
+        'Ekadashi_Observance': observance,
+      },
+    };
+  }
+
+  Map<String, dynamic>? _buildEkadashiObservance(
+    Map<String, dynamic> snapshot,
+  ) {
+    final tithi = snapshot['Tithi'] as Map<String, dynamic>? ?? const {};
+    final ctx =
+        snapshot['Resolution_Context'] as Map<String, dynamic>? ?? const {};
+    final windows =
+        (snapshot['Tithi_Windows'] as List?)?.cast<Map<String, dynamic>>() ??
+            const [];
+    final nakshatraPadas =
+        (snapshot['Nakshatra_Padas'] as List?)?.cast<Map<String, dynamic>>() ??
+            const [];
+    final hinduCalendar =
+        snapshot['Hindu_Calendar'] as Map<String, dynamic>? ?? const {};
+
+    final tithiNumber = (tithi['index'] as int?) ?? 0;
+    final phaseTithi = ((tithiNumber - 1) % 15) + 1;
+    if (phaseTithi != 11 && phaseTithi != 12) {
+      return null;
+    }
+
+    final tithiStartJd = (ctx['tithi_start_jd'] as num?)?.toDouble();
+    final tithiEndJd = (ctx['tithi_end_jd'] as num?)?.toDouble();
+    final prevTithiEndJd = (ctx['prev_tithi_end_jd'] as num?)?.toDouble();
+    final sunriseJd = (ctx['sunrise_jd'] as num?)?.toDouble();
+    final nextSunriseJd = (ctx['next_sunrise_jd'] as num?)?.toDouble();
+    final previousSunriseJd = (ctx['previous_sunrise_jd'] as num?)?.toDouble();
+
+    if (tithiStartJd == null ||
+        tithiEndJd == null ||
+        prevTithiEndJd == null ||
+        sunriseJd == null ||
+        nextSunriseJd == null) {
+      return null;
+    }
+
+    final viddha = nirnaya.determineViddhaTithi(
+      tithiNumber,
+      tithiStartJd,
+      tithiEndJd,
+      sunriseJd,
+      nextSunriseJd,
+      prevTithiEndJd,
+    );
+
+    final smarta = phaseTithi == 11
+        ? nirnaya.determineEkadashi(
+            tithiStartJd,
+            tithiEndJd,
+            prevTithiEndJd,
+            tithiEndJd,
+            sunriseJd,
+            nextSunriseJd,
+            tradition: 'Smarta',
+            previousSunriseJd: previousSunriseJd,
+          )
+        : null;
+    final vaishnava = phaseTithi == 11
+        ? nirnaya.determineEkadashi(
+            tithiStartJd,
+            tithiEndJd,
+            prevTithiEndJd,
+            tithiEndJd,
+            sunriseJd,
+            nextSunriseJd,
+            tradition: 'Vaishnava',
+            previousSunriseJd: previousSunriseJd,
+          )
+        : null;
+
+    Map<String, dynamic>? parana;
+    if (phaseTithi == 11) {
+      final dvadashiEndJd = _findTithiWindowEnd(windows, tithiNumber + 1);
+      if (dvadashiEndJd != null) {
+        parana = _buildEkadashiParanaPayload(
+          dvadashiStartJd: tithiEndJd,
+          dvadashiEndJd: dvadashiEndJd,
+          sunriseJd: nextSunriseJd,
+          startsTomorrow: true,
+          monthAmanta: hinduCalendar['Month_Amanta']?.toString(),
+          paksha: tithi['paksha']?.toString(),
+          nakshatraPadas: nakshatraPadas,
+        );
+      }
+    } else {
+      parana = _buildEkadashiParanaPayload(
+        dvadashiStartJd: tithiStartJd,
+        dvadashiEndJd: tithiEndJd,
+        sunriseJd: sunriseJd,
+        startsTomorrow: false,
+        monthAmanta: hinduCalendar['Month_Amanta']?.toString(),
+        paksha: tithi['paksha']?.toString(),
+        nakshatraPadas: nakshatraPadas,
+      );
+    }
+
+    return {
+      'phase_tithi_number': phaseTithi,
+      'phase_tithi_name': phaseTithi == 11 ? 'Ekadashi' : 'Dwadashi',
+      'phase_tithi_name_key': phaseTithi == 11 ? 'Ekadashi' : 'Dwadashi',
+      'viddha_tithi_analysis': _localizeViddhaAnalysis(viddha),
+      'ekadashi_smarta': _localizeEkadashiNirnaya(smarta),
+      'ekadashi_vaishnava': _localizeEkadashiNirnaya(vaishnava),
+      'parana': parana,
+    };
+  }
+
+  double? _findTithiWindowEnd(
+    List<Map<String, dynamic>> windows,
+    int absoluteTithiIndex,
+  ) {
+    for (final window in windows) {
+      if ((window['index'] as int?) == absoluteTithiIndex) {
+        return (window['end_jd'] as num?)?.toDouble();
+      }
+    }
+
+    return null;
+  }
+
+  Map<String, dynamic> _buildEkadashiParanaPayload({
+    required double dvadashiStartJd,
+    required double dvadashiEndJd,
+    required double sunriseJd,
+    required bool startsTomorrow,
+    required List<Map<String, dynamic>> nakshatraPadas,
+    String? monthAmanta,
+    String? paksha,
+  }) {
+    final activeRestrictions =
+        nirnaya.activeRestrictedNakshatraPadas(monthAmanta, paksha);
+    final hariVasaraEndJd =
+        dvadashiStartJd + ((dvadashiEndJd - dvadashiStartJd) / 4.0);
+    final restrictedWindows = _collectEkadashiRestrictedWindows(
+      nakshatraPadas,
+      math.max(sunriseJd, hariVasaraEndJd),
+      dvadashiEndJd,
+      activeRestrictions,
+    );
+
+    final payload = nirnaya.buildParanaPayload(
+      dvadashiStartJd,
+      dvadashiEndJd,
+      sunriseJd,
+      startsTomorrow: startsTomorrow,
+      monthAmanta: monthAmanta,
+      paksha: paksha,
+      restrictedWindows: restrictedWindows,
+    );
+
+    return _formatParanaPayload(payload);
+  }
+
+  List<Map<String, dynamic>> _collectEkadashiRestrictedWindows(
+    List<Map<String, dynamic>> nakshatraPadas,
+    double rangeStartJd,
+    double rangeEndJd,
+    Map<String, List<int>> activeRestrictions,
+  ) {
+    if (activeRestrictions.isEmpty || rangeEndJd <= rangeStartJd) {
+      return const [];
+    }
+
+    final blocked = <Map<String, dynamic>>[];
+    for (final interval in nakshatraPadas) {
+      final name = interval['name']?.toString() ?? '';
+      final match = RegExp(r'^(.*?)\s+Pada\s+(\d+)$').firstMatch(name);
+      if (match == null) {
+        continue;
+      }
+
+      final nakshatra = match.group(1)?.trim() ?? '';
+      final pada = int.tryParse(match.group(2) ?? '');
+      if (pada == null ||
+          !activeRestrictions.containsKey(nakshatra) ||
+          !activeRestrictions[nakshatra]!.contains(pada)) {
+        continue;
+      }
+
+      final startJd = (interval['start_jd'] as num?)?.toDouble();
+      final endJd = (interval['end_jd'] as num?)?.toDouble();
+      if (startJd == null || endJd == null) {
+        continue;
+      }
+
+      final clippedStart = math.max(rangeStartJd, startJd);
+      final clippedEnd = math.min(rangeEndJd, endJd);
+      if (clippedEnd <= clippedStart) {
+        continue;
+      }
+
+      blocked.add({
+        'nakshatra': nakshatra,
+        'pada': pada,
+        'start_jd': clippedStart,
+        'end_jd': clippedEnd,
+      });
+    }
+
+    blocked.sort(
+        (a, b) => (a['start_jd'] as double).compareTo(b['start_jd'] as double));
+    return blocked;
+  }
+
+  Map<String, dynamic> _localizeViddhaAnalysis(Map<String, dynamic> analysis) {
+    return {
+      ...analysis,
+      'status_label': _nirnayaLabel(analysis['status']?.toString()),
+      'tithi_name_label': analysis['tithi_name']?.toString(),
+    };
+  }
+
+  Map<String, dynamic>? _localizeEkadashiNirnaya(
+    Map<String, dynamic>? report,
+  ) {
+    if (report == null) {
+      return null;
+    }
+
+    return {
+      ...report,
+      'tradition_label': _nirnayaLabel(report['tradition']?.toString()),
+      'status_label': _nirnayaLabel(report['status']?.toString()),
+      'fasting_day_label': _nirnayaLabel(report['fasting_day']?.toString()),
+    };
+  }
+
+  Map<String, dynamic> _formatParanaPayload(Map<String, dynamic> payload) {
+    Map<String, dynamic> formatWindow(Map<String, dynamic> window) => {
+          ...window,
+          if (window['start_jd'] != null)
+            'start': OutputFormatter.formatJdIso(
+              jme,
+              (window['start_jd'] as num).toDouble(),
+            ),
+          if (window['end_jd'] != null)
+            'end': OutputFormatter.formatJdIso(
+              jme,
+              (window['end_jd'] as num).toDouble(),
+            ),
+        };
+
+    final restrictedWindows =
+        ((payload['restricted_windows'] as List?) ?? const [])
+            .cast<Map<String, dynamic>>()
+            .map(formatWindow)
+            .toList(growable: false);
+    final paranaWindows = ((payload['parana_windows'] as List?) ?? const [])
+        .cast<Map<String, dynamic>>()
+        .map(formatWindow)
+        .toList(growable: false);
+    final preferredWindows =
+        ((payload['preferred_parana_windows'] as List?) ?? const [])
+            .cast<Map<String, dynamic>>()
+            .map(formatWindow)
+            .toList(growable: false);
+
+    final formatted = {
+      ...payload,
+      'hari_vasara_start': OutputFormatter.formatJdIso(
+        jme,
+        (payload['hari_vasara_start_jd'] as num).toDouble(),
+      ),
+      'hari_vasara_end': OutputFormatter.formatJdIso(
+        jme,
+        (payload['hari_vasara_end_jd'] as num).toDouble(),
+      ),
+      'hari_vasara_classification_label':
+          _nirnayaLabel(payload['hari_vasara_classification']?.toString()),
+      'parana_start': payload['parana_start_jd'] != null
+          ? OutputFormatter.formatJdIso(
+              jme,
+              (payload['parana_start_jd'] as num).toDouble(),
+            )
+          : null,
+      'parana_end': payload['parana_end_jd'] != null
+          ? OutputFormatter.formatJdIso(
+              jme,
+              (payload['parana_end_jd'] as num).toDouble(),
+            )
+          : null,
+      'preferred_parana_start': payload['preferred_parana_start_jd'] != null
+          ? OutputFormatter.formatJdIso(
+              jme,
+              (payload['preferred_parana_start_jd'] as num).toDouble(),
+            )
+          : null,
+      'preferred_parana_end': payload['preferred_parana_end_jd'] != null
+          ? OutputFormatter.formatJdIso(
+              jme,
+              (payload['preferred_parana_end_jd'] as num).toDouble(),
+            )
+          : null,
+      'restricted_windows': restrictedWindows,
+      'parana_windows': paranaWindows,
+      'preferred_parana_windows': preferredWindows,
+    };
+
+    final daytimePreference =
+        formatted['daytime_preference_rule'] as Map<String, dynamic>?;
+    if (daytimePreference != null) {
+      formatted['daytime_preference_rule'] = {
+        ...daytimePreference,
+        'rule_label': _nirnayaLabel(daytimePreference['rule_key']?.toString()),
+      };
+    }
+
+    return formatted;
+  }
+
+  String? _nirnayaLabel(String? raw) {
+    if (raw == null || raw.isEmpty) {
+      return raw;
+    }
+
+    const labels = {
+      'Shuddha': 'Shuddha',
+      'Viddha': 'Viddha',
+      'Kshaya': 'Kshaya',
+      'Smarta': 'Smarta',
+      'Vaishnava': 'Vaishnava',
+      'Today': 'Today',
+      'Next Day': 'Next Day',
+      'Tomorrow': 'Tomorrow',
+      'Tomorrow_Mahadvadashi': 'Tomorrow Mahadwadashi',
+      'Shuddha_Ekadashi': 'Shuddha Ekadashi',
+      'Viddha_Ekadashi': 'Viddha Ekadashi',
+      'Vriddhi_Ekadashi': 'Vriddhi Ekadashi',
+      'Kshaya_Ekadashi': 'Kshaya Ekadashi',
+      'Ekadashi_Next_Day': 'Ekadashi Next Day',
+      'Unmillani_Mahadvadashi': 'Unmillani Mahadwadashi',
+      'Harivasara': 'Harivasara',
+      'Tithyavasara': 'Tithyavasara',
+      'pratah_kala_first_six_ghatis': 'Pratah Kala First Six Ghatis',
+      'standard_dvadashi_parana': 'Standard Dwadashi Parana',
+    };
+
+    return labels[raw] ?? raw.replaceAll('_', ' ');
+  }
+
   /// Helper API: Calculate festival/month snapshot for a specific civil day.
   Map<String, dynamic> _getDailySnapshot(
     DateTime date,
@@ -348,7 +706,7 @@ class PanchangService {
     final ayana = CivilCalendarService.getAyana(sayanaSunLonAtSunrise);
     final ritu = CivilCalendarService.getRitu(sayanaSunLonAtSunrise);
 
-    return {
+    final snapshot = {
       'Tithi': {
         'index': tithiIndex,
         'name': OutputFormatter.tithiNameEn(tithiIndex),
@@ -483,6 +841,8 @@ class PanchangService {
         (index) => OutputFormatter.karanaName(index),
       ),
     };
+
+    return _decorateSnapshotWithEkadashiObservance(snapshot);
   }
 
   /// 3. Yearly Festivals (The third API)
@@ -682,6 +1042,16 @@ class PanchangService {
         }
 
         if (isMatched) {
+          if ((rules['require_vaishnava_ekadashi_today'] ?? false) == true) {
+            final vaishnava = (todayDetails['Ekadashi_Observance']
+                        as Map<String, dynamic>?)?['ekadashi_vaishnava']
+                    as Map<String, dynamic>? ??
+                const {};
+            if (vaishnava['fasting_day'] != 'Today') {
+              continue;
+            }
+          }
+
           String displayName = name;
           String displayDesc = rules['description'] ?? '';
           String displayDeity = rules['deity'] ?? '';
@@ -782,6 +1152,84 @@ class PanchangService {
               'detail': {
                 'tithi_index': tithiIdx,
                 'tithi_name': OutputFormatter.tithiNameEn(tithiIdx),
+              },
+            });
+          }
+        }
+      }
+    }
+
+    if (isVratOnly) {
+      for (DateTime date = startRes;
+          date.isBefore(endRes.add(const Duration(days: 1)));
+          date = date.add(const Duration(days: 1))) {
+        final dateStr = date.toIso8601String().split('T').first;
+        final yesterdayStr = date
+            .subtract(const Duration(days: 1))
+            .toIso8601String()
+            .split('T')
+            .first;
+        final todayDetails = snapshots[dateStr]!;
+        final yesterdayDetails = snapshots[yesterdayStr];
+
+        final todayVaishnava = (todayDetails['Ekadashi_Observance']
+                    as Map<String, dynamic>?)?['ekadashi_vaishnava']
+                as Map<String, dynamic>? ??
+            const {};
+        if (todayVaishnava['fasting_day'] == 'Today') {
+          final uniqueKey = 'ISKCON Ekadashi_$dateStr';
+          if (!seen.contains(uniqueKey)) {
+            seen.add(uniqueKey);
+            items.add({
+              'name': 'ISKCON Ekadashi',
+              'original_name': 'ISKCON Ekadashi',
+              'date': dateStr,
+              'description':
+                  'Vaishnava / ISKCON Ekadashi fasting day resolved from sunrise and Arunodaya rules',
+              'deity': 'Vishnu',
+              'aliases': const ['Vaishnava Ekadashi'],
+              'fasting': true,
+              'is_major': true,
+              'observance_note':
+                  'Derived from Vaishnava Ekadashi observance rules',
+              'decision': {
+                'winning_reason': 'vaishnava_ekadashi_today',
+              },
+              'detail': {
+                'Month_Amanta':
+                    todayDetails['Hindu_Calendar']?['Month_Amanta']?.toString(),
+              },
+            });
+          }
+        }
+
+        final yesterdayVaishnava = (yesterdayDetails?['Ekadashi_Observance']
+                    as Map<String, dynamic>?)?['ekadashi_vaishnava']
+                as Map<String, dynamic>? ??
+            const {};
+        if (yesterdayVaishnava['fasting_day'] == 'Tomorrow_Mahadvadashi') {
+          final uniqueKey = 'Mahadwadashi_$dateStr';
+          if (!seen.contains(uniqueKey)) {
+            seen.add(uniqueKey);
+            items.add({
+              'name': 'Mahadwadashi',
+              'original_name': 'Mahadwadashi',
+              'date': dateStr,
+              'description':
+                  'Mahadwadashi fasting day derived from Vaishnava Ekadashi observance rules when fast shifts to Dwadashi',
+              'deity': 'Vishnu',
+              'aliases': const ['Vaishnava Mahadwadashi'],
+              'fasting': true,
+              'is_major': true,
+              'observance_note':
+                  'Derived from Vaishnava Ekadashi observance rules',
+              'decision': {
+                'winning_reason':
+                    yesterdayVaishnava['status'] ?? 'Mahadvadashi',
+              },
+              'detail': {
+                'Month_Amanta':
+                    todayDetails['Hindu_Calendar']?['Month_Amanta']?.toString(),
               },
             });
           }
@@ -957,6 +1405,8 @@ class PanchangService {
         'Tithi_Day_Number': tithiDayNumber,
         'Is_Nija': hinduCalendarBase['Is_Nija'] ?? false,
       },
+      'Ekadashi_Observance': snapshot['Ekadashi_Observance'],
+      'Dharma_Sindhu': snapshot['Dharma_Sindhu'],
       'sunrise_panchang': {
         'tithi': snapshot['Tithi']['index'],
         'tithi_name': snapshot['Tithi']['name'],
@@ -1258,6 +1708,10 @@ class PanchangService {
       final durationSeconds =
           ((window['end_jd'] as num) - (window['start_jd'] as num)) * 86400.0;
       final sutak = event['sutak'] as Map<String, dynamic>? ?? const {};
+      final ritualBoundary =
+          event['ritual_boundary'] as Map<String, dynamic>? ?? const {};
+      final postEclipseRitual =
+          event['post_eclipse_ritual'] as Map<String, dynamic>? ?? const {};
 
       result[event['date'] as String] = {
         'type': event['type'],
@@ -1267,11 +1721,32 @@ class PanchangService {
           'end': window['end'],
         },
         'sutak': {
+          'applicable': sutak['applicable'],
           'start': sutak['start'],
           'end': sutak['end'],
           'relaxed_start': sutak['relaxed_start'],
           'relaxed_end': sutak['relaxed_end'],
           'duration_hours': sutak['duration_hours'],
+          'reason': sutak['reason'],
+          'reason_key': sutak['reason_key'],
+        },
+        'ritual_boundary': {
+          'type': ritualBoundary['type'],
+          'scriptural_instructions': ritualBoundary['scriptural_instructions'],
+          'grast_uday': ritualBoundary['grast_uday'],
+          'grast_ast': ritualBoundary['grast_ast'],
+          'visible_start': ritualBoundary['visible_start'],
+          'visible_end': ritualBoundary['visible_end'],
+          'sunrise': ritualBoundary['sunrise'],
+          'sunset': ritualBoundary['sunset'],
+          'rule': ritualBoundary['rule'],
+        },
+        'post_eclipse_ritual': {
+          'applicable': postEclipseRitual['applicable'],
+          'snana_required': postEclipseRitual['snana_required'],
+          'fresh_food_after_eclipse':
+              postEclipseRitual['fresh_food_after_eclipse'],
+          'starts_after': postEclipseRitual['starts_after'],
         },
       };
     }

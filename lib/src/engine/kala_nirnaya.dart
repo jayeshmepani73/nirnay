@@ -10,6 +10,11 @@ class KalaNirnayaEngine {
   static const double arunodayaMaxGhatikas = 5.0;
   static const double dashamiVedhaThresholdGhatikasFromPreviousSunrise = 55.0;
   static const double dashamiVedhaThresholdMinutesFromPreviousSunrise = 1320.0;
+  static const Map<String, List<int>> nirnayParanaRestrictedNakshatraPadas = {
+    'Anuradha': [1],
+    'Shravana': [2, 3],
+    'Revati': [4],
+  };
 
   static const List<String> tithiNames = [
     'Prathama',
@@ -73,6 +78,257 @@ class KalaNirnayaEngine {
     }
 
     return result;
+  }
+
+  Map<String, dynamic> buildParanaPayload(
+    double dvadashiStartJd,
+    double dvadashiEndJd,
+    double sunriseJd, {
+    bool startsTomorrow = true,
+    String? monthAmanta,
+    String? paksha,
+    List<Map<String, dynamic>> restrictedWindows = const [],
+  }) {
+    final hariVasaraEndJd =
+        dvadashiStartJd + ((dvadashiEndJd - dvadashiStartJd) / 4.0);
+    final paranaStartJd = math.max(sunriseJd, hariVasaraEndJd);
+    final dvadashiDurationGhatikas =
+        ((dvadashiEndJd - dvadashiStartJd) * 1440.0) / ghatiInMinutes;
+    final shortDvadashi = shortDvadashiRule(
+      dvadashiDurationGhatikas,
+      sunriseJd,
+      dvadashiEndJd,
+    );
+    final activeRestrictions =
+        activeRestrictedNakshatraPadas(monthAmanta, paksha);
+    final allowedWindows = subtractRestrictedWindows(
+      paranaStartJd,
+      dvadashiEndJd,
+      restrictedWindows,
+    );
+    final paranaBasis =
+        classifyParanaBasis(activeRestrictions, restrictedWindows);
+    final daytimePreferenceRule = buildDaytimePreferenceRule(
+      sunriseJd,
+      dvadashiEndJd,
+      paranaStartJd,
+      allowedWindows.isNotEmpty
+          ? allowedWindows.first['end_jd'] as double
+          : null,
+    );
+    final preferredParanaWindows = applyPreferredWindowCap(
+      allowedWindows,
+      daytimePreferenceRule['preferred_end_jd'] as double?,
+    );
+
+    return {
+      'hari_vasara_start_jd': dvadashiStartJd,
+      'hari_vasara_end_jd': hariVasaraEndJd,
+      'hari_vasara_classification_key': paranaBasis['basis_key'],
+      'hari_vasara_classification': paranaBasis['basis_label'],
+      'has_nakshatra_restrictions': paranaBasis['has_nakshatra_restrictions'],
+      'parana_day': startsTomorrow ? 'Next Day' : 'Today',
+      'parana_day_key': startsTomorrow ? 'next_day' : 'today',
+      'parana_available': allowedWindows.isNotEmpty,
+      'parana_start_jd':
+          allowedWindows.isNotEmpty ? allowedWindows.first['start_jd'] : null,
+      'parana_end_jd':
+          allowedWindows.isNotEmpty ? allowedWindows.last['end_jd'] : null,
+      'raw_parana_start_jd': paranaStartJd,
+      'raw_parana_end_jd': dvadashiEndJd,
+      'dvadashi_duration_ghatikas': dvadashiDurationGhatikas,
+      'short_dvadashi_rule': shortDvadashi,
+      'symbolic_water_parana_allowed':
+          shortDvadashi['symbolic_water_parana_allowed'],
+      'daytime_preference_rule': daytimePreferenceRule,
+      'preferred_parana_start_jd': preferredParanaWindows.isNotEmpty
+          ? preferredParanaWindows.first['start_jd']
+          : null,
+      'preferred_parana_end_jd': preferredParanaWindows.isNotEmpty
+          ? preferredParanaWindows.last['end_jd']
+          : null,
+      'nirnay_restricted_nakshatra_padas': nirnayParanaRestrictedNakshatraPadas,
+      'nirnay_restricted_nakshatra_scope':
+          restrictedNakshatraScope(monthAmanta, paksha),
+      'restricted_windows': restrictedWindows,
+      'parana_windows': allowedWindows,
+      'preferred_parana_windows': preferredParanaWindows,
+    };
+  }
+
+  Map<String, List<int>> activeRestrictedNakshatraPadas(
+    String? monthAmanta,
+    String? paksha,
+  ) {
+    if (monthAmanta == null || paksha == null) {
+      return nirnayParanaRestrictedNakshatraPadas;
+    }
+    if (paksha != 'Shukla') {
+      return const {};
+    }
+
+    switch (_normalizeMonthName(monthAmanta)) {
+      case 'ashadha':
+        return const {
+          'Anuradha': [1]
+        };
+      case 'bhadrapada':
+      case 'bhadarva':
+        return const {
+          'Shravana': [2, 3]
+        };
+      case 'kartika':
+      case 'kartik':
+        return const {
+          'Revati': [4]
+        };
+      default:
+        return const {};
+    }
+  }
+
+  Map<String, dynamic> restrictedNakshatraScope(
+    String? monthAmanta,
+    String? paksha,
+  ) {
+    return {
+      'profile': monthAmanta == null || paksha == null
+          ? 'global_nirnay_fallback'
+          : 'gujarati_month_paksha_specific',
+      'month_amanta': monthAmanta,
+      'paksha': paksha,
+    };
+  }
+
+  Map<String, dynamic> classifyParanaBasis(
+    Map<String, List<int>> activeRestrictions,
+    List<Map<String, dynamic>> restrictedWindows,
+  ) {
+    final hasRestrictions =
+        activeRestrictions.isNotEmpty && restrictedWindows.isNotEmpty;
+    return {
+      'basis_key':
+          hasRestrictions ? 'harivasara_nakshatra_restricted' : 'tithyavasara',
+      'basis_label': hasRestrictions ? 'Harivasara' : 'Tithyavasara',
+      'has_nakshatra_restrictions': hasRestrictions,
+    };
+  }
+
+  Map<String, dynamic> shortDvadashiRule(
+    double dvadashiDurationGhatikas,
+    double sunriseJd,
+    double dvadashiEndJd,
+  ) {
+    final String category;
+    if (dvadashiDurationGhatikas <= 1.0) {
+      category = 'ati_alpa_dvadashi';
+    } else if (dvadashiDurationGhatikas < 6.0) {
+      category = 'short_dvadashi';
+    } else {
+      category = 'normal_dvadashi';
+    }
+
+    return {
+      'category': category,
+      'must_break_before_dvadashi_end': dvadashiEndJd > sunriseJd,
+      'symbolic_water_parana_allowed': category == 'ati_alpa_dvadashi',
+    };
+  }
+
+  Map<String, dynamic> buildDaytimePreferenceRule(
+    double sunriseJd,
+    double dvadashiEndJd,
+    double rawParanaStartJd,
+    double? firstAllowedEndJd,
+  ) {
+    final madhyahnaJd = sunriseJd + (15.0 * ghatiInMinutes / 1440.0);
+    final preferredEndJd = sunriseJd + (6.0 * ghatiInMinutes / 1440.0);
+    var applies =
+        dvadashiEndJd > madhyahnaJd && preferredEndJd > rawParanaStartJd;
+    if (firstAllowedEndJd != null) {
+      applies = applies && firstAllowedEndJd > rawParanaStartJd;
+    }
+
+    return {
+      'rule_key':
+          applies ? 'pratah_kala_first_six_ghatis' : 'standard_dvadashi_parana',
+      'applies': applies,
+      'preferred_end_jd': applies ? preferredEndJd : null,
+      'preferred_duration_ghatikas': applies ? 6.0 : null,
+    };
+  }
+
+  List<Map<String, dynamic>> subtractRestrictedWindows(
+    double startJd,
+    double endJd,
+    List<Map<String, dynamic>> restrictedWindows,
+  ) {
+    if (endJd <= startJd) {
+      return const [];
+    }
+
+    final allowed = <Map<String, dynamic>>[];
+    var cursor = startJd;
+    for (final window in restrictedWindows) {
+      final blockedStart = math.max(
+        startJd,
+        (window['start_jd'] as num).toDouble(),
+      );
+      final blockedEnd = math.min(
+        endJd,
+        (window['end_jd'] as num).toDouble(),
+      );
+      if (blockedStart > cursor) {
+        allowed.add(_buildParanaWindow(cursor, blockedStart));
+      }
+      cursor = math.max(cursor, blockedEnd);
+    }
+
+    if (cursor < endJd) {
+      allowed.add(_buildParanaWindow(cursor, endJd));
+    }
+
+    return allowed;
+  }
+
+  List<Map<String, dynamic>> applyPreferredWindowCap(
+    List<Map<String, dynamic>> allowedWindows,
+    double? preferredEndJd,
+  ) {
+    if (preferredEndJd == null) {
+      return const [];
+    }
+
+    final preferred = <Map<String, dynamic>>[];
+    for (final window in allowedWindows) {
+      final startJd = (window['start_jd'] as num).toDouble();
+      final endJd =
+          math.min((window['end_jd'] as num).toDouble(), preferredEndJd);
+      if (endJd <= startJd) {
+        continue;
+      }
+      preferred.add(_buildParanaWindow(startJd, endJd));
+    }
+    return preferred;
+  }
+
+  Map<String, dynamic> _buildParanaWindow(double startJd, double endJd) {
+    return {
+      'start_jd': startJd,
+      'end_jd': endJd,
+    };
+  }
+
+  String _normalizeMonthName(String month) {
+    var normalized = month.replaceAll(RegExp(r'\s*\(.*?\)\s*'), '').trim();
+    normalized = normalized
+        .replaceAll('Ā', 'A')
+        .replaceAll('ā', 'a')
+        .replaceAll('Ś', 'Sh')
+        .replaceAll('ś', 'sh')
+        .replaceAll('Ṣ', 'Sh')
+        .replaceAll('ṣ', 'sh');
+    return normalized.replaceAll(RegExp(r'[^A-Za-z]'), '').toLowerCase();
   }
 
   Map<String, dynamic> determineEkadashi(
@@ -204,7 +460,13 @@ class KalaNirnayaEngine {
       case 'sunrise':
         karmakalaJd = sunriseJd;
         break;
+      case 'pratah_kal':
+        karmakalaJd = sunriseJd + (dayDuration / 10.0);
+        break;
       case 'madhyahna':
+        karmakalaJd = sunriseJd + (dayDuration / 2.0);
+        break;
+      case 'abhijit':
         karmakalaJd = sunriseJd + (dayDuration / 2.0);
         break;
       case 'aparahna':
