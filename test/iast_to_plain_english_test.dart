@@ -67,7 +67,7 @@ void main() {
     test('folds decomposed U+0310 on vowels instead of leaking the mark', () {
       const cases = <String, String>{
         'cā̐da': 'chanda',
-        'mā̐': 'man',
+        'mā̐': 'maa',
       };
 
       for (final entry in cases.entries) {
@@ -85,6 +85,7 @@ void main() {
       const cases = <String, String>{
         'aham̐': 'aham',
         'Om̐': 'Om',
+        'm̐tra': 'mtra',
       };
 
       for (final entry in cases.entries) {
@@ -102,6 +103,10 @@ void main() {
       const cases = <String, String>{
         'śraddhā': 'shraddha',
         'kriyā': 'kriya',
+        'baḷa': 'bal',
+        'ā̐nanda': 'anand',
+        'a̐̄nanda': 'anand',
+        'ā̐nanda': 'anand',
         'upādhyāya': 'upadhyaya',
         'anugraha': 'anugraha',
         'saṃjñā': 'sangya',
@@ -123,6 +128,66 @@ void main() {
           reason: 'Expected ${entry.key} -> ${entry.value}',
         );
       }
+    });
+
+    test('folds noisy non-Indic Latin words consistently in mixed text', () {
+      const cases = <String, String>{
+        'façade-mantra': 'facade-mantra',
+        'piñata-yajña': 'pinat-yagya',
+        'São-saṃskāra': 'Sao-sanskar',
+        'ñāna': 'nan',
+      };
+
+      for (final entry in cases.entries) {
+        expect(
+          entry.key.toPlainEnglishFromIast(),
+          entry.value,
+          reason: 'Expected ${entry.key} -> ${entry.value}',
+        );
+      }
+    });
+
+    test('can configure standalone ñ rendering', () {
+      expect(
+        'ñāna'.toPlainEnglishFromIast(
+          options: const IastPlainEnglishOptions(nya: NyaPolicy.nya),
+        ),
+        'nyan',
+      );
+      expect(
+        'ñāna'.toPlainEnglishFromIast(
+          options: const IastPlainEnglishOptions(nya: NyaPolicy.gna),
+        ),
+        'gnan',
+      );
+    });
+
+    test('uses conventional gy spellings for jñ by default', () {
+      const cases = <String, String>{
+        'jñāna': 'gyan',
+        'yajñopavīta': 'yagyopavit',
+        'vijñāna': 'vigyan',
+        'yajñeśvara': 'yagyeshvar',
+        'jñānayoga': 'gyanayog',
+        'JÑĀNAYOGA': 'GYANAYOG',
+        'sarvajñātmabhāva': 'sarvagyatmabhav',
+        "'jñāna'": "'gyan'",
+      };
+
+      for (final entry in cases.entries) {
+        expect(
+          entry.key.toPlainEnglishFromIast(),
+          entry.value,
+          reason: 'Expected ${entry.key} -> ${entry.value}',
+        );
+      }
+    });
+
+    test('still supports jñ as jn when configured', () {
+      const jna = IastPlainEnglishOptions(jna: JnaPolicy.jna);
+
+      expect('jñāna'.toPlainEnglishFromIast(options: jna), 'jnan');
+      expect('yajña'.toPlainEnglishFromIast(options: jna), 'yajn');
     });
   });
 
@@ -189,6 +254,7 @@ void main() {
         'l̥': 'li',
         'ḹ': 'li',
         'ḹ': 'li',
+        'ḷa': 'la',
         'ṅ': 'n',
         'ṇ': 'n',
         'ñ': 'n',
@@ -200,9 +266,9 @@ void main() {
         'ṁ': 'm',
         'ṃ': 'm',
         'm̃': 'm',
-        'a̐': 'an',
-        'ā̐': 'an',
-        'a̐̄': 'an',
+        'a̐': 'a',
+        'ā̐': 'a',
+        'a̐̄': 'a',
         'Ṛ': 'Ri',
         'R̥': 'Ri',
         'Ś': 'Sh',
@@ -264,6 +330,10 @@ void main() {
         'Ḻa': 'La',
         'ḳa': 'ka',
         'Ḳa': 'Ka',
+        'ḵa': 'ka',
+        'Ḵa': 'Ka',
+        'żikr': 'zikr',
+        'Żikr': 'Zikr',
         'ẓa': 'za',
         'Ẓa': 'Za',
         'ṡa': 'sa',
@@ -407,7 +477,7 @@ void main() {
         'ḍa': 'da',
         'ṛhaṇa': 'rhana',
         'ṛaka': 'raka',
-        'façade': 'fasade',
+        'façade': 'facade',
         'piñata': 'pinata',
         'São': 'Sao',
         'naïve': 'naive',
@@ -549,9 +619,9 @@ void main() {
         'ḹ': 'li',
         'ś': 'sh',
         'ṣ': 'sh',
-        'a̐': 'an',
-        'ā̐': 'an',
-        'a̐̄': 'an',
+        'a̐': 'a',
+        'ā̐': 'a',
+        'a̐̄': 'a',
         'm̐': 'm',
       };
 
@@ -725,8 +795,8 @@ void main() {
       const keepA = IastPlainEnglishOptions(finalA: FinalAPolicy.keep);
 
       const cases = <String, String>{
-        'ç': 's',
-        'Ç': 'S',
+        'ç': 'c',
+        'Ç': 'C',
         'œ': 'oe',
         'Œ': 'Oe',
         'ø': 'o',
@@ -755,6 +825,10 @@ void main() {
         'Ḏ': 'D',
         'ḳ': 'k',
         'Ḳ': 'K',
+        'ḵ': 'k',
+        'Ḵ': 'K',
+        'ż': 'z',
+        'Ż': 'Z',
         'ẓ': 'z',
         'Ẓ': 'Z',
         'ṡ': 's',

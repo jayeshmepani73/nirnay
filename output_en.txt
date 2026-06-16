@@ -34,7 +34,7 @@ kṛṣṇa -> krishna
 lakṣmaṇa -> lakshman
 saṃskṛta -> sanskrit
 Aum -> Aum
-baḷa -> balia
+baḷa -> bal
 dharma-kṣetra -> dharma-kshetra
 qaumī ġazal faḍa -> qaumi gazal fad
 awśika -> awshik
@@ -154,7 +154,7 @@ dṛṣṭi -> drishti
 sṛṣṭi -> srishti
 vṛddha -> vriddha
 cā̐da -> chand
-mā̐ -> man
+mā̐ -> maa
 te'pi -> tepi
 sa'pi -> sapi
 sā'dhvī -> sadhvi
@@ -388,13 +388,13 @@ jjaṭa -> jjat
 ñāna -> nan
 ṁaṅgala -> mangal
 ṃ̄ -> m
-ā̐nanda -> annand
-a̐̄nanda -> annand
+ā̐nanda -> anand
+a̐̄nanda -> anand
 ōṃkāra -> onkar
 ḥṛdaya -> hridaya
-ḵṣetra -> ḵshetra
+ḵṣetra -> kshetra
 g̱aṇeśa -> ganesha
-żikr -> żikr
+żikr -> zikr
 ṝṣi -> rishi
 ṝṣi -> rishi
 ḹka -> lik
@@ -404,7 +404,7 @@ śaṅkara -> shankar
 ñāna -> nan
 ṁaṅgala -> mangal
 ṃ̄ -> m
-ā̐nanda -> annand
+ā̐nanda -> anand
 ōṃkāra -> onkar
 ḥṛdaya -> hridaya
 ḵṣetra -> kshetra
@@ -428,8 +428,8 @@ prāṇá -> prana
 ā́tman -> atman
 ū̀rjā -> urja
 ḷ́kāra -> likar
-m̐tra -> ntra
-façade-mantra -> fasade-mantra
+m̐tra -> mtra
+façade-mantra -> facade-mantra
 piñata-yajña -> pinat-yagya
 São-saṃskāra -> Sao-sanskar
 naïve-vedānta -> naive-vedant
@@ -437,7 +437,7 @@ naïve-vedānta -> naive-vedant
 smørrebrød-śāstra -> smorrebrod-shastra
 Łódź-kṣetra -> Lodz-kshetra
 straße-dharma -> strasse-dharma
-Þora-tantra -> Thor-tantra
+Þora-tantra -> Thora-tantra
 ðarma-śāstra -> darma-shastra
 śrī-kṛṣṇa -> shri-krishna
 śrī/kṛṣṇa -> shri/krishna

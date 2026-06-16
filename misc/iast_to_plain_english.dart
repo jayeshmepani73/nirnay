@@ -18,7 +18,7 @@
 //   - Special-cased "jñ" handling (→ gy / jny / jn, configurable) since
 //     this conjunct is not simply the concatenation of its parts.
 //   - Contextual assimilation of anusvāra (ṃ / ṁ) to 'n' or 'm' depending
-//     on the following consonant (saṃskāra → sankrita-ish, oṃ → om).
+//     on the following consonant (saṃskāra → sanskara, oṃ → om).
 //   - Avagraha (’ ʼ ' ऽ) removal, including the "so'ham → soham" case.
 //   - Optional c → ch / ch → chh expansion, matching how IAST 'c'
 //     ("ch" sound) and aspirated 'ch' are usually rendered in English.
@@ -51,14 +51,26 @@ enum FinalAPolicy {
 
 /// Controls how the "jñ" conjunct (e.g. jñāna, yajña) is rendered.
 enum JnaPolicy {
-  /// jñāna → gyana, yajña → yagya  (most common spoken/Hindi spelling)
+  /// jñāna → gyan, yajña → yagya  (most common spoken/Hindi spelling)
   gya,
 
   /// jñāna → jnyana, yajña → yajnya
   jnya,
 
-  /// jñāna → jnana, yajña → yajna
+  /// jñāna → jnan, yajña → yajn after smart final-a handling
   jna,
+}
+
+/// Controls how standalone "ñ" is rendered when it is not part of "jñ".
+enum NyaPolicy {
+  /// ñāna → nana / nan after final-a handling.
+  na,
+
+  /// ñāna → nyana / nyan after final-a handling.
+  nya,
+
+  /// ñāna → gnana / gnan after final-a handling.
+  gna,
 }
 
 /// Controls how broadly Latin transliteration variants are interpreted.
@@ -86,6 +98,7 @@ class IastPlainEnglishOptions {
   const IastPlainEnglishOptions({
     this.finalA = FinalAPolicy.smart,
     this.jna = JnaPolicy.gya,
+    this.nya = NyaPolicy.na,
     this.profile = RomanizationProfile.strictIast,
     this.glottalStop = GlottalStopPolicy.remove,
     this.convertCToCh = true,
@@ -100,6 +113,9 @@ class IastPlainEnglishOptions {
 
   /// How to render the "jñ" conjunct. See [JnaPolicy].
   final JnaPolicy jna;
+
+  /// How to render standalone "ñ". See [NyaPolicy].
+  final NyaPolicy nya;
 
   /// Whether to stay strict to Sanskrit IAST or accept broader Indic
   /// Romanization variants. See [RomanizationProfile].
@@ -238,6 +254,7 @@ class _IastPlainEnglish {
     // combining mark, not a bare 'a'/'A').
     final lastChar = word[word.length - 1];
     final endsInShortA = lastChar == 'a' || lastChar == 'A';
+    final keepFinalAForNoisyLatin = _containsNoisyLatinLetter(word);
 
     var w = word;
 
@@ -263,10 +280,12 @@ class _IastPlainEnglish {
 
     // 4. Fold all remaining IAST letters (precomposed + decomposed) to
     //    their plain-English equivalents.
-    w = _foldLetters(w, options.glottalStop);
+    w = _foldLetters(w, options.glottalStop, options.nya);
 
     // 5. Trailing-schwa handling, based on the *original* word ending.
-    if (options.finalA != FinalAPolicy.keep && endsInShortA) {
+    if (options.finalA != FinalAPolicy.keep &&
+        endsInShortA &&
+        !keepFinalAForNoisyLatin) {
       w = _applyFinalARule(w, options);
     }
 
@@ -292,6 +311,34 @@ class _IastPlainEnglish {
     }
 
     return casedCount > 1 && casedCount == upperCount;
+  }
+
+  static bool _containsNoisyLatinLetter(String word) {
+    const noisyLatin = {
+      'ç',
+      'Ç',
+      'ã',
+      'Ã',
+      'ï',
+      'Ï',
+      'œ',
+      'Œ',
+      'ø',
+      'Ø',
+      'ł',
+      'Ł',
+      'ß',
+      'þ',
+      'Þ',
+      'ð',
+      'Ð',
+    };
+    final hasNoisyLatin = word.runes
+        .map(String.fromCharCode)
+        .any((ch) => noisyLatin.contains(ch));
+    if (hasNoisyLatin) return true;
+
+    return false;
   }
 
   // ---------------------------------------------------------------------
@@ -383,6 +430,9 @@ class _IastPlainEnglish {
       final next = m.group(2);
       final isUpper =
           marker == marker.toUpperCase() && marker != marker.toLowerCase();
+      if (m.start == 0 && marker.contains('\u0310')) {
+        return (isUpper ? 'M' : 'm') + (next ?? '');
+      }
       final nasal = isUpper
           ? _anusvaraNasal(next).toUpperCase()
           : _anusvaraNasal(next).toLowerCase();
@@ -448,7 +498,11 @@ class _IastPlainEnglish {
 
   static bool _isCombiningMark(int rune) => rune >= 0x0300 && rune <= 0x036F;
 
-  static String _foldLetters(String word, GlottalStopPolicy glottalStop) {
+  static String _foldLetters(
+    String word,
+    GlottalStopPolicy glottalStop,
+    NyaPolicy nya,
+  ) {
     final runes = word.runes.toList();
     final buf = StringBuffer();
     var i = 0;
@@ -462,7 +516,8 @@ class _IastPlainEnglish {
         i += 1;
       }
 
-      buf.write(_foldMarkedBase(base, marks, glottalStop));
+      final nextBase = i < runes.length ? String.fromCharCode(runes[i]) : null;
+      buf.write(_foldMarkedBase(base, marks, glottalStop, nya, nextBase));
     }
     return buf.toString();
   }
@@ -473,10 +528,14 @@ class _IastPlainEnglish {
     String base,
     List<int> marks,
     GlottalStopPolicy glottalStop,
+    NyaPolicy nya,
+    String? nextBase,
   ) {
-    if (marks.isEmpty) return _foldPrecomposed(base, glottalStop);
+    if (marks.isEmpty) {
+      return _foldPrecomposed(base, glottalStop, nya, nextBase);
+    }
 
-    final foldedBase = _foldPrecomposed(base, glottalStop);
+    final foldedBase = _foldPrecomposed(base, glottalStop, nya, nextBase);
     final lower = foldedBase.toLowerCase();
     final isUpper = foldedBase == foldedBase.toUpperCase() &&
         foldedBase != foldedBase.toLowerCase();
@@ -491,14 +550,17 @@ class _IastPlainEnglish {
 
     if (_vowels.contains(lower)) {
       out = lower;
-      if (hasNasal) out = '$out' 'n';
+      if (hasNasal && nextBase == null && _isLongA(base, markSet)) out = 'aa';
+      if (hasNasal && _nasalizedVowelNeedsN(nextBase)) out = '$out' 'n';
     } else {
       switch (lower) {
         case 'r':
           if (hasDotBelow || hasRingBelow) out = 'ri';
           break;
         case 'l':
-          if (hasDotBelow || hasRingBelow) out = 'li';
+          if (hasDotBelow || hasRingBelow) {
+            out = _isVowelBase(nextBase) ? 'l' : 'li';
+          }
           break;
         case 's':
           if (hasAcute || hasDotBelow) out = 'sh';
@@ -510,7 +572,8 @@ class _IastPlainEnglish {
           if (hasDotBelow) out = 'd';
           break;
         case 'n':
-          if (hasDotAbove || hasDotBelow || hasNasal) out = 'n';
+          if (hasDotAbove || hasDotBelow) out = 'n';
+          if (hasNasal) out = _foldNya(nya);
           break;
         case 'h':
           if (hasDotBelow) out = 'h';
@@ -521,12 +584,47 @@ class _IastPlainEnglish {
       }
     }
 
-    if (out == null) {
-      // Unknown combining sequences degrade to the folded base rather than
-      // leaking raw marks into a "plain English" output string.
-      out = _foldPrecomposed(base, glottalStop);
-    }
+    // Unknown combining sequences degrade to the folded base rather than
+    // leaking raw marks into a "plain English" output string.
+    out ??= _foldPrecomposed(base, glottalStop, nya, nextBase);
     return _matchCase(isUpper, out);
+  }
+
+  static bool _nasalizedVowelNeedsN(String? nextBase) {
+    if (nextBase == null) return false;
+    final next = _foldPrecomposed(
+      nextBase,
+      GlottalStopPolicy.remove,
+      NyaPolicy.na,
+      null,
+    ).toLowerCase();
+    if (next.isEmpty || _vowels.contains(next)) return false;
+    return !{'m', 'n'}.contains(next[0]);
+  }
+
+  static bool _isLongA(String base, Set<int> markSet) {
+    return base == 'ā' ||
+        base == 'Ā' ||
+        (base.toLowerCase() == 'a' && markSet.contains(0x0304));
+  }
+
+  static bool _isVowelBase(String? base) {
+    if (base == null) return false;
+    final folded = _foldPrecomposed(
+      base,
+      GlottalStopPolicy.remove,
+      NyaPolicy.na,
+      null,
+    ).toLowerCase();
+    return folded.isNotEmpty && _vowels.contains(folded[0]);
+  }
+
+  static String _foldNya(NyaPolicy policy) {
+    return switch (policy) {
+      NyaPolicy.na => 'n',
+      NyaPolicy.nya => 'ny',
+      NyaPolicy.gna => 'gn',
+    };
   }
 
   static String _matchCase(bool isUpper, String lower) {
@@ -537,7 +635,12 @@ class _IastPlainEnglish {
   /// Folds a single precomposed IAST character. Anything not recognized
   /// (plain ASCII letters, already-handled anusvāra, etc.) passes through
   /// unchanged.
-  static String _foldPrecomposed(String ch, GlottalStopPolicy glottalStop) {
+  static String _foldPrecomposed(
+    String ch,
+    GlottalStopPolicy glottalStop,
+    NyaPolicy nya, [
+    String? nextBase,
+  ]) {
     switch (ch) {
       case 'ā':
         return 'a';
@@ -641,9 +744,9 @@ class _IastPlainEnglish {
       case 'Ṝ':
         return 'Ri';
       case 'ḷ':
-        return 'li';
+        return _isVowelBase(nextBase) ? 'l' : 'li';
       case 'Ḷ':
-        return 'Li';
+        return _isVowelBase(nextBase) ? 'L' : 'Li';
       case 'ḹ':
         return 'li';
       case 'Ḹ':
@@ -662,9 +765,9 @@ class _IastPlainEnglish {
       case 'Ƞ':
         return 'N';
       case 'ñ':
-        return 'n';
+        return _foldNya(nya);
       case 'Ñ':
-        return 'N';
+        return _matchCase(true, _foldNya(nya));
       case 'ṇ':
         return 'n';
       case 'Ṇ':
@@ -678,9 +781,9 @@ class _IastPlainEnglish {
       case 'Ṙ':
         return 'R';
       case 'ç':
-        return 's';
+        return 'c';
       case 'Ç':
-        return 'S';
+        return 'C';
       case 'ł':
         return 'l';
       case 'Ł':
@@ -705,8 +808,10 @@ class _IastPlainEnglish {
       case 'Ṯ':
         return 'T';
       case 'ḳ':
+      case 'ḵ':
         return 'k';
       case 'Ḳ':
+      case 'Ḵ':
         return 'K';
       case 'ḍ':
         return 'd';
@@ -734,8 +839,10 @@ class _IastPlainEnglish {
       case 'Ž':
         return 'Zh';
       case 'ź':
+      case 'ż':
         return 'z';
       case 'Ź':
+      case 'Ż':
         return 'Z';
       case 'ẓ':
         return 'z';
@@ -813,8 +920,9 @@ class _IastPlainEnglish {
     if (!lower.endsWith('a')) return word;
 
     final beforeA = lower[lower.length - 2];
-    if (_vowels.contains(beforeA))
+    if (_vowels.contains(beforeA)) {
       return word; // e.g. ...aa, ...ea — leave alone
+    }
 
     if (options.finalA == FinalAPolicy.drop) {
       return word.substring(0, word.length - 1);
@@ -897,556 +1005,5 @@ class _IastPlainEnglish {
         .replaceAll('ph', 'P')
         .replaceAll('bh', 'B')
         .replaceAll('kh', 'X');
-  }
-}
-
-// ===========================================================================
-// Demo / smoke test
-// ===========================================================================
-void main() {
-  const samples = <String>[
-    // ---------- BASIC EXAMPLES ----------
-    'Kṛṣṇa',
-    'Śiva',
-    'Rāma',
-    'vrata',
-    'jñāna',
-    'yajña',
-    'kṣetra',
-    'Gaṅgā',
-    'Śrīmad Bhāgavatam',
-    'saṃskāra',
-    'saṃkalpa',
-    'Saṃskṛta',
-    'Siṃha',
-    'Pāṇḍava',
-    'Lakṣmaṇa',
-    'Hṛṣīkeśa',
-    'pañcāṅga',
-    'candra',
-    'Kathā',
-    'Pūjā',
-    'Māyā',
-    'Aśvattha',
-    'Sūrya',
-    'Dharma',
-    'oṃ',
-    'ṛṣi',
-    "so'ham",
-    'Hare Kṛṣṇa, Rāma-Rāma!',
-    'Kr̥ṣṇa', // decomposed input (r + combining ring below)
-
-    // ---------- VISARGA & ANUSVĀRA EDGE CASES ----------
-    'duḥkha', // visarga + consonant
-    'antaḥkaraṇa', // visarga in compound
-    'niḥśvāsa', // visarga + ś
-    'duḥśāsana', // visarga + ś
-    'saṃsāra', // anusvāra + s
-    'saṃyoga', // anusvāra + y
-    'saṃvāda', // anusvāra + v
-    'siṃha', // anusvāra + h
-    'saṃhitā', // anusvāra + h
-    'aṃśa', // anusvāra + ś
-    'saṃśaya', // anusvāra + ś
-    'saṅkalpa', // ṅ instead of ṃ
-    'sañcaya', // ñ + c
-    'khaṇḍa', // ṇ + ḍ
-    'daṇḍa', // ṇ + ḍ
-
-    // ---------- COMPLEX CONJUNCTS ----------
-    'sattva', // double t + v
-    'tattva', // double t + v
-    'mahattva', // h + double t + v
-    'buddhi', // double d + h
-    'śuddhi', // double d + h
-    'mantra', // n + t + r
-    'yantra', // n + t + r
-    'kārtikeya', // r + t + k
-    'mūrti', // r + t
-    'kīrtana', // r + t + n
-    'prakṛti', // k + r
-    'vikrama', // k + r + m
-    'cakra', // k + r
-    'vajra', // j + r
-    'agra', // g + r
-    'nigraha', // g + r + h
-    'pratiṣṭhā', // ṣ + ṭ + h
-    'adhiṣṭhāna', // ṣ + ṭ + h + n
-    'niṣṭhā', // ṣ + ṭ + h
-    'utkṣepa', // t + kṣ
-    'saṅkṣepa', // ṅ + kṣ
-    'sākṣī', // k + ṣ
-    'dīkṣā', // k + ṣ + ā
-    'mokṣa', // k + ṣ
-    'vṛkṣa', // k + ṣ
-    'pakṣa', // k + ṣ
-    'sūkṣma', // k + ṣ + m
-    'tīkṣṇa', // k + ṣ + ṇ
-    'dhyāna', // dh + y
-    'adhyāya', // dh + y
-    'madhya', // dh + y
-    'vidyā', // d + y
-    'uddyoga', // d + d + y
-    'paryaṅka', // r + y + ṅ
-    'ārya', // r + y
-    'kārya', // r + y
-    'vīrya', // r + y
-    'sva', // s + v
-    'svara', // s + v + r
-    'svapna', // s + v + p + n
-    'śvāsa', // ś + v
-    'īśvara', // ś + v + r
-    'aiśvarya', // ś + v + r + y
-    'dhvaja', // dh + v + j
-    'pakva', // k + v
-    'vākya', // k + y
-    'satya', // t + y
-    'nitya', // t + y
-    'mṛtyu', // t + y
-    'bhrātṛ', // bh + r + t + ṛ (ṛ at end!)
-    'pitṛ', // t + ṛ (ṛ at end!)
-    'mātṛ', // t + ṛ
-    'dātṛ', // t + ṛ
-    'bhrātr̥', // decomposed ṛ
-    'mitra', // t + r
-    'citra', // t + r
-    'putra', // t + r
-    'rāṣṭra', // ṣ + ṭ + r
-    'śāstra', // s + t + r (ligature)
-    'astra', // s + t + r
-    'yajñopavīta', // jñ in compound
-    'vijñāna', // jñ
-    'ājñā', // jñ + ā
-    'prājña', // jñ
-    'yajñeśvara', // jñ + e
-    'jñātṛ', // jñ + ṛ at end
-
-    // ---------- ASPIRATED CONSONANT CLUSTERS ----------
-    'agni', // g + n
-    'vighna', // gh + n
-    'cihna', // h + n
-    'brāhmaṇa', // h + m (in brāhma)
-    'brahman', // n at end (rare)
-    'vahni', // h + n
-    'jihvā', // h + v
-    'gṛhṇa', // h + ṇ
-    'uṣṇa', // ṣ + ṇ
-    'kṛṣṇa', // ṣ + ṇ (smaller case)
-    'viṣṇu', // ṣ + ṇ
-    'vaiṣṇava', // ṣ + ṇ + v
-    'kārtsnya', // complex: r+t+s+n+y
-    'autsukya', // t+s+k+y
-    'mātsarya', // t+s+r+y
-
-    // ---------- SPECIAL VOWEL COMBINATIONS ----------
-    'gau', // diphthong ending
-    'nau', // diphthong ending
-    'vai', // diphthong
-    'kau', // diphthong
-    'aiśvarya', // ai + śv
-    'aupaniṣada', // au + p
-    'aihikā', // ai + h
-    'audārya', // au + d
-    'ṛṇam', // ṛ + ṇ (very tricky start)
-    'ṝṇa', // ṝ + ṇ
-    'ḷkāra', // ḷ start
-    'ḹkāra', // ḹ start
-    'ṛtam', // ṛ + t
-    'ṛddhi', // ṛ + dd
-    'ṛṣabha', // ṛ + ṣ
-    'kḷpta', // ḷ + p + t
-    'dṛṣṭi', // ṛ + ṣ + ṭ
-    'sṛṣṭi', // ṛ + ṣ + ṭ
-    'vṛddha', // ṛ + dd
-
-    // ---------- CHANDRABINDU ----------
-    'cā̐da', // chandrabindu (if supported)
-    'mā̐', // chandrabindu at end
-
-    // ---------- AVAGRAHA (ऽ) ----------
-    "te'pi", // avagraha represented as '
-    "sa'pi", // avagraha
-    "sā'dhvī", // avagraha within
-    "tathā'pi", // avagraha
-    "cā'haṁ", // avagraha before visarga
-
-    // ---------- COMPOUNDS & PHRASES ----------
-    'ŚrīmadBhagavadGītā', // no spaces
-    'saccidānanda', // sat+cit+ānanda
-    'sadānanda', // sadā+ānanda
-    'paramānanda', // parama+ānanda
-    'brahmānanda', // brahma+ānanda
-    'RādhāKṛṣṇa', // no space
-    'ŚivaLiṅga', // compound
-    'nārāyaṇa', // long ā + y + ṇ
-    'nārāyaṇīya', // even longer
-    'mahābhārata', // well-known
-    'rāmāyaṇa', // rāmā+ayaṇa
-    'vālmīki', // long ā + l
-    'vyāsa', // long ā
-    'pārvatī', // long ī
-    'gaṇapati', // ṇ + p
-    'gaṇeśa', // ṇ + e
-    'durgā', // long ā end
-    'kālī', // long ī end
-    'sarasvatī', // long ī end
-    'lakṣmī', // long ī end
-    'pārvatīpati', // compound
-    'umāmaheśvara', // compound
-    'nandikeśvara', // compound
-    'viśvanātha', // compound
-    'jagannātha', // compound
-    'raghunātha', // compound
-    'sītārāma', // compound
-    'rādhāramaṇa', // compound
-    'govinda', // v + nd
-    'gopāla', // long ā
-    'mādhava', // long ā end
-    'keśava', // e + ś
-    'vāsudeva', // long ā + s
-    'sarvottama', // rv + tt
-    'nirguṇa', // r + g
-    'saguṇa', // g + ṇ
-    'nirākāra', // long vowels
-    'sākāra', // long vowels
-    'nirvikalpa', // r + v + k
-    'savikalpa', // v + k
-    'aham', // ends with m
-    'aham̐', // ends with m̐
-    'brahma', // ends with a
-    'brahmā', // ends with ā
-    'brahmaṇe', // instrumental
-    'brahmaṇaḥ', // ablative/genitive
-    'ātma', // ā + m
-    'ātmanaḥ', // long
-    'paramātma', // compound
-    'paramātmā', // compound + long
-    'jīvātma', // compound
-    'jīvātmā', // compound + long
-
-    // ---------- NUMBERS/SPECIAL ----------
-    'Om̐', // Om with chandrabindu
-    'Oṁ', // Om with dot above
-    'oṁ', // Om with ṁ
-    'śrīḥ', // ends with ḥ after ī
-    'guruḥ', // ends with ḥ
-    'bhagavān', // n end
-    'mahān', // n end
-    'rājan', // n end
-    'ātman', // n end
-
-    // ---------- VERY LONG WORDS ----------
-    'antaryāmitva', // internal + compound
-    'vyavahārika', // vyava+hārika
-    'pāramārthika', // pāramā+ārthika
-    'ādhidaivika', // ādhi+daivika
-    'ādhibhautika', // ādhi+bhautika
-    'ādhyātmika', // ādhi+ātmika
-    'prātibhāsika', // prātibhā+sika
-    'vaiśeṣika', // vai+śeṣika
-    'sāṅkhyayoga', // sāṅkhya+yoga
-    'aṣṭāṅgayoga', // aṣṭa+aṅga+yoga
-    'haṭhayoga', // haṭha+yoga
-    'rājayoga', // rāja+yoga
-    'karmayoga', // karma+yoga
-    'bhaktiyoga', // bhakti+yoga
-    'jñānayoga', // jñāna+yoga
-    'dhyānayoga', // dhyāna+yoga
-    'prāṇāyāma', // prāṇa+āyāma
-    'pratyāhāra', // prati+āhāra
-    'dhāraṇā', // dhāraṇā
-    'samādhi', // samādhi (short i at end)
-    'samādhī', // long ī at end
-
-    // ---------- DECLINED FORMS ----------
-    'putrāya', // dative
-    'putrasya', // genitive
-    'putreṇa', // instrumental
-    'putrebhyaḥ', // dative plural
-    'putrāṇām', // genitive plural
-    'putreṣu', // locative plural
-    'nadyām', // locative
-    'nadyāḥ', // ablative/genitive
-    'gurave', // dative
-    'guroḥ', // genitive
-    'munayaḥ', // plural nominative
-    'munīnām', // genitive plural
-    'munibhiḥ', // instrumental plural
-    'phalam', // fruit (nom)
-    'phalāni', // plural
-    'phaleṣu', // locative plural
-
-    // ---------- DECOMPOSED UNICODE (NFD) ----------
-    'Kr̥ṣṇa', // decomposed
-    'Śiva', // decomposed Ś
-    'Rāma', // decomposed ā
-    'śānti', // fully decomposed
-    'kr̥ṣṇa', // lowercase decomposed
-
-    // ---------- MIXED CONTENT ----------
-    'Kṛṣṇa said "namaste" to Arjuna', // mixed English
-    '123 Kṛṣṇa 456', // numbers
-    'Kṛṣṇa\nRāma', // newline
-    '  Śiva   ', // leading/trailing spaces
-    '', // empty
-    'a', // single char
-    'ā', // single long vowel
-
-    // ---------- ULTIMATE EDGE CASES ----------
-    'kṛtsna', // all complete
-    'tryambaka', // tr + y
-    'sāṁkhya', // alternate anusvāra
-    'sāṃkhya', // another anusvāra
-    'Upaniṣad', // capital + mixed
-    'upaniṣat', // ends in t
-    'jagat', // ends in t
-    'mahān', // ends in n
-    'brahman', // ends in n (neuter stem)
-    'vāri', // ends in short i
-    'madhu', // neuter plural
-    'manāṁsi', // neuter plural with an anusvāra
-    'havīṁṣi', // neuter plural
-    'ekādaśa', // number 11
-    'dvādaśa', // 12
-    'trayodaśa', // 13
-    'caturdaśa', // 14
-    'pañcadaśa', // 15
-    'ṣoḍaśa', // 16 (special form)
-    'saptadaśa', // 17
-    'aṣṭādaśa', // 18
-    'ūnaviṃśati', // 19
-    'viṃśati', // 20
-    'triṃśat', // 30
-    'catvāriṃśat', // 40
-    'pañcāśat', // 50
-    'ṣaṣṭi', // 60
-    'saptati', // 70
-    'aśīti', // 80
-    'navati', // 90
-    'śatam', // 100
-    'sahasram', // 1000
-    'ayutam', // 10000
-    'niyutam', // 100000
-    'prayutam', // million
-    'koṭi', // crore
-
-    // ---------- COMMON MANTRA ENDINGS ----------
-    'namaḥ', // very common
-    'svāhā', // offerings
-    'vaṣaṭ', // ritual
-    'svadhā', // ancestors
-    'oṁ namaḥ śivāya', // famous mantra
-    'oṁ namo nārāyaṇāya', // another famous
-    'hariḥ oṁ', // common closing
-    'śāntiḥ śāntiḥ śāntiḥ', // peace chant
-
-    // ---------- ADDITIONAL SANSKRIT / HINDI-BORROWED FORMS ----------
-    'śraddhā', // common Sanskrit/Hindi borrowing
-    'kriyā', // productive -yā form
-    'upādhyāya', // complex -yāya ending
-    'anugraha', // -graha should keep final a
-    'saṃjñā', // jñ + long final ā
-    'vidyālaya', // productive -laya ending
-    'bhāratīya', // productive -īya ending
-    'rājya', // j + y cluster
-    'kāvya', // v + y cluster
-    'śikṣā', // kṣ + ā
-    'śikṣaka', // kṣ + k
-    'saṃskṛti', // common learned form
-    'bhakti', // common borrowing
-    'śakti', // common borrowing
-    'mahimā', // long final ā
-    'udyoga', // dy + g
-    'tyāga', // ty + g
-    'upayoga', // y + g
-
-    // ---------- EXTENDED INDIC / ISO-STYLE VOWEL FORMS ----------
-    'ĕka', // regional short e/a-like vowel
-    'ăgama', // combining breve
-    'êka', // candra e style
-    'ĕkānta', // decomposed short e
-    'ŏjas', // short o style
-    'ŏmka', // decomposed short o
-    'kævalya', // candra a / Marathi-style
-    'koeśa', // oe sequence
-    'kōeśvara', // ōe sequence
-    'kooeśa', // ooe sequence
-    'kawśika', // aw sequence
-    'kueśa', // ue sequence
-    'kūeśa', // ūe sequence
-    'kuueśa', // uue sequence
-    'ê̄śa', // long candra e style
-    'ā̂tman', // stacked mark noise on long vowel
-    'a̍gni', // Vedic-like accent mark
-    'a̎nna', // double acute noise
-    'a̱tman', // macron below / line below noise
-    'a̲nanta', // underline variant
-
-    // ---------- EXTENDED INDIC / ISO-STYLE CONSONANT FORMS ----------
-    'ṉāda', // regional dental n
-    'ṟāja', // regional r
-    'ḻīlā', // regional l
-    'ġaṇa', // dotted g
-    'ǧana', // caron g / alternate regional g
-    'žaṭa', // caron z / regional zh
-    'ẏajña', // dotted y / regional ya
-    'ʔāgama', // glottal stop
-    'ɗaṇḍa', // implosive d style
-    'ɓakti', // implosive b style
-    'k͟haṇḍa', // tied kh
-    'xaṇḍa', // Persian/Urdu loan kh style
-    'ḫāna', // h-with-line style kh fallback
-    'ƞaṭa', // alternate engma-like n
-    'ŋaṇa', // engma
-    'ħaṭha', // barred h
-    'ẖara', // h with line below style
-    'ḏharma', // d with line below
-    'ṯīkā', // t with line below
-    'ḳarma', // k with dot below
-    'ẓamāna', // z with dot below
-    'ṡakti', // s with dot above
-    'ṙṣi', // r with dot above
-    'ḍḍa', // explicit retroflex doubled stop spelling
-    'yyaśa', // heavy ya style
-    'ggaṇa', // explicit regional doubled g spelling
-    'jjaṭa', // explicit regional doubled j spelling
-
-    // ---------- DECOMPOSED / REORDERED COMBINING-MARK EDGE CASES ----------
-    'ṝṣi', // decomposed ṝ-like sequence in word
-    'ṝṣi', // reordered combining marks
-    'ḹka', // decomposed ḹ-like sequence
-    'ḹka', // reordered ḹ-like sequence
-    'ṣ́akti', // ṣ with extra acute noise
-    'śaṅkara', // decomposed ś
-    'ñāna', // decomposed ñ-like sequence
-    'ṁaṅgala', // dot above on m
-    'ṃ̄', // stacked m marks
-    'ā̐nanda', // macron + chandrabindu
-    'a̐̄nanda', // chandrabindu + macron
-    'ōṃkāra', // decomposed ō + anusvara style noise
-    'ḥṛdaya', // decomposed h-dot-below + vocalic r
-    'ḵṣetra', // underlined k noise before ṣ
-    'g̱aṇeśa', // line-below g variant
-    'żikr', // dotted z in mixed text
-
-    // ---------- AMBIGUOUS / PROFILE-SENSITIVE REGIONAL FORMS ----------
-    'ṛaka', // ambiguous under profile
-    'ṛhaṇa', // ambiguous under profile
-    'ṟāma', // regional r vs Sanskrit r
-    'ẏogin', // dotted y form
-    'žaṇa', // zh-style regional consonant
-    'xaiva', // kha/xa convention
-    'k͟hāna', // tied kh convention
-    'ġaurī', // dotted g convention
-    'ǧñāna', // mixed extended + jñ-ish onset
-    'ḻakṣmī', // regional l with core IAST cluster
-
-    // ---------- VEDIC / CHANTING MARK TOLERANCE IN LATIN INPUT ----------
-    'agním', // acute accent noise
-    'agnìm', // grave accent noise
-    'sómā', // accented long-vowel word
-    'prāṇá', // final acute
-    'ṛ̀ta', // grave on vocalic r
-    'ṛ́ṣi', // acute on vocalic r
-    'ā́tman', // acute on long a
-    'ū̀rjā', // grave on long u
-    'ḷ́kāra', // acute on vocalic l
-    'm̐tra', // standalone chandrabindu-style combining mark on m
-
-    // ---------- NOISY LATIN / LOANWORD DIACRITIC INPUT ----------
-    'façade-mantra', // cedilla in mixed token
-    'piñata-yajña', // tilde n in mixed token
-    'São-saṃskāra', // tilde vowel in mixed token
-    'naïve-vedānta', // diaeresis in mixed token
-    'œuvre-yoga', // ligature oe
-    'smørrebrød-śāstra', // stroked o
-    'Łódź-kṣetra', // stroked l + acute z
-    'straße-dharma', // eszett
-    'Þora-tantra', // thorn
-    'ðarma-śāstra', // eth
-
-    // ---------- MIXED PUNCTUATION / WORD-BOUNDARY STRESS TESTS ----------
-    'śrī-kṛṣṇa', // hyphenated
-    'śrī/kṛṣṇa', // slash-separated
-    'śrī.kṛṣṇa', // period-separated
-    'śrī,kṛṣṇa', // comma-separated
-    'śrī:kṛṣṇa', // colon-separated
-    'śrī;kṛṣṇa', // semicolon-separated
-    '(kṛṣṇa)', // parentheses
-    '[śiva]', // brackets
-    '{rāma}', // braces
-    '"gītā"', // quoted token
-    '\'jñāna\'', // single-quoted token
-    '...saṃsāra...', // ellipsis around word
-    'kṛṣṇa—rāma', // em dash separator
-    'śiva–śakti', // en dash separator
-    'oṁ/śāntiḥ/śāntiḥ', // slash-delimited mantra
-    'te\'pi, sa\'pi, tathā\'pi', // multiple avagraha-like apostrophes
-
-    // ---------- CASE / TITLECASE / ALLCAPS STRESS TESTS ----------
-    'KṚṢṆA', // all caps core IAST
-    'ŚRĪMADBHAGAVADGĪTĀ', // all caps compound
-    'JÑĀNAYOGA', // all caps jñ
-    'KĔŚAVA', // extended uppercase vowel
-    'KǦAṆA', // extended uppercase consonant
-    'KƊA', // uppercase implosive
-    'KƁA', // uppercase implosive b
-    'OṂ NAMAḤ ŚIVĀYA', // mantra in caps
-
-    // ---------- DENSE COMPOUNDS / LONGER SCHOLARLY FORMS ----------
-    'sarvajñātmabhāva', // jñ + tm + bh
-    'paramārthasatya', // learned compound
-    'śabdānuśāsana', // ś + bd + nu + śā
-    'adhyavasāya', // dhy + vas + āya
-    'anirvacanīyatā', // long philosophical form
-    'prajñāpāramitā', // jñā + pāra + mitā
-    'mahāvākyārtha', // vākya + artha
-    'sarvasaṃskārānityatā', // long saṃskāra compound
-    'duḥkhānupaśyanā', // visarga + kh + long vowels
-    'caitanyamātra', // ai + nya + mātra
-    'svātantryaśakti', // svā + tr + ya + śakti
-    'śāstrārthavicāra', // śāstra + artha + vicāra
-    'brahmavidyārṇava', // dense learned compound
-  ];
-
-  print('--- Default (smart final-a, gy for jñ) ---');
-  for (final s in samples) {
-    print('$s -> ${s.toPlainEnglishFromIast()}');
-  }
-
-  print('\n--- Keep all final "a" (scholarly) ---');
-  const keepA = IastPlainEnglishOptions(finalA: FinalAPolicy.keep);
-  for (final s in ['Rāma', 'vrata', 'Kṛṣṇa', 'Lakṣmaṇa']) {
-    print('$s -> ${s.toPlainEnglishFromIast(options: keepA)}');
-  }
-
-  print('\n--- Always drop final "a" (Hindi-style) ---');
-  const dropA = IastPlainEnglishOptions(finalA: FinalAPolicy.drop);
-  for (final s in ['Rāma', 'vrata', 'Kṛṣṇa', 'Lakṣmaṇa']) {
-    print('$s -> ${s.toPlainEnglishFromIast(options: dropA)}');
-  }
-
-  print('\n--- jñ as "jna" instead of "gy" ---');
-  const jna = IastPlainEnglishOptions(jna: JnaPolicy.jna);
-  for (final s in ['jñāna', 'yajña']) {
-    print('$s -> ${s.toPlainEnglishFromIast(options: jna)}');
-  }
-
-  print('\n--- Extended Indic profile ---');
-  const extended = IastPlainEnglishOptions(
-    profile: RomanizationProfile.extendedIndic,
-  );
-  for (final s in ['xaṇḍa', 'xaiva', 'qaum', 'ʔāgama']) {
-    print('$s -> ${s.toPlainEnglishFromIast(options: extended)}');
-  }
-
-  print('\n--- Extended Indic with apostrophe glottal stop ---');
-  const extendedApostrophe = IastPlainEnglishOptions(
-    finalA: FinalAPolicy.keep,
-    profile: RomanizationProfile.extendedIndic,
-    glottalStop: GlottalStopPolicy.apostrophe,
-  );
-  for (final s in ['ʔāgama', 'kʔa']) {
-    print('$s -> ${s.toPlainEnglishFromIast(options: extendedApostrophe)}');
   }
 }

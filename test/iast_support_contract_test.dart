@@ -64,9 +64,9 @@ void main() {
         'ḹ': 'li',
         'ś': 'sh',
         'ṣ': 'sh',
-        'a̐': 'an',
-        'ā̐': 'an',
-        'a̐̄': 'an',
+        'a̐': 'a',
+        'ā̐': 'a',
+        'a̐̄': 'a',
         'm̐': 'm',
       };
 
@@ -157,8 +157,8 @@ void main() {
       const keepA = IastPlainEnglishOptions(finalA: FinalAPolicy.keep);
 
       const cases = <String, String>{
-        'ç': 's',
-        'Ç': 'S',
+        'ç': 'c',
+        'Ç': 'C',
         'œ': 'oe',
         'Œ': 'Oe',
         'ø': 'o',
@@ -172,6 +172,8 @@ void main() {
         'Ð': 'D',
         'ź': 'z',
         'Ź': 'Z',
+        'ż': 'z',
+        'Ż': 'Z',
         'ŋ': 'n',
         'Ŋ': 'N',
         'ƞ': 'n',
@@ -187,6 +189,8 @@ void main() {
         'Ḏ': 'D',
         'ḳ': 'k',
         'Ḳ': 'K',
+        'ḵ': 'k',
+        'Ḵ': 'K',
         'ẓ': 'z',
         'Ẓ': 'Z',
         'ṡ': 's',
