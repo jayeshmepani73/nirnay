@@ -80,10 +80,9 @@ class WindowBuilder {
     // Find the very first boundary before startJd
     double initialAngle = angleFn(cursor + 0.0001);
     int currentIndex = indexFn(initialAngle);
-    
-    double targetAngle = isOneBased
-        ? (currentIndex - 1) * stepAngle
-        : currentIndex * stepAngle;
+
+    double targetAngle =
+        isOneBased ? (currentIndex - 1) * stepAngle : currentIndex * stepAngle;
     if (targetAngle >= 360.0) targetAngle -= 360.0;
 
     double windowStart =

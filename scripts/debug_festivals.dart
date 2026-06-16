@@ -4,7 +4,7 @@ import 'package:nirnay_flutter/src/services/panchang_service.dart';
 
 void main() async {
   print('Testing JPL Engine Festival Loading...');
-  
+
   // Use the local bsp file
   final kernelPath = 'assets/kernels/de440s.bsp';
   if (!File(kernelPath).existsSync()) {
@@ -14,7 +14,7 @@ void main() async {
 
   final jme = JmeEph();
   jme.configureEngine('JPL', jplFile: kernelPath);
-  
+
   final service = PanchangService(jme);
   final year = 2026;
   final lat = 23.2472446;
@@ -24,15 +24,16 @@ void main() async {
   final stopwatch = Stopwatch()..start();
   final festivals = service.getYearlyFestivals(year, lat, lon);
   stopwatch.stop();
-  
+
   print('Found ${festivals.length} festivals.');
   print('Calculation took ${stopwatch.elapsedMilliseconds}ms');
 
   if (festivals.isEmpty) {
     print('WARNING: Festivals list is empty!');
   } else {
-    print('First festival: ${festivals.first['name']} on ${festivals.first['date']}');
+    print(
+        'First festival: ${festivals.first['name']} on ${festivals.first['date']}');
   }
-  
+
   exit(festivals.isEmpty ? 1 : 0);
 }

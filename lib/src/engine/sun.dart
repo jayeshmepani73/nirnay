@@ -99,8 +99,17 @@ class SunService {
 
     double? moonsetJd;
     if (moonriseJd != null) {
-      int rcSet = jme.bindings.jme_rise_trans(moonriseJd + (1.0 / 86400.0), JME_BODY_MOON, nullptr,
-          riseTransFlags, JME_RISE_SET, geopos, 1013.25, 15.0, tret, serr);
+      int rcSet = jme.bindings.jme_rise_trans(
+          moonriseJd + (1.0 / 86400.0),
+          JME_BODY_MOON,
+          nullptr,
+          riseTransFlags,
+          JME_RISE_SET,
+          geopos,
+          1013.25,
+          15.0,
+          tret,
+          serr);
       if (rcSet == JME_OK) moonsetJd = tret[0];
     } else {
       int rcSet = jme.bindings.jme_rise_trans(jd, JME_BODY_MOON, nullptr,

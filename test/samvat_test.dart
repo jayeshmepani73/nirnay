@@ -32,7 +32,7 @@ void main() {
     test('getGujaratiSamvat logic for early Gregorian months', () {
       // Jan 2026 -> Vikram 2082 (Chaitradi)
       const vikram = 2082;
-      
+
       // Jan 2026 is usually Pausha/Magha (index 9/10)
       expect(CivilCalendarService.getGujaratiSamvat(vikram, 9), 2082);
     });
