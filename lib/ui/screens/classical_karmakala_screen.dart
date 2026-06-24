@@ -1,71 +1,219 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
-class ClassicalKarmakalaScreen extends StatelessWidget {
-  final Map<String, dynamic> karmakalaData;
+class ClassicalKarmakalaScreen extends StatefulWidget {
+  final dynamic karmakalaData; // accepts List or legacy Map
+  final DateTime? baseDate;
 
-  const ClassicalKarmakalaScreen({super.key, required this.karmakalaData});
+  const ClassicalKarmakalaScreen({
+    super.key,
+    required this.karmakalaData,
+    this.baseDate,
+  });
+
+  @override
+  State<ClassicalKarmakalaScreen> createState() => _ClassicalKarmakalaScreenState();
+}
+
+class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
+  static final _timeFmt = DateFormat('hh:mm a');
+  String _selectedFilter = 'all';
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final keys = karmakalaData.keys.toList()..sort();
+    final List<Map<String, dynamic>> items = _normalizeToList(widget.karmakalaData);
+
+    if (items.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Classical Karmakala & Special Windows')),
+        body: const Center(
+          child: Text('No classical periods available for this day.'),
+        ),
+      );
+    }
+
+    // Filter items based on selection
+    final filteredItems = items.where((item) {
+      final name = item['name']?.toString() ?? '';
+      final isAusp = item['is_auspicious'] == true;
+      
+      switch (_selectedFilter) {
+        case 'auspicious':
+          return isAusp;
+        case 'inauspicious':
+          return !isAusp;
+        case 'daily_periods':
+          return _isDailyInauspicious(name);
+        case 'muhurta':
+          return _isMuhurta(name);
+        case 'nakshatra':
+          return _isNakshatraPeriod(name);
+        default:
+          return true;
+      }
+    }).toList();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Classical Karmakala'),
+        title: const Text('Classical Karmakala & Windows'),
+        elevation: 0,
       ),
-      body: ListView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: keys.length,
-        itemBuilder: (context, index) {
-          final key = keys[index];
-          final periods = karmakalaData[key] as List;
-
-          if (periods.isEmpty) {
-            return const SizedBox.shrink();
-          }
-
-          return Card(
-            margin: const EdgeInsets.only(bottom: 16),
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: scheme.outlineVariant),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _formatKey(key),
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: scheme.primary,
-                        ),
+      body: Column(
+        children: [
+          _buildSummaryHeader(context, items, scheme),
+          _buildFilterChips(scheme),
+          Expanded(
+            child: filteredItems.isEmpty
+                ? const Center(
+                    child: Text('No periods match the selected filter.'),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    itemCount: filteredItems.length + 1,
+                    itemBuilder: (context, index) {
+                      if (index == filteredItems.length) {
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 16, bottom: 32),
+                          child: _buildNote(context),
+                        );
+                      }
+                      return _buildWindowCard(context, filteredItems[index], scheme);
+                    },
                   ),
-                  const SizedBox(height: 12),
-                  ...periods.map((period) {
-                    final start = period['start_time'] ?? 'N/A';
-                    final end = period['end_time'] ?? 'N/A';
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4.0),
-                      child: Row(
-                        children: [
-                          Icon(Icons.access_time_rounded,
-                              size: 16, color: scheme.onSurfaceVariant),
-                          const SizedBox(width: 8),
-                          Text(
-                            '$start - $end',
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: scheme.onSurface,
-                                ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }),
-                ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSummaryHeader(BuildContext context, List<Map<String, dynamic>> items, ColorScheme scheme) {
+    final auspCount = items.where((e) => e['is_auspicious'] == true).length;
+    final inauspCount = items.length - auspCount;
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            scheme.primaryContainer.withOpacity(0.4),
+            scheme.secondaryContainer.withOpacity(0.2),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: scheme.primaryContainer.withOpacity(0.6)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.hourglass_empty_rounded, color: scheme.primary, size: 22),
+              const SizedBox(width: 8),
+              Text(
+                'Ahorātra Periods Summary',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: scheme.onPrimaryContainer,
+                    ),
+              ),
+            ],
+          ),
+          if (widget.baseDate != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Date: ${DateFormat('EEEE, d MMMM yyyy').format(widget.baseDate!)}',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: scheme.onPrimaryContainer.withOpacity(0.8),
+                  ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              _buildSummaryIndicator(
+                context,
+                icon: Icons.check_circle_rounded,
+                label: 'Auspicious',
+                count: auspCount,
+                color: Colors.green.shade700,
+              ),
+              const SizedBox(width: 24),
+              _buildSummaryIndicator(
+                context,
+                icon: Icons.remove_circle_rounded,
+                label: 'Inauspicious',
+                count: inauspCount,
+                color: Colors.red.shade700,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSummaryIndicator(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required int count,
+    required Color color,
+  }) {
+    return Row(
+      children: [
+        Icon(icon, color: color, size: 18),
+        const SizedBox(width: 6),
+        Text(
+          '$count $label',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: color,
+              ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFilterChips(ColorScheme scheme) {
+    final filters = [
+      {'id': 'all', 'label': 'All Windows'},
+      {'id': 'auspicious', 'label': 'Auspicious'},
+      {'id': 'inauspicious', 'label': 'Inauspicious'},
+      {'id': 'muhurta', 'label': 'Muhūrtas'},
+      {'id': 'nakshatra', 'label': 'Nakshatra Kaal'},
+      {'id': 'daily_periods', 'label': 'Daily R/G/Y'},
+    ];
+
+    return SizedBox(
+      height: 48,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: filters.length,
+        itemBuilder: (context, index) {
+          final filter = filters[index];
+          final isSelected = _selectedFilter == filter['id'];
+          return Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: ChoiceChip(
+              label: Text(filter['label']!),
+              selected: isSelected,
+              onSelected: (selected) {
+                if (selected) {
+                  setState(() {
+                    _selectedFilter = filter['id']!;
+                  });
+                }
+              },
+              selectedColor: scheme.primaryContainer,
+              labelStyle: TextStyle(
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                color: isSelected ? scheme.onPrimaryContainer : scheme.onSurface,
               ),
             ),
           );
@@ -74,8 +222,295 @@ class ClassicalKarmakalaScreen extends StatelessWidget {
     );
   }
 
-  String _formatKey(String key) {
-    final words = key.split('_');
-    return words.map((w) => w.isNotEmpty ? '${w[0].toUpperCase()}${w.substring(1)}' : '').join(' ');
+  List<Map<String, dynamic>> _normalizeToList(dynamic data) {
+    if (data == null) return [];
+    if (data is List) {
+      return data.cast<Map<String, dynamic>>();
+    }
+    if (data is Map) {
+      final List<Map<String, dynamic>> out = [];
+      data.forEach((k, v) {
+        if (v is List) {
+          for (final p in v) {
+            if (p is Map) {
+              final m = Map<String, dynamic>.from(p);
+              m['group'] ??= k.toString();
+              out.add(m);
+            }
+          }
+        }
+      });
+      return out;
+    }
+    return [];
+  }
+
+  bool _isDailyInauspicious(String name) {
+    final n = name.toLowerCase();
+    return n.contains('rahu') || n.contains('gulika') || n.contains('yamaganda');
+  }
+
+  bool _isMuhurta(String name) {
+    final n = name.toLowerCase();
+    return n.contains('abhijit') ||
+        n.contains('brahma') ||
+        n.contains('nishita') ||
+        n.contains('vijaya') ||
+        n.contains('godhuli') ||
+        n.contains('pradosha') ||
+        n.contains('dur muhurta');
+  }
+
+  bool _isNakshatraPeriod(String name) {
+    final n = name.toLowerCase();
+    return n.contains('varjyam') || n.contains('amrita') || n.contains('tyajya');
+  }
+
+  IconData _getIcon(String name, bool isAuspicious) {
+    final n = name.toLowerCase();
+    if (n.contains('rahu')) return Icons.gavel_rounded;
+    if (n.contains('gulika')) return Icons.hourglass_bottom_rounded;
+    if (n.contains('yamaganda')) return Icons.dangerous_rounded;
+    if (n.contains('dur muhurta')) return Icons.cancel_rounded;
+    if (n.contains('varjyam') || n.contains('tyajya')) return Icons.block_rounded;
+    if (n.contains('amrita')) return Icons.spa_rounded;
+    if (n.contains('brahma')) return Icons.wb_sunny_rounded;
+    if (n.contains('abhijit')) return Icons.star_rounded;
+    if (n.contains('vijaya')) return Icons.emoji_events_rounded;
+    if (n.contains('godhuli')) return Icons.wb_twilight_rounded;
+    if (n.contains('pradosha')) return Icons.nightlight_round;
+    if (n.contains('nishita') || n.contains('nishitha')) return Icons.nights_stay_rounded;
+    
+    return isAuspicious ? Icons.check_circle_outline : Icons.warning_amber_rounded;
+  }
+
+  Color _getColor(String name, bool isAuspicious, ColorScheme scheme) {
+    final n = name.toLowerCase();
+    if (n.contains('rahu')) return Colors.blueGrey;
+    if (n.contains('gulika')) return Colors.brown;
+    if (n.contains('yamaganda')) return Colors.deepOrange;
+    if (n.contains('dur muhurta') || n.contains('varjyam') || n.contains('tyajya')) {
+      return Colors.red.shade700;
+    }
+    if (n.contains('amrita')) return Colors.teal;
+    if (n.contains('brahma')) return Colors.amber.shade800;
+    if (n.contains('abhijit')) return Colors.amber;
+    if (n.contains('vijaya')) return Colors.indigo;
+    if (n.contains('godhuli')) return Colors.orange;
+    if (n.contains('pradosha')) return Colors.purple;
+    if (n.contains('nishita') || n.contains('nishitha')) return Colors.blue.shade900;
+    
+    return isAuspicious ? Colors.green : Colors.red;
+  }
+
+  String _getDescription(String name) {
+    final n = name.toLowerCase();
+    if (n.contains('rahu')) return 'Inauspicious daily window (ruled by Rahu)';
+    if (n.contains('gulika')) return 'Inauspicious daily window (ruled by Gulika)';
+    if (n.contains('yamaganda')) return 'Inauspicious daily window (ruled by Ketu)';
+    if (n.contains('varjyam') || n.contains('tyajya')) return 'Inauspicious portion of the Nakshatra';
+    if (n.contains('amrita')) return 'Highly auspicious portion of the Nakshatra';
+    if (n.contains('brahma')) return 'Highly auspicious early morning period for spiritual practices';
+    if (n.contains('abhijit')) return 'Auspicious midday window that removes obstacles';
+    if (n.contains('vijaya')) return 'Auspicious afternoon period for victory/undertakings';
+    if (n.contains('godhuli')) return 'Auspicious sunset twilight period';
+    if (n.contains('pradosha')) return 'Auspicious evening twilight period dedicated to Lord Shiva';
+    if (n.contains('nishita') || n.contains('nishitha')) return 'Midnight window for sadhana/deity worship';
+    if (n.contains('dur muhurta')) return 'Inauspicious window occurring on specific weekdays';
+    return '';
+  }
+
+  Widget _buildWindowCard(BuildContext context, Map<String, dynamic> item, ColorScheme scheme) {
+    final name = (item['name'] ?? 'Period').toString();
+    final start = _formatTime(item['start']);
+    final end = _formatTime(item['end']);
+    final isAusp = item['is_auspicious'] == true;
+    final durationMin = item['duration_minutes'] != null
+        ? (item['duration_minutes'] as num).round()
+        : null;
+
+    final accentColor = _getColor(name, isAusp, scheme);
+    final iconData = _getIcon(name, isAusp);
+    final description = _getDescription(name);
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: scheme.outlineVariant.withOpacity(0.5)),
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          gradient: LinearGradient(
+            colors: [
+              accentColor.withOpacity(0.04),
+              Colors.transparent,
+            ],
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: accentColor.withOpacity(0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  iconData,
+                  color: accentColor,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            name,
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: scheme.onSurface,
+                                ),
+                          ),
+                        ),
+                        _buildStatusBadge(isAusp, accentColor),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '$start  —  $end',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.1,
+                          ),
+                    ),
+                    if (durationMin != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        'Duration: $durationMin minutes',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                      ),
+                    ],
+                    if (description.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        description,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant.withOpacity(0.8),
+                              fontStyle: FontStyle.italic,
+                            ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatusBadge(bool isAuspicious, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        isAuspicious ? 'Auspicious' : 'Inauspicious',
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+          color: color,
+        ),
+      ),
+    );
+  }
+
+  String _formatTime(dynamic val) {
+    if (val == null) return 'N/A';
+    DateTime? dt;
+    if (val is DateTime) {
+      dt = val;
+    } else if (val is String) {
+      try {
+        dt = DateTime.parse(val);
+      } catch (_) {
+        try {
+          dt = DateFormat('dd/MM/yyyy hh:mm:ss a').parse(val);
+        } catch (_) {}
+      }
+    }
+    if (dt == null) return val.toString();
+
+    final timeStr = _timeFmt.format(dt);
+    if (widget.baseDate != null) {
+      final baseDateOnly = DateTime(widget.baseDate!.year, widget.baseDate!.month, widget.baseDate!.day);
+      final dtDateOnly = DateTime(dt.year, dt.month, dt.day);
+      if (!dtDateOnly.isAtSameMomentAs(baseDateOnly)) {
+        final dateStr = DateFormat('MMM dd').format(dt);
+        return '$timeStr, $dateStr';
+      }
+    }
+    return timeStr;
+  }
+
+  Widget _buildNote(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.4),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.outlineVariant.withOpacity(0.5),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.info_outline_rounded,
+                color: Theme.of(context).colorScheme.primary,
+                size: 18,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'Calculation Details',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Note: Rahu, Gulika, and Yamaganda are daily inauspicious periods. Abhijit, Brahma, Nishita, Vijaya, Godhuli, and Pradosha are classical auspicious/special windows. Varjyam is the inauspicious portion of a Nakshatra; Amrita Kaal is the highly auspicious portion. Timings are dynamically calculated based on local sunrise and sunset. Ghaṭī offsets remain fixed 24-minute units.',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  height: 1.4,
+                ),
+          ),
+        ],
+      ),
+    );
   }
 }

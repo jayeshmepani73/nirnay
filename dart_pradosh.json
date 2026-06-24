@@ -1,0 +1,2414 @@
+[
+    {
+        "name": "Guru Pradosh Vrat",
+        "original_name": "Pradosh Vrat",
+        "description": "Pradosh Vrat falling on a Thursday",
+        "deity": "Shiva",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-01-01",
+        "standard_date": "2026-01-01",
+        "observance_note": null,
+        "decision": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Shukla",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-01-01",
+            "observance_date": "2026-01-01",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Shukla",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-01-01",
+            "observance_date": "2026-01-01",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 13,
+            "tithi_name": "Trayodashi (Shukla 13)",
+            "Month_Amanta": "Pausha"
+        }
+    },
+    {
+        "name": "Masik Krishna Janmashtami",
+        "original_name": "Masik Krishna Janmashtami",
+        "description": "Monthly fasting marking the birth tithi of Lord Krishna",
+        "deity": "Krishna",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-01-10",
+        "standard_date": "2026-01-11",
+        "observance_note": "Exception: Standard Dark Half (waning) tithi 8 falls on 2026-01-11 at sunrise, but due to tradition/ritual requiring midnight presence, it is celebrated on 2026-01-10.",
+        "decision": {
+            "festival_name": "Masik Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "midnight",
+            "standard_date": "2026-01-11",
+            "observance_date": "2026-01-10",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 8 falls on 2026-01-11 at sunrise, but due to tradition/ritual requiring midnight presence, it is celebrated on 2026-01-10.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1023,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 1439.999994635582,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Masik Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "midnight",
+            "standard_date": "2026-01-11",
+            "observance_date": "2026-01-10",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 8 falls on 2026-01-11 at sunrise, but due to tradition/ritual requiring midnight presence, it is celebrated on 2026-01-10.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1023,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 1439.999994635582,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 23,
+            "tithi_name": "Ashtami (Krishna 8)",
+            "Month_Amanta": "Pausha"
+        }
+    },
+    {
+        "name": "Shukra Pradosh Vrat",
+        "original_name": "Pradosh Vrat",
+        "description": "Pradosh Vrat falling on a Friday",
+        "deity": "Shiva",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-01-16",
+        "standard_date": "2026-01-16",
+        "observance_note": null,
+        "decision": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Krishna",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-01-16",
+            "observance_date": "2026-01-16",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Krishna",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-01-16",
+            "observance_date": "2026-01-16",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 13,
+            "tithi_name": "Trayodashi (Shukla 13)",
+            "Month_Amanta": "Pausha"
+        }
+    },
+    {
+        "name": "Shukra Pradosh Vrat",
+        "original_name": "Pradosh Vrat",
+        "description": "Pradosh Vrat falling on a Friday",
+        "deity": "Shiva",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-01-30",
+        "standard_date": "2026-01-31",
+        "observance_note": "Exception: Standard Bright Half (waxing) tithi 13 falls on 2026-01-31 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-01-30.",
+        "decision": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Shukla",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-01-31",
+            "observance_date": "2026-01-30",
+            "observance_note": "Exception: Standard Bright Half (waxing) tithi 13 falls on 2026-01-31 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-01-30.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Shukla",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-01-31",
+            "observance_date": "2026-01-30",
+            "observance_note": "Exception: Standard Bright Half (waxing) tithi 13 falls on 2026-01-31 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-01-30.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 13,
+            "tithi_name": "Trayodashi (Shukla 13)",
+            "Month_Amanta": "Magha"
+        }
+    },
+    {
+        "name": "Masik Krishna Janmashtami",
+        "original_name": "Masik Krishna Janmashtami",
+        "description": "Monthly fasting marking the birth tithi of Lord Krishna",
+        "deity": "Krishna",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-02-09",
+        "standard_date": "2026-02-09",
+        "observance_note": null,
+        "decision": {
+            "festival_name": "Masik Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "midnight",
+            "standard_date": "2026-02-09",
+            "observance_date": "2026-02-09",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1023,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 1439.999994635582,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Masik Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "midnight",
+            "standard_date": "2026-02-09",
+            "observance_date": "2026-02-09",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1023,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 1439.999994635582,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 23,
+            "tithi_name": "Ashtami (Krishna 8)",
+            "Month_Amanta": "Magha"
+        }
+    },
+    {
+        "name": "Shani Pradosh Vrat",
+        "original_name": "Pradosh Vrat",
+        "description": "Pradosh Vrat falling on a Saturday, highly auspicious for Lord Shiva and Shani",
+        "deity": "Shiva/Shani",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-02-14",
+        "standard_date": "2026-02-15",
+        "observance_note": "Exception: Standard Dark Half (waning) tithi 13 falls on 2026-02-15 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-02-14.",
+        "decision": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Krishna",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-02-15",
+            "observance_date": "2026-02-14",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 13 falls on 2026-02-15 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-02-14.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Krishna",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-02-15",
+            "observance_date": "2026-02-14",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 13 falls on 2026-02-15 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-02-14.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 13,
+            "tithi_name": "Trayodashi (Shukla 13)",
+            "Month_Amanta": "Magha"
+        }
+    },
+    {
+        "name": "Shani Pradosh Vrat",
+        "original_name": "Pradosh Vrat",
+        "description": "Pradosh Vrat falling on a Saturday, highly auspicious for Lord Shiva and Shani",
+        "deity": "Shiva/Shani",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-02-28",
+        "standard_date": "2026-03-01",
+        "observance_note": "Exception: Standard Bright Half (waxing) tithi 13 falls on 2026-03-01 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-02-28.",
+        "decision": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Shukla",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-03-01",
+            "observance_date": "2026-02-28",
+            "observance_note": "Exception: Standard Bright Half (waxing) tithi 13 falls on 2026-03-01 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-02-28.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1034,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 2096.3934168219566,
+                "winning_window_coverage_ratio": 0.24263812672101134,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Shukla",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-03-01",
+            "observance_date": "2026-02-28",
+            "observance_note": "Exception: Standard Bright Half (waxing) tithi 13 falls on 2026-03-01 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-02-28.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1034,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 2096.3934168219566,
+                "winning_window_coverage_ratio": 0.24263812672101134,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 13,
+            "tithi_name": "Trayodashi (Shukla 13)",
+            "Month_Amanta": "Phalguna"
+        }
+    },
+    {
+        "name": "Masik Krishna Janmashtami",
+        "original_name": "Masik Krishna Janmashtami",
+        "description": "Monthly fasting marking the birth tithi of Lord Krishna",
+        "deity": "Krishna",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-03-11",
+        "standard_date": "2026-03-11",
+        "observance_note": null,
+        "decision": {
+            "festival_name": "Masik Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "midnight",
+            "standard_date": "2026-03-11",
+            "observance_date": "2026-03-11",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1023,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 1439.999994635582,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Masik Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "midnight",
+            "standard_date": "2026-03-11",
+            "observance_date": "2026-03-11",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1023,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 1439.999994635582,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 23,
+            "tithi_name": "Ashtami (Krishna 8)",
+            "Month_Amanta": "Phalguna"
+        }
+    },
+    {
+        "name": "Soma Pradosh Vrat",
+        "original_name": "Pradosh Vrat",
+        "description": "Pradosh Vrat falling on a Monday",
+        "deity": "Shiva",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-03-16",
+        "standard_date": "2026-03-17",
+        "observance_note": "Exception: Standard Dark Half (waning) tithi 13 falls on 2026-03-17 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-03-16.",
+        "decision": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Krishna",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-03-17",
+            "observance_date": "2026-03-16",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 13 falls on 2026-03-17 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-03-16.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Krishna",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-03-17",
+            "observance_date": "2026-03-16",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 13 falls on 2026-03-17 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-03-16.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 13,
+            "tithi_name": "Trayodashi (Shukla 13)",
+            "Month_Amanta": "Phalguna"
+        }
+    },
+    {
+        "name": "Soma Pradosh Vrat",
+        "original_name": "Pradosh Vrat",
+        "description": "Pradosh Vrat falling on a Monday",
+        "deity": "Shiva",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-03-30",
+        "standard_date": "2026-03-31",
+        "observance_note": "Exception: Standard Bright Half (waxing) tithi 13 falls on 2026-03-31 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-03-30.",
+        "decision": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Shukla",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-03-31",
+            "observance_date": "2026-03-30",
+            "observance_note": "Exception: Standard Bright Half (waxing) tithi 13 falls on 2026-03-31 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-03-30.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Shukla",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-03-31",
+            "observance_date": "2026-03-30",
+            "observance_note": "Exception: Standard Bright Half (waxing) tithi 13 falls on 2026-03-31 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-03-30.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 13,
+            "tithi_name": "Trayodashi (Shukla 13)",
+            "Month_Amanta": "Chaitra"
+        }
+    },
+    {
+        "name": "Masik Krishna Janmashtami",
+        "original_name": "Masik Krishna Janmashtami",
+        "description": "Monthly fasting marking the birth tithi of Lord Krishna",
+        "deity": "Krishna",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-04-09",
+        "standard_date": "2026-04-10",
+        "observance_note": "Exception: Standard Dark Half (waning) tithi 8 falls on 2026-04-10 at sunrise, but due to tradition/ritual requiring midnight presence, it is celebrated on 2026-04-09.",
+        "decision": {
+            "festival_name": "Masik Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "midnight",
+            "standard_date": "2026-04-10",
+            "observance_date": "2026-04-09",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 8 falls on 2026-04-10 at sunrise, but due to tradition/ritual requiring midnight presence, it is celebrated on 2026-04-09.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1023,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 1439.999994635582,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Masik Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "midnight",
+            "standard_date": "2026-04-10",
+            "observance_date": "2026-04-09",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 8 falls on 2026-04-10 at sunrise, but due to tradition/ritual requiring midnight presence, it is celebrated on 2026-04-09.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1023,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 1439.999994635582,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 23,
+            "tithi_name": "Ashtami (Krishna 8)",
+            "Month_Amanta": "Chaitra"
+        }
+    },
+    {
+        "name": "Budha Pradosh Vrat",
+        "original_name": "Pradosh Vrat",
+        "description": "Pradosh Vrat falling on a Wednesday",
+        "deity": "Shiva",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-04-15",
+        "standard_date": "2026-04-15",
+        "observance_note": null,
+        "decision": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Krishna",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-04-15",
+            "observance_date": "2026-04-15",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Krishna",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-04-15",
+            "observance_date": "2026-04-15",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 13,
+            "tithi_name": "Trayodashi (Shukla 13)",
+            "Month_Amanta": "Chaitra"
+        }
+    },
+    {
+        "name": "Bhauma Pradosh Vrat",
+        "original_name": "Pradosh Vrat",
+        "description": "Pradosh Vrat falling on a Tuesday",
+        "deity": "Shiva",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-04-28",
+        "standard_date": "2026-04-29",
+        "observance_note": "Exception: Standard Bright Half (waxing) tithi 13 falls on 2026-04-29 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-04-28.",
+        "decision": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Shukla",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-04-29",
+            "observance_date": "2026-04-28",
+            "observance_note": "Exception: Standard Bright Half (waxing) tithi 13 falls on 2026-04-29 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-04-28.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Shukla",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-04-29",
+            "observance_date": "2026-04-28",
+            "observance_note": "Exception: Standard Bright Half (waxing) tithi 13 falls on 2026-04-29 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-04-28.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 13,
+            "tithi_name": "Trayodashi (Shukla 13)",
+            "Month_Amanta": "Vaishakha"
+        }
+    },
+    {
+        "name": "Masik Krishna Janmashtami",
+        "original_name": "Masik Krishna Janmashtami",
+        "description": "Monthly fasting marking the birth tithi of Lord Krishna",
+        "deity": "Krishna",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-05-09",
+        "standard_date": "2026-05-10",
+        "observance_note": "Exception: Standard Dark Half (waning) tithi 8 falls on 2026-05-10 at sunrise, but due to tradition/ritual requiring midnight presence, it is celebrated on 2026-05-09.",
+        "decision": {
+            "festival_name": "Masik Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "midnight",
+            "standard_date": "2026-05-10",
+            "observance_date": "2026-05-09",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 8 falls on 2026-05-10 at sunrise, but due to tradition/ritual requiring midnight presence, it is celebrated on 2026-05-09.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1023,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 1439.999994635582,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Masik Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "midnight",
+            "standard_date": "2026-05-10",
+            "observance_date": "2026-05-09",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 8 falls on 2026-05-10 at sunrise, but due to tradition/ritual requiring midnight presence, it is celebrated on 2026-05-09.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1023,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 1439.999994635582,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 23,
+            "tithi_name": "Ashtami (Krishna 8)",
+            "Month_Amanta": "Vaishakha"
+        }
+    },
+    {
+        "name": "Guru Pradosh Vrat",
+        "original_name": "Pradosh Vrat",
+        "description": "Pradosh Vrat falling on a Thursday",
+        "deity": "Shiva",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-05-14",
+        "standard_date": "2026-05-15",
+        "observance_note": "Exception: Standard Dark Half (waning) tithi 13 falls on 2026-05-15 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-05-14.",
+        "decision": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Krishna",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-05-15",
+            "observance_date": "2026-05-14",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 13 falls on 2026-05-15 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-05-14.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Krishna",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-05-15",
+            "observance_date": "2026-05-14",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 13 falls on 2026-05-15 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-05-14.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 13,
+            "tithi_name": "Trayodashi (Shukla 13)",
+            "Month_Amanta": "Vaishakha"
+        }
+    },
+    {
+        "name": "Shani Pradosh Vrat",
+        "original_name": "Pradosh Vrat",
+        "description": "Pradosh Vrat falling on a Saturday, highly auspicious for Lord Shiva and Shani",
+        "deity": "Shiva/Shani",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-06-27",
+        "standard_date": "2026-06-27",
+        "observance_note": null,
+        "decision": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Shukla",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-06-27",
+            "observance_date": "2026-06-27",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Shukla",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-06-27",
+            "observance_date": "2026-06-27",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 13,
+            "tithi_name": "Trayodashi (Shukla 13)",
+            "Month_Amanta": "Jyeshtha"
+        }
+    },
+    {
+        "name": "Masik Krishna Janmashtami",
+        "original_name": "Masik Krishna Janmashtami",
+        "description": "Monthly fasting marking the birth tithi of Lord Krishna",
+        "deity": "Krishna",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-07-07",
+        "standard_date": "2026-07-08",
+        "observance_note": "Exception: Standard Dark Half (waning) tithi 8 falls on 2026-07-08 at sunrise, but due to tradition/ritual requiring midnight presence, it is celebrated on 2026-07-07.",
+        "decision": {
+            "festival_name": "Masik Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "midnight",
+            "standard_date": "2026-07-08",
+            "observance_date": "2026-07-07",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 8 falls on 2026-07-08 at sunrise, but due to tradition/ritual requiring midnight presence, it is celebrated on 2026-07-07.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1023,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 1439.999994635582,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Masik Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "midnight",
+            "standard_date": "2026-07-08",
+            "observance_date": "2026-07-07",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 8 falls on 2026-07-08 at sunrise, but due to tradition/ritual requiring midnight presence, it is celebrated on 2026-07-07.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1023,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 1439.999994635582,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 23,
+            "tithi_name": "Ashtami (Krishna 8)",
+            "Month_Amanta": "Jyeshtha"
+        }
+    },
+    {
+        "name": "Ravi Pradosh Vrat",
+        "original_name": "Pradosh Vrat",
+        "description": "Pradosh Vrat falling on a Sunday",
+        "deity": "Shiva",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-07-12",
+        "standard_date": "2026-07-12",
+        "observance_note": null,
+        "decision": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Krishna",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-07-12",
+            "observance_date": "2026-07-12",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Krishna",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-07-12",
+            "observance_date": "2026-07-12",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 13,
+            "tithi_name": "Trayodashi (Shukla 13)",
+            "Month_Amanta": "Jyeshtha"
+        }
+    },
+    {
+        "name": "Ravi Pradosh Vrat",
+        "original_name": "Pradosh Vrat",
+        "description": "Pradosh Vrat falling on a Sunday",
+        "deity": "Shiva",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-07-26",
+        "standard_date": "2026-07-27",
+        "observance_note": "Exception: Standard Bright Half (waxing) tithi 13 falls on 2026-07-27 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-07-26.",
+        "decision": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Shukla",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-07-27",
+            "observance_date": "2026-07-26",
+            "observance_note": "Exception: Standard Bright Half (waxing) tithi 13 falls on 2026-07-27 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-07-26.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Shukla",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-07-27",
+            "observance_date": "2026-07-26",
+            "observance_note": "Exception: Standard Bright Half (waxing) tithi 13 falls on 2026-07-27 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-07-26.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 13,
+            "tithi_name": "Trayodashi (Shukla 13)",
+            "Month_Amanta": "Ashadha"
+        }
+    },
+    {
+        "name": "Masik Krishna Janmashtami",
+        "original_name": "Masik Krishna Janmashtami",
+        "description": "Monthly fasting marking the birth tithi of Lord Krishna",
+        "deity": "Krishna",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-08-05",
+        "standard_date": "2026-08-06",
+        "observance_note": "Exception: Standard Dark Half (waning) tithi 8 falls on 2026-08-06 at sunrise, but due to tradition/ritual requiring midnight presence, it is celebrated on 2026-08-05.",
+        "decision": {
+            "festival_name": "Masik Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "midnight",
+            "standard_date": "2026-08-06",
+            "observance_date": "2026-08-05",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 8 falls on 2026-08-06 at sunrise, but due to tradition/ritual requiring midnight presence, it is celebrated on 2026-08-05.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1023,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 1439.999994635582,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Masik Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "midnight",
+            "standard_date": "2026-08-06",
+            "observance_date": "2026-08-05",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 8 falls on 2026-08-06 at sunrise, but due to tradition/ritual requiring midnight presence, it is celebrated on 2026-08-05.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1023,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 1439.999994635582,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 23,
+            "tithi_name": "Ashtami (Krishna 8)",
+            "Month_Amanta": "Ashadha"
+        }
+    },
+    {
+        "name": "Soma Pradosh Vrat",
+        "original_name": "Pradosh Vrat",
+        "description": "Pradosh Vrat falling on a Monday",
+        "deity": "Shiva",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-08-10",
+        "standard_date": "2026-08-10",
+        "observance_note": null,
+        "decision": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Krishna",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-08-10",
+            "observance_date": "2026-08-10",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Krishna",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-08-10",
+            "observance_date": "2026-08-10",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 13,
+            "tithi_name": "Trayodashi (Shukla 13)",
+            "Month_Amanta": "Ashadha"
+        }
+    },
+    {
+        "name": "Bhauma Pradosh Vrat",
+        "original_name": "Pradosh Vrat",
+        "description": "Pradosh Vrat falling on a Tuesday",
+        "deity": "Shiva",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-08-25",
+        "standard_date": "2026-08-25",
+        "observance_note": null,
+        "decision": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Shukla",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-08-25",
+            "observance_date": "2026-08-25",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Shukla",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-08-25",
+            "observance_date": "2026-08-25",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 13,
+            "tithi_name": "Trayodashi (Shukla 13)",
+            "Month_Amanta": "Shravana"
+        }
+    },
+    {
+        "name": "Krishna Janmashtami",
+        "original_name": "Krishna Janmashtami",
+        "description": "Birth celebration of Lord Krishna",
+        "deity": "Krishna",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-09-04",
+        "standard_date": "2026-09-04",
+        "observance_note": null,
+        "decision": {
+            "festival_name": "Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "nishitha",
+            "standard_date": "2026-09-04",
+            "observance_date": "2026-09-04",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "janmashtami_shuddha_rohini_day1",
+                "winning_score": 20000,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": false,
+                "winning_window_overlap_seconds": 0.0,
+                "winning_window_coverage_ratio": 0.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "nishitha",
+            "standard_date": "2026-09-04",
+            "observance_date": "2026-09-04",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "janmashtami_shuddha_rohini_day1",
+                "winning_score": 20000,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": false,
+                "winning_window_overlap_seconds": 0.0,
+                "winning_window_coverage_ratio": 0.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 23,
+            "tithi_name": "Ashtami (Krishna 8)",
+            "Month_Amanta": "Shravana"
+        }
+    },
+    {
+        "name": "Masik Krishna Janmashtami",
+        "original_name": "Masik Krishna Janmashtami",
+        "description": "Monthly fasting marking the birth tithi of Lord Krishna",
+        "deity": "Krishna",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-09-04",
+        "standard_date": "2026-09-04",
+        "observance_note": null,
+        "decision": {
+            "festival_name": "Masik Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "midnight",
+            "standard_date": "2026-09-04",
+            "observance_date": "2026-09-04",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_sunrise",
+                "winning_score": 700,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": false,
+                "winning_window_overlap_seconds": 0.0,
+                "winning_window_coverage_ratio": 0.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Masik Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "midnight",
+            "standard_date": "2026-09-04",
+            "observance_date": "2026-09-04",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_sunrise",
+                "winning_score": 700,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": false,
+                "winning_window_overlap_seconds": 0.0,
+                "winning_window_coverage_ratio": 0.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 23,
+            "tithi_name": "Ashtami (Krishna 8)",
+            "Month_Amanta": "Shravana"
+        }
+    },
+    {
+        "name": "Bhauma Pradosh Vrat",
+        "original_name": "Pradosh Vrat",
+        "description": "Pradosh Vrat falling on a Tuesday",
+        "deity": "Shiva",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-09-08",
+        "standard_date": "2026-09-09",
+        "observance_note": "Exception: Standard Dark Half (waning) tithi 13 falls on 2026-09-09 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-09-08.",
+        "decision": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Krishna",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-09-09",
+            "observance_date": "2026-09-08",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 13 falls on 2026-09-09 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-09-08.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Krishna",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-09-09",
+            "observance_date": "2026-09-08",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 13 falls on 2026-09-09 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-09-08.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 13,
+            "tithi_name": "Trayodashi (Shukla 13)",
+            "Month_Amanta": "Shravana"
+        }
+    },
+    {
+        "name": "Guru Pradosh Vrat",
+        "original_name": "Pradosh Vrat",
+        "description": "Pradosh Vrat falling on a Thursday",
+        "deity": "Shiva",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-09-24",
+        "standard_date": "2026-09-24",
+        "observance_note": null,
+        "decision": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Shukla",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-09-24",
+            "observance_date": "2026-09-24",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Shukla",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-09-24",
+            "observance_date": "2026-09-24",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 13,
+            "tithi_name": "Trayodashi (Shukla 13)",
+            "Month_Amanta": "Bhadrapada"
+        }
+    },
+    {
+        "name": "Masik Krishna Janmashtami",
+        "original_name": "Masik Krishna Janmashtami",
+        "description": "Monthly fasting marking the birth tithi of Lord Krishna",
+        "deity": "Krishna",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-10-03",
+        "standard_date": "2026-10-03",
+        "observance_note": null,
+        "decision": {
+            "festival_name": "Masik Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "midnight",
+            "standard_date": "2026-10-03",
+            "observance_date": "2026-10-03",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1023,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 1439.999994635582,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Masik Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "midnight",
+            "standard_date": "2026-10-03",
+            "observance_date": "2026-10-03",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1023,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 1439.999994635582,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 23,
+            "tithi_name": "Ashtami (Krishna 8)",
+            "Month_Amanta": "Bhadrapada"
+        }
+    },
+    {
+        "name": "Guru Pradosh Vrat",
+        "original_name": "Pradosh Vrat",
+        "description": "Pradosh Vrat falling on a Thursday",
+        "deity": "Shiva",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-10-08",
+        "standard_date": "2026-10-08",
+        "observance_note": null,
+        "decision": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Krishna",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-10-08",
+            "observance_date": "2026-10-08",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Krishna",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-10-08",
+            "observance_date": "2026-10-08",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 13,
+            "tithi_name": "Trayodashi (Shukla 13)",
+            "Month_Amanta": "Bhadrapada"
+        }
+    },
+    {
+        "name": "Shukra Pradosh Vrat",
+        "original_name": "Pradosh Vrat",
+        "description": "Pradosh Vrat falling on a Friday",
+        "deity": "Shiva",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-10-23",
+        "standard_date": "2026-10-24",
+        "observance_note": "Exception: Standard Bright Half (waxing) tithi 13 falls on 2026-10-24 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-10-23.",
+        "decision": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Shukla",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-10-24",
+            "observance_date": "2026-10-23",
+            "observance_note": "Exception: Standard Bright Half (waxing) tithi 13 falls on 2026-10-24 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-10-23.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Shukla",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-10-24",
+            "observance_date": "2026-10-23",
+            "observance_note": "Exception: Standard Bright Half (waxing) tithi 13 falls on 2026-10-24 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-10-23.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 13,
+            "tithi_name": "Trayodashi (Shukla 13)",
+            "Month_Amanta": "Ashvina"
+        }
+    },
+    {
+        "name": "Masik Krishna Janmashtami",
+        "original_name": "Masik Krishna Janmashtami",
+        "description": "Monthly fasting marking the birth tithi of Lord Krishna",
+        "deity": "Krishna",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-11-01",
+        "standard_date": "2026-11-02",
+        "observance_note": "Exception: Standard Dark Half (waning) tithi 8 falls on 2026-11-02 at sunrise, but due to tradition/ritual requiring midnight presence, it is celebrated on 2026-11-01.",
+        "decision": {
+            "festival_name": "Masik Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "midnight",
+            "standard_date": "2026-11-02",
+            "observance_date": "2026-11-01",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 8 falls on 2026-11-02 at sunrise, but due to tradition/ritual requiring midnight presence, it is celebrated on 2026-11-01.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1023,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 1439.999994635582,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Masik Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "midnight",
+            "standard_date": "2026-11-02",
+            "observance_date": "2026-11-01",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 8 falls on 2026-11-02 at sunrise, but due to tradition/ritual requiring midnight presence, it is celebrated on 2026-11-01.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1023,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 1439.999994635582,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 23,
+            "tithi_name": "Ashtami (Krishna 8)",
+            "Month_Amanta": "Ashvina"
+        }
+    },
+    {
+        "name": "Shukra Pradosh Vrat",
+        "original_name": "Pradosh Vrat",
+        "description": "Pradosh Vrat falling on a Friday",
+        "deity": "Shiva",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-11-06",
+        "standard_date": "2026-11-07",
+        "observance_note": "Exception: Standard Dark Half (waning) tithi 13 falls on 2026-11-07 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-11-06.",
+        "decision": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Krishna",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-11-07",
+            "observance_date": "2026-11-06",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 13 falls on 2026-11-07 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-11-06.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Krishna",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-11-07",
+            "observance_date": "2026-11-06",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 13 falls on 2026-11-07 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-11-06.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 13,
+            "tithi_name": "Trayodashi (Shukla 13)",
+            "Month_Amanta": "Ashvina"
+        }
+    },
+    {
+        "name": "Ravi Pradosh Vrat",
+        "original_name": "Pradosh Vrat",
+        "description": "Pradosh Vrat falling on a Sunday",
+        "deity": "Shiva",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-11-22",
+        "standard_date": "2026-11-22",
+        "observance_note": null,
+        "decision": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Shukla",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-11-22",
+            "observance_date": "2026-11-22",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Shukla",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-11-22",
+            "observance_date": "2026-11-22",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 13,
+            "tithi_name": "Trayodashi (Shukla 13)",
+            "Month_Amanta": "Kartika"
+        }
+    },
+    {
+        "name": "Masik Krishna Janmashtami",
+        "original_name": "Masik Krishna Janmashtami",
+        "description": "Monthly fasting marking the birth tithi of Lord Krishna",
+        "deity": "Krishna",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-11-30",
+        "standard_date": "2026-12-01",
+        "observance_note": "Exception: Standard Dark Half (waning) tithi 8 falls on 2026-12-01 at sunrise, but due to tradition/ritual requiring midnight presence, it is celebrated on 2026-11-30.",
+        "decision": {
+            "festival_name": "Masik Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "midnight",
+            "standard_date": "2026-12-01",
+            "observance_date": "2026-11-30",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 8 falls on 2026-12-01 at sunrise, but due to tradition/ritual requiring midnight presence, it is celebrated on 2026-11-30.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1023,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 1439.999994635582,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Masik Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "midnight",
+            "standard_date": "2026-12-01",
+            "observance_date": "2026-11-30",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 8 falls on 2026-12-01 at sunrise, but due to tradition/ritual requiring midnight presence, it is celebrated on 2026-11-30.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1023,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 1439.999994635582,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 23,
+            "tithi_name": "Ashtami (Krishna 8)",
+            "Month_Amanta": "Kartika"
+        }
+    },
+    {
+        "name": "Ravi Pradosh Vrat",
+        "original_name": "Pradosh Vrat",
+        "description": "Pradosh Vrat falling on a Sunday",
+        "deity": "Shiva",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-12-06",
+        "standard_date": "2026-12-06",
+        "observance_note": null,
+        "decision": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Krishna",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-12-06",
+            "observance_date": "2026-12-06",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Krishna",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-12-06",
+            "observance_date": "2026-12-06",
+            "observance_note": null,
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 13,
+            "tithi_name": "Trayodashi (Shukla 13)",
+            "Month_Amanta": "Kartika"
+        }
+    },
+    {
+        "name": "Soma Pradosh Vrat",
+        "original_name": "Pradosh Vrat",
+        "description": "Pradosh Vrat falling on a Monday",
+        "deity": "Shiva",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-12-21",
+        "standard_date": "2026-12-22",
+        "observance_note": "Exception: Standard Bright Half (waxing) tithi 13 falls on 2026-12-22 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-12-21.",
+        "decision": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Shukla",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-12-22",
+            "observance_date": "2026-12-21",
+            "observance_note": "Exception: Standard Bright Half (waxing) tithi 13 falls on 2026-12-22 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-12-21.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Pradosh Vrat",
+            "required_tithi": 13,
+            "paksha": "Shukla",
+            "karmakala_type": "pradosha",
+            "standard_date": "2026-12-22",
+            "observance_date": "2026-12-21",
+            "observance_note": "Exception: Standard Bright Half (waxing) tithi 13 falls on 2026-12-22 at sunrise, but due to tradition/ritual requiring pradosha presence, it is celebrated on 2026-12-21.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1144,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 8640.000008046627,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 13,
+            "tithi_name": "Trayodashi (Shukla 13)",
+            "Month_Amanta": "Margashirsha"
+        }
+    },
+    {
+        "name": "Masik Krishna Janmashtami",
+        "original_name": "Masik Krishna Janmashtami",
+        "description": "Monthly fasting marking the birth tithi of Lord Krishna",
+        "deity": "Krishna",
+        "fasting": true,
+        "aliases": null,
+        "is_major": true,
+        "date": "2026-12-30",
+        "standard_date": "2026-12-31",
+        "observance_note": "Exception: Standard Dark Half (waning) tithi 8 falls on 2026-12-31 at sunrise, but due to tradition/ritual requiring midnight presence, it is celebrated on 2026-12-30.",
+        "decision": {
+            "festival_name": "Masik Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "midnight",
+            "standard_date": "2026-12-31",
+            "observance_date": "2026-12-30",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 8 falls on 2026-12-31 at sunrise, but due to tradition/ritual requiring midnight presence, it is celebrated on 2026-12-30.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1023,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 1439.999994635582,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "rules_applied": {
+            "festival_name": "Masik Krishna Janmashtami",
+            "required_tithi": 8,
+            "paksha": "Krishna",
+            "karmakala_type": "midnight",
+            "standard_date": "2026-12-31",
+            "observance_date": "2026-12-30",
+            "observance_note": "Exception: Standard Dark Half (waning) tithi 8 falls on 2026-12-31 at sunrise, but due to tradition/ritual requiring midnight presence, it is celebrated on 2026-12-30.",
+            "decision": {
+                "strict_karmakala": true,
+                "winning_reason": "target_at_karmakala",
+                "winning_score": 1023,
+                "vriddhi_preference": "last",
+                "target_at_karmakala": true,
+                "winning_window_overlap_seconds": 1439.999994635582,
+                "winning_window_coverage_ratio": 1.0,
+                "bhadra_decision": {
+                    "applicable": false,
+                    "rejected": false,
+                    "preferred": false,
+                    "reason": null
+                },
+                "rule_rejection_reason": null
+            }
+        },
+        "detail": {
+            "tithi_index": 23,
+            "tithi_name": "Ashtami (Krishna 8)",
+            "Month_Amanta": "Margashirsha"
+        }
+    }
+]

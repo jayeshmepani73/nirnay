@@ -4,12 +4,13 @@ import 'package:nirnay_flutter/src/core/math.dart';
 import 'package:nirnay_flutter/src/engine/transit_engine.dart';
 
 void main() {
-  test('TransitEngine exposes moon longitude and normalized moon-sun angle', () {
+  test('TransitEngine exposes moon longitude and normalized moon-sun angle',
+      () {
     final jme = JmeEph();
     jme.configureEngine('MOSHIER');
 
-    final jd = jme.bindings
-        .jme_julian_day(2026, 6, 24, 12.0, JME_CALENDAR_GREGORIAN);
+    final jd =
+        jme.bindings.jme_julian_day(2026, 6, 24, 12.0, JME_CALENDAR_GREGORIAN);
     final moonLongitude = TransitEngine.getMoonLongitude(jme, jd);
     final moonSunAngle = TransitEngine.getMoonSunAngle(jme, jd);
 

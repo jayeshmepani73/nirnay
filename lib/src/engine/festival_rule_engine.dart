@@ -62,33 +62,9 @@ class FestivalRuleEngine {
     }
 
     // 3. Chandra Darshana Visibility Support
-    if (rule['type'] == 'chandra_darshana_visibility') {
-      return _resolveChandraDarshanaFestival(festivalName, rule, date, today, tomorrow);
-    }
-
-    // 3. Month Validation (matching PHP FestivalService logic)
-    // For non-sunrise karmakala festivals (aparahna, pradosh, etc.), the PHP
-    // engine allows resolution even when today's month doesn't match, as long
-    // as tomorrow's month does (canResolveAcrossMonthBoundary).
-    // This handles e.g. Magha Amavasya on Pausha-Amavasya day (where today is
-    // still Pausha amanta but tomorrow is Magha).
-    if (rule['month_amanta'] != null) {
-      final ruleMonth = rule['month_amanta'] as String;
-      final todayMonth = today['Hindu_Calendar']?['Month_Amanta'] as String?;
-      final tomorrowMonth =
-          tomorrow['Hindu_Calendar']?['Month_Amanta'] as String?;
-      final karmakalaForMonthCheck =
-          (rule['karmakala_type'] ?? 'sunrise') as String;
-      final bool isSunriseKarmakala = karmakalaForMonthCheck == 'sunrise' ||
-          karmakalaForMonthCheck == 'arunodaya';
-
-      final todayMatch = todayMonth == ruleMonth;
-      // Cross-boundary: only classical + non-sunrise karmakala can use tomorrow
-      final tomorrowMatch = !isSunriseKarmakala && tomorrowMonth == ruleMonth;
-
-      if (!todayMatch && !tomorrowMatch) {
-        return null;
-      }
+    if (rule['chandra_darshana_visibility'] == true) {
+      return _resolveChandraDarshanaFestival(
+          festivalName, rule, date, today, tomorrow);
     }
 
     if (rule['nakshatra_only'] == true) {
@@ -175,12 +151,12 @@ class FestivalRuleEngine {
       // (checking if today OR tomorrow's month matches), but once inside resolveMajorFestival
       // candidates are NOT further filtered by month. This allows cross-month-boundary
       // resolution (e.g., Magha Amavasya when today is Pausha but tomorrow is Magha).
-      if (filtered.isEmpty) return null;
+      if (filtered.isEmpty) { print("Empty after target_during_observance"); return null; }
 
       if (strictKarmakala) {
         var atKarmakala =
             filtered.where((c) => c['target_at_karmakala'] == true).toList();
-        if (atKarmakala.isEmpty && rule['require_karmakala_match'] == true) {
+        if (atKarmakala.isEmpty && rule['require_karmakala_match'] == true) { print("Empty after atKarmakala");
           return null;
         }
         if (atKarmakala.isNotEmpty) {
@@ -214,7 +190,7 @@ class FestivalRuleEngine {
         }
       }
 
-      filtered = filtered.where((c) => c['rule_rejected'] == false).toList();
+      filtered = filtered.where((c) => c['rule_rejected'] == false).toList(); print("Candidates rule_rejected: " + eligible.map((c) => c['rule_rejected'].toString()).toList().toString());
       if (filtered.isEmpty) {
         return null;
       }
@@ -579,7 +555,7 @@ class FestivalRuleEngine {
       reason = 'target_covers_full_karmakala';
     }
 
-    final bhadraDecision = _bhadraDecision(details, karmakalaWindow, rule);
+    final bhadraDecision = _bhadraDecision(details, karmakalaWindow, rule); print("Bhadra decision on ${date.toString().substring(0, 10)}: $bhadraDecision");
     if (bhadraDecision['rejected'] == true) {
       score -= 10000;
     } else if (bhadraDecision['preferred'] == true) {
@@ -604,7 +580,7 @@ class FestivalRuleEngine {
       score += 125;
     }
 
-    final ruleRejectionReason = _ruleRejectionReason(date, details, rule) ??
+    final ruleRejectionReason = _ruleRejectionReason(date, details, rule) ?? (bhadraDecision['rejected'] == true ? bhadraDecision['reason'] : null); print("Rule Rejection on ${date.toString().substring(0, 10)}: $ruleRejectionReason"); //
         (bhadraDecision['rejected'] == true ? bhadraDecision['reason'] : null);
     if (ruleRejectionReason != null) {
       score -= 10000;
@@ -638,8 +614,15 @@ class FestivalRuleEngine {
       'rule_rejection_reason': ruleRejectionReason,
       'sunrise_jd': sunriseJd,
       'sunset_jd': ctx['sunset_jd'] ?? 0.0,
-      'day_muhurta_seconds': ((ctx['sunset_jd'] ?? 0.0) > sunriseJd ? (ctx['sunset_jd'] ?? 0.0) - sunriseJd : 0.5) / 15.0 * 86400.0,
-      'dinamana_seconds': ((ctx['sunset_jd'] ?? 0.0) > sunriseJd ? (ctx['sunset_jd'] ?? 0.0) - sunriseJd : 0.5) * 86400.0,
+      'day_muhurta_seconds': ((ctx['sunset_jd'] ?? 0.0) > sunriseJd
+              ? (ctx['sunset_jd'] ?? 0.0) - sunriseJd
+              : 0.5) /
+          15.0 *
+          86400.0,
+      'dinamana_seconds': ((ctx['sunset_jd'] ?? 0.0) > sunriseJd
+              ? (ctx['sunset_jd'] ?? 0.0) - sunriseJd
+              : 0.5) *
+          86400.0,
       'score': score,
       'reason': reason,
     };
@@ -817,8 +800,8 @@ class FestivalRuleEngine {
         return {'start_jd': sunset, 'end_jd': nextSunrise};
       case 'midnight':
         return {
-          'start_jd': sunset + (nightDuration / 2.0) - (ghati / 2.0),
-          'end_jd': sunset + (nightDuration / 2.0) + (ghati / 2.0)
+          'start_jd': sunrise,
+          'end_jd': sunrise + (dayDuration / 5.0),
         };
       case 'moonrise':
         final mr = ctx['moonrise_jd'] ?? sunset;
@@ -1275,8 +1258,10 @@ class FestivalRuleEngine {
       };
     }
 
-    final bhadraPeriods =
-        (details['Bhadra'] as List?)?.whereType<Map<String, dynamic>>().toList() ?? const [];
+    final bhadraPeriods = (details['Bhadra'] as List?)
+            ?.whereType<Map<String, dynamic>>()
+            .toList() ??
+        const [];
     if (bhadraPeriods.isEmpty) {
       return {
         'applicable': true,
@@ -1311,14 +1296,19 @@ class FestivalRuleEngine {
       'applicable': true,
       'rejected': false,
       'preferred': puchhaOverlap,
-      'reason': puchhaOverlap ? 'preferred_bhadra_puchha' : 'bhadra_clear_for_karmakala',
+      'reason': puchhaOverlap
+          ? 'preferred_bhadra_puchha'
+          : 'bhadra_clear_for_karmakala',
     };
   }
 
-  bool _bhadraPartOverlapsWindow(Map<String, dynamic> part, Map<String, dynamic> period, Map<String, dynamic> karmakalaWindow) {
+  bool _bhadraPartOverlapsWindow(Map<String, dynamic> part,
+      Map<String, dynamic> period, Map<String, dynamic> karmakalaWindow) {
     final periodStart = (period['start_jd'] as num?)?.toDouble() ?? 0.0;
-    final partStart = _extractBhadraPartBoundary(part['start_jd'] ?? part['start_time'], periodStart);
-    final partEnd = _extractBhadraPartBoundary(part['end_jd'] ?? part['end_time'], periodStart);
+    final partStart = _extractBhadraPartBoundary(
+        part['start_jd'] ?? part['start_time'], periodStart);
+    final partEnd = _extractBhadraPartBoundary(
+        part['end_jd'] ?? part['end_time'], periodStart);
     if (partStart == null || partEnd == null || partEnd <= partStart) {
       return false;
     }
@@ -1328,14 +1318,21 @@ class FestivalRuleEngine {
     return math.min(partEnd, kEnd) > math.max(partStart, kStart);
   }
 
-  double? _extractBhadraPartBoundary(dynamic jdOrRelativeTime, double periodStartJd) {
+  double? _extractBhadraPartBoundary(
+      dynamic jdOrRelativeTime, double periodStartJd) {
     if (jdOrRelativeTime is num) {
       return jdOrRelativeTime.toDouble();
     }
-    if (jdOrRelativeTime is String && RegExp(r'^-?\d{2}:\d{2}:\d{2}$').hasMatch(jdOrRelativeTime)) {
+    if (jdOrRelativeTime is String &&
+        RegExp(r'^-?\d{2}:\d{2}:\d{2}$').hasMatch(jdOrRelativeTime)) {
       final sign = jdOrRelativeTime.startsWith('-') ? -1.0 : 1.0;
-      final parts = jdOrRelativeTime.replaceAll('-', '').split(':').map((e) => int.parse(e)).toList();
-      return periodStartJd + (sign * ((parts[0] * 3600) + (parts[1] * 60) + parts[2]) / 86400.0);
+      final parts = jdOrRelativeTime
+          .replaceAll('-', '')
+          .split(':')
+          .map((e) => int.parse(e))
+          .toList();
+      return periodStartJd +
+          (sign * ((parts[0] * 3600) + (parts[1] * 60) + parts[2]) / 86400.0);
     }
     return null;
   }
@@ -1680,12 +1677,14 @@ class FestivalRuleEngine {
       DateTime date,
       Map<String, dynamic> today,
       Map<String, dynamic> tomorrow) {
-    var todayCandidate = _buildChandraDarshanaCandidate(date, today, tomorrow, 0, rule);
+    var todayCandidate =
+        _buildChandraDarshanaCandidate(date, today, tomorrow, 0, rule);
     if (todayCandidate != null) {
       return _buildChandraDarshanaResult(festivalName, rule, todayCandidate);
     }
 
-    var tomorrowCandidate = _buildChandraDarshanaCandidate(date.add(const Duration(days: 1)), tomorrow, null, 1, rule);
+    var tomorrowCandidate = _buildChandraDarshanaCandidate(
+        date.add(const Duration(days: 1)), tomorrow, null, 1, rule);
     if (tomorrowCandidate != null) {
       return _buildChandraDarshanaResult(festivalName, rule, tomorrowCandidate);
     }
@@ -1702,22 +1701,32 @@ class FestivalRuleEngine {
     var visibilityWindow = _chandraDarshanaVisibilityWindow(details);
     if (visibilityWindow == null) return null;
 
-    double moonVisibilitySeconds = math.max(0.0, ((visibilityWindow['end_jd'] as double) - (visibilityWindow['start_jd'] as double)) * 86400.0);
-    var visibilityAssessment = _assessChandraDarshanaVisibility(details, moonVisibilitySeconds, rule);
+    double moonVisibilitySeconds = math.max(
+        0.0,
+        ((visibilityWindow['end_jd'] as double) -
+                (visibilityWindow['start_jd'] as double)) *
+            86400.0);
+    var visibilityAssessment =
+        _assessChandraDarshanaVisibility(details, moonVisibilitySeconds, rule);
     if (visibilityAssessment['visible'] != true) return null;
 
     for (int targetTithi in [1, 2]) {
-      var targetInterval = _deriveSnapshotTithiInterval(targetTithi, 'Shukla', details, nextDetails);
+      var targetInterval = _deriveSnapshotTithiInterval(
+          targetTithi, 'Shukla', details, nextDetails);
       if (targetInterval == null) continue;
 
-      double overlapSeconds = _intervalOverlapSeconds(targetInterval, visibilityWindow);
+      double overlapSeconds =
+          _intervalOverlapSeconds(targetInterval, visibilityWindow);
       var ctx = details['Resolution_Context'] as Map<String, dynamic>? ?? {};
       double sunriseJd = ctx['sunrise_jd'] ?? 0.0;
       double sunsetJd = ctx['sunset_jd'] ?? 0.0;
-      bool targetAtSunrise = sunriseJd > 0.0 && _isTargetAtPoint(sunriseJd, targetInterval);
-      double targetDaylightOverlapSeconds = (sunriseJd > 0.0 && sunsetJd > sunriseJd)
-          ? _intervalOverlapSeconds(targetInterval, {'start_jd': sunriseJd, 'end_jd': sunsetJd})
-          : 0.0;
+      bool targetAtSunrise =
+          sunriseJd > 0.0 && _isTargetAtPoint(sunriseJd, targetInterval);
+      double targetDaylightOverlapSeconds =
+          (sunriseJd > 0.0 && sunsetJd > sunriseJd)
+              ? _intervalOverlapSeconds(
+                  targetInterval, {'start_jd': sunriseJd, 'end_jd': sunsetJd})
+              : 0.0;
 
       if (overlapSeconds <= 0.0 && targetDaylightOverlapSeconds <= 0.0) {
         continue;
@@ -1743,8 +1752,8 @@ class FestivalRuleEngine {
     return null;
   }
 
-  Map<String, dynamic> _buildChandraDarshanaResult(
-      String festivalName, Map<String, dynamic> rule, Map<String, dynamic> winner) {
+  Map<String, dynamic> _buildChandraDarshanaResult(String festivalName,
+      Map<String, dynamic> rule, Map<String, dynamic> winner) {
     return {
       'festival_name': festivalName,
       'observance_date': winner['date'],
@@ -1753,11 +1762,12 @@ class FestivalRuleEngine {
     };
   }
 
-  Map<String, dynamic>? _chandraDarshanaVisibilityWindow(Map<String, dynamic> details) {
+  Map<String, dynamic>? _chandraDarshanaVisibilityWindow(
+      Map<String, dynamic> details) {
     var ctx = details['Resolution_Context'] as Map<String, dynamic>? ?? {};
     double sunsetJd = ctx['sunset_jd'] ?? 0.0;
     double nextSunriseJd = ctx['next_sunrise_jd'] ?? 0.0;
-    
+
     double? moonsetJd;
     if (details['Moonset_JD'] != null) {
       moonsetJd = (details['Moonset_JD'] as num).toDouble();
@@ -1765,7 +1775,10 @@ class FestivalRuleEngine {
       moonsetJd = (details['moonset_jd'] as num).toDouble();
     }
 
-    if (sunsetJd <= 0.0 || nextSunriseJd <= sunsetJd || moonsetJd == null || moonsetJd <= sunsetJd) {
+    if (sunsetJd <= 0.0 ||
+        nextSunriseJd <= sunsetJd ||
+        moonsetJd == null ||
+        moonsetJd <= sunsetJd) {
       return null;
     }
 
@@ -1780,22 +1793,43 @@ class FestivalRuleEngine {
     };
   }
 
-  Map<String, dynamic> _assessChandraDarshanaVisibility(Map<String, dynamic> details, double moonVisibilitySeconds, Map<String, dynamic> rule) {
+  Map<String, dynamic> _assessChandraDarshanaVisibility(
+      Map<String, dynamic> details,
+      double moonVisibilitySeconds,
+      Map<String, dynamic> rule) {
     var ctx = details['Resolution_Context'] as Map<String, dynamic>? ?? {};
-    double elongation = (ctx['moon_sun_elongation_at_sunset_degrees'] as num?)?.toDouble() ?? 0.0;
-    double illuminationPercent = (ctx['moon_illumination_at_sunset_percent'] as num?)?.toDouble() ?? 0.0;
+    double elongation =
+        (ctx['moon_sun_elongation_at_sunset_degrees'] as num?)?.toDouble() ??
+            0.0;
+    double illuminationPercent =
+        (ctx['moon_illumination_at_sunset_percent'] as num?)?.toDouble() ?? 0.0;
     double lagMinutes = moonVisibilitySeconds / 60.0;
 
-    double minLagMinutes = (rule['chandra_darshana_visibility_min_lag_minutes'] as num?)?.toDouble() ?? 38.0;
-    double minElongationDegrees = (rule['chandra_darshana_visibility_min_elongation_degrees'] as num?)?.toDouble() ?? 9.0;
-    double hardElongationFloorDegrees = (rule['chandra_darshana_visibility_hard_elongation_floor_degrees'] as num?)?.toDouble() ?? 7.0;
-    double minIlluminationPercent = (rule['chandra_darshana_visibility_min_illumination_percent'] as num?)?.toDouble() ?? 0.8;
+    double minLagMinutes =
+        (rule['chandra_darshana_visibility_min_lag_minutes'] as num?)
+                ?.toDouble() ??
+            38.0;
+    double minElongationDegrees =
+        (rule['chandra_darshana_visibility_min_elongation_degrees'] as num?)
+                ?.toDouble() ??
+            9.0;
+    double hardElongationFloorDegrees =
+        (rule['chandra_darshana_visibility_hard_elongation_floor_degrees']
+                    as num?)
+                ?.toDouble() ??
+            7.0;
+    double minIlluminationPercent =
+        (rule['chandra_darshana_visibility_min_illumination_percent'] as num?)
+                ?.toDouble() ??
+            0.8;
 
     bool passesHardElongationFloor = elongation >= hardElongationFloorDegrees;
     bool passesLag = lagMinutes >= minLagMinutes;
     bool passesElongation = elongation >= minElongationDegrees;
     bool passesIllumination = illuminationPercent >= minIlluminationPercent;
-    bool visible = passesHardElongationFloor && passesLag && (passesElongation || passesIllumination);
+    bool visible = passesHardElongationFloor &&
+        passesLag &&
+        (passesElongation || passesIllumination);
 
     return {
       'model': 'simplified_modern_crescent_visibility',
@@ -1812,7 +1846,11 @@ class FestivalRuleEngine {
     };
   }
 
-  Map<String, dynamic>? _deriveSnapshotTithiInterval(int targetTithi, String paksha, Map<String, dynamic> details, Map<String, dynamic>? nextDetails) {
+  Map<String, dynamic>? _deriveSnapshotTithiInterval(
+      int targetTithi,
+      String paksha,
+      Map<String, dynamic> details,
+      Map<String, dynamic>? nextDetails) {
     int targetAbs = paksha == 'Krishna' ? 15 + targetTithi : targetTithi;
     var ctx = details['Resolution_Context'] as Map<String, dynamic>? ?? {};
     if (ctx.isEmpty) return null;
@@ -1831,8 +1869,10 @@ class FestivalRuleEngine {
     double startJd = (ctx['tithi_end_jd'] as num?)?.toDouble() ?? 0.0;
     if (startJd <= 0.0) return null;
 
-    var nextCtx = nextDetails?['Resolution_Context'] as Map<String, dynamic>? ?? {};
-    double endJd = (nextCtx.isNotEmpty && (nextCtx['tithi_index_abs'] as num?)?.toInt() == targetAbs)
+    var nextCtx =
+        nextDetails?['Resolution_Context'] as Map<String, dynamic>? ?? {};
+    double endJd = (nextCtx.isNotEmpty &&
+            (nextCtx['tithi_index_abs'] as num?)?.toInt() == targetAbs)
         ? (nextCtx['tithi_end_jd'] as num?)?.toDouble() ?? 0.0
         : (ctx['next_sunrise_jd'] as num?)?.toDouble() ?? 0.0;
 
@@ -1869,13 +1909,16 @@ class FestivalRuleEngine {
     final day1 = candidates[0];
     final day2 = candidates[1];
     final nextSunriseJd = ((day2['sunrise_jd'] as num?)?.toDouble() ?? 0.0);
-    final dayMuhurtaSeconds = ((day2['day_muhurta_seconds'] as num?)?.toDouble() ?? 0.0);
+    final dayMuhurtaSeconds =
+        ((day2['day_muhurta_seconds'] as num?)?.toDouble() ?? 0.0);
     final thresholdSeconds = 3.0 * dayMuhurtaSeconds;
     final targetEndJd = ((targetInterval['end_jd'] as num?)?.toDouble() ?? 0.0);
-    final postSunrisePurnimaSeconds = _isTargetAtPoint(nextSunriseJd, targetInterval)
-        ? math.max(0.0, (targetEndJd - nextSunriseJd) * 86400.0)
-        : 0.0;
-    final useUdayaPurnima = thresholdSeconds > 0.0 && postSunrisePurnimaSeconds >= thresholdSeconds;
+    final postSunrisePurnimaSeconds =
+        _isTargetAtPoint(nextSunriseJd, targetInterval)
+            ? math.max(0.0, (targetEndJd - nextSunriseJd) * 86400.0)
+            : 0.0;
+    final useUdayaPurnima =
+        thresholdSeconds > 0.0 && postSunrisePurnimaSeconds >= thresholdSeconds;
     final Map<String, dynamic> winner = useUdayaPurnima
         ? Map<String, dynamic>.from(day2)
         : Map<String, dynamic>.from(day1);
@@ -1888,7 +1931,8 @@ class FestivalRuleEngine {
         : 'raksha_bandhan_previous_day_fallback';
     winner['score'] = math.max((winner['score'] as int?) ?? 0, 20000);
     winner['raksha_bandhan_selection'] = {
-      'selection_rule': useUdayaPurnima ? 'UDAYA_PURNIMA_3_MUHURTA' : 'PREVIOUS_DAY_FALLBACK',
+      'selection_rule':
+          useUdayaPurnima ? 'UDAYA_PURNIMA_3_MUHURTA' : 'PREVIOUS_DAY_FALLBACK',
       'previous_day_fallback_selected': !useUdayaPurnima,
       'post_sunrise_purnima_seconds': postSunrisePurnimaSeconds,
       'post_sunrise_purnima_minutes': postSunrisePurnimaSeconds / 60.0,
@@ -1897,13 +1941,16 @@ class FestivalRuleEngine {
       'minimum_post_sunrise_purnima_minutes': thresholdSeconds / 60.0,
       'day_muhurta_seconds': dayMuhurtaSeconds,
       'day_muhurta_minutes': dayMuhurtaSeconds / 60.0,
-      'dinamana_seconds': ((day2['dinamana_seconds'] as num?)?.toDouble() ?? 0.0),
+      'dinamana_seconds':
+          ((day2['dinamana_seconds'] as num?)?.toDouble() ?? 0.0),
       'basis': 'dynamic_dinamana_day_muhurta',
       'tradition_profiles': ['STRICT_CURRENT_TITHI', 'ASSIGNED_FESTIVAL_DAY'],
-      'instant_restrictions': ['eclipse_restriction_if_enabled', 'bhadra_prohibited'],
+      'instant_restrictions': [
+        'eclipse_restriction_if_enabled',
+        'bhadra_prohibited'
+      ],
     };
 
     return winner;
   }
 }
-

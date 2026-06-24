@@ -265,6 +265,46 @@ class PanchangCard extends StatelessWidget {
               ),
             ],
           ),
+          // Satsangi Jeevan fasting guidance (v9.5+)
+          if (observance['fasting_guidance'] != null || parana['fasting_guidance'] != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: _buildFastingGuidanceNote(context, (observance['fasting_guidance'] ?? parana['fasting_guidance']) as Map<String, dynamic>),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFastingGuidanceNote(BuildContext context, Map<String, dynamic> guidance) {
+    final scheme = Theme.of(context).colorScheme;
+    final keys = (guidance['guidance_keys'] as List?)?.cast<String>() ?? const [];
+    final labels = keys.map((k) {
+      if (k.contains('prabodhini')) return 'Prabodhini: stricter fast (Satsangi tradition)';
+      if (k.contains('unable')) return 'If unable: modified allowances permitted';
+      return 'Standard: Nirjala or Phalahari recommended';
+    }).join(' • ');
+
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.deepPurple.withOpacity(0.06),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: scheme.outlineVariant.withOpacity(0.6)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.info_outline, size: 16, color: Colors.deepPurple),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Fasting Guidance (Satsangi Jeevan): $labels',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+            ),
+          ),
         ],
       ),
     );

@@ -34,11 +34,11 @@ class TwilightPhasesCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
-            _buildPhaseRow(context, 'Civil Twilight', twilightData['civil']),
+            _buildPhaseRow(context, 'Civil Twilight (Dawn & Dusk)', twilightData['civil']),
             const Divider(),
-            _buildPhaseRow(context, 'Nautical Twilight', twilightData['nautical']),
+            _buildPhaseRow(context, 'Nautical Twilight (Dawn & Dusk)', twilightData['nautical']),
             const Divider(),
-            _buildPhaseRow(context, 'Astronomical Twilight', twilightData['astronomical']),
+            _buildPhaseRow(context, 'Astronomical Twilight (Dawn & Dusk)', twilightData['astronomical']),
           ],
         ),
       ),
@@ -52,8 +52,8 @@ class TwilightPhasesCard extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             name,
@@ -62,11 +62,12 @@ class TwilightPhasesCard extends StatelessWidget {
                   color: scheme.onSurfaceVariant,
                 ),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          const SizedBox(height: 4),
+          Row(
             children: [
-              Text('Dawn: $dawn', style: Theme.of(context).textTheme.bodySmall),
-              Text('Dusk: $dusk', style: Theme.of(context).textTheme.bodySmall),
+              Expanded(child: Text('☀️ Dawn: $dawn', style: Theme.of(context).textTheme.bodySmall)),
+              const SizedBox(width: 12),
+              Expanded(child: Text('🌙 Dusk: $dusk', style: Theme.of(context).textTheme.bodySmall)),
             ],
           ),
         ],
