@@ -209,7 +209,7 @@ class MuhurtaEngine {
 
   // Muhurta (30 parts)
   List<Map<String, dynamic>> calculateMuhurtaTable(
-      DateTime sunrise, DateTime sunset, DateTime nextSunrise) {
+      DateTime sunrise, DateTime sunset, DateTime nextSunrise, int weekday) {
     List<Map<String, dynamic>> muhurtaList = [];
 
     List<String> dayNames = [
@@ -218,34 +218,56 @@ class MuhurtaEngine {
       'Mitra',
       'Pitri',
       'Vasu',
-      'Vara',
-      'Vishwadeva',
-      'Vidhi',
-      'Sutamukhi',
-      'Puruhuta',
-      'Vahini',
-      'Naktanchara',
-      'Varuna',
-      'Aryama',
+      'Udaka',
+      'Vishvedeva',
+      'Vidhatr',
+      'Brahma',
+      'Indra',
+      'Indragni',
+      'Nirriti',
+      'Toyapa',
+      'Aryaman',
       'Bhaga'
     ];
     List<String> nightNames = [
-      'Girish',
-      'Ajipada',
+      'Isha',
+      'Ajapada',
       'Ahirbudhnya',
       'Pusha',
-      'Ashwini',
+      'Ashvini',
       'Yama',
-      'Agni',
-      'Vidhatr',
-      'Chanda',
+      'Vahni',
+      'Dhatr',
+      'Chandra',
       'Aditi',
-      'Jiva',
+      'Ijya',
       'Vishnu',
-      'Yumigadyuti',
-      'Thyashur',
-      'Samudram'
+      'Arka',
+      'Tvashtr',
+      'Vayu'
     ];
+
+    final List<String> dayQualities = [
+      'Inauspicious', 'Inauspicious', 'Auspicious', 'Inauspicious', 'Auspicious',
+      'Auspicious', 'Auspicious', 'Auspicious', 'Auspicious', 'Auspicious',
+      'Inauspicious', 'Inauspicious', 'Auspicious', 'Auspicious', 'Inauspicious'
+    ];
+    final List<String> nightQualities = [
+      'Inauspicious', 'Inauspicious', 'Auspicious', 'Auspicious', 'Auspicious',
+      'Inauspicious', 'Inauspicious', 'Auspicious', 'Auspicious', 'Auspicious',
+      'Auspicious', 'Auspicious', 'Auspicious', 'Auspicious', 'Auspicious'
+    ];
+
+    List<List<int>> durMuhurtaIndexes = [
+      [13],          // Sunday
+      [11, 8],       // Monday
+      [3, 21],       // Tuesday
+      [7],           // Wednesday
+      [11, 5],       // Thursday
+      [8, 3],        // Friday
+      [1, 15],       // Saturday
+    ];
+    List<int> currentDurMuhurtas = durMuhurtaIndexes[weekday];
 
     double dayDiv = sunset.difference(sunrise).inMilliseconds.toDouble() / 15.0;
     for (int i = 0; i < 15; i++) {
@@ -256,6 +278,8 @@ class MuhurtaEngine {
       muhurtaList.add({
         'name': dayNames[i],
         'number': i + 1,
+        'nature': dayQualities[i],
+        'is_durmuhurta': currentDurMuhurtas.contains(i),
         'period': 'Day',
         'start': start,
         'end': end,
@@ -272,6 +296,8 @@ class MuhurtaEngine {
       muhurtaList.add({
         'name': nightNames[i],
         'number': i + 1,
+        'nature': nightQualities[i],
+        'is_durmuhurta': currentDurMuhurtas.contains(15 + i),
         'period': 'Night',
         'start': start,
         'end': end,

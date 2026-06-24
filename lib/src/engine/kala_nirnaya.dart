@@ -88,10 +88,15 @@ class KalaNirnayaEngine {
     String? monthAmanta,
     String? paksha,
     List<Map<String, dynamic>> restrictedWindows = const [],
+    double? paranaDaySunsetJd,
   }) {
     final hariVasaraEndJd =
         dvadashiStartJd + ((dvadashiEndJd - dvadashiStartJd) / 4.0);
     final paranaStartJd = math.max(sunriseJd, hariVasaraEndJd);
+    final dayDurationJd = (paranaDaySunsetJd != null && paranaDaySunsetJd > sunriseJd)
+        ? paranaDaySunsetJd - sunriseJd
+        : 0.5;
+    final fixedGhatiJd = ghatiInMinutes / 1440.0;
     final dvadashiDurationGhatikas =
         ((dvadashiEndJd - dvadashiStartJd) * 1440.0) / ghatiInMinutes;
     final shortDvadashi = shortDvadashiRule(
@@ -115,6 +120,8 @@ class KalaNirnayaEngine {
       allowedWindows.isNotEmpty
           ? allowedWindows.first['end_jd'] as double
           : null,
+      dayDurationJd,
+      fixedGhatiJd,
     );
     final preferredParanaWindows = applyPreferredWindowCap(
       allowedWindows,
@@ -137,6 +144,9 @@ class KalaNirnayaEngine {
       'raw_parana_start_jd': paranaStartJd,
       'raw_parana_end_jd': dvadashiEndJd,
       'dvadashi_duration_ghatikas': dvadashiDurationGhatikas,
+      'fixed_ghati_minutes': ghatiInMinutes,
+      'ghati_basis': 'fixed_elapsed_time_unit',
+      'parana_day_dinamana_minutes': dayDurationJd * 1440.0,
       'short_dvadashi_rule': shortDvadashi,
       'symbolic_water_parana_allowed':
           shortDvadashi['symbolic_water_parana_allowed'],
@@ -240,9 +250,11 @@ class KalaNirnayaEngine {
     double dvadashiEndJd,
     double rawParanaStartJd,
     double? firstAllowedEndJd,
+    double dayDurationJd,
+    double fixedGhatiJd,
   ) {
-    final madhyahnaJd = sunriseJd + (15.0 * ghatiInMinutes / 1440.0);
-    final preferredEndJd = sunriseJd + (6.0 * ghatiInMinutes / 1440.0);
+    final madhyahnaJd = sunriseJd + (dayDurationJd / 2.0);
+    final preferredEndJd = sunriseJd + (6.0 * fixedGhatiJd);
     var applies =
         dvadashiEndJd > madhyahnaJd && preferredEndJd > rawParanaStartJd;
     if (firstAllowedEndJd != null) {
@@ -255,6 +267,9 @@ class KalaNirnayaEngine {
       'applies': applies,
       'preferred_end_jd': applies ? preferredEndJd : null,
       'preferred_duration_ghatikas': applies ? 6.0 : null,
+      'fixed_ghati_minutes': ghatiInMinutes,
+      'madhyahna_basis': 'dynamic_dinamana_midpoint',
+      'preferred_duration_basis': 'fixed_ghati_elapsed_time_unit',
     };
   }
 
@@ -341,6 +356,8 @@ class KalaNirnayaEngine {
     String tradition = 'Vaishnava',
     double? previousSunriseJd,
     double arunodayaGhatikasParam = arunodayaGhatikas,
+    String? monthAmanta,
+    String? paksha,
   }) {
     double actualArunodayaGhatikas = math.max(arunodayaMinGhatikas,
         math.min(arunodayaMaxGhatikas, arunodayaGhatikasParam));
@@ -440,8 +457,29 @@ class KalaNirnayaEngine {
       }
     }
 
+    result['fasting_guidance'] = _buildFastingGuidance(monthAmanta, paksha);
+
     return result;
   }
+
+  Map<String, dynamic> _buildFastingGuidance(String? monthAmanta, String? paksha) {
+    final guidanceKeys = [
+      'satsangi_ekadashi_standard_fast_guidance',
+      'satsangi_ekadashi_unable_allowance_guidance',
+    ];
+
+    if (paksha == 'Shukla' && _normalizeMonthName(monthAmanta ?? '') == 'kartika') {
+      guidanceKeys.add('satsangi_prabodhini_strict_fast_guidance');
+    }
+
+    return {
+      'profile': 'satsangi_jeevan_ekadashi',
+      'guidance_keys': guidanceKeys,
+      'guidance': guidanceKeys.toList(), // Localization handled upstream
+      'source_refs': ['Satsangi Jeevan 3.32.84-87', 'Satsangi Jeevan 3.32.160-175'],
+    };
+  }
+
 
   Map<String, dynamic> resolveFestivalDate(
     String festivalName,
@@ -453,30 +491,54 @@ class KalaNirnayaEngine {
     Map<String, dynamic> rules,
   ) {
     double dayDuration = sunsetJd - sunriseJd;
+    double nightDuration = nextSunriseJd - sunsetJd;
+    double dayMuhurta = dayDuration / 15.0;
     String karmakalaType = rules['karmakala_type'] ?? 'sunrise';
     double karmakalaJd;
 
     switch (karmakalaType) {
+      case 'arunodaya':
+        // 4 fixed ghati before sunrise (1 ghati = 24 min)
+        karmakalaJd = sunriseJd - ((4.0 * ghatiInMinutes) / 1440.0);
+        break;
       case 'sunrise':
         karmakalaJd = sunriseJd;
         break;
       case 'pratah_kal':
+        // First 1/10 of dynamic day duration (proportional to local dinamana)
         karmakalaJd = sunriseJd + (dayDuration / 10.0);
         break;
+      case 'sangava':
+        // 3/10 of dynamic day duration
+        karmakalaJd = sunriseJd + (dayDuration * 3.0 / 10.0);
+        break;
       case 'madhyahna':
+        // Midpoint of dynamic day duration
         karmakalaJd = sunriseJd + (dayDuration / 2.0);
         break;
       case 'abhijit':
-        karmakalaJd = sunriseJd + (dayDuration / 2.0);
+        // 8th muhurta midpoint (7.5 × one muhurta into the day)
+        karmakalaJd = sunriseJd + (7.5 * dayMuhurta);
         break;
       case 'aparahna':
-        karmakalaJd = sunriseJd + (dayDuration * 3.0 / 4.0);
+        // 7/10 of dynamic day duration (classical 4th/5th prahara boundary)
+        karmakalaJd = sunriseJd + (dayDuration * 7.0 / 10.0);
+        break;
+      case 'vijaya_kaal':
+        // 10.5th muhurta into the day
+        karmakalaJd = sunriseJd + (10.5 * dayMuhurta);
+        break;
+      case 'sayankala':
+        // 9/10 of dynamic day duration
+        karmakalaJd = sunriseJd + (dayDuration * 9.0 / 10.0);
         break;
       case 'nishitha':
-        karmakalaJd = sunsetJd + ((nextSunriseJd - sunsetJd) / 2.0);
+        // Midpoint of night duration
+        karmakalaJd = sunsetJd + (nightDuration / 2.0);
         break;
       default:
-        karmakalaJd = sunsetJd + (3.0 / 24.0); // pradosha fallback
+        // Pradosha fallback: 3 fixed ghati after sunset (3 × 24 min = 72 min)
+        karmakalaJd = sunsetJd + ((3.0 * ghatiInMinutes) / 1440.0);
     }
 
     bool tithiAtKarmakala =

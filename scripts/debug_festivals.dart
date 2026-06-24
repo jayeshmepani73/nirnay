@@ -31,8 +31,9 @@ void main() async {
   if (festivals.isEmpty) {
     print('WARNING: Festivals list is empty!');
   } else {
-    print(
-        'First festival: ${festivals.first['name']} on ${festivals.first['date']}');
+    final firstDate = festivals['data'].keys.first;
+    final firstFest = festivals['data'][firstDate].first;
+    print('First festival: ${firstFest['name']} on $firstDate');
   }
 
   exit(festivals.isEmpty ? 1 : 0);

@@ -730,7 +730,11 @@ class FestivalData {
       "type": "solar_sankranti",
       "rashi": 8,
       "description": "Sun enters Dhanu",
-      "regions": ["Pan-India"]
+      "regions": ["Pan-India"],
+      "aliases": ["Dhanurmas Festival Begins"],
+      "sect_specific": true,
+      "ritual_profile": "dhanurmas_satsangi",
+      "source_refs": ["Satsangi Jeevan 4.59.19-29"]
     },
     "Makara Sankranti (Pongal)": {
       "type": "solar_sankranti",
@@ -746,6 +750,8 @@ class FestivalData {
         "Sakraat"
       ],
       "description": "Harvest festival, Sun enters Makara",
+      "after_sunset_next_day_punya_rule": true,
+      "source_refs": ["Satsangi Jeevan 4.59.19-29"],
       "regions": ["Pan-India"],
       "deity": "Surya"
     },
@@ -2047,7 +2053,11 @@ class FestivalData {
       "karmakala_type": "madhyahna",
       "strict_karmakala": true,
       "ashtami_viddha_rejection": true,
-      "previous_tithi_vedha_tolerated": true
+      "previous_tithi_vedha_tolerated": true,
+      "nakshatra": "Punarvasu",
+      "prefer_nakshatra": true,
+      "ritual_profile": "ramnavami_satsangi",
+      "source_refs": ["Satsangi Jeevan 4.60"]
     },
     "Swaminarayan Jayanti (Hari-Nom)": {
       "type": "tithi",
@@ -2113,7 +2123,10 @@ class FestivalData {
       "month_purnimanta": "Vaishakha",
       "description": "Birth of Lord Parashurama",
       "deity": "Parashurama",
-      "karmakala_type": "madhyahna"
+      "karmakala_type": "madhyahna",
+      "strict_karmakala": true,
+      "ritual_profile": "parashurama_jayanti_satsangi",
+      "source_refs": ["Satsangi Jeevan 4.60"]
     },
     "Akshaya Tritiya": {
       "type": "tithi",
@@ -2181,7 +2194,10 @@ class FestivalData {
       "karmakala_type": "sunset",
       "strict_karmakala": true,
       "vriddhi_preference": "last",
-      "previous_tithi_vedha_ignored": true
+      "previous_tithi_vedha_ignored": true,
+      "ritual_kala_type": "pradosha",
+      "ritual_profile": "narasimha_jayanti_satsangi",
+      "source_refs": ["Satsangi Jeevan 4.60"]
     },
     "Narsinh Mehta Janma Jayanti": {
       "type": "tithi",
@@ -2245,7 +2261,10 @@ class FestivalData {
       "description": "Descent of Mother Ganga to Earth",
       "deity": "Ganga",
       "karmakala_type": "sunrise",
-      "allows_adhika": true
+      "allows_adhika": true,
+      "aliases": ["Gangavatar", "Dasahara"],
+      "ritual_profile": "gangavatar_dasahara_satsangi",
+      "source_refs": ["Satsangi Jeevan 4.60"]
     },
     "Nirjala Ekadashi": {
       "type": "tithi",
@@ -2293,7 +2312,8 @@ class FestivalData {
       "month_purnimanta": "Ashadha",
       "description": "Chariot festival of Lord Jagannath",
       "deity": "Jagannath",
-      "karmakala_type": "sunrise"
+      "karmakala_type": "sunrise",
+      "source_refs": ["Satsangi Jeevan 4.60"]
     },
     "Bahuda Yatra": {
       "type": "tithi",
@@ -2545,6 +2565,8 @@ class FestivalData {
       "aliases": [
         "Shravana Purnima Vrat",
         "Raksha Bandhan",
+        "Rakshabandhan",
+        "Rakshabandh",
         "Narali Purnima",
         "Hayagriva Jayanti",
         "Gayatri Jayanti"
@@ -2552,9 +2574,9 @@ class FestivalData {
       "description": "Full moon of Shravana month",
       "deity": "Vishnu/Gayatri",
       "fasting": true,
-      "karmakala_type": "sunset",
+      "karmakala_type": "aparahna",
       "strict_karmakala": true,
-      "forbid_previous_tithi_at": "madhyahna"
+      "raksha_bandhan_truth_table": true
     },
     "Bhadrapada Purnima": {
       "type": "tithi",
@@ -2803,7 +2825,17 @@ class FestivalData {
       "description": "Chandra Darshana occurring in Adhika Maas",
       "deity": "Chandra",
       "adhika_only": true,
-      "karmakala_type": "moonrise"
+      "karmakala_type": "chandra_darshana_visibility",
+      "chandra_darshana_visibility": true,
+      "chandra_darshana_visibility_model":
+          "simplified_modern_crescent_visibility",
+      "chandra_darshana_visibility_min_lag_minutes": 38,
+      "chandra_darshana_visibility_min_elongation_degrees": 9,
+      "chandra_darshana_visibility_hard_elongation_floor_degrees": 7,
+      "chandra_darshana_visibility_min_illumination_percent": 0.8,
+      "chandra_darshana_visibility_basis":
+          "modern_astronomical_heuristic_not_classical",
+      "location_sensitive": true
     },
     "Adhika Darsha Amavasya": {
       "type": "tithi",
@@ -3214,7 +3246,7 @@ class FestivalData {
       "tithi": 5,
       "month_amanta": "Kartika",
       "month_purnimanta": "Kartika",
-      "aliases": ["Saubhagya Panchami"],
+      "aliases": ["Labh Pancham", "Saubhagya Panchami"],
       "description":
           "Auspicious day for opening new accounts and business ventures",
       "deity": "Lakshmi",
@@ -3231,7 +3263,10 @@ class FestivalData {
       "description": "Birth anniversary of Matsya avatar of Lord Vishnu",
       "deity": "Vishnu",
       "fasting": true,
-      "karmakala_type": "sunrise"
+      "karmakala_type": "sunrise",
+      "vriddhi_preference": "first",
+      "ritual_profile": "matsya_jayanti_satsangi",
+      "source_refs": ["Satsangi Jeevan 4.60"]
     },
     "Varaha Jayanti": {
       "type": "tithi",
@@ -3243,7 +3278,8 @@ class FestivalData {
       "description": "Birth anniversary of Varaha (Boar) avatar of Lord Vishnu",
       "deity": "Vishnu",
       "fasting": true,
-      "karmakala_type": "sunrise"
+      "karmakala_type": "sunrise",
+      "source_refs": ["Satsangi Jeevan 4.61"]
     },
     "Kalki Jayanti": {
       "type": "tithi",
@@ -3422,8 +3458,10 @@ class FestivalData {
       "tithi": 5,
       "month_amanta": "Shravana",
       "month_purnimanta": "Shravana",
+      "aliases": ["Nag Pancham"],
       "description": "Worship of serpent deities",
-      "deity": "Nagas"
+      "deity": "Nagas",
+      "karmakala_type": "sunrise"
     },
     "Tulsidas Jayanti": {
       "type": "tithi",
@@ -3693,7 +3731,30 @@ class FestivalData {
       "nakshatra": "Rohini",
       "prefer_nakshatra": true,
       "prefer_weekdays": [1, 3],
-      "janmashtami_truth_table": true
+      "janmashtami_truth_table": true,
+      "tradition_profile":
+          "Uddhav/Swaminarayan Janmashtami with Vitthalesh Goswami accepted opinion",
+      "ritual_profile": "janmashtami_uddhav",
+      "source_refs": ["Satsangi Jeevan 4.11", "Satsangi Jeevan 4.55"]
+    },
+    "Ramanand Swami Appearance Festival": {
+      "type": "tithi",
+      "resolver": "classical",
+      "paksha": "Krishna",
+      "tithi": 8,
+      "month_amanta": "Shravana",
+      "month_purnimanta": "Bhadrapada",
+      "description":
+          "Swaminarayan/Uddhav-sampraday Ramanand Swami appearance observance on Janmashtami",
+      "deity": "Ramanand Swami",
+      "fasting": true,
+      "karmakala_type": "nishitha",
+      "strict_karmakala": true,
+      "sect_specific": true,
+      "tradition_profile":
+          "Swaminarayan/Uddhav Janmashtami morning and midnight observance",
+      "ritual_profile": "janmashtami_uddhav",
+      "source_refs": ["Satsangi Jeevan 4.12", "Satsangi Jeevan 4.55"]
     },
     "Hartalika Teej": {
       "type": "tithi",
@@ -3734,7 +3795,29 @@ class FestivalData {
       "strict_karmakala": true,
       "prefer_full_karmakala_coverage": true,
       "gujarati_special_case":
-          "prefer_full_madhyahna_chaturthi_coverage_over_partial_previous_overlap"
+          "prefer_full_madhyahna_chaturthi_coverage_over_partial_previous_overlap",
+      "chandradarshan_nishedh": true,
+      "chandradarshan_nishedh_mode": "metadata",
+      "source_refs": ["Satsangi Jeevan 4.56.42-56"]
+    },
+    "Nara-Narayan Arjun Janmotsav": {
+      "type": "tithi",
+      "resolver": "classical",
+      "paksha": "Shukla",
+      "tithi": 2,
+      "month_amanta": "Bhadrapada",
+      "month_purnimanta": "Bhadrapada",
+      "aliases": ["Nara-Narayan Janmotsav", "Arjun Janmotsav"],
+      "description":
+          "Swaminarayan Nara-Narayan / Arjun birth festival with midday Dwitiya and Uttara Phalguni preference",
+      "deity": "Nara-Narayan/Arjun",
+      "karmakala_type": "madhyahna",
+      "strict_karmakala": true,
+      "nakshatra": "Uttara Phalguni",
+      "prefer_nakshatra": true,
+      "sect_specific": true,
+      "ritual_profile": "nara_narayan_arjun_janmotsav",
+      "source_refs": ["Satsangi Jeevan 4.56.21-26"]
     },
     "Rishi Panchami": {
       "type": "tithi",
@@ -3756,7 +3839,8 @@ class FestivalData {
       "month_purnimanta": "Bhadrapada",
       "description": "Birth anniversary of Radha Rani",
       "deity": "Radha",
-      "karmakala_type": "madhyahna"
+      "karmakala_type": "madhyahna",
+      "source_refs": ["Satsangi Jeevan 4.56.64-78"]
     },
     "Jivitputrika Vrat (Jitiya)": {
       "type": "tithi",
@@ -3778,12 +3862,23 @@ class FestivalData {
       "tithi": 11,
       "month_amanta": "Bhadrapada",
       "month_purnimanta": "Bhadrapada",
-      "aliases": ["Parsva Ekadashi", "Jal Jhilani Ekadashi", "Vamana Ekadashi"],
+      "aliases": [
+        "Parsva Ekadashi",
+        "Jal Jhilani Ekadashi",
+        "Vamana Ekadashi",
+        "Danleela Mahotsav",
+        "Padma Ekadashi"
+      ],
       "description":
           "Parivartini (Parsva) Ekadashi when Lord Vishnu turns side during Chaturmas; also known as Jal Jhilani Utsav (Swaminarayan)",
       "deity": "Vishnu",
       "fasting": true,
-      "karmakala_type": "sunrise"
+      "karmakala_type": "sunrise",
+      "fasting_guidance_key": "satsangi_ekadashi_standard_fast_guidance",
+      "source_refs": [
+        "Satsangi Jeevan 3.32.160-168",
+        "Satsangi Jeevan 4.56.80-87"
+      ]
     },
     "Mahant Swami Maharaj Janma Jayanti": {
       "type": "tithi",
@@ -3839,7 +3934,8 @@ class FestivalData {
       "karmakala_type": "abhijit",
       "strict_karmakala": true,
       "nakshatra": "Shravana",
-      "prefer_nakshatra": true
+      "prefer_nakshatra": true,
+      "source_refs": ["Satsangi Jeevan 4.56.89-101"]
     },
     "Anant Chaturdashi": {
       "type": "tithi",
@@ -3918,7 +4014,9 @@ class FestivalData {
       "vijaya_kaal_primary": true,
       "vijayadashami_truth_table": true,
       "navratri_type": "sharad",
-      "worship_profile": "north_navadurga_bhadrakali_kalpa"
+      "worship_profile": "north_navadurga_bhadrakali_kalpa",
+      "ritual_profile": "vijayadashami_satsangi",
+      "source_refs": ["Satsangi Jeevan 4.57.19-23"]
     },
     "Ayudha Puja (Saraswati Puja)": {
       "type": "tithi",
@@ -4025,7 +4123,10 @@ class FestivalData {
       "aliases": ["Sharad Purnima"],
       "description": "Lakshmi worship on Sharad Purnima night (Kojagari)",
       "deity": "Lakshmi",
-      "karmakala_type": "nishitha"
+      "karmakala_type": "nishitha",
+      "reject_anumati_purnima": true,
+      "ritual_profile": "sharad_purnima_rasa",
+      "source_refs": ["Satsangi Jeevan 4.57.30-34"]
     },
     "Dhanteras": {
       "type": "tithi",
@@ -4038,7 +4139,10 @@ class FestivalData {
       "deity": "Lakshmi/Dhanvantari",
       "karmakala_type": "pradosha",
       "strict_karmakala": true,
-      "deepotsav_sequence": "dhanteras"
+      "deepotsav_sequence": "dhanteras",
+      "aliases": ["Dhanatrayodashi", "Alankar Marjan"],
+      "ritual_profile": "alankar_marjan_satsangi",
+      "source_refs": ["Satsangi Jeevan 4.57.50-57"]
     },
     "Kali Chaudas (Naraka Chaturdashi)": {
       "type": "tithi",
@@ -4108,7 +4212,8 @@ class FestivalData {
       "deepotsav_sequence": "govardhan_annakut",
       "location_sensitive": true,
       "rule_convention":
-          "Govardhan Puja is resolved for the configured location; city-specific public almanacs can differ by one civil date."
+          "Govardhan Puja is resolved for the configured location; city-specific public almanacs can differ by one civil date.",
+      "source_refs": ["Satsangi Jeevan 4.58.19-21"]
     },
     "Bestu Varas": {
       "type": "tithi",
@@ -4135,16 +4240,6 @@ class FestivalData {
       "regions": ["Pan-India", "Nepal"],
       "karmakala_type": "aparahna",
       "deepotsav_sequence": "bhai_beej"
-    },
-    "Labh Pancham": {
-      "type": "tithi",
-      "resolver": "classical",
-      "paksha": "Shukla",
-      "tithi": 5,
-      "month_amanta": "Kartika",
-      "month_purnimanta": "Kartika",
-      "description": "Auspicious day for businesses in Gujarat",
-      "deity": "Lakshmi/Ganesha"
     },
     "Chhath Puja (Sandhya Arghya)": {
       "type": "tithi",
@@ -4178,7 +4273,9 @@ class FestivalData {
       "month_amanta": "Kartika",
       "month_purnimanta": "Kartika",
       "description": "Worship and celebration of cows",
-      "deity": "Kamadhenu/Krishna"
+      "deity": "Kamadhenu/Krishna",
+      "karmakala_type": "sunrise",
+      "source_refs": ["Satsangi Jeevan 4.58.36-44"]
     },
     "Jagaddhatri Puja": {
       "type": "tithi",
@@ -4231,7 +4328,48 @@ class FestivalData {
       "deity": "Vishnu/Swaminarayan",
       "fasting": true,
       "karmakala_type": "sunrise",
-      "kshaya_preference": "last"
+      "kshaya_preference": "last",
+      "fasting_guidance_key": "satsangi_prabodhini_strict_fast_guidance",
+      "source_refs": [
+        "Satsangi Jeevan 3.32.147-175",
+        "Satsangi Jeevan 4.58.45-99"
+      ]
+    },
+    "Dharmadev Janmotsav": {
+      "type": "tithi",
+      "resolver": "classical",
+      "paksha": "Shukla",
+      "tithi": 11,
+      "month_amanta": "Kartika",
+      "month_purnimanta": "Kartika",
+      "description":
+          "Swaminarayan Dharmadev birth festival observed on Prabodhini Ekadashi",
+      "deity": "Dharmadev/Bhaktidevi",
+      "fasting": true,
+      "karmakala_type": "madhyahna",
+      "strict_karmakala": true,
+      "sect_specific": true,
+      "fasting_guidance_key": "satsangi_prabodhini_strict_fast_guidance",
+      "ritual_profile": "dharmadev_janmotsav",
+      "source_refs": ["Satsangi Jeevan 4.58.55-99"]
+    },
+    "Hatadi Festival": {
+      "type": "tithi",
+      "resolver": "classical",
+      "paksha": "Shukla",
+      "tithi": 11,
+      "month_amanta": "Kartika",
+      "month_purnimanta": "Kartika",
+      "description":
+          "Swaminarayan Hatadi observance with Radha-Damodar worship on Prabodhini evening",
+      "deity": "Radha-Damodar",
+      "fasting": true,
+      "karmakala_type": "sayankala",
+      "strict_karmakala": true,
+      "sect_specific": true,
+      "fasting_guidance_key": "satsangi_prabodhini_strict_fast_guidance",
+      "ritual_profile": "hatadi_prabodhini",
+      "source_refs": ["Satsangi Jeevan 4.58.55-99"]
     },
     "Tulsi Vivah": {
       "type": "tithi",
@@ -4241,7 +4379,10 @@ class FestivalData {
       "month_amanta": "Kartika",
       "month_purnimanta": "Kartika",
       "description": "Ceremonial marriage of Tulsi to Vishnu",
-      "deity": "Tulsi/Vishnu"
+      "deity": "Tulsi/Vishnu",
+      "karmakala_type": "madhyahna",
+      "ritual_kala_type": "sayankala",
+      "source_refs": ["Satsangi Jeevan 4.58.105-117"]
     },
     "Vaikuntha Chaturdashi": {
       "type": "tithi",
@@ -4265,7 +4406,9 @@ class FestivalData {
           "Festival of Varanasi celebrating Shiva's victory over Tripurasura; ghats illuminated with lamps",
       "deity": "Shiva",
       "regions": ["Varanasi", "Uttar Pradesh"],
-      "karmakala_type": "pradosha"
+      "karmakala_type": "pradosha",
+      "ritual_kala_type": "moonrise",
+      "source_refs": ["Satsangi Jeevan 4.58.119-134"]
     },
     "Karthigai Deepam": {
       "type": "tithi",
@@ -4458,7 +4601,26 @@ class FestivalData {
       "description":
           "Worship of Goddess Saraswati and welcoming of spring; Shikshapatri presentation",
       "deity": "Saraswati",
-      "karmakala_type": "sunrise"
+      "karmakala_type": "sunrise",
+      "strict_karmakala": true,
+      "require_sunrise_vyapini": true,
+      "source_refs": ["Satsangi Jeevan 4.59.31-58"]
+    },
+    "Chandrayan Vrat": {
+      "type": "tithi",
+      "resolver": "classical",
+      "paksha": "Shukla",
+      "tithi": 14,
+      "month_amanta": "Pausha",
+      "month_purnimanta": "Pausha",
+      "description":
+          "Chandrayan vrat beginning with Pausha Shukla Chaturdashi in the Swaminarayan annual vrata cycle",
+      "deity": "Vishnu/Chandra",
+      "fasting": true,
+      "karmakala_type": "sunrise",
+      "sect_specific": true,
+      "ritual_profile": "chandrayan_vrat_satsangi",
+      "source_refs": ["Satsangi Jeevan 4.19"]
     },
     "Ratha Saptami": {
       "type": "tithi",
@@ -4512,7 +4674,6 @@ class FestivalData {
       "tithi": 14,
       "month_amanta": "Magha",
       "month_purnimanta": "Phalguna",
-      "aliases": ["Masik Shivaratri"],
       "description": "Great night of Lord Shiva",
       "deity": "Shiva",
       "fasting": true,
@@ -4521,7 +4682,8 @@ class FestivalData {
       "vriddhi_preference": "last",
       "prefer_full_karmakala_coverage": true,
       "ekadesha_coverage_allowed": true,
-      "mahashivaratri_truth_table": true
+      "mahashivaratri_truth_table": true,
+      "source_refs": ["Satsangi Jeevan 4.59.60-66"]
     },
     "Phulera Dooj": {
       "type": "tithi",
@@ -4583,8 +4745,8 @@ class FestivalData {
     "Phuldolotsava": {
       "type": "tithi",
       "resolver": "classical",
-      "paksha": "Krishna",
-      "tithi": 1,
+      "paksha": "Shukla",
+      "tithi": 15,
       "month_amanta": "Phalguna",
       "month_purnimanta": "Chaitra",
       "aliases": ["Pushpadolotsav", "Phuldol", "Dhuleti"],
@@ -4597,7 +4759,105 @@ class FestivalData {
       "sect_specific": true,
       "tradition_profile": "Swaminarayan/BAPS tithi observance",
       "rule_convention":
-          "Sect-specific tithi observance; public celebration logistics and mainstream post-Holi civil dates can differ."
+          "Sect-specific tithi observance; public celebration logistics and mainstream post-Holi civil dates can differ.",
+      "ritual_profile": "pushpa_dolotsav_satsangi",
+      "source_refs": ["Satsangi Jeevan 4.45", "Satsangi Jeevan 4.60"]
+    },
+    "Swaminarayan Kurma Jayanti": {
+      "type": "tithi",
+      "resolver": "classical",
+      "paksha": "Shukla",
+      "tithi": 1,
+      "month_amanta": "Vaishakha",
+      "month_purnimanta": "Vaishakha",
+      "aliases": ["Kurma Jayanti"],
+      "description":
+          "Swaminarayan Kurma Jayanti rule on Vaishakha Shukla Pratipada",
+      "deity": "Vishnu (Kurma)",
+      "karmakala_type": "sunrise",
+      "strict_karmakala": true,
+      "sect_specific": true,
+      "ritual_profile": "kurma_jayanti_satsangi",
+      "source_refs": ["Satsangi Jeevan 4.60"]
+    },
+    "Snanyatra": {
+      "type": "tithi",
+      "resolver": "classical",
+      "nakshatra_only": true,
+      "nakshatra": "Jyeshtha",
+      "allowed_months_amanta": ["Jyeshtha"],
+      "description":
+          "Swaminarayan Snanyatra when Jyeshtha nakshatra is present at sunrise",
+      "deity": "Krishna",
+      "karmakala_type": "sunrise",
+      "strict_karmakala": true,
+      "sect_specific": true,
+      "ritual_profile": "snanyatra_satsangi",
+      "source_refs": ["Satsangi Jeevan 4.61"]
+    },
+    "Swaminarayan Rathyatra": {
+      "type": "tithi",
+      "resolver": "classical",
+      "nakshatra_only": true,
+      "nakshatra": "Pushya",
+      "allowed_months_amanta": ["Ashadha"],
+      "description":
+          "Swaminarayan Rathyatra when Pushya nakshatra is present at sunrise in Ashadha",
+      "deity": "Balakrishna",
+      "karmakala_type": "sunrise",
+      "strict_karmakala": true,
+      "sect_specific": true,
+      "ritual_profile": "rathyatra_satsangi",
+      "source_refs": ["Satsangi Jeevan 4.61"]
+    },
+    "Hindola Festival Begins": {
+      "type": "tithi",
+      "resolver": "classical",
+      "paksha": "Krishna",
+      "tithi": 1,
+      "tithi_options": [1, 2],
+      "month_amanta": "Ashadha",
+      "month_purnimanta": "Shravana",
+      "description":
+          "Beginning of the Swaminarayan Hindola festival season; source permits Ashadha Krishna Pratipada or Dwitiya when Moon is in Taurus",
+      "deity": "Balakrishna",
+      "karmakala_type": "sayankala",
+      "sect_specific": true,
+      "ritual_profile": "hindola_satsangi",
+      "source_refs": ["Satsangi Jeevan 4.61"]
+    },
+    "Pavitra Festival": {
+      "type": "tithi",
+      "resolver": "classical",
+      "paksha": "Shukla",
+      "tithi": 11,
+      "tithi_options": [11, 12],
+      "month_amanta": "Shravana",
+      "month_purnimanta": "Shravana",
+      "description":
+          "Swaminarayan Pavitra offering on Shravana Shukla Ekadashi or Dwadashi",
+      "deity": "Krishna",
+      "karmakala_type": "sunrise",
+      "sect_specific": true,
+      "ritual_profile": "pavitra_satsangi",
+      "source_refs": ["Satsangi Jeevan 4.61"]
+    },
+    "Swaminarayan Varaha Jayanti": {
+      "type": "tithi",
+      "resolver": "classical",
+      "paksha": "Shukla",
+      "tithi": 4,
+      "month_amanta": "Shravana",
+      "month_purnimanta": "Shravana",
+      "description":
+          "Swaminarayan Varaha Jayanti on Shravana Shukla Chaturthi with midday worship",
+      "deity": "Vishnu (Varaha)",
+      "fasting": true,
+      "karmakala_type": "madhyahna",
+      "strict_karmakala": true,
+      "sect_specific": true,
+      "ritual_profile": "varaha_jayanti_satsangi",
+      "source_refs": ["Satsangi Jeevan 4.61"]
     },
     "Varalakshmi Vratam": {
       "type": "weekday_tithi",
@@ -5141,7 +5401,8 @@ class FestivalData {
       "description":
           "Annual ritual of changing the sacred thread for Samavedis (primarily Hasta nakshatra based)",
       "deity": "Rishis/Vishnu",
-      "karmakala_type": "sunrise"
+      "karmakala_type": "aparahna",
+      "require_nakshatra_window": true
     },
     "Gayatri Japam": {
       "type": "day_after",
@@ -5208,7 +5469,17 @@ class FestivalData {
       "description": "First sighting of the moon after Amavasya",
       "deity": "Chandra",
       "fasting": true,
-      "karmakala_type": "moonrise"
+      "karmakala_type": "chandra_darshana_visibility",
+      "chandra_darshana_visibility": true,
+      "chandra_darshana_visibility_model":
+          "simplified_modern_crescent_visibility",
+      "chandra_darshana_visibility_min_lag_minutes": 38,
+      "chandra_darshana_visibility_min_elongation_degrees": 9,
+      "chandra_darshana_visibility_hard_elongation_floor_degrees": 7,
+      "chandra_darshana_visibility_min_illumination_percent": 0.8,
+      "chandra_darshana_visibility_basis":
+          "modern_astronomical_heuristic_not_classical",
+      "location_sensitive": true
     },
     "Bhogi Pandigai": {
       "type": "day_after",
@@ -5474,17 +5745,6 @@ class FestivalData {
       "deity": "Ganesha",
       "karmakala_type": "sunrise"
     },
-    "Nag Pancham": {
-      "type": "tithi",
-      "resolver": "classical",
-      "paksha": "Shukla",
-      "tithi": 5,
-      "month_amanta": "Shravana",
-      "month_purnimanta": "Shravana",
-      "description": "Traditional worship of Nagas",
-      "deity": "Naga Devatas",
-      "karmakala_type": "sunrise"
-    },
     "Nagula Chavithi": {
       "type": "tithi",
       "resolver": "classical",
@@ -5556,15 +5816,6 @@ class FestivalData {
       "month_purnimanta": "Kartika",
       "description": "Worship of Lord Hanuman during Diwali period",
       "deity": "Hanuman",
-      "karmakala_type": "sunrise"
-    },
-    "Navratri Begins": {
-      "type": "tithi",
-      "resolver": "classical",
-      "paksha": "Shukla",
-      "tithi": 1,
-      "description": "Start of the nine-day Navratri festival",
-      "deity": "Durga",
       "karmakala_type": "sunrise"
     },
     "Kedar Gauri Vrat": {

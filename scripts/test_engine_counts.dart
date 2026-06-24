@@ -3,8 +3,8 @@ import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
 import 'dart:io';
 
 void main() async {
-  final jme = JplMoshierEphemeris();
-  await jme.initJplMoshierEphemeris(kernelPath: 'assets/kernels/de440s.bsp');
+  final jme = JmeEph();
+  jme.configureEngine('JPL', jplFile: 'assets/kernels/de440s.bsp');
   final service = PanchangService(jme);
 
   // Bhuj

@@ -12,9 +12,12 @@ import 'package:nirnay_flutter/src/engine/hindu_month.dart';
 import 'package:nirnay_flutter/src/engine/solar_windows.dart';
 import 'package:nirnay_flutter/src/engine/window_builder.dart';
 import 'package:nirnay_flutter/src/engine/civil_windows.dart';
+import 'package:nirnay_flutter/src/engine/bhadra.dart';
 import 'package:nirnay_flutter/src/engine/civil_calendar.dart';
+import 'package:nirnay_flutter/src/engine/transit_engine.dart';
 import 'package:nirnay_flutter/src/engine/festival_rule_engine.dart';
 import 'package:nirnay_flutter/src/engine/muhurta_engine.dart';
+import 'package:nirnay_flutter/src/engine/classical_periods.dart';
 import 'package:nirnay_flutter/src/engine/festival_data.dart';
 import 'package:nirnay_flutter/src/engine/jme_extensions.dart';
 import 'package:nirnay_flutter/src/services/output_formatter.dart';
@@ -43,6 +46,7 @@ class PanchangService {
   final WindowBuilder windowBuilder;
   final CivilWindowBuilder civilWindows;
   final FestivalRuleEngine ruleEngine;
+  final ClassicalPeriodsEngine classicalPeriods;
 
   /// Serial execution queue for background tasks to avoid native thread conflicts.
   static Future<void> _taskQueue = Future.value();
@@ -78,7 +82,8 @@ class PanchangService {
         solarWindows = SolarWindowBuilder(SunService(jme)),
         windowBuilder = WindowBuilder(SunService(jme)),
         civilWindows = CivilWindowBuilder(),
-        ruleEngine = FestivalRuleEngine();
+        ruleEngine = FestivalRuleEngine(),
+        classicalPeriods = ClassicalPeriodsEngine(jme);
 
   List<Map<String, dynamic>> _filterWindowsToRange(
     List<Map<String, dynamic>> source,
@@ -283,6 +288,8 @@ class PanchangService {
             nextSunriseJd,
             tradition: 'Smarta',
             previousSunriseJd: previousSunriseJd,
+            monthAmanta: hinduCalendar['Month_Amanta']?.toString(),
+            paksha: tithi['paksha']?.toString(),
           )
         : null;
     final vaishnava = phaseTithi == 11
@@ -295,6 +302,8 @@ class PanchangService {
             nextSunriseJd,
             tradition: 'Vaishnava',
             previousSunriseJd: previousSunriseJd,
+            monthAmanta: hinduCalendar['Month_Amanta']?.toString(),
+            paksha: tithi['paksha']?.toString(),
           )
         : null;
 
@@ -310,6 +319,7 @@ class PanchangService {
           monthAmanta: hinduCalendar['Month_Amanta']?.toString(),
           paksha: tithi['paksha']?.toString(),
           nakshatraPadas: nakshatraPadas,
+          paranaDaySunsetJd: (ctx['next_sunset_jd'] as num?)?.toDouble(),
         );
       }
     } else {
@@ -331,7 +341,38 @@ class PanchangService {
       'viddha_tithi_analysis': _localizeViddhaAnalysis(viddha),
       'ekadashi_smarta': _localizeEkadashiNirnaya(smarta),
       'ekadashi_vaishnava': _localizeEkadashiNirnaya(vaishnava),
+      'fasting_guidance': _buildFastingGuidance(
+          phaseTithi, hinduCalendar['Month_Amanta']?.toString(), tithi['paksha']?.toString()),
       'parana': parana,
+    };
+  }
+
+  Map<String, dynamic> _buildFastingGuidance(
+      int phaseTithi, String? monthAmanta, String? paksha) {
+    List<String> guidanceKeys = [
+      'satsangi_ekadashi_standard_fast_guidance',
+      'satsangi_ekadashi_unable_allowance_guidance',
+    ];
+
+    var normalizedMonth = (monthAmanta ?? '').replaceAll(RegExp(r'\s*\(.*?\)\s*'), '').trim();
+    normalizedMonth = normalizedMonth
+        .replaceAll('Ā', 'A')
+        .replaceAll('ā', 'a')
+        .replaceAll('Ś', 'Sh')
+        .replaceAll('ś', 'sh')
+        .replaceAll('Ṣ', 'Sh')
+        .replaceAll('ṣ', 'sh');
+    normalizedMonth = normalizedMonth.replaceAll(RegExp(r'[^A-Za-z]'), '').toLowerCase();
+
+    if (phaseTithi == 11 && paksha == 'Shukla' && normalizedMonth == 'kartika') {
+      guidanceKeys.add('satsangi_prabodhini_strict_fast_guidance');
+    }
+
+    return {
+      'profile': 'satsangi_jeevan_ekadashi',
+      'guidance_keys': guidanceKeys,
+      'guidance': guidanceKeys.map((k) => _nirnayaLabel(k)).toList(),
+      'source_refs': ['Satsangi Jeevan 3.32.84-87', 'Satsangi Jeevan 3.32.160-175'],
     };
   }
 
@@ -348,6 +389,17 @@ class PanchangService {
     return null;
   }
 
+  Map<String, Map<String, String>> _formatTwilights(Map<String, Map<String, double>> raw) {
+    Map<String, Map<String, String>> formatted = {};
+    raw.forEach((key, value) {
+      formatted[key] = {
+        'dawn': OutputFormatter.formatJdTime(jme, value['dawn'] ?? 0.0),
+        'dusk': OutputFormatter.formatJdTime(jme, value['dusk'] ?? 0.0),
+      };
+    });
+    return formatted;
+  }
+
   Map<String, dynamic> _buildEkadashiParanaPayload({
     required double dvadashiStartJd,
     required double dvadashiEndJd,
@@ -356,6 +408,7 @@ class PanchangService {
     required List<Map<String, dynamic>> nakshatraPadas,
     String? monthAmanta,
     String? paksha,
+    double? paranaDaySunsetJd,
   }) {
     final activeRestrictions =
         nirnaya.activeRestrictedNakshatraPadas(monthAmanta, paksha);
@@ -376,6 +429,7 @@ class PanchangService {
       monthAmanta: monthAmanta,
       paksha: paksha,
       restrictedWindows: restrictedWindows,
+      paranaDaySunsetJd: paranaDaySunsetJd,
     );
 
     return _formatParanaPayload(payload);
@@ -563,6 +617,9 @@ class PanchangService {
       'Tithyavasara': 'Tithyavasara',
       'pratah_kala_first_six_ghatis': 'Pratah Kala First Six Ghatis',
       'standard_dvadashi_parana': 'Standard Dwadashi Parana',
+      'satsangi_ekadashi_standard_fast_guidance': 'Standard Fast Guidance',
+      'satsangi_ekadashi_unable_allowance_guidance': 'Unable Allowance Guidance',
+      'satsangi_prabodhini_strict_fast_guidance': 'Prabodhini Strict Fast Guidance',
     };
 
     return labels[raw] ?? raw.replaceAll('_', ' ');
@@ -606,9 +663,15 @@ class PanchangService {
     final sunLonAtSunrise = sunService.getBodyLongitude(sunrise, JME_BODY_SUN);
     final sayanaSunLonAtSunrise = sunService.getBodyLongitude(
         sunrise, JME_BODY_SUN,
-        flags: JME_CALC_HIGH_PRECISION);
+        flags: JME_CALC_HIGH_PRECISION | JME_CALC_NO_ABERRATION);
     final moonLonAtSunrise =
         sunService.getBodyLongitude(sunrise, JME_BODY_MOON);
+
+    final sunLonAtSunset = sunService.getBodyLongitude(sunset, JME_BODY_SUN);
+    final moonLonAtSunset = sunService.getBodyLongitude(sunset, JME_BODY_MOON);
+    var moonSunAngleAtSunset = (moonLonAtSunset - sunLonAtSunset) % 360.0;
+    if (moonSunAngleAtSunset < 0) moonSunAngleAtSunset += 360.0;
+    final moonIlluminationAtSunset = (1.0 - math.cos(moonSunAngleAtSunset * math.pi / 180.0)) / 2.0;
 
     final tithiIndex =
         panchanga.calculateTithi(sunLonAtSunrise, moonLonAtSunrise);
@@ -753,6 +816,14 @@ class PanchangService {
         'Amanta_Index': hinduMonth['Amanta_Index'],
         'Purnimanta_Index': hinduMonth['Purnimanta_Index'],
       },
+      'Bhadra': BhadraEngine.findBhadraPeriods(
+        sunrise,
+        nextSunrise,
+        tithiIndex,
+        panchanga['tithi']['paksha']?.toString() ?? '',
+        (jd) => TransitEngine.getMoonSunAngle(jme, jd),
+        (jd) => TransitEngine.getMoonLongitude(jme, jd),
+      ),
       'sunrise': OutputFormatter.formatJdTime(jme, sunrise),
       'sunset': OutputFormatter.formatJdTime(jme, sunset),
       'moonrise': moonRiseSet['moonrise'] != null
@@ -800,6 +871,10 @@ class PanchangService {
         'previous_sunrise_jd': previousSunrise,
         'sunset_jd': sunset,
         'next_sunrise_jd': nextSunrise,
+        'next_sunset_jd': nextRiseSet['sunset']!,
+        'moon_sun_elongation_at_sunset_degrees': moonSunAngleAtSunset,
+        'moon_illumination_at_sunset_fraction': moonIlluminationAtSunset,
+        'moon_illumination_at_sunset_percent': moonIlluminationAtSunset * 100.0,
         'tithi_start_jd': activeTithiWindow['start_jd'],
         'tithi_end_jd': activeTithiWindow['end_jd'],
         'prev_tithi_end_jd': activeTithiWindow['start_jd'],
@@ -905,6 +980,18 @@ class PanchangService {
       'Moon_Sign': liveMoonSign,
       'sun_sign': liveSunSign,
       'moon_sign': liveMoonSign,
+      'twilight_phases': _formatTwilights(
+          sunService.getTwilightTimesJd(
+              snapshot['Resolution_Context']['sunrise_jd'], latitude, longitude)),
+      'solar_transits': sunService.getSolarTransitsJd(
+          snapshot['Resolution_Context']['sunrise_jd'], latitude, longitude),
+      'classical_karmakala': ClassicalPeriodsEngine(jme).calculateAllSpecialWindows(
+          snapshot['Resolution_Context']['previous_sunset_jd'] ?? 0.0,
+          snapshot['Resolution_Context']['sunrise_jd'],
+          snapshot['Resolution_Context']['sunset_jd'],
+          snapshot['Resolution_Context']['next_sunrise_jd'],
+          weekday,
+          snapshot['Tithi']['index']),
       'sunrise_iso': snapshot['Resolution_Context']['sunrise_iso'],
       'sunset_iso': snapshot['Resolution_Context']['sunset_iso'],
       'moonrise_date': snapshot['Moonrise_Date'],
@@ -918,7 +1005,7 @@ class PanchangService {
       'hora_table': muhurtaEngine.calculateHoraTable(
           sunriseDt, sunsetDt, nextSunriseDt, weekday),
       'muhurta_table': muhurtaEngine.calculateMuhurtaTable(
-          sunriseDt, sunsetDt, nextSunriseDt),
+          sunriseDt, sunsetDt, nextSunriseDt, weekday),
       'lagna_table': muhurtaEngine.calculateLagnaTable(
           sunriseDt, sunsetDt, nextSunriseDt, ayanamsa, latitude, longitude),
     };
@@ -1094,7 +1181,7 @@ class PanchangService {
             }
             if (tIdx != null && rules['paksha'] == 'Krishna') tIdx += 15;
 
-            items.add({
+            final itemObj = {
               'name': displayName,
               'original_name': name,
               'description': displayDesc,
@@ -1105,14 +1192,16 @@ class PanchangService {
               'date': dateStr,
               'standard_date': resolved?['standard_date'],
               'observance_note': resolved?['observance_note'],
-              'decision': resolved?['decision'],
+              'decision': resolved,
+              'rules_applied': resolved ?? rules,
               'detail': {
                 if (tIdx != null) 'tithi_index': tIdx,
                 if (tIdx != null)
                   'tithi_name': OutputFormatter.tithiNameEn(tIdx),
                 'Month_Amanta': currentAmantaMonth,
               },
-            });
+            };
+            items.add(_withFestivalTimingWindow(itemObj));
           }
         }
       }
@@ -1263,7 +1352,7 @@ class PanchangService {
 
             final String note = 'Observed $daysAfter day(s) after $parentName';
 
-            relativeItems.add({
+            final itemObj = {
               'name': festName,
               'original_name': festName,
               'description': rules['description'] ?? '',
@@ -1272,6 +1361,8 @@ class PanchangService {
               'aliases': rules['aliases'],
               'is_major': false,
               'date': childDateStr,
+              'standard_date': childDateStr,
+              'tithi_index': parentItem['detail']?['tithi_index'],
               'observance_note': note,
               'decision': {
                 'winning_reason': 'day_after_parent_festival',
@@ -1280,10 +1371,13 @@ class PanchangService {
                 'days_after': daysAfter,
                 'winning_score': 1000,
               },
+              'rules_applied': rules,
               'detail': {
                 'Month_Amanta': parentItem['detail']?['Month_Amanta'],
               },
-            });
+            };
+            relativeItems.add(_withFestivalTimingWindow(itemObj));
+            seen.add("${festName}_$childDateStr");
           }
         }
       }
@@ -1428,6 +1522,18 @@ class PanchangService {
         'moonrise_time': snapshot['moonrise_full'] ?? snapshot['moonrise'],
         'moonset_time': snapshot['moonset_full'] ?? snapshot['moonset'],
       },
+      'twilight_phases': _formatTwilights(
+          sunService.getTwilightTimesJd(
+              snapshot['Resolution_Context']['sunrise_jd'], latitude, longitude)),
+      'solar_transits': sunService.getSolarTransitsJd(
+          snapshot['Resolution_Context']['sunrise_jd'], latitude, longitude),
+      'classical_karmakala': ClassicalPeriodsEngine(jme).calculateAllSpecialWindows(
+          snapshot['Resolution_Context']['previous_sunset_jd'] ?? 0.0,
+          snapshot['Resolution_Context']['sunrise_jd'],
+          snapshot['Resolution_Context']['sunset_jd'],
+          snapshot['Resolution_Context']['next_sunrise_jd'],
+          time.weekday % 7,
+          snapshot['Tithi']['index']),
       'current_panchang': {
         'tithi': snapshot['Tithi']['index'],
         'nakshatra': snapshot['Nakshatra']['index'],
@@ -1825,6 +1931,7 @@ class PanchangService {
           final decision = candidate['decision'] as Map<String, dynamic>?;
           final score = (decision?['winning_score'] as int?) ?? -1;
           final reason = (decision?['winning_reason'] as String?) ?? '';
+          final reasonKey = (decision?['winning_reason_key'] as String?) ?? reason;
           final date = candidate['date'] as String;
           final vriddhiPreference =
               (decision?['vriddhi_preference'] as String?) ?? '';
@@ -1835,11 +1942,12 @@ class PanchangService {
 
           if (best == null ||
               _isStrongerFestivalDecision(
-                  score, reason, date, vriddhiPreference, best)) {
+                  score, reason, reasonKey, date, vriddhiPreference, best)) {
             best = {
               'item': candidate,
               'score': score,
               'reason': reason,
+              'reason_key': reasonKey,
               'date': date,
               'vriddhi_preference': vriddhiPreference,
             };
@@ -1866,12 +1974,18 @@ class PanchangService {
     return items.where((item) => !remove.contains(item)).toList();
   }
 
-  bool _isStrongerFestivalDecision(int score, String reason, String date,
+  bool _isStrongerFestivalDecision(int score, String reason, String reasonKey, String date,
       String vriddhiPreference, Map<String, dynamic> best) {
     final bestScore = best['score'] as int;
     final bestReason = best['reason'] as String;
+    final bestReasonKey = best['reason_key'] as String;
     final bestDate = best['date'] as String;
     final bestVriddhiPreference = best['vriddhi_preference'] as String;
+
+    bool isChandraDarshanaReason(String r) => r.startsWith('chandra_darshana_');
+    if (isChandraDarshanaReason(reasonKey) && isChandraDarshanaReason(bestReasonKey)) {
+      return date.compareTo(bestDate) < 0;
+    }
 
     int reasonRank(String r) {
       switch (r) {
@@ -1905,6 +2019,49 @@ class PanchangService {
             vriddhiPreference.isEmpty &&
             date.compareTo(bestDate) > 0);
   }
+
+  Map<String, dynamic> _withFestivalTimingWindow(Map<String, dynamic> festival) {
+    final decision = festival['rules_applied'] as Map<String, dynamic>? ?? {};
+    final startJd = decision['moon_visibility_start_jd'] as double?;
+    final endJd = decision['moon_visibility_end_jd'] as double?;
+
+    if (startJd == null || endJd == null || endJd <= startJd) {
+      return festival;
+    }
+
+    final startIso = OutputFormatter.formatJdIso(jme, startJd);
+    final endIso = OutputFormatter.formatJdIso(jme, endJd);
+    final startTime = OutputFormatter.formatJdTime(jme, startJd);
+    final endTime = OutputFormatter.formatJdTime(jme, endJd);
+    
+    final seconds = math.max(0, ((endJd - startJd) * 86400).toInt());
+    final minutes = (seconds / 60).round();
+    final h = minutes ~/ 60;
+    final m = minutes % 60;
+    final durationStr = h > 0 ? '${h}h ${m}m' : '${m}m';
+
+    final window = {
+      'type': 'moon_visibility',
+      'type_name': 'Chandra Darshana',
+      'display': '$startTime to $endTime',
+      'start': startTime,
+      'end': endTime,
+      'start_iso': startIso,
+      'end_iso': endIso,
+      'start_jd': startJd,
+      'end_jd': endJd,
+      'duration_seconds': seconds,
+      'duration_minutes': minutes,
+      'duration_min': durationStr,
+    };
+
+    return {
+      ...festival,
+      'visibility_window': window,
+      'observance_window': window,
+    };
+  }
+
 
   List<Map<String, dynamic>> _consolidateYearlySingleObservanceFestivals(
       List<Map<String, dynamic>> items) {

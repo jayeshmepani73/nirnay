@@ -771,13 +771,13 @@ class EclipseService {
     }
 
     final startBoundaryIndex = containingIndex - praharsBefore;
-    final relaxedBoundaryIndex = containingIndex - 1;
+    final containingPraharDurationJd =
+        boundaries[containingIndex + 1] - boundaries[containingIndex];
 
     return {
       'start_jd':
           startBoundaryIndex >= 0 ? boundaries[startBoundaryIndex] : null,
-      'relaxed_start_jd':
-          relaxedBoundaryIndex >= 0 ? boundaries[relaxedBoundaryIndex] : null,
+      'relaxed_start_jd': eclipseStartJd - containingPraharDurationJd,
     };
   }
 

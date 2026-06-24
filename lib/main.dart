@@ -11,6 +11,9 @@ import 'package:nirnay_flutter/src/services/view_cache_store.dart';
 import 'package:nirnay_flutter/ui/screens/home_screen.dart';
 import 'package:nirnay_flutter/ui/screens/settings_screen.dart';
 import 'package:nirnay_flutter/ui/theme/app_theme.dart';
+import 'package:nirnay_flutter/ui/screens/more_menu_screen.dart';
+import 'package:nirnay_flutter/ui/widgets/twilight_phases_card.dart';
+import 'package:nirnay_flutter/ui/widgets/solar_transits_card.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 
@@ -224,10 +227,7 @@ class _MainDashboardState extends State<MainDashboard> {
   static const _titles = [
     'Today',
     'Calendar',
-    'Festivals',
-    'Vrats',
-    'Eclipses',
-    'Settings',
+    'More',
   ];
 
   bool _isTodayLoading = false;
@@ -391,20 +391,8 @@ class _MainDashboardState extends State<MainDashboard> {
                 label: 'Month',
               ),
               NavigationDestination(
-                icon: Icon(Icons.celebration_rounded),
-                label: 'Festivals',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.self_improvement_rounded),
-                label: 'Vrats',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.dark_mode_rounded),
-                label: 'Eclipses',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.settings_rounded),
-                label: 'Settings',
+                icon: Icon(Icons.more_horiz_rounded),
+                label: 'More',
               ),
             ],
           ),
@@ -464,6 +452,12 @@ class _MainDashboardState extends State<MainDashboard> {
                 PanchangCard(
                     todayData: todayData,
                     settings: widget.settingsController.settings),
+                const SizedBox(height: 16),
+                if (todayData['twilight_phases'] != null)
+                  TwilightPhasesCard(twilightData: todayData['twilight_phases']),
+                const SizedBox(height: 16),
+                if (todayData['solar_transits'] != null)
+                  SolarTransitsCard(transitsData: todayData['solar_transits']),
               ],
             ),
           ),
@@ -479,49 +473,12 @@ class _MainDashboardState extends State<MainDashboard> {
           jplKernelPath: widget.jplKernelPath,
         );
       case 2:
-        return YearObservanceView(
-          key: const ValueKey('festivals'),
-          title: 'Festivals',
-          emptyTitle: 'No festivals found',
-          accentColor: AppTheme.primaryColor,
-          leadingIcon: Icons.celebration_rounded,
+        return MoreMenuScreen(
           panchangService: widget.panchangService!,
-          latitude: lat,
-          longitude: lon,
-          yearType: settings.yearType,
-          loader: (service, year, latitude, longitude) =>
-              service.getYearlyFestivals(year, latitude, longitude),
+          settingsController: widget.settingsController,
           jplKernelPath: widget.jplKernelPath,
+          todayData: _todayDataCache,
         );
-      case 3:
-        return YearObservanceView(
-          key: const ValueKey('vrats'),
-          title: 'Vrats',
-          emptyTitle: 'No vrats found',
-          accentColor: AppTheme.vratAccent,
-          leadingIcon: Icons.self_improvement_rounded,
-          panchangService: widget.panchangService!,
-          latitude: lat,
-          longitude: lon,
-          yearType: settings.yearType,
-          loader: (service, year, latitude, longitude) =>
-              service.getYearlyVrats(year, latitude, longitude),
-          jplKernelPath: widget.jplKernelPath,
-        );
-      case 4:
-        return YearEclipseView(
-          key: const ValueKey('eclipses'),
-          panchangService: widget.panchangService!,
-          latitude: lat,
-          longitude: lon,
-          timezone: settings.timezone,
-          yearType: settings.yearType,
-          jplKernelPath: widget.jplKernelPath,
-        );
-      case 5:
-        return SettingsScreen(
-            key: const ValueKey('settings'),
-            controller: widget.settingsController);
       default:
         return const Center(child: Text('Unknown'));
     }
