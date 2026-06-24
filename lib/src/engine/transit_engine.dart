@@ -1,10 +1,26 @@
+import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
 import 'package:nirnay_flutter/src/core/math.dart';
+import 'package:nirnay_flutter/src/engine/sun.dart';
 
 class TransitEngine {
+  static double getMoonLongitude(JmeEph jme, double jd) {
+    return SunService(jme).getBodyLongitude(jd, JME_BODY_MOON);
+  }
+
+  static double getMoonSunAngle(JmeEph jme, double jd) {
+    final sunLongitude = SunService(jme).getBodyLongitude(jd, JME_BODY_SUN);
+    final moonLongitude = getMoonLongitude(jme, jd);
+    return AstroMath.normalize(moonLongitude - sunLongitude);
+  }
+
   /// Find the exact Julian Day when an angle crosses a target value.
   /// Equivalent to `findAngleCrossing` in PHP.
-  static double findAngleCrossing(double jd0, double targetAngle, int direction,
-      double Function(double) angleFn) {
+  static double findAngleCrossing(
+    double jd0,
+    double targetAngle,
+    int direction,
+    double Function(double) angleFn,
+  ) {
     double step = 0.25 * direction;
     int maxSteps = 500;
 

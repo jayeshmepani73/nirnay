@@ -820,7 +820,7 @@ class PanchangService {
         sunrise,
         nextSunrise,
         tithiIndex,
-        panchanga['tithi']['paksha']?.toString() ?? '',
+        paksha,
         (jd) => TransitEngine.getMoonSunAngle(jme, jd),
         (jd) => TransitEngine.getMoonLongitude(jme, jd),
       ),
