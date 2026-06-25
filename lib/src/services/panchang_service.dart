@@ -60,18 +60,26 @@ class PanchangService {
     final completer = Completer<T>();
     _taskQueue = _taskQueue.then((_) async {
       try {
-        final payload = {
-          'type': taskType,
-          'params': params,
-          'jplPath': jplKernelPath,
-        };
-        final result = await Isolate.run(() => _panchangWorker(payload));
+        final result = await _executeIsolate(taskType, params, jplKernelPath);
         completer.complete(result as T);
       } catch (e) {
         completer.completeError(e);
       }
     });
     return completer.future;
+  }
+
+  static Future<dynamic> _executeIsolate(
+    String taskType,
+    Map<String, dynamic> params,
+    String? jplKernelPath,
+  ) {
+    final payload = {
+      'type': taskType,
+      'params': params,
+      'jplPath': jplKernelPath,
+    };
+    return Isolate.run(() => _panchangWorker(payload));
   }
 
   PanchangService(this.jme)
@@ -409,6 +417,13 @@ class PanchangService {
       };
     });
     return formatted;
+  }
+
+  Map<String, String> _formatSolarTransits(Map<String, double> raw) {
+    return {
+      'noon': OutputFormatter.formatJdTime(jme, raw['solar_noon'] ?? 0.0),
+      'midnight': OutputFormatter.formatJdTime(jme, raw['solar_midnight'] ?? 0.0),
+    };
   }
 
   Map<String, dynamic> _buildEkadashiParanaPayload({
@@ -1019,8 +1034,8 @@ class PanchangService {
       'moon_sign': liveMoonSign,
       'twilight_phases': _formatTwilights(sunService.getTwilightTimesJd(
           snapshot['Resolution_Context']['sunrise_jd'], latitude, longitude)),
-      'solar_transits': sunService.getSolarTransitsJd(
-          snapshot['Resolution_Context']['sunrise_jd'], latitude, longitude),
+      'solar_transits': _formatSolarTransits(sunService.getSolarTransitsJd(
+          snapshot['Resolution_Context']['sunrise_jd'], latitude, longitude)),
       'classical_karmakala':
           ClassicalPeriodsEngine(jme).calculateAllSpecialWindows(
         snapshot['Resolution_Context']['previous_sunset_jd'] ?? 0.0,
@@ -1841,8 +1856,8 @@ class PanchangService {
       },
       'twilight_phases': _formatTwilights(sunService.getTwilightTimesJd(
           snapshot['Resolution_Context']['sunrise_jd'], latitude, longitude)),
-      'solar_transits': sunService.getSolarTransitsJd(
-          snapshot['Resolution_Context']['sunrise_jd'], latitude, longitude),
+      'solar_transits': _formatSolarTransits(sunService.getSolarTransitsJd(
+          snapshot['Resolution_Context']['sunrise_jd'], latitude, longitude)),
       'classical_karmakala':
           ClassicalPeriodsEngine(jme).calculateAllSpecialWindows(
         snapshot['Resolution_Context']['previous_sunset_jd'] ?? 0.0,

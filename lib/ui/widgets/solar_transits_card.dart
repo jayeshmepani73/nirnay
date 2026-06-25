@@ -45,6 +45,7 @@ class SolarTransitsCard extends StatelessWidget {
 
   Widget _buildTransitRow(BuildContext context, String name, dynamic time) {
     final scheme = Theme.of(context).colorScheme;
+    final timeStr = (time == null || time.toString().isEmpty) ? 'N/A' : time.toString();
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -59,7 +60,7 @@ class SolarTransitsCard extends StatelessWidget {
                 ),
           ),
           Text(
-            time?.toString() ?? 'N/A',
+            timeStr,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: scheme.onSurface,
                   fontWeight: FontWeight.bold,

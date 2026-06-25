@@ -47,8 +47,10 @@ class TwilightPhasesCard extends StatelessWidget {
 
   Widget _buildPhaseRow(BuildContext context, String name, dynamic data) {
     final scheme = Theme.of(context).colorScheme;
-    final dawn = data?['dawn'] ?? 'N/A';
-    final dusk = data?['dusk'] ?? 'N/A';
+    final rawDawn = data is Map ? data['dawn'] : null;
+    final rawDusk = data is Map ? data['dusk'] : null;
+    final String dawn = (rawDawn == null || rawDawn.toString().isEmpty) ? 'N/A' : rawDawn.toString();
+    final String dusk = (rawDusk == null || rawDusk.toString().isEmpty) ? 'N/A' : rawDusk.toString();
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),

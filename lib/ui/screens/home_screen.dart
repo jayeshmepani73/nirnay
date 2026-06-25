@@ -1123,24 +1123,6 @@ class _YearObservanceViewState extends State<YearObservanceView> {
                                 ),
                       ),
                     ),
-                    if ((item['aliases'] as List?)?.isNotEmpty ?? false)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: widget.accentColor.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          (item['aliases'] as List).first.toString(),
-                          style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
-                                    color: widget.accentColor,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                        ),
-                      ),
                   ],
                 ),
                 const SizedBox(height: 4),
@@ -1151,6 +1133,35 @@ class _YearObservanceViewState extends State<YearObservanceView> {
                         fontWeight: FontWeight.w500,
                       ),
                 ),
+                if ((item['aliases'] as List?)?.isNotEmpty ?? false) ...[
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: (item['aliases'] as List).map((alias) {
+                      return Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: widget.accentColor.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: widget.accentColor.withValues(alpha: 0.15),
+                          ),
+                        ),
+                        child: Text(
+                          alias.toString(),
+                          style:
+                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    color: widget.accentColor,
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ],
                 if ((item['description']?.toString().isNotEmpty ?? false))
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
@@ -3237,25 +3248,36 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
                       ),
                 ),
               ),
-              if (aliases.isNotEmpty)
-                Container(
+            ],
+          ),
+          if (aliases.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              children: aliases.map((alias) {
+                return Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: accentColor.withValues(alpha: 0.1),
+                    color: accentColor.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: accentColor.withValues(alpha: 0.15),
+                    ),
                   ),
                   child: Text(
-                    aliases.join(', '),
+                    alias,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: accentColor,
                           fontWeight: FontWeight.bold,
-                          fontSize: 10,
+                          fontSize: 9,
                         ),
                   ),
-                ),
-            ],
-          ),
+                );
+              }).toList(),
+            ),
+          ],
           if (description.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
