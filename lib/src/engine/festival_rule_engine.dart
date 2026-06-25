@@ -746,6 +746,8 @@ class FestivalRuleEngine {
     double ghati = 24.0 / 1440.0;
 
     switch (type) {
+      case 'sunrise':
+        return {'start_jd': sunrise, 'end_jd': sunrise};
       case 'arunodaya':
         return {'start_jd': sunrise - (4.0 * ghati), 'end_jd': sunrise};
       case 'pratah_kal':

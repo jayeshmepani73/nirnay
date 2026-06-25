@@ -19,10 +19,48 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
   static final _timeFmt = DateFormat('hh:mm a');
   String _selectedFilter = 'all';
 
+  DateTime? _getInferredBaseDate(List<Map<String, dynamic>> items) {
+    if (widget.baseDate != null) {
+      return widget.baseDate;
+    }
+    if (items.isEmpty) return null;
+
+    DateTime? earliest;
+    for (final item in items) {
+      final start = item['start'];
+      DateTime? parsed;
+      if (start is DateTime) {
+        parsed = start;
+      } else if (start is String) {
+        parsed = DateTime.tryParse(start);
+        if (parsed == null) {
+          try {
+            parsed = DateFormat('dd/MM/yyyy hh:mm:ss a').parse(start);
+          } catch (_) {}
+        }
+      }
+      if (parsed != null) {
+        if (earliest == null || parsed.isBefore(earliest)) {
+          earliest = parsed;
+        }
+      }
+    }
+
+    if (earliest != null) {
+      if (earliest.hour < 6) {
+        return earliest.subtract(const Duration(days: 1));
+      } else {
+        return earliest;
+      }
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final List<Map<String, dynamic>> items = _normalizeToList(widget.karmakalaData);
+    final baseDt = _getInferredBaseDate(items);
 
     if (items.isEmpty) {
       return Scaffold(
@@ -61,7 +99,7 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
       ),
       body: Column(
         children: [
-          _buildSummaryHeader(context, items, scheme),
+          _buildSummaryHeader(context, items, scheme, baseDt),
           _buildFilterChips(scheme),
           Expanded(
             child: filteredItems.isEmpty
@@ -78,7 +116,7 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
                           child: _buildNote(context),
                         );
                       }
-                      return _buildWindowCard(context, filteredItems[index], scheme);
+                      return _buildWindowCard(context, filteredItems[index], scheme, baseDt);
                     },
                   ),
           ),
@@ -87,7 +125,7 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
     );
   }
 
-  Widget _buildSummaryHeader(BuildContext context, List<Map<String, dynamic>> items, ColorScheme scheme) {
+  Widget _buildSummaryHeader(BuildContext context, List<Map<String, dynamic>> items, ColorScheme scheme, DateTime? baseDt) {
     final auspCount = items.where((e) => e['is_auspicious'] == true).length;
     final inauspCount = items.length - auspCount;
 
@@ -123,10 +161,10 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
               ),
             ],
           ),
-          if (widget.baseDate != null) ...[
+          if (baseDt != null) ...[
             const SizedBox(height: 4),
             Text(
-              'Date: ${DateFormat('EEEE, d MMMM yyyy').format(widget.baseDate!)}',
+              'Date: ${DateFormat('EEEE, d MMMM yyyy').format(baseDt)}',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: scheme.onPrimaryContainer.withOpacity(0.8),
                   ),
@@ -272,7 +310,7 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
     if (n.contains('gulika')) return Icons.hourglass_bottom_rounded;
     if (n.contains('yamaganda')) return Icons.dangerous_rounded;
     if (n.contains('dur muhurta')) return Icons.cancel_rounded;
-    if (n.contains('varjyam') || n.contains('tyajya')) return Icons.block_rounded;
+    if (n.contains('varjyam') || n.contains('tyajya')) return Icons.warning_amber_rounded;
     if (n.contains('amrita')) return Icons.spa_rounded;
     if (n.contains('brahma')) return Icons.wb_sunny_rounded;
     if (n.contains('abhijit')) return Icons.star_rounded;
@@ -320,18 +358,177 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
     return '';
   }
 
-  Widget _buildWindowCard(BuildContext context, Map<String, dynamic> item, ColorScheme scheme) {
-    final name = (item['name'] ?? 'Period').toString();
-    final start = _formatTime(item['start']);
-    final end = _formatTime(item['end']);
+  Widget _buildWindowCard(BuildContext context, Map<String, dynamic> item, ColorScheme scheme, DateTime? baseDt) {
+    final rawName = (item['name'] ?? 'Period').toString();
+    final isVarjyam = rawName.contains('Varjyam');
+    final isAmrita = rawName.contains('Amrita');
+    final displayName = isVarjyam ? 'Varjyam' : (isAmrita ? 'Amrita Kaal' : rawName);
+
+    final start = _formatTime(item['start'], baseDt);
+    final end = _formatTime(item['end'], baseDt);
     final isAusp = item['is_auspicious'] == true;
     final durationMin = item['duration_minutes'] != null
         ? (item['duration_minutes'] as num).round()
         : null;
 
-    final accentColor = _getColor(name, isAusp, scheme);
-    final iconData = _getIcon(name, isAusp);
-    final description = _getDescription(name);
+    final accentColor = _getColor(rawName, isAusp, scheme);
+    final iconData = _getIcon(rawName, isAusp);
+    final description = _getDescription(rawName);
+
+    final nakshatraName = item['nakshatra_name']?.toString();
+    final isPartialStart = item['is_partial_start'] == true;
+    final isPartialEnd = item['is_partial_end'] == true;
+
+    final List<Widget> badgesList = [];
+    if (nakshatraName != null) {
+      badgesList.add(Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        decoration: BoxDecoration(
+          color: scheme.primary.withOpacity(0.08),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: scheme.primary.withOpacity(0.2)),
+        ),
+        child: Text(
+          'Nakshatra: $nakshatraName',
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+            color: scheme.primary,
+          ),
+        ),
+      ));
+    }
+    if (isPartialStart) {
+      badgesList.add(Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        decoration: BoxDecoration(
+          color: Colors.orange.withOpacity(0.08),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: Colors.orange.withOpacity(0.3)),
+        ),
+        child: const Text(
+          'Started before sunrise',
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+            color: Colors.orange,
+          ),
+        ),
+      ));
+    }
+    if (isPartialEnd) {
+      badgesList.add(Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        decoration: BoxDecoration(
+          color: Colors.orange.withOpacity(0.08),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: Colors.orange.withOpacity(0.3)),
+        ),
+        child: const Text(
+          'Continues after sunrise',
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+            color: Colors.orange,
+          ),
+        ),
+      ));
+    }
+
+    // Check if period starts or ends on the next calendar day
+    bool startsNextDay = false;
+    bool endsNextDay = false;
+    if (baseDt != null) {
+      final baseDateOnly = DateTime(baseDt.year, baseDt.month, baseDt.day);
+      
+      DateTime? sDt;
+      if (item['start'] is DateTime) {
+        sDt = item['start'];
+      } else if (item['start'] is String) {
+        sDt = DateTime.tryParse(item['start']);
+        if (sDt == null) {
+          try {
+            sDt = DateFormat('dd/MM/yyyy hh:mm:ss a').parse(item['start']);
+          } catch (_) {}
+        }
+      }
+      
+      DateTime? eDt;
+      if (item['end'] is DateTime) {
+        eDt = item['end'];
+      } else if (item['end'] is String) {
+        eDt = DateTime.tryParse(item['end']);
+        if (eDt == null) {
+          try {
+            eDt = DateFormat('dd/MM/yyyy hh:mm:ss a').parse(item['end']);
+          } catch (_) {}
+        }
+      }
+      
+      if (sDt != null) {
+        final sDateOnly = DateTime(sDt.year, sDt.month, sDt.day);
+        if (sDateOnly.isAfter(baseDateOnly)) {
+          startsNextDay = true;
+        }
+      }
+      
+      if (eDt != null) {
+        final eDateOnly = DateTime(eDt.year, eDt.month, eDt.day);
+        if (eDateOnly.isAfter(baseDateOnly)) {
+          endsNextDay = true;
+        }
+      }
+    }
+
+    if (startsNextDay && endsNextDay) {
+      badgesList.add(Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        decoration: BoxDecoration(
+          color: Colors.blue.withOpacity(0.08),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: Colors.blue.withOpacity(0.3)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.next_plan_outlined, size: 12, color: Colors.blue.shade700),
+            const SizedBox(width: 4),
+            Text(
+              'Next Calendar Day (Before Sunrise)',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                color: Colors.blue.shade700,
+              ),
+            ),
+          ],
+        ),
+      ));
+    } else if (endsNextDay) {
+      badgesList.add(Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        decoration: BoxDecoration(
+          color: Colors.blue.withOpacity(0.08),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: Colors.blue.withOpacity(0.3)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.next_plan_outlined, size: 12, color: Colors.blue.shade700),
+            const SizedBox(width: 4),
+            Text(
+              'Ends Next Calendar Day',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                color: Colors.blue.shade700,
+              ),
+            ),
+          ],
+        ),
+      ));
+    }
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -378,7 +575,7 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
                       children: [
                         Expanded(
                           child: Text(
-                            name,
+                            displayName,
                             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.bold,
                                   color: scheme.onSurface,
@@ -390,7 +587,7 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '$start  —  $end',
+                      '$start to $end',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                             letterSpacing: 0.1,
@@ -403,6 +600,14 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: scheme.onSurfaceVariant,
                             ),
+                      ),
+                    ],
+                    if (badgesList.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: badgesList,
                       ),
                     ],
                     if (description.isNotEmpty) ...[
@@ -443,7 +648,7 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
     );
   }
 
-  String _formatTime(dynamic val) {
+  String _formatTime(dynamic val, DateTime? baseDt) {
     if (val == null) return 'N/A';
     DateTime? dt;
     if (val is DateTime) {
@@ -460,8 +665,8 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
     if (dt == null) return val.toString();
 
     final timeStr = _timeFmt.format(dt);
-    if (widget.baseDate != null) {
-      final baseDateOnly = DateTime(widget.baseDate!.year, widget.baseDate!.month, widget.baseDate!.day);
+    if (baseDt != null) {
+      final baseDateOnly = DateTime(baseDt.year, baseDt.month, baseDt.day);
       final dtDateOnly = DateTime(dt.year, dt.month, dt.day);
       if (!dtDateOnly.isAtSameMomentAs(baseDateOnly)) {
         final dateStr = DateFormat('MMM dd').format(dt);
