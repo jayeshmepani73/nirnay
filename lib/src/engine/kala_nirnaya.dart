@@ -96,7 +96,6 @@ class KalaNirnayaEngine {
     final dayDurationJd = (paranaDaySunsetJd != null && paranaDaySunsetJd > sunriseJd)
         ? paranaDaySunsetJd - sunriseJd
         : 0.5;
-    final fixedGhatiJd = ghatiInMinutes / 1440.0;
     final dvadashiDurationGhatikas =
         ((dvadashiEndJd - dvadashiStartJd) * 1440.0) / ghatiInMinutes;
     final shortDvadashi = shortDvadashiRule(
@@ -112,7 +111,6 @@ class KalaNirnayaEngine {
       paranaStartJd,
       dvadashiEndJd,
       dayDurationJd,
-      fixedGhatiJd,
     );
     final resolvedWindows = resolveParanaWindows(
       paranaStartJd,
@@ -254,10 +252,10 @@ class KalaNirnayaEngine {
     double rawParanaStartJd,
     double? firstAllowedEndJd,
     double dayDurationJd,
-    double fixedGhatiJd,
   ) {
     final madhyahnaJd = sunriseJd + (dayDurationJd / 2.0);
-    final preferredEndJd = sunriseJd + (6.0 * fixedGhatiJd);
+    final dynamicGhatiMinutes = (dayDurationJd * 1440.0) / 30.0;
+    final preferredEndJd = sunriseJd + (dayDurationJd / 5.0);
     var applies =
         dvadashiEndJd > madhyahnaJd && preferredEndJd > rawParanaStartJd;
     if (firstAllowedEndJd != null) {
@@ -270,9 +268,9 @@ class KalaNirnayaEngine {
       'applies': applies,
       'preferred_end_jd': applies ? preferredEndJd : null,
       'preferred_duration_ghatikas': applies ? 6.0 : null,
-      'fixed_ghati_minutes': ghatiInMinutes,
+      'dynamic_ghati_minutes': applies ? dynamicGhatiMinutes : null,
       'madhyahna_basis': 'dynamic_dinamana_midpoint',
-      'preferred_duration_basis': 'fixed_ghati_elapsed_time_unit',
+      'preferred_duration_basis': 'dynamic_dinamana_30_ghati_day',
     };
   }
 
