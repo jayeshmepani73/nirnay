@@ -340,6 +340,7 @@ class PanchangService {
         monthAmanta: hinduCalendar['Month_Amanta']?.toString(),
         paksha: tithi['paksha']?.toString(),
         nakshatraPadas: nakshatraPadas,
+        paranaDaySunsetJd: (ctx['sunset_jd'] as num?)?.toDouble(),
       );
     }
 
