@@ -106,23 +106,26 @@ class KalaNirnayaEngine {
     );
     final activeRestrictions =
         activeRestrictedNakshatraPadas(monthAmanta, paksha);
-    final allowedWindows = subtractRestrictedWindows(
-      paranaStartJd,
-      dvadashiEndJd,
-      restrictedWindows,
-    );
-    final paranaBasis =
-        classifyParanaBasis(activeRestrictions, restrictedWindows);
     final daytimePreferenceRule = buildDaytimePreferenceRule(
       sunriseJd,
       dvadashiEndJd,
       paranaStartJd,
-      allowedWindows.isNotEmpty
-          ? allowedWindows.first['end_jd'] as double
-          : null,
+      dvadashiEndJd,
       dayDurationJd,
       fixedGhatiJd,
     );
+    final resolvedWindows = resolveParanaWindows(
+      paranaStartJd,
+      dvadashiEndJd,
+      restrictedWindows,
+      daytimePreferenceRule['preferred_end_jd'] as double?,
+    );
+    restrictedWindows =
+        resolvedWindows['restricted_windows'] as List<Map<String, dynamic>>;
+    final allowedWindows =
+        resolvedWindows['allowed_windows'] as List<Map<String, dynamic>>;
+    final paranaBasis =
+        classifyParanaBasis(activeRestrictions, restrictedWindows);
     final preferredParanaWindows = applyPreferredWindowCap(
       allowedWindows,
       daytimePreferenceRule['preferred_end_jd'] as double?,
@@ -304,6 +307,63 @@ class KalaNirnayaEngine {
     }
 
     return allowed;
+  }
+
+  List<Map<String, dynamic>> filterRestrictedWindowsAtParanaStart(
+    double paranaStartJd,
+    List<Map<String, dynamic>> restrictedWindows,
+  ) {
+    for (final window in restrictedWindows) {
+      final startJd = (window['start_jd'] as num).toDouble();
+      final endJd = (window['end_jd'] as num).toDouble();
+      if (startJd <= paranaStartJd && endJd > paranaStartJd) {
+        return [window];
+      }
+    }
+
+    return const [];
+  }
+
+  Map<String, List<Map<String, dynamic>>> resolveParanaWindows(
+    double rawParanaStartJd,
+    double rawParanaEndJd,
+    List<Map<String, dynamic>> restrictedWindows,
+    double? preferredEndJd,
+  ) {
+    var activeRestrictedWindows = filterRestrictedWindowsAtParanaStart(
+      rawParanaStartJd,
+      restrictedWindows,
+    );
+    var windowStartJd = rawParanaStartJd;
+    if (activeRestrictedWindows.isNotEmpty) {
+      windowStartJd = math.max(
+        windowStartJd,
+        (activeRestrictedWindows.first['end_jd'] as num).toDouble(),
+      );
+    }
+
+    var windowEndJd = preferredEndJd != null
+        ? math.min(rawParanaEndJd, preferredEndJd)
+        : rawParanaEndJd;
+
+    if (windowStartJd >= windowEndJd) {
+      if (windowStartJd < rawParanaEndJd) {
+        windowEndJd = rawParanaEndJd;
+      } else {
+        windowStartJd = rawParanaStartJd;
+        windowEndJd = rawParanaEndJd;
+        activeRestrictedWindows = [];
+      }
+    }
+
+    final allowedWindows = windowEndJd > windowStartJd
+        ? [_buildParanaWindow(windowStartJd, windowEndJd)]
+        : <Map<String, dynamic>>[];
+
+    return {
+      'restricted_windows': activeRestrictedWindows,
+      'allowed_windows': allowedWindows,
+    };
   }
 
   List<Map<String, dynamic>> applyPreferredWindowCap(

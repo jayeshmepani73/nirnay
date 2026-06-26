@@ -159,6 +159,9 @@ class MoreMenuScreen extends StatelessWidget {
                   builder: (context) => ClassicalKarmakalaScreen(
                     karmakalaData: data,
                     baseDate: baseDate,
+                    latitude: lat,
+                    longitude: lon,
+                    jplKernelPath: jplKernelPath,
                   ),
                 ),
               );

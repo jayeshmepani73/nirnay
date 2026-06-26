@@ -1,14 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:nirnay_flutter/src/services/panchang_service.dart';
 
 class ClassicalKarmakalaScreen extends StatefulWidget {
   final dynamic karmakalaData; // accepts List or legacy Map
   final DateTime? baseDate;
+  final double? latitude;
+  final double? longitude;
+  final String? jplKernelPath;
 
   const ClassicalKarmakalaScreen({
     super.key,
     required this.karmakalaData,
     this.baseDate,
+    this.latitude,
+    this.longitude,
+    this.jplKernelPath,
   });
 
   @override
@@ -18,6 +25,178 @@ class ClassicalKarmakalaScreen extends StatefulWidget {
 class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
   static final _timeFmt = DateFormat('hh:mm a');
   String _selectedFilter = 'all';
+  late DateTime _currentDate;
+  late List<Map<String, dynamic>> _currentItems;
+  bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentItems = _normalizeToList(widget.karmakalaData);
+    _currentDate = widget.baseDate ??
+        _getInferredBaseDate(_currentItems) ??
+        DateTime.now();
+  }
+
+  Future<void> _loadDate(DateTime date) async {
+    if (widget.latitude == null || widget.longitude == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Location data not available to compute other dates.')),
+      );
+      return;
+    }
+    setState(() {
+      _isLoading = true;
+    });
+    try {
+      final computed = await PanchangService.computeTask<Map<String, dynamic>>(
+        'today',
+        {
+          'latitude': widget.latitude,
+          'longitude': widget.longitude,
+          'time': date.toIso8601String(),
+        },
+        widget.jplKernelPath,
+      );
+      if (mounted) {
+        setState(() {
+          _currentDate = date;
+          _currentItems = _normalizeToList(computed['classical_karmakala']);
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error loading data: $e')),
+        );
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _currentDate,
+      firstDate: DateTime(1849),
+      lastDate: DateTime(2150),
+      helpText: 'Jump to Date',
+    );
+    if (picked != null) {
+      _loadDate(picked);
+    }
+  }
+
+  Widget _navButton(IconData icon, VoidCallback onTap) {
+    final scheme = Theme.of(context).colorScheme;
+    return InkWell(
+      borderRadius: BorderRadius.circular(22),
+      onTap: onTap,
+      child: Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: scheme.primary,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, color: scheme.onPrimary, size: 26),
+      ),
+    );
+  }
+
+  Widget _buildSwitcherRow(BuildContext context, ColorScheme scheme) {
+    final dateTitle = DateFormat('d MMMM yyyy').format(_currentDate);
+    return Container(
+      color: scheme.surfaceContainerLowest,
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              _navButton(Icons.arrow_back_rounded, () {
+                _loadDate(_currentDate.subtract(const Duration(days: 1)));
+              }),
+              Expanded(
+                child: InkWell(
+                  onTap: _pickDate,
+                  borderRadius: BorderRadius.circular(8),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          dateTitle,
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall
+                              ?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: scheme.primary,
+                              ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(Icons.arrow_drop_down_rounded,
+                            color: scheme.primary, size: 30),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              _navButton(Icons.arrow_forward_rounded, () {
+                _loadDate(_currentDate.add(const Duration(days: 1)));
+              }),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () {
+                  final today = DateTime.now();
+                  _loadDate(DateTime(today.year, today.month, today.day));
+                },
+                icon: const Icon(Icons.today_rounded, size: 18),
+                label: const Text('Today'),
+              ),
+              const SizedBox(width: 12),
+              FilledButton.tonalIcon(
+                onPressed: _pickDate,
+                icon: const Icon(Icons.calendar_month_rounded, size: 18),
+                label: const Text('Jump to Date'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  bool _isAuspiciousPeriod(String name, dynamic isAuspiciousField) {
+    final n = name.toLowerCase();
+    if (n.contains('rahu') ||
+        n.contains('gulika') ||
+        n.contains('yamaganda') ||
+        n.contains('dur muhurta') ||
+        n.contains('varjyam') ||
+        n.contains('tyajya')) {
+      return false;
+    }
+    if (n.contains('abhijit') ||
+        n.contains('brahma') ||
+        n.contains('nishita') ||
+        n.contains('vijaya') ||
+        n.contains('godhuli') ||
+        n.contains('amrita') ||
+        n.contains('pradosha')) {
+      return true;
+    }
+    return isAuspiciousField == true;
+  }
 
   DateTime? _getInferredBaseDate(List<Map<String, dynamic>> items) {
     if (widget.baseDate != null) {
@@ -59,22 +238,11 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final List<Map<String, dynamic>> items = _normalizeToList(widget.karmakalaData);
-    final baseDt = _getInferredBaseDate(items);
-
-    if (items.isEmpty) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Classical Karmakala & Special Windows')),
-        body: const Center(
-          child: Text('No classical periods available for this day.'),
-        ),
-      );
-    }
 
     // Filter items based on selection
-    final filteredItems = items.where((item) {
+    final filteredItems = _currentItems.where((item) {
       final name = item['name']?.toString() ?? '';
-      final isAusp = item['is_auspicious'] == true;
+      final isAusp = _isAuspiciousPeriod(name, item['is_auspicious']);
       
       switch (_selectedFilter) {
         case 'auspicious':
@@ -99,34 +267,49 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
       ),
       body: Column(
         children: [
-          _buildSummaryHeader(context, items, scheme, baseDt),
-          _buildFilterChips(scheme),
-          Expanded(
-            child: filteredItems.isEmpty
-                ? const Center(
-                    child: Text('No periods match the selected filter.'),
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    itemCount: filteredItems.length + 1,
-                    itemBuilder: (context, index) {
-                      if (index == filteredItems.length) {
-                        return Padding(
-                          padding: const EdgeInsets.only(top: 16, bottom: 32),
-                          child: _buildNote(context),
-                        );
-                      }
-                      return _buildWindowCard(context, filteredItems[index], scheme, baseDt);
-                    },
-                  ),
-          ),
+          _buildSwitcherRow(context, scheme),
+          if (_isLoading)
+            const Expanded(
+              child: Center(
+                child: CircularProgressIndicator(),
+              ),
+            )
+          else if (_currentItems.isEmpty)
+            const Expanded(
+              child: Center(
+                child: Text('No classical periods available for this day.'),
+              ),
+            )
+          else ...[
+            _buildSummaryHeader(context, _currentItems, scheme, _currentDate),
+            _buildFilterChips(scheme),
+            Expanded(
+              child: filteredItems.isEmpty
+                  ? const Center(
+                      child: Text('No periods match the selected filter.'),
+                    )
+                  : ListView.builder(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      itemCount: filteredItems.length + 1,
+                      itemBuilder: (context, index) {
+                        if (index == filteredItems.length) {
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 16, bottom: 32),
+                            child: _buildNote(context),
+                          );
+                        }
+                        return _buildWindowCard(context, filteredItems[index], scheme, _currentDate);
+                      },
+                    ),
+            ),
+          ],
         ],
       ),
     );
   }
 
   Widget _buildSummaryHeader(BuildContext context, List<Map<String, dynamic>> items, ColorScheme scheme, DateTime? baseDt) {
-    final auspCount = items.where((e) => e['is_auspicious'] == true).length;
+    final auspCount = items.where((e) => _isAuspiciousPeriod(e['name']?.toString() ?? '', e['is_auspicious'])).length;
     final inauspCount = items.length - auspCount;
 
     return Container(
@@ -276,6 +459,10 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
               out.add(m);
             }
           }
+        } else if (v is Map) {
+          final m = Map<String, dynamic>.from(v);
+          m['group'] ??= k.toString();
+          out.add(m);
         }
       });
       return out;
@@ -366,7 +553,7 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
 
     final start = _formatTime(item['start'], baseDt);
     final end = _formatTime(item['end'], baseDt);
-    final isAusp = item['is_auspicious'] == true;
+    final isAusp = _isAuspiciousPeriod(rawName, item['is_auspicious']);
     final durationMin = item['duration_minutes'] != null
         ? (item['duration_minutes'] as num).round()
         : null;
@@ -708,7 +895,7 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Note: Rahu, Gulika, and Yamaganda are daily inauspicious periods. Abhijit, Brahma, Nishita, Vijaya, Godhuli, and Pradosha are classical auspicious/special windows. Varjyam is the inauspicious portion of a Nakshatra; Amrita Kaal is the highly auspicious portion. Timings are dynamically calculated based on local sunrise and sunset. Ghaṭī offsets remain fixed 24-minute units.',
+            'Note: Rahu, Gulika, and Yamaganda are daily inauspicious periods. Abhijit, Brahma, Nishita, Vijaya, Godhuli, and Pradosha are classical auspicious/special windows. Varjyam is the inauspicious portion of a Nakshatra; Amrita Kaal is the highly auspicious portion. Most timings here are derived dynamically from local sunrise, sunset, and actual day/night spans. A few windows may still use traditional fixed-ghaṭī offsets where that specific classical rule is prescribed.',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                   height: 1.4,

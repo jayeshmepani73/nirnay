@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
+import 'package:nirnay_flutter/src/engine/kala_nirnaya.dart';
 import 'package:nirnay_flutter/src/services/output_formatter.dart';
 import 'package:nirnay_flutter/src/services/panchang_service.dart';
 
@@ -97,6 +98,61 @@ void main() {
           as Map<String, dynamic>)['hari_vasara_classification_label']),
       isNotEmpty,
     );
+  });
+
+  test('KalaNirnayaEngine enforces first six ghatis for actual parana window', () {
+    final engine = KalaNirnayaEngine(23.2472446, 69.668339);
+
+    final resolved = engine.resolveParanaWindows(100.025, 100.7, const [], 100.1);
+    final allowed =
+        resolved['allowed_windows'] as List<Map<String, dynamic>>;
+
+    expect(resolved['restricted_windows'], isEmpty);
+    expect(allowed, hasLength(1));
+    expect((allowed.first['start_jd'] as num).toDouble(), closeTo(100.025, 1e-12));
+    expect((allowed.first['end_jd'] as num).toDouble(), closeTo(100.1, 1e-12));
+  });
+
+  test('KalaNirnayaEngine ignores a restricted nakshatra that starts later', () {
+    final engine = KalaNirnayaEngine(23.2472446, 69.668339);
+
+    final resolved = engine.resolveParanaWindows(100.025, 100.2, [
+      {
+        'nakshatra': 'Revati',
+        'pada': 4,
+        'start_jd': 100.15,
+        'end_jd': 100.18,
+      }
+    ], null);
+    final allowed =
+        resolved['allowed_windows'] as List<Map<String, dynamic>>;
+
+    expect(resolved['restricted_windows'], isEmpty);
+    expect(allowed, hasLength(1));
+    expect((allowed.first['start_jd'] as num).toDouble(), closeTo(100.025, 1e-12));
+    expect((allowed.first['end_jd'] as num).toDouble(), closeTo(100.2, 1e-12));
+  });
+
+  test('KalaNirnayaEngine reopens Dvadashi when active block consumes morning cap', () {
+    final engine = KalaNirnayaEngine(23.2472446, 69.668339);
+
+    final resolved = engine.resolveParanaWindows(100.025, 100.3, [
+      {
+        'nakshatra': 'Revati',
+        'pada': 4,
+        'start_jd': 100.0,
+        'end_jd': 100.2,
+      }
+    ], 100.1);
+    final restricted =
+        resolved['restricted_windows'] as List<Map<String, dynamic>>;
+    final allowed =
+        resolved['allowed_windows'] as List<Map<String, dynamic>>;
+
+    expect(restricted, hasLength(1));
+    expect(allowed, hasLength(1));
+    expect((allowed.first['start_jd'] as num).toDouble(), closeTo(100.2, 1e-12));
+    expect((allowed.first['end_jd'] as num).toDouble(), closeTo(100.3, 1e-12));
   });
 
   test('PanchangService returns visible eclipses for a known range', () {
