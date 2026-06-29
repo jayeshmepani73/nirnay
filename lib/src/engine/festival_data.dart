@@ -1159,7 +1159,11 @@ class FestivalData {
       "resolver": "classical",
       "paksha": "Shukla",
       "tithi": 4,
-      "aliases": ["Ganesha Jayanti"],
+      "aliases": [
+        "Ganesha Jayanti",
+        "Ganesh Chaturthi",
+        "Siddhivinayaka Chaturthi"
+      ],
       "description":
           "Monthly fast dedicated to Lord Ganesha during the waxing moon",
       "deity": "Ganesha",
@@ -5755,18 +5759,6 @@ class FestivalData {
       "description": "Worship of Nagas in Andhra Pradesh",
       "deity": "Naga Devatas",
       "regions": ["Andhra Pradesh", "Telangana"],
-      "karmakala_type": "sunrise"
-    },
-    "Siddhivinayaka Chaturthi": {
-      "type": "tithi",
-      "resolver": "classical",
-      "paksha": "Shukla",
-      "tithi": 4,
-      "month_amanta": "Bhadrapada",
-      "month_purnimanta": "Bhadrapada",
-      "aliases": ["Ganesh Chaturthi", "Vinayaka Chaturthi"],
-      "description": "Siddhivinayaka form of Ganesha worship",
-      "deity": "Ganesha",
       "karmakala_type": "sunrise"
     },
     "Varada Chaturthi": {
