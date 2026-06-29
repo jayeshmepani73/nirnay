@@ -51,16 +51,15 @@ class HinduMonthService {
 
     if (isAdhika) {
       amantaIdx = (signAtStart + 1) % 12;
+    } else if (isKshaya) {
+      amantaIdx = (signAtStart + 1) % 12;
     }
 
     String adhikaStr = ' (Intercalary)';
-    String kshayaStr = ' (Decayed)';
 
     String amantaName = amantaNames[amantaIdx];
     if (isAdhika) {
       amantaName += adhikaStr;
-    } else if (isKshaya) {
-      amantaName += kshayaStr;
     }
 
     double moonSunAngle = getMoonSunAngle(jd);
