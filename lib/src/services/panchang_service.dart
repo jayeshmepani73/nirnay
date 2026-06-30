@@ -1111,7 +1111,7 @@ class PanchangService {
     }
 
     // 2. Resolve Major Rules (Festivals/Major Vrats) for expanded range
-    FestivalData.festivals.forEach((name, rules) {
+    _expandFestivalRules().forEach((name, rules) {
       final bool isFastingRule = rules['fasting'] == true;
       final String ruleType = rules['type']?.toString() ?? 'tithi';
 
@@ -1447,7 +1447,7 @@ class PanchangService {
 
     // 4. Post-process: Append relative day-after / day-before festivals
     final List<Map<String, dynamic>> relativeItems = [];
-    FestivalData.festivals.forEach((festName, rules) {
+    _expandFestivalRules().forEach((festName, rules) {
       if (rules['type'] == 'day_after') {
         final bool isFastingRule = rules['fasting'] == true;
         if (!isVratOnly && isFastingRule) return;
@@ -1473,8 +1473,8 @@ class PanchangService {
 
         // If parent not found, resolve it on the fly
         if (parentCandidates.isEmpty &&
-            FestivalData.festivals.containsKey(parentName)) {
-          final parentRules = FestivalData.festivals[parentName]!;
+            _expandFestivalRules().containsKey(parentName)) {
+          final parentRules = _expandFestivalRules()[parentName]!;
           final String parentRuleType =
               parentRules['type']?.toString() ?? 'tithi';
           final bool isParentClassical = parentRules['resolver'] == 'classical';
@@ -1671,7 +1671,7 @@ class PanchangService {
     final adhikaEkadashiDates = <String>{};
     for (final item in items) {
       final name = (item['original_name'] ?? item['name']).toString();
-      final rules = FestivalData.festivals[name];
+      final rules = _expandFestivalRules()[name];
       final isEkadashi = name.contains('Ekadashi');
       final isAdhikaOnly = rules?['adhika_only'] == true;
       if (isEkadashi && isAdhikaOnly) {
@@ -1692,14 +1692,14 @@ class PanchangService {
       if (!name.contains('Ekadashi')) {
         return true;
       }
-      final rules = FestivalData.festivals[name];
+      final rules = _expandFestivalRules()[name];
       return rules?['adhika_only'] == true;
     }).toList();
   }
 
   List<Map<String, dynamic>> _buildRecurringWeekdayVrats() {
     final rows = <Map<String, dynamic>>[];
-    for (final entry in FestivalData.festivals.entries) {
+    for (final entry in _expandFestivalRules().entries) {
       final rules = entry.value;
       if (rules['type'] != 'weekday' || rules['fasting'] != true) {
         continue;
@@ -2541,8 +2541,7 @@ class PanchangService {
 
       for (final fest in dayItems) {
         final name = fest['name'] as String? ?? '';
-        // Get aliases from the festival data
-        final festRule = FestivalData.festivals[name];
+        final festRule = _expandFestivalRules()[name];
         final aliases = (festRule?['aliases'] as List?)?.cast<String>() ?? [];
 
         for (final other in dayItems) {
@@ -2551,7 +2550,7 @@ class PanchangService {
 
           // If this festival's aliases include the other festival's name
           if (aliases.contains(otherName)) {
-            final otherRule = FestivalData.festivals[otherName];
+            final otherRule = _expandFestivalRules()[otherName];
             final otherAliases =
                 (otherRule?['aliases'] as List?)?.cast<String>() ?? [];
 
@@ -2572,6 +2571,48 @@ class PanchangService {
 
     if (remove.isEmpty) return items;
     return items.where((item) => !remove.contains(item)).toList();
+  }
+
+  Map<String, Map<String, dynamic>> _expandFestivalRules() {
+    final Map<String, Map<String, dynamic>> expanded = {};
+
+    FestivalData.festivals.forEach((name, rules) {
+      final traditions = rules['traditions'];
+      if (traditions == null || traditions is! Map) {
+        expanded[name] = Map<String, dynamic>.from(rules);
+        return;
+      }
+
+      final baseRules = Map<String, dynamic>.from(rules);
+      baseRules.remove('traditions');
+
+      (traditions as Map).forEach((traditionKey, traditionRules) {
+        if (traditionRules == null || traditionRules is! Map) {
+          return;
+        }
+
+        final variantName = traditionRules['variant_name']?.toString() ?? '';
+        final variantAliases = <String>[];
+        final aliasesRaw = traditionRules['aliases'];
+        if (aliasesRaw is List) {
+          variantAliases.addAll(aliasesRaw.map((v) => v.toString()));
+        }
+
+        final effectiveTraditionRules = Map<String, dynamic>.from(traditionRules);
+        effectiveTraditionRules.remove('variant_name');
+        effectiveTraditionRules.remove('aliases');
+
+        final effectiveRules = Map<String, dynamic>.from(baseRules)..addAll(effectiveTraditionRules);
+        if (variantAliases.isNotEmpty) {
+          effectiveRules['aliases'] = variantAliases.toSet().toList();
+        }
+
+        effectiveRules['merged_tradition_key'] = traditionKey.toString();
+        expanded[variantName] = effectiveRules;
+      });
+    });
+
+    return expanded;
   }
 }
 
