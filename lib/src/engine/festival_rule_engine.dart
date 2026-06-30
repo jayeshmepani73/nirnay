@@ -72,8 +72,11 @@ class FestivalRuleEngine {
           festivalName, rule, date, today, tomorrow);
     }
 
-    var rulePaksha = rule['paksha'] ?? 'Shukla';
-    String currentPaksha = today['Tithi']['paksha'] ?? 'Shukla';
+    String currentPaksha = today['Tithi']?['paksha']?.toString() ?? 'Shukla';
+    var rulePaksha = _resolveRulePaksha(
+        rule,
+        today['Hindu_Calendar'] as Map<String, dynamic>? ?? {},
+        currentPaksha);
 
     String paksha;
     if (rulePaksha == 'Both') {
@@ -151,12 +154,16 @@ class FestivalRuleEngine {
       // (checking if today OR tomorrow's month matches), but once inside resolveMajorFestival
       // candidates are NOT further filtered by month. This allows cross-month-boundary
       // resolution (e.g., Magha Amavasya when today is Pausha but tomorrow is Magha).
-      if (filtered.isEmpty) { print("Empty after target_during_observance"); return null; }
+      if (filtered.isEmpty) {
+        print("Empty after target_during_observance");
+        return null;
+      }
 
       if (strictKarmakala) {
         var atKarmakala =
             filtered.where((c) => c['target_at_karmakala'] == true).toList();
-        if (atKarmakala.isEmpty && rule['require_karmakala_match'] == true) { print("Empty after atKarmakala");
+        if (atKarmakala.isEmpty && rule['require_karmakala_match'] == true) {
+          print("Empty after atKarmakala");
           return null;
         }
         if (atKarmakala.isNotEmpty) {
@@ -190,7 +197,12 @@ class FestivalRuleEngine {
         }
       }
 
-      filtered = filtered.where((c) => c['rule_rejected'] == false).toList(); print("Candidates rule_rejected: " + eligible.map((c) => c['rule_rejected'].toString()).toList().toString());
+      filtered = filtered.where((c) => c['rule_rejected'] == false).toList();
+      print("Candidates rule_rejected: " +
+          eligible
+              .map((c) => c['rule_rejected'].toString())
+              .toList()
+              .toString());
       if (filtered.isEmpty) {
         return null;
       }
@@ -284,6 +296,20 @@ class FestivalRuleEngine {
     Map<String, dynamic> tomorrow,
   ) {
     return _resolveNakshatraFestival(festivalName, rule, date, today, tomorrow);
+  }
+
+  dynamic _resolveRulePaksha(
+      Map<String, dynamic> rule, Map<String, dynamic> calendar,
+      [String fallbackPaksha = 'Shukla']) {
+    final String calendarType =
+        (calendar['Calendar_Type']?.toString() ?? 'amanta').toLowerCase();
+    if (calendarType == 'purnimanta' && rule.containsKey('paksha_purnimanta')) {
+      return rule['paksha_purnimanta'];
+    }
+    if (calendarType != 'purnimanta' && rule.containsKey('paksha_amanta')) {
+      return rule['paksha_amanta'];
+    }
+    return rule['paksha'] ?? fallbackPaksha;
   }
 
   Map<String, dynamic>? _resolveNakshatraFestival(
@@ -555,7 +581,9 @@ class FestivalRuleEngine {
       reason = 'target_covers_full_karmakala';
     }
 
-    final bhadraDecision = _bhadraDecision(details, karmakalaWindow, rule); print("Bhadra decision on ${date.toString().substring(0, 10)}: $bhadraDecision");
+    final bhadraDecision = _bhadraDecision(details, karmakalaWindow, rule);
+    print(
+        "Bhadra decision on ${date.toString().substring(0, 10)}: $bhadraDecision");
     if (bhadraDecision['rejected'] == true) {
       score -= 10000;
     } else if (bhadraDecision['preferred'] == true) {
@@ -580,8 +608,11 @@ class FestivalRuleEngine {
       score += 125;
     }
 
-    final ruleRejectionReason = _ruleRejectionReason(date, details, rule) ?? (bhadraDecision['rejected'] == true ? bhadraDecision['reason'] : null); print("Rule Rejection on ${date.toString().substring(0, 10)}: $ruleRejectionReason"); //
+    final ruleRejectionReason = _ruleRejectionReason(date, details, rule) ??
         (bhadraDecision['rejected'] == true ? bhadraDecision['reason'] : null);
+    print(
+        "Rule Rejection on ${date.toString().substring(0, 10)}: $ruleRejectionReason"); //
+    (bhadraDecision['rejected'] == true ? bhadraDecision['reason'] : null);
     if (ruleRejectionReason != null) {
       score -= 10000;
     }
@@ -802,8 +833,8 @@ class FestivalRuleEngine {
         return {'start_jd': sunset, 'end_jd': nextSunrise};
       case 'midnight':
         return {
-          'start_jd': sunrise,
-          'end_jd': sunrise + (dayDuration / 5.0),
+          'start_jd': sunset + (nightDuration / 2.0) - nightMuhurtaHalf,
+          'end_jd': sunset + (nightDuration / 2.0) + nightMuhurtaHalf,
         };
       case 'moonrise':
         final mr = ctx['moonrise_jd'] ?? sunset;
@@ -886,11 +917,23 @@ class FestivalRuleEngine {
     if (rule['diwali_truth_table'] == true) {
       return _resolveDiwaliTruthTable(candidates);
     }
+    if (rule['panchami_viddha_allowed'] == true) {
+      return _resolveSkandaSashtiTruthTable(candidates);
+    }
     if (rule['ashtami_viddha_rejection'] == true) {
       return _resolveRamNavamiTruthTable(candidates, today, targetInterval);
     }
     if (rule['raksha_bandhan_truth_table'] == true) {
       return _resolveRakshaBandhanTruthTable(candidates, targetInterval);
+    }
+    if (rule['trayodashi_viddha_rejection'] == true ||
+        rule['previous_tithi_viddha_rejection'] == true) {
+      return _resolveGenericViddhaRejectionTable(
+        candidates,
+        rule['kshaya_accept_previous_tithi_vedha'] == true,
+        (rule['vriddhi_preference'] ?? 'last').toString(),
+        (rule['kshaya_preference'] ?? 'first').toString(),
+      );
     }
     return null;
   }
@@ -902,8 +945,11 @@ class FestivalRuleEngine {
       'govatsa_truth_table',
       'mahashivaratri_truth_table',
       'diwali_truth_table',
+      'panchami_viddha_allowed',
       'ashtami_viddha_rejection',
       'raksha_bandhan_truth_table',
+      'trayodashi_viddha_rejection',
+      'previous_tithi_viddha_rejection',
     ]) {
       if (rule[flag] == true) {
         return true;
@@ -986,6 +1032,84 @@ class FestivalRuleEngine {
     return day1['target_during_observance'] == true
         ? _markSpecialWinner(day1, 'janmashtami_no_rohini_fallback_day1')
         : null;
+  }
+
+  Map<String, dynamic>? _resolveSkandaSashtiTruthTable(
+    List<Map<String, dynamic>> candidates,
+  ) {
+    final day1 = candidates[0];
+    final day2 = candidates[1];
+
+    final day1StartsBeforeSunset =
+        (day1['target_interval_start_jd'] as double) <
+            (day1['sunset_jd'] as double);
+    final day1IsPanchamiAtSunriseDay = day1['target_at_sunrise'] != true;
+
+    if (day1['target_during_observance'] == true &&
+        day1['target_at_karmakala'] == true &&
+        day1['rule_rejected'] != true &&
+        day1IsPanchamiAtSunriseDay &&
+        day1StartsBeforeSunset) {
+      return _markSpecialWinner(
+          day1, 'skanda_sashti_panchami_viddha_evening_match');
+    }
+    if (day2['target_at_sunrise'] == true &&
+        day2['target_during_observance'] == true &&
+        day2['rule_rejected'] != true) {
+      return _markSpecialWinner(day2, 'skanda_sashti_shuddha_sunrise_match');
+    }
+    if (day2['target_at_karmakala'] == true && day2['rule_rejected'] != true) {
+      return _markSpecialWinner(day2, 'skanda_sashti_evening_day2_match');
+    }
+    return day1['target_during_observance'] == true &&
+            day1['rule_rejected'] != true
+        ? _markSpecialWinner(day1, 'skanda_sashti_fallback_day1')
+        : null;
+  }
+
+  Map<String, dynamic> _resolveGenericViddhaRejectionTable(
+    List<Map<String, dynamic>> candidates,
+    bool kshayaAcceptViddha,
+    String vriddhiPreference,
+    String kshayaPreference,
+  ) {
+    final day1 = candidates[0];
+    final day2 = candidates[1];
+
+    final day1Vyapti = (day1['target_window_overlap_seconds'] as num) > 0;
+    final day2Vyapti = (day2['target_window_overlap_seconds'] as num) > 0;
+
+    final day1Viddha = day1['prev_tithi_at_sunrise'] == true;
+    final day2Viddha = day2['prev_tithi_at_sunrise'] == true;
+
+    if (day1Vyapti && !day1Viddha) {
+      return _markSpecialWinner(day1, 'generic_shuddha_day1');
+    }
+
+    if (day2Vyapti && !day2Viddha) {
+      return _markSpecialWinner(day2, 'generic_shuddha_day2');
+    }
+
+    if (day1Vyapti && day2Vyapti) {
+      if (vriddhiPreference == 'first') {
+        return _markSpecialWinner(day1, 'generic_vriddhi_viddha_first');
+      }
+      return _markSpecialWinner(day2, 'generic_vriddhi_viddha_last');
+    }
+
+    if (day1Vyapti) {
+      if (kshayaAcceptViddha) {
+        return _markSpecialWinner(day1, 'generic_accept_viddha_day1');
+      }
+    } else if (day2Vyapti && kshayaAcceptViddha) {
+      return _markSpecialWinner(day2, 'generic_accept_viddha_day2');
+    }
+
+    if (kshayaPreference == 'first') {
+      return _markSpecialWinner(day1, 'generic_kshaya_fallback_first');
+    }
+
+    return _markSpecialWinner(day2, 'generic_kshaya_fallback_last');
   }
 
   Map<String, dynamic>? _resolveVijayadashamiTruthTable(
@@ -1464,7 +1588,10 @@ class FestivalRuleEngine {
           break;
         }
 
-        final rulePaksha = rules['paksha']?.toString() ?? 'Shukla';
+        final rulePaksha = _resolveRulePaksha(
+            rules,
+            panchangDetails['Hindu_Calendar'] as Map<String, dynamic>? ?? {},
+            'Shukla');
         if (rulePaksha == 'Both' && tithiNum == (rTithi + 15)) {
           matchedTithi = true;
           break;
@@ -1476,8 +1603,13 @@ class FestivalRuleEngine {
       }
     }
 
-    if (rules['paksha'] != null) {
-      final rulePaksha = rules['paksha'];
+    if (rules['paksha'] != null ||
+        rules['paksha_amanta'] != null ||
+        rules['paksha_purnimanta'] != null) {
+      final rulePaksha = _resolveRulePaksha(
+          rules,
+          panchangDetails['Hindu_Calendar'] as Map<String, dynamic>? ?? {},
+          'Shukla');
       final List<String> rulePakshas;
       if (rulePaksha == 'Both') {
         rulePakshas = ['Shukla', 'Krishna'];
@@ -1604,8 +1736,9 @@ class FestivalRuleEngine {
         calendar['Month_Purnimanta']?.toString() ??
         '';
 
-    if (rules['paksha'] != null && calendar['Amanta_Index'] != null) {
-      final pakshaVal = rules['paksha'];
+    final resolvedPaksha = _resolveRulePaksha(rules, calendar, '');
+    if (resolvedPaksha != '' && calendar['Amanta_Index'] != null) {
+      final pakshaVal = resolvedPaksha;
       final List<String> rulePakshas = pakshaVal is List
           ? List<String>.from(pakshaVal)
           : [pakshaVal.toString()];

@@ -2034,7 +2034,10 @@ class FestivalData {
       "month_amanta": "Chaitra",
       "month_purnimanta": "Chaitra",
       "description": "Descent of Goddess Yamuna",
-      "deity": "Yamuna"
+      "deity": "Yamuna",
+      "fasting": true,
+      "require_sunrise_vyapini": true,
+      "location_sensitive": true
     },
     "Chaiti Chhath": {
       "type": "tithi",
@@ -2197,13 +2200,22 @@ class FestivalData {
       "description": "Appearance day of Lord Narasimha",
       "deity": "Narasimha",
       "fasting": true,
-      "karmakala_type": "sunset",
+      "karmakala_type": "pradosha",
       "strict_karmakala": true,
-      "vriddhi_preference": "last",
-      "previous_tithi_vedha_ignored": true,
-      "ritual_kala_type": "pradosha",
-      "ritual_profile": "narasimha_jayanti_satsangi",
-      "source_refs": ["Satsangi Jeevan 4.60"]
+      "require_karmakala_match": true,
+      "trayodashi_viddha_rejection": true,
+      "kshaya_accept_previous_tithi_vedha": true,
+      "vriddhi_preference": "first",
+      "kshaya_preference": "first",
+      "nakshatra": "Swati",
+      "prefer_nakshatra": true,
+      "prefer_weekdays": [1],
+      "ritual_profile": "narasimha_jayanti",
+      "fasting_guidance_key": "capable_full_fast_incapable_falahar_no_grains",
+      "source_refs": [
+        "Satsangi Jeevan 4.60.53-60",
+        "Dharma Sindhu / Nirnaya Sindhu Narasimha Chaturdashi"
+      ]
     },
     "Narsinh Mehta Janma Jayanti": {
       "type": "tithi",
@@ -2309,16 +2321,18 @@ class FestivalData {
       "karmakala_type": "sunrise",
       "kshaya_preference": "last"
     },
-    "Jagannath Rath Yatra": {
+    "Jagannath Ratha Yatra": {
       "type": "tithi",
       "resolver": "classical",
       "paksha": "Shukla",
       "tithi": 2,
       "month_amanta": "Ashadha",
       "month_purnimanta": "Ashadha",
-      "description": "Chariot festival of Lord Jagannath",
+      "description": "Chariot festival of Jagannath, Balabhadra and Subhadra",
       "deity": "Jagannath",
+      "aliases": ["Jagannath Rath Yatra"],
       "karmakala_type": "sunrise",
+      "require_sunrise_vyapini": true,
       "source_refs": ["Satsangi Jeevan 4.60"]
     },
     "Bahuda Yatra": {
@@ -2492,11 +2506,11 @@ class FestivalData {
       "month_purnimanta": "Vaishakha",
       "aliases": [
         "Buddha Purnima",
-        "Kurma Jayanti",
         "Chitra Pournami",
         "Vaishakha Purnima Vrat"
       ],
-      "description": "Birth of Buddha and Kurma Avatar",
+      "description":
+          "Vaishakha Purnima vrata associated with Buddha Purnima and related lunar observances",
       "deity": "Vishnu/Buddha",
       "fasting": true,
       "karmakala_type": "sunset",
@@ -3073,7 +3087,7 @@ class FestivalData {
       "paksha": "Krishna",
       "tithi": 12,
       "month_amanta": "Pausha",
-      "month_purnimanta": "Pausha",
+      "month_purnimanta": "Magha",
       "description": "Krishna Paksha appearance day of Kurma avatar",
       "deity": "Vishnu (Kurma)",
       "karmakala_type": "sunrise"
@@ -3084,7 +3098,7 @@ class FestivalData {
       "paksha": "Krishna",
       "tithi": 12,
       "month_amanta": "Magha",
-      "month_purnimanta": "Magha",
+      "month_purnimanta": "Phalguna",
       "description": "Krishna Paksha day dedicated to Bhishma Pitamaha",
       "deity": "Bhishma",
       "karmakala_type": "sunrise"
@@ -3095,7 +3109,7 @@ class FestivalData {
       "paksha": "Krishna",
       "tithi": 12,
       "month_amanta": "Phalguna",
-      "month_purnimanta": "Phalguna",
+      "month_purnimanta": "Chaitra",
       "description": "Krishna Paksha appearance day of Narasimha avatar",
       "deity": "Vishnu (Narasimha)",
       "karmakala_type": "sunrise"
@@ -3106,7 +3120,7 @@ class FestivalData {
       "paksha": "Krishna",
       "tithi": 12,
       "month_amanta": "Chaitra",
-      "month_purnimanta": "Chaitra",
+      "month_purnimanta": "Vaishakha",
       "description": "Krishna Paksha appearance day of Vamana avatar",
       "deity": "Vishnu (Vamana)",
       "karmakala_type": "sunrise"
@@ -3117,7 +3131,7 @@ class FestivalData {
       "paksha": "Krishna",
       "tithi": 12,
       "month_amanta": "Vaishakha",
-      "month_purnimanta": "Vaishakha",
+      "month_purnimanta": "Jyeshtha",
       "description": "Krishna Paksha appearance day of Parashurama avatar",
       "deity": "Vishnu (Parashurama)",
       "karmakala_type": "sunrise"
@@ -3128,7 +3142,7 @@ class FestivalData {
       "paksha": "Krishna",
       "tithi": 12,
       "month_amanta": "Jyeshtha",
-      "month_purnimanta": "Jyeshtha",
+      "month_purnimanta": "Ashadha",
       "description": "Krishna Paksha appearance day of Rama and Lakshmana",
       "deity": "Rama/Lakshmana",
       "karmakala_type": "sunrise"
@@ -3139,7 +3153,7 @@ class FestivalData {
       "paksha": "Krishna",
       "tithi": 12,
       "month_amanta": "Ashadha",
-      "month_purnimanta": "Ashadha",
+      "month_purnimanta": "Shravana",
       "description": "Krishna Paksha appearance day of Vasudeva (Krishna)",
       "deity": "Krishna",
       "karmakala_type": "sunrise"
@@ -3150,7 +3164,7 @@ class FestivalData {
       "paksha": "Krishna",
       "tithi": 12,
       "month_amanta": "Shravana",
-      "month_purnimanta": "Shravana",
+      "month_purnimanta": "Bhadrapada",
       "description": "Krishna Paksha appearance day of Damodara (Krishna)",
       "deity": "Krishna",
       "karmakala_type": "sunrise"
@@ -3161,7 +3175,7 @@ class FestivalData {
       "paksha": "Krishna",
       "tithi": 12,
       "month_amanta": "Bhadrapada",
-      "month_purnimanta": "Bhadrapada",
+      "month_purnimanta": "Ashvina",
       "description": "Krishna Paksha appearance day of Kalki avatar",
       "deity": "Vishnu (Kalki)",
       "karmakala_type": "sunrise"
@@ -3172,7 +3186,7 @@ class FestivalData {
       "paksha": "Krishna",
       "tithi": 12,
       "month_amanta": "Ashvina",
-      "month_purnimanta": "Ashvina",
+      "month_purnimanta": "Kartika",
       "description": "Krishna Paksha appearance day of Padmanabha (Vishnu)",
       "deity": "Vishnu",
       "karmakala_type": "sunrise"
@@ -3183,7 +3197,7 @@ class FestivalData {
       "paksha": "Krishna",
       "tithi": 12,
       "month_amanta": "Kartika",
-      "month_purnimanta": "Kartika",
+      "month_purnimanta": "Margashirsha",
       "description": "Krishna Paksha appearance day of Yogeshwara (Krishna)",
       "deity": "Krishna",
       "karmakala_type": "sunrise"
@@ -3194,7 +3208,7 @@ class FestivalData {
       "paksha": "Krishna",
       "tithi": 12,
       "month_amanta": "Margashirsha",
-      "month_purnimanta": "Margashirsha",
+      "month_purnimanta": "Pausha",
       "description": "Krishna Paksha appearance day of Matsya avatar",
       "deity": "Vishnu (Matsya)",
       "karmakala_type": "sunrise"
@@ -3697,16 +3711,29 @@ class FestivalData {
       "deity": "Sheetala Mata",
       "regions": ["Gujarat"]
     },
-    "Balarama Jayanti (Hala Shashthi)": {
+    "Balarama Jayanti": {
       "type": "tithi",
       "resolver": "classical",
-      "paksha": "Krishna",
+      "paksha": "Shukla",
       "tithi": 6,
-      "month_amanta": "Shravana",
+      "month_amanta": "Bhadrapada",
       "month_purnimanta": "Bhadrapada",
+      "aliases": [
+        "Balarama Jayanti",
+        "Hal Shashthi (Balarama Jayanti)",
+        "Baladeva Chhath",
+        "Baldev Chhath",
+        "Balbhadra Jayanti"
+      ],
       "description":
-          "Birth celebration of Lord Balarama, worship of Haladhara (plough bearer)",
-      "deity": "Balarama"
+          "Balarama birth celebration following the classical Garga Samhita tradition observed during Madhyahna",
+      "deity": "Balarama",
+      "fasting": true,
+      "nakshatra": "Swati",
+      "prefer_nakshatra": true,
+      "karmakala_type": "madhyahna",
+      "strict_karmakala": true,
+      "source_refs": ["Garga Samhita 1.11", "Satsangi Jeevan 4.60"]
     },
     "Sheetala Satam": {
       "type": "tithi",
@@ -3728,20 +3755,56 @@ class FestivalData {
       "tithi": 8,
       "month_amanta": "Shravana",
       "month_purnimanta": "Bhadrapada",
-      "description": "Birth celebration of Lord Krishna",
+      "description":
+          "Birth celebration of Lord Krishna with tradition-aware observance routing",
       "deity": "Krishna",
       "fasting": true,
       "karmakala_type": "nishitha",
       "strict_karmakala": true,
-      "vriddhi_preference": "last",
       "nakshatra": "Rohini",
       "prefer_nakshatra": true,
       "prefer_weekdays": [1, 3],
       "janmashtami_truth_table": true,
-      "tradition_profile":
-          "Uddhav/Swaminarayan Janmashtami with Vitthalesh Goswami accepted opinion",
-      "ritual_profile": "janmashtami_uddhav",
-      "source_refs": ["Satsangi Jeevan 4.11", "Satsangi Jeevan 4.55"]
+      "traditions": {
+        "uddhav": {
+          "variant_name": "Krishna Janmashtami",
+          "aliases": [
+            "Krishna Janmashtami (Swaminarayan-Uddhav)",
+            "Gokulashtami"
+          ],
+          "vriddhi_preference": "last",
+          "prefer_nakshatra_window": false,
+          "tradition_profile":
+              "Uddhav/Swaminarayan Janmashtami with Vitthalesh Goswami accepted opinion",
+          "ritual_profile": "janmashtami_uddhav",
+          "source_refs": ["Satsangi Jeevan 4.11", "Satsangi Jeevan 4.55"]
+        },
+        "smarta": {
+          "variant_name": "Krishna Janmashtami (Smarta)",
+          "prefer_nakshatra_window": true,
+          "vriddhi_preference": "first"
+        }
+      }
+    },
+    "Krishna Janmashtami (Smarta)": {
+      "type": "tithi",
+      "resolver": "classical",
+      "paksha": "Krishna",
+      "tithi": 8,
+      "month_amanta": "Shravana",
+      "month_purnimanta": "Bhadrapada",
+      "description":
+          "Birth celebration of Lord Krishna with tradition-aware observance routing",
+      "deity": "Krishna",
+      "fasting": true,
+      "karmakala_type": "nishitha",
+      "strict_karmakala": true,
+      "nakshatra": "Rohini",
+      "prefer_nakshatra": true,
+      "prefer_weekdays": [1, 3],
+      "janmashtami_truth_table": true,
+      "vriddhi_preference": "first",
+      "prefer_nakshatra_window": true
     },
     "Ramanand Swami Appearance Festival": {
       "type": "tithi",
@@ -4751,40 +4814,135 @@ class FestivalData {
     "Phuldolotsava": {
       "type": "tithi",
       "resolver": "classical",
-      "paksha": "Shukla",
-      "tithi": 15,
+      "calendar_rule": {
+        "tithi": 1,
+        "month_amanta": "Phalguna",
+        "month_purnimanta": "Chaitra",
+        "paksha_amanta": "Krishna",
+        "paksha_purnimanta": "Krishna"
+      },
+      "astronomy_rule": {
+        "nakshatra": "Uttara Phalguni",
+        "require_sunrise_vyapini": true,
+        "sunrise_reference": "arya_devata_window"
+      },
+      "resolution_policy": {
+        "vriddhi_preference": "first",
+        "kshaya_policy": "prefer_primary_day",
+        "dual_day_rule": "choose_first_valid_sunrise_vyapini"
+      },
+      "tithi": 1,
       "month_amanta": "Phalguna",
       "month_purnimanta": "Chaitra",
-      "aliases": ["Pushpadolotsav", "Phuldol", "Dhuleti"],
+      "paksha_amanta": "Krishna",
+      "paksha_purnimanta": "Krishna",
+      "nakshatra": "Uttara Phalguni",
+      "require_sunrise_vyapini": true,
+      "vriddhi_preference": "first",
+      "aliases": ["Pushpadolotsav", "Fuldol Utsav", "Phalgun Dolotsav"],
       "description":
-          "Swaminarayan Pushpadolotsav / Fuldol tithi observance in the Holi/Purnima festival cluster",
-      "deity": "Krishna",
+          "Phuldolotsava (Dolotsav of Nar-Narayan/Krishna tradition) performed with swing, flowers, and Vasant-season ritual joy",
+      "deity": "Nar-Narayan",
       "regions": ["Swaminarayan", "Gujarat"],
       "karmakala_type": "sunrise",
       "strict_karmakala": true,
       "sect_specific": true,
-      "tradition_profile": "Swaminarayan/BAPS tithi observance",
-      "rule_convention":
-          "Sect-specific tithi observance; public celebration logistics and mainstream post-Holi civil dates can differ.",
+      "tradition_profile": "Satsangi Jeevan Dolotsav (Prakaran 4 context)",
       "ritual_profile": "pushpa_dolotsav_satsangi",
-      "source_refs": ["Satsangi Jeevan 4.45", "Satsangi Jeevan 4.60"]
+      "ritual_layers": [
+        "swing_dolotsav",
+        "pushpa_abhishek",
+        "vasant_rang_kriya",
+        "nar_narayan_dhyana"
+      ],
+      "source_refs": ["Satsangi Jeevan Prakaran 4 (Dolotsav section)"],
+      "source_evidence": [
+        {
+          "kind": "date_rule",
+          "source": "Satsangi Jeevan",
+          "locator":
+              "Prakaran 4, Dolotsav Adhyaya (Phalguna Krishna Pratipada)",
+          "supports":
+              "Festival occurs on Krishna Paksha Pratipada aligned with Uttara Phalguni sunrise window"
+        },
+        {
+          "kind": "astronomy_rule",
+          "source": "Satsangi Jeevan",
+          "supports":
+              "Uttara Phalguni nakshatra plus sunrise condition governs observance validity"
+        },
+        {
+          "kind": "ritual_rule",
+          "source": "Satsangi Jeevan",
+          "supports":
+              "Dolotsav includes swing worship, flower offering, and Vasant seasonal celebration"
+        }
+      ]
     },
-    "Swaminarayan Kurma Jayanti": {
+    "Kurma Jayanti": {
       "type": "tithi",
       "resolver": "classical",
       "paksha": "Shukla",
       "tithi": 1,
       "month_amanta": "Vaishakha",
       "month_purnimanta": "Vaishakha",
-      "aliases": ["Kurma Jayanti"],
+      "aliases": [
+        "Swaminarayan Kurma Jayanti",
+        "Kurma Jayanti (Swaminarayan/Satsangi)"
+      ],
       "description":
-          "Swaminarayan Kurma Jayanti rule on Vaishakha Shukla Pratipada",
+          "Commemorates Kurma avatar appearance during Samudra Manthana",
       "deity": "Vishnu (Kurma)",
       "karmakala_type": "sunrise",
       "strict_karmakala": true,
+      "require_karmakala_match": true,
+      "require_sunrise_vyapini": true,
+      "vriddhi_preference": "last",
+      "tradition_profile":
+          "Swaminarayan Kurma Jayanti rule on Vaishakha Shukla Pratipada",
       "sect_specific": true,
       "ritual_profile": "kurma_jayanti_satsangi",
-      "source_refs": ["Satsangi Jeevan 4.60"]
+      "source_refs": ["Satsangi Jeevan 4.60.37-43"]
+    },
+    "Kurma Jayanti (Vaishakha Purnima Tradition)": {
+      "type": "tithi",
+      "resolver": "classical",
+      "paksha": "Shukla",
+      "tithi": 15,
+      "month_amanta": "Vaishakha",
+      "month_purnimanta": "Vaishakha",
+      "aliases": ["Shri Koorma Jayanti", "Kurma Avatara Appearance"],
+      "description":
+          "Vaishakha Purnima convention associating Kurma Jayanti with a later calendrical observance",
+      "deity": "Vishnu (Kurma)",
+      "fasting": true,
+      "karmakala_type": "aparahna",
+      "strict_karmakala": true,
+      "require_karmakala_match": true,
+      "tradition_profile": "Vaishakha Purnima Kurma Jayanti convention",
+      "date_rule_authority":
+          "later_calendrical_compendium_and_living_panchanga",
+      "source_status":
+          "date_tradition_verified_classical_nirnaya_locus_pending",
+      "source_refs": [
+        "Siddhanta Darpana",
+        "Drik Panchang Kurma Jayanti convention"
+      ]
+    },
+    "Parashurama Jayanti (Pradosha Tradition)": {
+      "type": "tithi",
+      "resolver": "classical",
+      "paksha": "Shukla",
+      "tithi": 3,
+      "month_amanta": "Vaishakha",
+      "month_purnimanta": "Vaishakha",
+      "description":
+          "Birth celebration of Lord Parashurama with tradition-aware observance routing",
+      "deity": "Parashurama",
+      "fasting": true,
+      "karmakala_type": "pradosha",
+      "strict_karmakala": true,
+      "vriddhi_preference": "last"
     },
     "Snanyatra": {
       "type": "tithi",
@@ -4907,10 +5065,16 @@ class FestivalData {
       "resolver": "classical",
       "paksha": "Shukla",
       "tithi": 6,
-      "description": "Dedicated to Lord Murugan (Skanda)",
+      "month_amanta": "Kartika",
+      "month_purnimanta": "Kartika",
+      "aliases": ["Kanda Sashti (Soorasamharam)", "Skanda Shashti Vratam"],
+      "description":
+          "Lord Murugan triumph over Surapadman, calculated through Panchami-viddha evening overlap rules",
       "deity": "Skanda",
       "regions": ["Tamil Nadu", "South India"],
-      "karmakala_type": "sunrise"
+      "karmakala_type": "sunset",
+      "strict_karmakala": true,
+      "panchami_viddha_allowed": true
     },
     "Vidyarambham": {
       "type": "tithi",
@@ -5550,7 +5714,7 @@ class FestivalData {
       "paksha": "Krishna",
       "tithi": 6,
       "month_amanta": "Phalguna",
-      "month_purnimanta": "Phalguna",
+      "month_purnimanta": "Chaitra",
       "description": "Birth anniversary of Mother Yashoda",
       "deity": "Yashoda",
       "karmakala_type": "sunrise"
@@ -5561,7 +5725,7 @@ class FestivalData {
       "paksha": "Krishna",
       "tithi": 7,
       "month_amanta": "Phalguna",
-      "month_purnimanta": "Phalguna",
+      "month_purnimanta": "Chaitra",
       "description": "Birth anniversary of Shabari",
       "deity": "Shabari",
       "karmakala_type": "sunrise"
@@ -5572,7 +5736,7 @@ class FestivalData {
       "paksha": "Krishna",
       "tithi": 8,
       "month_amanta": "Phalguna",
-      "month_purnimanta": "Phalguna",
+      "month_purnimanta": "Chaitra",
       "aliases": ["Sita Ashtami"],
       "description":
           "Birth anniversary of Goddess Sita (according to some regional calendars)",
@@ -5697,7 +5861,7 @@ class FestivalData {
       "paksha": "Krishna",
       "tithi": 8,
       "month_amanta": "Chaitra",
-      "month_purnimanta": "Chaitra",
+      "month_purnimanta": "Vaishakha",
       "description": "Birth anniversary of Goddess Chandika",
       "deity": "Chandika (Durga)",
       "karmakala_type": "sunrise"
@@ -5823,6 +5987,48 @@ class FestivalData {
       "deity": "Gauri/Shiva",
       "regions": ["South India"],
       "karmakala_type": "pradosha"
+    },
+    "Kannada Hanuman Vratam": {
+      "type": "tithi",
+      "resolver": "classical",
+      "paksha": "Shukla",
+      "tithi": 13,
+      "month_amanta": "Margashirsha",
+      "month_purnimanta": "Margashirsha",
+      "description":
+          "Karnataka Hanuman Vratam on Margashirsha Shukla Trayodashi",
+      "deity": "Hanuman",
+      "fasting": true,
+      "karmakala_type": "sunrise",
+      "require_sunrise_vyapini": true
+    },
+    "Thai Pusam": {
+      "type": "solar_nakshatra",
+      "resolver": "classical",
+      "rashi": 9,
+      "nakshatra": "Pushya",
+      "nakshatra_only": true,
+      "description":
+          "Murugan festival in the solar month Thai under Pushya Nakshatra",
+      "deity": "Skanda-Murugan",
+      "fasting": true,
+      "regions": ["Tamil Nadu"],
+      "sun_sign": 9,
+      "karmakala_type": "sunrise"
+    },
+    "Vaikasi Visakam": {
+      "type": "solar_nakshatra",
+      "resolver": "classical",
+      "rashi": 1,
+      "nakshatra": "Vishakha",
+      "nakshatra_only": true,
+      "description":
+          "Murugan festival in the solar month Vaikasi under Vishakha Nakshatra",
+      "deity": "Skanda-Murugan",
+      "fasting": true,
+      "regions": ["Tamil Nadu"],
+      "sun_sign": 1,
+      "karmakala_type": "sunrise"
     },
   };
 }
