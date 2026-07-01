@@ -4601,7 +4601,7 @@ class FestivalData {
         "month_amanta": "Phalguna",
         "month_purnimanta": "Chaitra",
         "paksha_amanta": "Krishna",
-        "paksha_purnimanta": "Shukla",
+        "paksha_purnimanta": "Krishna",
       },
       "astronomy_rule": {
         "nakshatra": "Uttara Phalguni",
@@ -4617,7 +4617,7 @@ class FestivalData {
       "month_amanta": "Phalguna",
       "month_purnimanta": "Chaitra",
       "paksha_amanta": "Krishna",
-      "paksha_purnimanta": "Shukla",
+      "paksha_purnimanta": "Krishna",
       "nakshatra": "Uttara Phalguni",
       "require_sunrise_vyapini": true,
       "vriddhi_preference": "first",
