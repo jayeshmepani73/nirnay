@@ -689,9 +689,6 @@ class PanchangService {
         sunService.getMoonriseMoonsetJd(startJd, lat, lon);
 
     final sunLonAtSunrise = sunService.getBodyLongitude(sunrise, JME_BODY_SUN);
-    final sayanaSunLonAtSunrise = sunService.getBodyLongitude(
-        sunrise, JME_BODY_SUN,
-        flags: JME_CALC_HIGH_PRECISION | JME_CALC_NO_ABERRATION);
     final moonLonAtSunrise =
         sunService.getBodyLongitude(sunrise, JME_BODY_MOON);
 
@@ -815,8 +812,9 @@ class PanchangService {
     final samvatsara = CivilCalendarService.getSamvatsara(vikramSamvat);
     final samvatsaraNorth =
         CivilCalendarService.getSamvatsaraNorth(vikramSamvat);
-    final ayana = CivilCalendarService.getAyana(sayanaSunLonAtSunrise);
-    final ritu = CivilCalendarService.getRitu(sayanaSunLonAtSunrise);
+    // Existing fields only: nirayana Ayana/Ritu from sidereal sunrise sun.
+    final ayana = CivilCalendarService.getAyana(sunLonAtSunrise);
+    final ritu = CivilCalendarService.getRitu(sunLonAtSunrise);
 
     final snapshot = {
       'Tithi': {
@@ -1153,15 +1151,17 @@ class PanchangService {
           continue;
         }
 
-        final hasMonthRule =
-            rules['month_amanta'] != null || rules['month_purnimanta'] != null;
+        final hasMonthRule = rules['month_amanta'] != null ||
+            rules['month_purnimanta'] != null ||
+            rules['allowed_months_amanta'] != null ||
+            rules['allowed_months_purnimanta'] != null;
         if (hasMonthRule && !ruleEngine.monthRuleMatches(rules, calendar)) {
           final tomorrowCalendar =
               tomorrowDetails['Hindu_Calendar'] as Map<String, dynamic>? ??
                   const {};
           final karmakalaType =
               (rules['karmakala_type'] ?? 'sunrise').toString();
-          final isClassicalForMonth = rules['resolver'] == 'classical';
+          final isClassicalForMonth = _usesClassicalResolver(rules);
           final canResolveAcrossMonthBoundary = isClassicalForMonth &&
               karmakalaType != 'sunrise' &&
               karmakalaType != 'arunodaya' &&
@@ -1171,7 +1171,7 @@ class PanchangService {
           }
         }
 
-        final bool isClassical = rules['resolver'] == 'classical';
+        final bool isClassical = _usesClassicalResolver(rules);
         final bool isNakshatra = rules['nakshatra_only'] == true;
 
         bool isMatched = false;
@@ -1196,6 +1196,21 @@ class PanchangService {
                 decisionMeta['winning_reason_key'] == 'kshaya_next_day' ||
                 decisionMeta['winning_reason'] == 'kshaya_next_day' ||
                 observanceDateStr == dateStr;
+
+            // Suppress second-day Pradosh when previous civil day already won
+            // the same tithi interval (panchang-core previousDayAlreadyWonSamePradoshInterval).
+            if (isMatched &&
+                observanceDateStr == dateStr &&
+                _previousDayAlreadyWonSamePradoshInterval(
+                  name: name,
+                  rules: rules,
+                  date: date,
+                  todayDetails: todayDetails,
+                  snapshots: snapshots,
+                  resolved: resolved,
+                )) {
+              isMatched = false;
+            }
 
             // Validate that if target date is different and the rule type is tithi,
             // the target date's Is_Adhika status matches what the rule expects.
@@ -1238,6 +1253,8 @@ class PanchangService {
           String displayDesc = rules['description'] ?? '';
           String displayDeity = rules['deity'] ?? '';
 
+          // After Pradosh weekday classification, identity key becomes the named weekday form.
+          var identityKey = name;
           if (name == 'Pradosh Vrat' && resolved != null) {
             final dateObj = DateTime.parse(resolved['observance_date']);
             final dayOfWeek = dateObj.weekday % 7;
@@ -1259,14 +1276,17 @@ class PanchangService {
               5: 'Pradosh Vrat falling on a Friday',
               6: 'Pradosh Vrat falling on a Saturday, highly auspicious for Lord Shiva and Shani',
             };
-            displayName = names[dayOfWeek] ?? 'Pradosh Vrat';
+            identityKey = names[dayOfWeek] ?? 'Pradosh Vrat';
+            displayName = _localizedFestivalName(identityKey);
             displayDesc = descs[dayOfWeek] ?? displayDesc;
             displayDeity = (dayOfWeek == 6) ? 'Shiva/Shani' : 'Shiva';
+          } else {
+            displayName = _localizedFestivalName(name);
           }
 
           final itemDateStr =
               observanceDateStr.isNotEmpty ? observanceDateStr : dateStr;
-          final String uniqueKey = "${displayName}_$itemDateStr";
+          final String uniqueKey = "${identityKey}_$itemDateStr";
           if (!seen.contains(uniqueKey)) {
             seen.add(uniqueKey);
 
@@ -1280,6 +1300,7 @@ class PanchangService {
 
             final itemObj = {
               'name': displayName,
+              'name_key': identityKey,
               'original_name': name,
               'description': displayDesc,
               'deity': displayDeity,
@@ -1458,7 +1479,32 @@ class PanchangService {
         if (parentName.isEmpty) return;
 
         final List<Map<String, dynamic>> parentCandidates = [];
-        for (final item in items) {
+        final parentRulesLookup = _expandFestivalRules()[parentName];
+        final parentAliases = (parentRulesLookup?['aliases'] as List?)
+                ?.map((e) => e.toString())
+                .toSet() ??
+            <String>{};
+        // Also include tradition variant aliases (e.g. Parashurama Jayanti satsangi).
+        final traditions =
+            parentRulesLookup?['traditions'] as Map<String, dynamic>?;
+        if (traditions != null) {
+          for (final variant in traditions.values) {
+            if (variant is Map) {
+              final vName = variant['variant_name']?.toString();
+              if (vName != null && vName.isNotEmpty) {
+                parentAliases.add(vName);
+              }
+              final vAliases = variant['aliases'];
+              if (vAliases is List) {
+                for (final a in vAliases) {
+                  parentAliases.add(a.toString());
+                }
+              }
+            }
+          }
+        }
+
+        bool itemMatchesParent(Map<String, dynamic> item) {
           final parentOriginalName = item['original_name']?.toString();
           final parentDisplayName = item['name']?.toString();
           final parentDecisionName =
@@ -1467,6 +1513,22 @@ class PanchangService {
           if (parentOriginalName == parentName ||
               parentDisplayName == parentName ||
               parentDecisionName == parentName) {
+            return true;
+          }
+          if (parentOriginalName != null &&
+              parentAliases.contains(parentOriginalName)) {
+            return true;
+          }
+          if (parentDisplayName != null &&
+              parentAliases.contains(parentDisplayName)) {
+            return true;
+          }
+          return false;
+        }
+
+        // Prefer parent already resolved in this pass (same-day link friendly).
+        for (final item in items) {
+          if (itemMatchesParent(item)) {
             parentCandidates.add(item);
           }
         }
@@ -1477,7 +1539,7 @@ class PanchangService {
           final parentRules = _expandFestivalRules()[parentName]!;
           final String parentRuleType =
               parentRules['type']?.toString() ?? 'tithi';
-          final bool isParentClassical = parentRules['resolver'] == 'classical';
+          final bool isParentClassical = _usesClassicalResolver(parentRules);
           final bool isParentNakshatra = parentRules['nakshatra_only'] == true;
 
           for (DateTime d = startRes;
@@ -1507,7 +1569,9 @@ class PanchangService {
             if (ruleEngine.monthRuleExcluded(parentRules, calendar)) continue;
 
             final hasMonthRule = parentRules['month_amanta'] != null ||
-                parentRules['month_purnimanta'] != null;
+                parentRules['month_purnimanta'] != null ||
+                parentRules['allowed_months_amanta'] != null ||
+                parentRules['allowed_months_purnimanta'] != null;
             if (hasMonthRule &&
                 !ruleEngine.monthRuleMatches(parentRules, calendar)) {
               final tomorrowCalendar =
@@ -1515,8 +1579,7 @@ class PanchangService {
                       const {};
               final karmakalaType =
                   (parentRules['karmakala_type'] ?? 'sunrise').toString();
-              final isClassicalForMonth =
-                  parentRules['resolver'] == 'classical';
+              final isClassicalForMonth = _usesClassicalResolver(parentRules);
               final canResolveAcrossMonthBoundary = isClassicalForMonth &&
                   karmakalaType != 'sunrise' &&
                   karmakalaType != 'arunodaya' &&
@@ -1573,14 +1636,19 @@ class PanchangService {
           final parentDateStr =
               (parentItem['standard_date'] ?? parentItem['date']) as String;
           final parentDate = DateTime.parse(parentDateStr);
-          final childDate = parentDate.add(Duration(days: daysAfter));
+          // days_after == 0 (e.g. Chandan Yatra Begins) shares the parent civil day.
+          final childDate = daysAfter == 0
+              ? parentDate
+              : parentDate.add(Duration(days: daysAfter));
           final childDateStr = childDate.toIso8601String().split('T').first;
 
           if (childDate.isBefore(startRes) || childDate.isAfter(endRes)) {
             continue;
           }
 
-          final String note = 'Observed $daysAfter day(s) after $parentName';
+          final String note = daysAfter == 0
+              ? 'Linked to $parentName on the same observance day.'
+              : 'Observed $daysAfter day(s) after $parentName';
 
           final itemObj = {
             'name': festName,
@@ -1595,7 +1663,9 @@ class PanchangService {
             'tithi_index': parentItem['detail']?['tithi_index'],
             'observance_note': note,
             'decision': {
-              'winning_reason': 'day_after_parent_festival',
+              'winning_reason': daysAfter == 0
+                  ? 'same_day_linked_parent_festival'
+                  : 'day_after_parent_festival',
               'parent_festival': parentName,
               'parent_observance_date': parentItem['date'],
               'days_after': daysAfter,
@@ -1635,8 +1705,11 @@ class PanchangService {
     consolidated
         .sort((a, b) => (a['date'] as String).compareTo(b['date'] as String));
 
+    // Identity counts use name_key (canonical), matching panchang-core OutputGeneratorService.
     final finalNames = consolidated
-        .map((item) => (item['original_name'] ?? item['name']) as String)
+        .map((item) =>
+            (item['name_key'] ?? item['original_name'] ?? item['name'])
+                as String)
         .toSet();
     final finalDates =
         consolidated.map((item) => item['date'] as String).toSet();
@@ -1645,7 +1718,8 @@ class PanchangService {
 
     final uniqueCount = {
       ...finalNames,
-      ...recurringWeekdayVrats.map((item) => item['name'] as String),
+      ...recurringWeekdayVrats
+          .map((item) => (item['name_key'] ?? item['name']) as String),
     }.length;
 
     return {
@@ -2571,6 +2645,69 @@ class PanchangService {
 
     if (remove.isEmpty) return items;
     return items.where((item) => !remove.contains(item)).toList();
+  }
+
+  /// Engine-backed resolvers (generic classical + named special decision tables).
+  static bool _usesClassicalResolver(Map<String, dynamic> rules) {
+    final resolver = rules['resolver']?.toString() ?? '';
+    return resolver == 'classical' || resolver == 'phuldolotsava';
+  }
+
+  /// EN display labels aligned with panchang-core Localization Festival map.
+  static String _localizedFestivalName(String name) {
+    const labels = <String, String>{
+      'Kachchhi Halari Ashadhi Varsharambh':
+          'Kachchhi & Halari Ashadhi New Year',
+      'Bhagavat Saptah Prarambh': 'Bhagavat Saptah Begins',
+      'Bhagavat Saptah Samapt': 'Bhagavat Saptah Ends',
+    };
+    return labels[name] ?? name;
+  }
+
+  bool _previousDayAlreadyWonSamePradoshInterval({
+    required String name,
+    required Map<String, dynamic> rules,
+    required DateTime date,
+    required Map<String, dynamic> todayDetails,
+    required Map<String, Map<String, dynamic>> snapshots,
+    required Map<String, dynamic> resolved,
+  }) {
+    final isPradosh = rules['pradosh_truth_table'] == true ||
+        ((rules['tithi'] == 13) &&
+            (rules['karmakala_type']?.toString() == 'pradosha') &&
+            rules['fasting'] == true);
+    if (!isPradosh) return false;
+
+    final yStr =
+        date.subtract(const Duration(days: 1)).toIso8601String().split('T')[0];
+    final yesterdayDetails = snapshots[yStr];
+    if (yesterdayDetails == null) return false;
+
+    final previousResolved = ruleEngine.resolveMajorFestival(
+      name,
+      rules,
+      date.subtract(const Duration(days: 1)),
+      yesterdayDetails,
+      todayDetails,
+    );
+    if (previousResolved == null ||
+        previousResolved['observance_date'] != yStr) {
+      return false;
+    }
+
+    final currentStart = resolved['target_tithi_start_jd'];
+    final currentEnd = resolved['target_tithi_end_jd'];
+    final previousStart = previousResolved['target_tithi_start_jd'];
+    final previousEnd = previousResolved['target_tithi_end_jd'];
+    if (currentStart is! num ||
+        currentEnd is! num ||
+        previousStart is! num ||
+        previousEnd is! num) {
+      return false;
+    }
+
+    return (currentStart - previousStart).abs() < 1e-7 &&
+        (currentEnd - previousEnd).abs() < 1e-7;
   }
 
   Map<String, Map<String, dynamic>> _expandFestivalRules() {

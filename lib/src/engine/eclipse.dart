@@ -242,11 +242,16 @@ class EclipseService {
         ritualVisibleEndJd = localContacts['partial_end_jd'];
       }
 
+      final isGrastodaya = visibilityStartJd != null;
+      final isGrastasta = visibilityEndJd != null;
       final visibleDuration =
           ritualVisibleStartJd != null && ritualVisibleEndJd != null
               ? ritualVisibleEndJd - ritualVisibleStartJd
               : 0.0;
-      final meetsDurationThreshold =
+      // Grastodaya/Grastasta remain ritual-visible even when the local visible
+      // window is shorter than the ordinary 12-minute threshold.
+      final meetsDurationThreshold = isGrastodaya ||
+          isGrastasta ||
           visibleDuration > _minimumRitualVisibleDurationJd;
 
       final isPenumbralOnly = (retHow & _lunarPenumbralFlag()) != 0 &&
@@ -270,6 +275,8 @@ class EclipseService {
         timezone,
         isVisible,
       );
+      final sutakPraharCount =
+          _resolveSutakPraharCount('Lunar', ritualBoundary);
 
       return {
         'type': 'Lunar',
@@ -324,7 +331,7 @@ class EclipseService {
         'sutak': _buildSutak(
           startJd: ritualVisibleStartJd,
           endJd: ritualVisibleEndJd,
-          praharsBefore: 3,
+          praharsBefore: sutakPraharCount,
           latitude: latitude,
           longitude: longitude,
           timezone: timezone,
@@ -332,7 +339,14 @@ class EclipseService {
         ),
         'ritual_boundary': ritualBoundary,
         'post_eclipse_ritual': _buildPostEclipseRitualPayload(
-            ritualVisibleEndJd, timezone, isVisible),
+          ritualVisibleEndJd,
+          'Lunar',
+          latitude,
+          longitude,
+          timezone,
+          isVisible,
+          ritualBoundary,
+        ),
         'retflag': retFlag,
       };
     } finally {
@@ -407,16 +421,33 @@ class EclipseService {
       };
 
       final localMaximum = _jdToLocalDateTime(localMaximumJd, timezone);
+      final dayStart = localMaximum is tz.TZDateTime
+          ? tz.TZDateTime(
+              localMaximum.location,
+              localMaximum.year,
+              localMaximum.month,
+              localMaximum.day,
+            )
+          : DateTime(localMaximum.year, localMaximum.month, localMaximum.day);
+      final daySun = sunService.getSunriseSunsetJd(
+        _dateTimeToJd(dayStart),
+        latitude,
+        longitude,
+      );
+      final localSunriseJd = daySun['sunrise'];
+      final localSunsetJd = daySun['sunset'];
 
       final astroVisible = localAttr[8].round() == JME_ECLIPSE_VISIBLE;
-      final diskMagnitude = math.max(attr[0], localAttr[0]);
-      final hasVisibleDiskMagnitude = diskMagnitude > 0.0;
+      // Ritual magnitude uses local disk magnitude only (not max of global/local).
+      final localDiskMagnitude = localAttr[0];
+      final hasVisibleDiskMagnitude = localDiskMagnitude > 0.0;
       final meetsRitualMagnitude =
-          diskMagnitude >= _nirnaySolarMinimumMagnitude;
+          localDiskMagnitude >= _nirnaySolarMinimumMagnitude;
+      // Visible window is clipped to local sunrise/sunset (rise/set truncation).
       final visibilityWindowStartJd =
-          localContacts['first_contact_jd'] ?? localContacts['sunrise_jd'];
+          _maxJd(localContacts['first_contact_jd'], localSunriseJd);
       final visibilityWindowEndJd =
-          localContacts['fourth_contact_jd'] ?? localContacts['sunset_jd'];
+          _minJd(localContacts['fourth_contact_jd'], localSunsetJd);
       final hasVisibleWindow = visibilityWindowStartJd != null &&
           visibilityWindowEndJd != null &&
           visibilityWindowEndJd > visibilityWindowStartJd;
@@ -460,7 +491,7 @@ class EclipseService {
         'jd': localMaximumJd,
         'magnitudes': {
           'eclipse': attr[0],
-          'local_eclipse': localAttr[0],
+          'local_eclipse': localDiskMagnitude,
           'obscuration': obscuration,
           'ritual_minimum': _nirnaySolarMinimumMagnitude,
           'meets_ritual_minimum': meetsRitualMagnitude,
@@ -502,8 +533,12 @@ class EclipseService {
         'ritual_boundary': ritualBoundary,
         'post_eclipse_ritual': _buildPostEclipseRitualPayload(
           visibilityWindowEndJd,
+          'Solar',
+          latitude,
+          longitude,
           timezone,
           isVisible,
+          ritualBoundary,
         ),
         'retflag': retFlag,
       };
@@ -619,12 +654,16 @@ class EclipseService {
       'start':
           _dateTimeFormat.format(_jdToLocalDateTime(sutakStartJd, timezone)),
       'end': _dateTimeFormat.format(_jdToLocalDateTime(endJd, timezone)),
+      'profile_key': 'standard_sutak',
+      'profile_name': 'standard Sutak',
       'relaxed_start_jd': relaxedStartJd,
       'relaxed_end_jd': endJd,
       'relaxed_start':
           _dateTimeFormat.format(_jdToLocalDateTime(relaxedStartJd, timezone)),
       'relaxed_end':
           _dateTimeFormat.format(_jdToLocalDateTime(endJd, timezone)),
+      'relaxed_profile_key': 'sutak_for_children_elderly_sick',
+      'relaxed_profile_name': 'Sutak for children, elderly, and the sick',
       'duration_hours': (startJd - sutakStartJd) * 24.0,
     };
   }
@@ -682,24 +721,42 @@ class EclipseService {
       type = 'ordinary_visible_eclipse';
     }
 
-    final instructions = switch ((grastUday, grastAst, eclipseKind)) {
-      (true, _, 'Lunar') =>
+    final String instructionKey;
+    if (grastUday && eclipseKind == 'Lunar') {
+      instructionKey = 'lunar_grastodaya';
+    } else if (grastUday && eclipseKind == 'Solar') {
+      instructionKey = 'solar_grastodaya';
+    } else if (grastAst && eclipseKind == 'Lunar') {
+      instructionKey = 'lunar_grastasta';
+    } else if (grastAst && eclipseKind == 'Solar') {
+      instructionKey = 'solar_grastasta';
+    } else {
+      instructionKey = 'ordinary_visible';
+    }
+
+    final instructions = switch (instructionKey) {
+      'lunar_grastodaya' =>
         'Lunar Grastodaya: 4-prahar vedha applies. Do not eat on the previous day.',
-      (true, _, 'Solar') =>
+      'solar_grastodaya' =>
         'Solar Grastodaya: stop food from previous night. After eclipse release, bathe and see the pure sun disc before eating.',
-      (_, true, 'Lunar') =>
-        'Lunar Grastasta: Eat only when moon rises again in the evening.',
-      (_, true, 'Solar') =>
+      'lunar_grastasta' =>
+        'Lunar Grastasta: do not eat that night. Break fast after moonrise again.',
+      'solar_grastasta' =>
         'Solar Grastasta: do not eat that day or following night. Next day after sunrise, bathe, see pure sun disc, then eat.',
       _ =>
-        'Ordinary $eclipseKind Eclipse: Observe standard ${eclipseKind == 'Lunar' ? 3 : 4}-prahara Sutak.',
+        'Ordinary Eclipse: Observe standard 9-hour (Lunar) or 12-hour (Solar) Sutak.',
     };
+
+    final isChudamaniYoga =
+        _isChudamaniYoga(eclipseKind, visibleStartJd, timezone);
 
     return {
       'type': type,
+      'instruction_key': instructionKey,
       'scriptural_instructions': instructions,
       'grast_uday': grastUday,
       'grast_ast': grastAst,
+      'is_chudamani_yoga': isChudamaniYoga,
       'visible_start_jd': visibleStartJd,
       'visible_start': _dateTimeFormat.format(start),
       'visible_end_jd': visibleEndJd,
@@ -714,25 +771,140 @@ class EclipseService {
 
   Map<String, dynamic> _buildPostEclipseRitualPayload(
     double? visibleEndJd,
+    String eclipseKind,
+    double latitude,
+    double longitude,
     String timezone,
     bool isVisible,
+    Map<String, dynamic> ritualBoundary,
   ) {
     if (!isVisible || visibleEndJd == null) {
       return {
         'applicable': false,
         'snana_required': false,
         'fresh_food_after_eclipse': false,
+        'ritual_completion_requirement_key': null,
+        'ritual_completion_requirement': null,
       };
     }
+
+    var startsAfterJd = visibleEndJd;
+    var completionRequirementKey = 'snana_after_moksha_then_fresh_food';
+
+    if (ritualBoundary['grast_ast'] == true) {
+      if (eclipseKind == 'Solar') {
+        startsAfterJd =
+            _nextSunriseAfter(visibleEndJd, latitude, longitude, timezone);
+        completionRequirementKey =
+            'after_next_sunrise_bathe_see_pure_sun_disc_then_eat';
+      } else {
+        startsAfterJd = _nextMoonriseAfter(
+              visibleEndJd,
+              latitude,
+              longitude,
+              timezone,
+            ) ??
+            visibleEndJd;
+        completionRequirementKey = 'after_moonrise_again_then_eat';
+      }
+    } else if (ritualBoundary['grast_uday'] == true && eclipseKind == 'Solar') {
+      completionRequirementKey = 'see_pure_sun_disc_after_moksha_then_eat';
+    }
+
+    final completionText = switch (completionRequirementKey) {
+      'see_pure_sun_disc_after_moksha_then_eat' =>
+        'After eclipse release, bathe and eat only after seeing the pure sun disc.',
+      'after_next_sunrise_bathe_see_pure_sun_disc_then_eat' =>
+        'After next sunrise, bathe and eat only after seeing the pure sun disc.',
+      'after_moonrise_again_then_eat' =>
+        'Eat only after the moon rises again.',
+      _ => 'After eclipse release, bathe and take fresh food.',
+    };
 
     return {
       'applicable': true,
       'snana_required': true,
       'fresh_food_after_eclipse': true,
-      'starts_after_jd': visibleEndJd,
+      'starts_after_jd': startsAfterJd,
       'starts_after':
-          _dateTimeFormat.format(_jdToLocalDateTime(visibleEndJd, timezone)),
+          _dateTimeFormat.format(_jdToLocalDateTime(startsAfterJd, timezone)),
+      'ritual_completion_requirement_key': completionRequirementKey,
+      'ritual_completion_requirement': completionText,
     };
+  }
+
+  int _resolveSutakPraharCount(
+    String eclipseKind,
+    Map<String, dynamic> ritualBoundary,
+  ) {
+    if (eclipseKind == 'Solar') {
+      return 4;
+    }
+    return ritualBoundary['grast_uday'] == true ? 4 : 3;
+  }
+
+  bool _isChudamaniYoga(
+    String eclipseKind,
+    double referenceJd,
+    String timezone,
+  ) {
+    final weekday = _jdToLocalDateTime(referenceJd, timezone).weekday;
+    // DateTime: Monday=1 ... Sunday=7
+    if (eclipseKind == 'Solar') {
+      return weekday == DateTime.sunday;
+    }
+    if (eclipseKind == 'Lunar') {
+      return weekday == DateTime.monday;
+    }
+    return false;
+  }
+
+  double _nextSunriseAfter(
+    double jd,
+    double latitude,
+    double longitude,
+    String timezone,
+  ) {
+    final time = _jdToLocalDateTime(jd, timezone) as tz.TZDateTime;
+    final dayStart =
+        tz.TZDateTime(time.location, time.year, time.month, time.day);
+    final todaySun =
+        sunService.getSunriseSunsetJd(_dateTimeToJd(dayStart), latitude, longitude);
+    final todaySunriseJd = todaySun['sunrise'];
+    if (todaySunriseJd != null && todaySunriseJd > jd) {
+      return todaySunriseJd;
+    }
+    final nextDay = dayStart.add(const Duration(days: 1));
+    final nextSun =
+        sunService.getSunriseSunsetJd(_dateTimeToJd(nextDay), latitude, longitude);
+    return nextSun['sunrise']!;
+  }
+
+  double? _nextMoonriseAfter(
+    double jd,
+    double latitude,
+    double longitude,
+    String timezone,
+  ) {
+    final time = _jdToLocalDateTime(jd, timezone) as tz.TZDateTime;
+    for (var offsetDays = 0; offsetDays <= 2; offsetDays++) {
+      final day = tz.TZDateTime(
+        time.location,
+        time.year,
+        time.month,
+        time.day,
+      ).add(Duration(days: offsetDays));
+      final moon = sunService.getMoonriseMoonsetJd(
+        _dateTimeToJd(day),
+        latitude,
+        longitude,
+      );
+      final moonriseJd = moon['moonrise'];
+      if (moonriseJd != null && moonriseJd > jd) {
+        return moonriseJd;
+      }
+    }
+    return null;
   }
 
   Map<String, double?> _resolveSutakAnchors(
