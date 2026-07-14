@@ -266,22 +266,30 @@ class PanchangCard extends StatelessWidget {
             ],
           ),
           // Satsangi Jeevan fasting guidance (v9.5+)
-          if (observance['fasting_guidance'] != null || parana['fasting_guidance'] != null)
+          if (observance['fasting_guidance'] != null ||
+              parana['fasting_guidance'] != null)
             Padding(
               padding: const EdgeInsets.only(top: 12),
-              child: _buildFastingGuidanceNote(context, (observance['fasting_guidance'] ?? parana['fasting_guidance']) as Map<String, dynamic>),
+              child: _buildFastingGuidanceNote(
+                  context,
+                  (observance['fasting_guidance'] ?? parana['fasting_guidance'])
+                      as Map<String, dynamic>),
             ),
         ],
       ),
     );
   }
 
-  Widget _buildFastingGuidanceNote(BuildContext context, Map<String, dynamic> guidance) {
+  Widget _buildFastingGuidanceNote(
+      BuildContext context, Map<String, dynamic> guidance) {
     final scheme = Theme.of(context).colorScheme;
-    final keys = (guidance['guidance_keys'] as List?)?.cast<String>() ?? const [];
+    final keys =
+        (guidance['guidance_keys'] as List?)?.cast<String>() ?? const [];
     final labels = keys.map((k) {
-      if (k.contains('prabodhini')) return 'Prabodhini: stricter fast (Satsangi tradition)';
-      if (k.contains('unable')) return 'If unable: modified allowances permitted';
+      if (k.contains('prabodhini'))
+        return 'Prabodhini: stricter fast (Satsangi tradition)';
+      if (k.contains('unable'))
+        return 'If unable: modified allowances permitted';
       return 'Standard: Nirjala or Phalahari recommended';
     }).join(' • ');
 
@@ -683,7 +691,7 @@ class _YearObservanceViewState extends State<YearObservanceView> {
     }
 
     final cached = await viewCacheStore.readMap(
-      'observances_${widget.title.toLowerCase()}_v7',
+      'observances_${widget.title.toLowerCase()}_v8',
       year.toString(),
     );
     if (cached != null && mounted) {
@@ -713,7 +721,7 @@ class _YearObservanceViewState extends State<YearObservanceView> {
       );
 
       await viewCacheStore.writeJson(
-        'observances_${widget.title.toLowerCase()}_v7',
+        'observances_${widget.title.toLowerCase()}_v8',
         year.toString(),
         computed,
       );
@@ -2152,7 +2160,7 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
       return;
     }
 
-    final cached = await viewCacheStore.readMap('calendar_months_v3', key);
+    final cached = await viewCacheStore.readMap('calendar_months_v4', key);
     if (cached != null && mounted) {
       setState(() {
         _monthCache[key] = cached;
@@ -2177,7 +2185,7 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
         widget.jplKernelPath,
       );
 
-      await viewCacheStore.writeJson('calendar_months_v3', key, computed);
+      await viewCacheStore.writeJson('calendar_months_v4', key, computed);
 
       if (mounted) {
         setState(() {

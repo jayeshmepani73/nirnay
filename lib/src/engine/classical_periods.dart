@@ -220,9 +220,12 @@ class ClassicalPeriodsEngine {
     };
   }
 
-  Map<String, dynamic> calculatePradoshaKaal(double sunsetJd, int tithiIndex) {
+  Map<String, dynamic> calculatePradoshaKaal(
+      double sunsetJd, double nextSunriseJd, int tithiIndex) {
     bool isTrayodashi = (tithiIndex == 13 || tithiIndex == 28);
-    final durationJd = (pradoshaGhatikas * ghatiInMinutes) / 1440.0;
+    final nightDurationJd = nextSunriseJd - sunsetJd;
+    final nightMuhurtaJd = nightDurationJd > 0 ? nightDurationJd / 15.0 : 0.0;
+    final durationJd = 3.0 * nightMuhurtaJd;
 
     double startJd = sunsetJd;
     double endJd = startJd + durationJd;
@@ -237,10 +240,12 @@ class ClassicalPeriodsEngine {
       'pradosha_end': _time(endJd),
       'pradosha_start_iso': _iso(startJd),
       'pradosha_end_iso': _iso(endJd),
+      'duration_seconds': durationJd * 86400.0,
       'duration_minutes': durationJd * 1440.0,
-      'duration_ghatikas': pradoshaGhatikas,
-      'fixed_ghati_minutes': ghatiInMinutes,
-      'calculation_basis': 'fixed_ghati_offset_from_local_sunset',
+      'duration_muhurtas': 3.0,
+      'night_muhurta_seconds': nightMuhurtaJd * 86400.0,
+      'night_duration_seconds': nightDurationJd * 86400.0,
+      'calculation_basis': 'dynamic_ratrimana_3_muhurta_from_local_sunset',
       'is_auspicious': isTrayodashi,
     };
   }
@@ -443,8 +448,7 @@ class ClassicalPeriodsEngine {
         final offD = (off as num).toDouble();
         final wStart = nakshatraStartJd + (nakDuration * offD / 60.0);
         final wEnd = wStart + periodDuration;
-        if (wEnd > nakshatraEndJd + 1e-6 ||
-            wStart < nakshatraStartJd - 1e-6) {
+        if (wEnd > nakshatraEndJd + 1e-6 || wStart < nakshatraStartJd - 1e-6) {
           continue;
         }
         if (wStart >= scopeEndJd || wEnd <= scopeStartJd) {
@@ -593,9 +597,17 @@ class ClassicalPeriodsEngine {
     required List<Map<String, dynamic>> nakshatraWindows,
   }) {
     final dayFifth = (sunsetJd - sunriseJd) / 5.0;
-    Map<String, dynamic> fivefold(String key, String name, int index) {
-      final startJd = sunriseJd + (index * dayFifth);
-      final endJd = startJd + dayFifth;
+    final nightFifth = (nextSunriseJd - sunsetJd) / 5.0;
+    Map<String, dynamic> fivefold(
+      String key,
+      String name,
+      int index,
+      double baseJd,
+      double durationJd, {
+      String periodType = 'day',
+    }) {
+      final startJd = baseJd + (index * durationJd);
+      final endJd = startJd + durationJd;
       return {
         'name': name,
         'division_number': index + 1,
@@ -607,10 +619,29 @@ class ClassicalPeriodsEngine {
         'end_jd': endJd,
         'duration_seconds': _seconds(startJd, endJd),
         'key': key,
+        'period_type': periodType,
       };
     }
 
-    final pradosha = calculatePradoshaKaal(sunsetJd, tithiIndex);
+    final daylightFivefold = [
+      fivefold('pratah', 'Morning', 0, sunriseJd, dayFifth),
+      fivefold('sangava', 'Forenoon', 1, sunriseJd, dayFifth),
+      fivefold('madhyahna', 'Midday', 2, sunriseJd, dayFifth),
+      fivefold('aparahna', 'Afternoon', 3, sunriseJd, dayFifth),
+      fivefold('sayahna', 'Evening', 4, sunriseJd, dayFifth),
+    ];
+    final nighttimeFivefold = [
+      fivefold('pradosha', 'Pradosha', 0, sunsetJd, nightFifth,
+          periodType: 'night'),
+      fivefold('ratri', 'Ratri', 1, sunsetJd, nightFifth, periodType: 'night'),
+      fivefold('nishitha', 'Nishitha', 2, sunsetJd, nightFifth,
+          periodType: 'night'),
+      fivefold('usha', 'Usha', 3, sunsetJd, nightFifth, periodType: 'night'),
+      fivefold('arunodaya', 'Arunodaya', 4, sunsetJd, nightFifth,
+          periodType: 'night'),
+    ];
+
+    final pradosha = calculatePradoshaKaal(sunsetJd, nextSunriseJd, tithiIndex);
     final nishita = calculateNishitaMuhurta(sunsetJd, nextSunriseJd);
     final brahma = previousSunsetJd > 0
         ? calculateBrahmaMuhurta(previousSunsetJd, sunriseJd)
@@ -627,11 +658,17 @@ class ClassicalPeriodsEngine {
         'time_iso': _iso(sunriseJd),
         'time_jd': sunriseJd,
       },
-      'pratah': fivefold('pratah', 'Morning', 0),
-      'sangava': fivefold('sangava', 'Forenoon', 1),
-      'madhyahna': fivefold('madhyahna', 'Midday', 2),
-      'aparahna': fivefold('aparahna', 'Afternoon', 3),
-      'sayahna': fivefold('sayahna', 'Evening', 4),
+      'pratah': daylightFivefold[0],
+      'sangava': daylightFivefold[1],
+      'madhyahna': daylightFivefold[2],
+      'aparahna': daylightFivefold[3],
+      'sayahna': daylightFivefold[4],
+      'daylight_fivefold_division': daylightFivefold,
+      'nighttime_fivefold_division': nighttimeFivefold,
+      'day_night_tenfold_kala_division': [
+        ...daylightFivefold,
+        ...nighttimeFivefold,
+      ],
       'pradosha': pradosha,
       'nishitha': nishita,
       if (brahma != null) 'brahma_muhurta': brahma,
@@ -671,7 +708,7 @@ class ClassicalPeriodsEngine {
     windows.add(calculateNishitaMuhurta(sunsetJd, nextSunriseJd));
     windows.add(calculateVijayaMuhurta(sunriseJd, sunsetJd));
     windows.add(calculateGodhuliMuhurta(sunsetJd, nextSunriseJd));
-    windows.add(calculatePradoshaKaal(sunsetJd, tithiIndex));
+    windows.add(calculatePradoshaKaal(sunsetJd, nextSunriseJd, tithiIndex));
 
     windows.addAll(calculateVarjyamAmritaWindows(
       nakshatraWindows: nakshatraWindows,

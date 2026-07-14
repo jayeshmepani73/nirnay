@@ -8,7 +8,7 @@
 PRODUCT_NAME = nirnay_flutter
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.jayeshmepani.nirnayFlutter
+PRODUCT_BUNDLE_IDENTIFIER = com.hindualmanac.nirnay
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 com.jayeshmepani. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 com.hindualmanac. All rights reserved.

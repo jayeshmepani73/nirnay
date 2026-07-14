@@ -4,6 +4,7 @@ import 'dart:isolate';
 import 'dart:math' as math;
 
 import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
+import 'package:nirnay_flutter/src/core/math.dart';
 import 'package:nirnay_flutter/src/engine/sun.dart';
 import 'package:nirnay_flutter/src/engine/panchanga.dart';
 import 'package:nirnay_flutter/src/engine/kala_nirnaya.dart';
@@ -297,6 +298,7 @@ class PanchangService {
             nextSunriseJd,
             tradition: 'Smarta',
             previousSunriseJd: previousSunriseJd,
+            sunsetJd: (ctx['sunset_jd'] as num?)?.toDouble(),
             monthAmanta: hinduCalendar['Month_Amanta']?.toString(),
             paksha: tithi['paksha']?.toString(),
           )
@@ -311,6 +313,7 @@ class PanchangService {
             nextSunriseJd,
             tradition: 'Vaishnava',
             previousSunriseJd: previousSunriseJd,
+            sunsetJd: (ctx['sunset_jd'] as num?)?.toDouble(),
             monthAmanta: hinduCalendar['Month_Amanta']?.toString(),
             paksha: tithi['paksha']?.toString(),
           )
@@ -687,6 +690,8 @@ class PanchangService {
     // visibility, so lightweight snapshots must still carry moonrise/moonset.
     final Map<String, double?> moonRiseSet =
         sunService.getMoonriseMoonsetJd(startJd, lat, lon);
+    final Map<String, double?> previousMoonRiseSet =
+        sunService.getMoonriseMoonsetJd(startJd - 1.0, lat, lon);
 
     final sunLonAtSunrise = sunService.getBodyLongitude(sunrise, JME_BODY_SUN);
     final moonLonAtSunrise =
@@ -698,6 +703,18 @@ class PanchangService {
     if (moonSunAngleAtSunset < 0) moonSunAngleAtSunset += 360.0;
     final moonIlluminationAtSunset =
         (1.0 - math.cos(moonSunAngleAtSunset * math.pi / 180.0)) / 2.0;
+    final previousSunset = previousRiseSet['sunset']!;
+    final prevSunLonAtSunset =
+        sunService.getBodyLongitude(previousSunset, JME_BODY_SUN);
+    final prevMoonLonAtSunset =
+        sunService.getBodyLongitude(previousSunset, JME_BODY_MOON);
+    var prevMoonSunAngleAtSunset =
+        (prevMoonLonAtSunset - prevSunLonAtSunset) % 360.0;
+    if (prevMoonSunAngleAtSunset < 0) {
+      prevMoonSunAngleAtSunset += 360.0;
+    }
+    final prevMoonIlluminationAtSunset =
+        (1.0 - math.cos(prevMoonSunAngleAtSunset * math.pi / 180.0)) / 2.0;
 
     final tithiIndex =
         panchanga.calculateTithi(sunLonAtSunrise, moonLonAtSunrise);
@@ -815,6 +832,10 @@ class PanchangService {
     // Existing fields only: nirayana Ayana/Ritu from sidereal sunrise sun.
     final ayana = CivilCalendarService.getAyana(sunLonAtSunrise);
     final ritu = CivilCalendarService.getRitu(sunLonAtSunrise);
+    final ayanamsaDeg = jme.bindings.jme_get_ayanamsa(sunrise);
+    final sayanaSunLon = AstroMath.normalize(sunLonAtSunrise + ayanamsaDeg);
+    final sayanaAyana = CivilCalendarService.getAyana(sayanaSunLon);
+    final sayanaRitu = CivilCalendarService.getRitu(sayanaSunLon);
 
     final snapshot = {
       'Tithi': {
@@ -847,6 +868,8 @@ class PanchangService {
       'Hindu_Calendar': {
         'Ayana': ayana,
         'Ritu': ritu,
+        'Sayana_Ayana': sayanaAyana,
+        'Sayana_Ritu': sayanaRitu,
         'Vikram_Samvat': vikramSamvat,
         'Gujarati_Samvat': gujaratiSamvat,
         'Saka_Samvat': sakaSamvat,
@@ -918,10 +941,15 @@ class PanchangService {
       'Resolution_Context': {
         'sunrise_jd': sunrise,
         'previous_sunrise_jd': previousSunrise,
-        'previous_sunset_jd': previousRiseSet['sunset']!,
+        'previous_sunset_jd': previousSunset,
         'sunset_jd': sunset,
         'next_sunrise_jd': nextSunrise,
         'next_sunset_jd': nextRiseSet['sunset']!,
+        'prev_sunset_jd': previousSunset,
+        'prev_moonset_jd': previousMoonRiseSet['moonset'],
+        'prev_moon_sun_elongation_at_sunset_degrees': prevMoonSunAngleAtSunset,
+        'prev_moon_illumination_at_sunset_percent':
+            prevMoonIlluminationAtSunset * 100.0,
         'moon_sun_elongation_at_sunset_degrees': moonSunAngleAtSunset,
         'moon_illumination_at_sunset_fraction': moonIlluminationAtSunset,
         'moon_illumination_at_sunset_percent': moonIlluminationAtSunset * 100.0,
@@ -1707,9 +1735,9 @@ class PanchangService {
 
     // Identity counts use name_key (canonical), matching panchang-core OutputGeneratorService.
     final finalNames = consolidated
-        .map((item) =>
-            (item['name_key'] ?? item['original_name'] ?? item['name'])
-                as String)
+        .map((item) => (item['name_key'] ??
+            item['original_name'] ??
+            item['name']) as String)
         .toSet();
     final finalDates =
         consolidated.map((item) => item['date'] as String).toSet();
@@ -2723,7 +2751,7 @@ class PanchangService {
       final baseRules = Map<String, dynamic>.from(rules);
       baseRules.remove('traditions');
 
-      (traditions as Map).forEach((traditionKey, traditionRules) {
+      traditions.forEach((traditionKey, traditionRules) {
         if (traditionRules == null || traditionRules is! Map) {
           return;
         }
@@ -2735,11 +2763,13 @@ class PanchangService {
           variantAliases.addAll(aliasesRaw.map((v) => v.toString()));
         }
 
-        final effectiveTraditionRules = Map<String, dynamic>.from(traditionRules);
+        final effectiveTraditionRules =
+            Map<String, dynamic>.from(traditionRules);
         effectiveTraditionRules.remove('variant_name');
         effectiveTraditionRules.remove('aliases');
 
-        final effectiveRules = Map<String, dynamic>.from(baseRules)..addAll(effectiveTraditionRules);
+        final effectiveRules = Map<String, dynamic>.from(baseRules)
+          ..addAll(effectiveTraditionRules);
         if (variantAliases.isNotEmpty) {
           effectiveRules['aliases'] = variantAliases.toSet().toList();
         }
