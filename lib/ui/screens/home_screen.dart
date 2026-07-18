@@ -417,27 +417,107 @@ class PanchangCard extends StatelessWidget {
                 ),
             textAlign: TextAlign.center,
           ),
-          if (hindu['Ayana'] != null ||
-              hindu['Ritu'] != null ||
+          if (_calendarLayerValue(
+                    hindu,
+                    ayanaKey: 'Nirayana_Ayana',
+                    rituKey: 'Nirayana_Ritu',
+                  ) !=
+                  null ||
+              _calendarLayerValue(
+                    hindu,
+                    ayanaKey: 'Sayana_Ayana',
+                    rituKey: 'Sayana_Ritu',
+                  ) !=
+                  null ||
               hindu['Samvatsara'] != null)
             Padding(
               padding: const EdgeInsets.only(top: 8.0),
-              child: Text(
-                [
-                  if (hindu['Ayana'] != null) '${hindu['Ayana']} Ayana',
-                  if (hindu['Ritu'] != null) '${hindu['Ritu']} Ritu',
-                  if (hindu['Samvatsara'] != null)
-                    '${hindu['Samvatsara']} Samvatsara'
-                ].join(' • '),
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      fontStyle: FontStyle.italic,
+              child: Column(
+                children: [
+                  if (_calendarLayerValue(
+                        hindu,
+                        ayanaKey: 'Nirayana_Ayana',
+                        rituKey: 'Nirayana_Ritu',
+                      ) !=
+                      null)
+                    _buildCalendarLayerText(
+                      context,
+                      label: 'Nirayana (Vedic / Sidereal)',
+                      value: _calendarLayerValue(
+                        hindu,
+                        ayanaKey: 'Nirayana_Ayana',
+                        rituKey: 'Nirayana_Ritu',
+                      )!,
                     ),
-                textAlign: TextAlign.center,
+                  if (_calendarLayerValue(
+                        hindu,
+                        ayanaKey: 'Sayana_Ayana',
+                        rituKey: 'Sayana_Ritu',
+                      ) !=
+                      null)
+                    _buildCalendarLayerText(
+                      context,
+                      label: 'Sayana (Astronomical / Tropical)',
+                      value: _calendarLayerValue(
+                        hindu,
+                        ayanaKey: 'Sayana_Ayana',
+                        rituKey: 'Sayana_Ritu',
+                      )!,
+                    ),
+                  if (hindu['Samvatsara'] != null)
+                    Text(
+                      '${hindu['Samvatsara']} Samvatsara',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontStyle: FontStyle.italic,
+                          ),
+                      textAlign: TextAlign.center,
+                    ),
+                ],
               ),
             ),
         ],
       ),
+    );
+  }
+
+  String? _calendarLayerValue(
+    Map<String, dynamic> hindu, {
+    required String ayanaKey,
+    required String rituKey,
+  }) {
+    final ayana = hindu[ayanaKey]?.toString();
+    final ritu = hindu[rituKey]?.toString();
+    final parts = [
+      if (ayana != null && ayana.isNotEmpty) '$ayana Ayana',
+      if (ritu != null && ritu.isNotEmpty) '$ritu Ritu',
+    ];
+    return parts.isEmpty ? null : parts.join(' • ');
+  }
+
+  Widget _buildCalendarLayerText(
+    BuildContext context, {
+    required String label,
+    required String value,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    final textStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(
+          color: scheme.onSurfaceVariant,
+          fontStyle: FontStyle.italic,
+        );
+
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: '$label: ',
+            style: textStyle?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          TextSpan(text: value),
+        ],
+      ),
+      style: textStyle,
+      textAlign: TextAlign.center,
     );
   }
 
@@ -696,7 +776,7 @@ class _YearObservanceViewState extends State<YearObservanceView> {
     );
     if (cached != null && mounted) {
       setState(() {
-        _yearCache[year] = cached as Map<String, dynamic>;
+        _yearCache[year] = cached;
       });
       return;
     }
@@ -1534,6 +1614,12 @@ class _YearEclipseViewState extends State<YearEclipseView> {
     final visibility =
         item['visibility_window'] as Map<String, dynamic>? ?? const {};
     final sutak = item['sutak'] as Map<String, dynamic>? ?? const {};
+    final literalVisibility =
+        item['literally_visible'] as Map<String, dynamic>? ?? const {};
+    final horizonEvents =
+        item['horizon_events'] as Map<String, dynamic>? ?? const {};
+    final ritual = item['ritual'] as Map<String, dynamic>? ?? const {};
+    final punyaKaal = item['punya_kaal'] as Map<String, dynamic>? ?? const {};
     final ritualBoundary =
         item['ritual_boundary'] as Map<String, dynamic>? ?? const {};
     final postEclipseRitual =
@@ -1661,173 +1747,272 @@ class _YearEclipseViewState extends State<YearEclipseView> {
                       ),
                     ],
                   ),
-                  if (ritualBoundary['type'] != null &&
-                      ritualBoundary['type'] != 'not_applicable') ...[
-                    const SizedBox(height: 20),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.orangeAccent.withOpacity(0.08),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: Colors.orangeAccent.withOpacity(0.18),
+                  const SizedBox(height: 20),
+                  _eclipseSection(
+                    context,
+                    icon: Icons.spa_rounded,
+                    title: 'Ritual Layer',
+                    accent: Colors.amberAccent,
+                    children: [
+                      _eclipseTimelineGrid(context, [
+                        _EclipseMetric(
+                          'Sparsha',
+                          _formatEclipseTime(
+                            (ritual['sparsha']
+                                    as Map<String, dynamic>?)?['time']
+                                ?.toString(),
+                          ),
                         ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(Icons.event_repeat_rounded,
-                                  size: 16,
-                                  color: Colors.orangeAccent.withOpacity(0.9)),
-                              const SizedBox(width: 8),
-                              Text(
-                                _ritualBoundaryLabel(
-                                    ritualBoundary['type']?.toString()),
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .labelLarge
-                                    ?.copyWith(
-                                      color: Colors.orangeAccent,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                              ),
-                            ],
+                        _EclipseMetric(
+                          'Madhya',
+                          _formatEclipseTime(
+                            (ritual['madhya'] as Map<String, dynamic>?)?['time']
+                                ?.toString(),
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            ritualBoundary['scriptural_instructions']
-                                    ?.toString() ??
-                                'Special ritual boundary rules apply to this eclipse.',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
-                                ?.copyWith(
-                                  color: Colors.white.withOpacity(0.92),
-                                  height: 1.45,
-                                ),
+                        ),
+                        _EclipseMetric(
+                          'Moksha',
+                          _formatEclipseTime(
+                            (ritual['moksha'] as Map<String, dynamic>?)?['time']
+                                ?.toString(),
                           ),
-                          const SizedBox(height: 12),
+                        ),
+                        _EclipseMetric(
+                          'Standard Sutak',
+                          _formatTimeRange(
+                            (ritual['sutak'] as Map<String, dynamic>?)?['start']
+                                ?.toString(),
+                            (ritual['sutak'] as Map<String, dynamic>?)?['end']
+                                ?.toString(),
+                          ),
+                        ),
+                        _EclipseMetric(
+                          'Relaxed Sutak',
+                          _formatTimeRange(
+                            (ritual['relaxed_sutak']
+                                    as Map<String, dynamic>?)?['start']
+                                ?.toString(),
+                            (ritual['relaxed_sutak']
+                                    as Map<String, dynamic>?)?['end']
+                                ?.toString(),
+                          ),
+                        ),
+                      ]),
+                      if (((ritual['sutak']
+                                  as Map<String, dynamic>?)?['end_scope'] ??
+                              '')
+                          .toString()
+                          .isNotEmpty)
+                        _eclipseNote(
+                          context,
+                          (ritual['sutak'] as Map<String, dynamic>)['end_scope']
+                              .toString(),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  _eclipseSection(
+                    context,
+                    icon: Icons.visibility_rounded,
+                    title: 'Literal Sky Visibility',
+                    accent: Colors.lightBlueAccent,
+                    children: [
+                      _eclipseTimelineGrid(context, [
+                        _EclipseMetric(
+                          'Window',
+                          _formatTimeRange(
+                            (literalVisibility['window']
+                                    as Map<String, dynamic>?)?['start']
+                                ?.toString(),
+                            (literalVisibility['window']
+                                    as Map<String, dynamic>?)?['end']
+                                ?.toString(),
+                          ),
+                        ),
+                        _EclipseMetric(
+                          'Duration',
+                          _formatSecondsDuration(
+                            literalVisibility['duration_seconds'],
+                          ),
+                        ),
+                        _EclipseMetric(
+                          'Above Horizon',
+                          literalVisibility['above_local_horizon'] == true
+                              ? 'Yes'
+                              : 'No',
+                        ),
+                        _EclipseMetric(
+                          'Unaided-eye Potential',
+                          literalVisibility[
+                                      'potentially_visible_to_unaided_eye'] ==
+                                  true
+                              ? 'Yes'
+                              : 'No',
+                        ),
+                      ]),
+                      if ((literalVisibility['meaning'] ?? '')
+                          .toString()
+                          .isNotEmpty)
+                        _eclipseNote(
+                            context, literalVisibility['meaning'].toString()),
+                    ],
+                  ),
+                  if (horizonEvents.isNotEmpty) ...[
+                    const SizedBox(height: 20),
+                    _eclipseSection(
+                      context,
+                      icon: Icons.landscape_rounded,
+                      title: 'Rise and Set Events',
+                      accent: Colors.orangeAccent,
+                      children: [
+                        _eclipseTimelineGrid(context, [
+                          _EclipseMetric(
+                            'Kind',
+                            horizonEvents['eclipse_kind']?.toString() ?? type,
+                          ),
+                          _EclipseMetric(
+                            'Rise/set Through Eclipse',
+                            horizonEvents['has_rise_or_set_through_eclipse'] ==
+                                    true
+                                ? 'Yes'
+                                : 'No',
+                          ),
+                          if ((horizonEvents['moonrise'] ?? '')
+                              .toString()
+                              .isNotEmpty)
+                            _EclipseMetric(
+                              'Moonrise',
+                              _formatEclipseTime(
+                                  horizonEvents['moonrise']?.toString()),
+                            ),
+                          if ((horizonEvents['moonset'] ?? '')
+                              .toString()
+                              .isNotEmpty)
+                            _EclipseMetric(
+                              'Moonset',
+                              _formatEclipseTime(
+                                  horizonEvents['moonset']?.toString()),
+                            ),
+                          if ((horizonEvents['sunrise'] ?? '')
+                              .toString()
+                              .isNotEmpty)
+                            _EclipseMetric(
+                              'Sunrise',
+                              _formatEclipseTime(
+                                  horizonEvents['sunrise']?.toString()),
+                            ),
+                          if ((horizonEvents['sunset'] ?? '')
+                              .toString()
+                              .isNotEmpty)
+                            _EclipseMetric(
+                              'Sunset',
+                              _formatEclipseTime(
+                                  horizonEvents['sunset']?.toString()),
+                            ),
+                        ]),
+                        if (_hasAnySpecialEclipseFlag(
+                            ritualBoundary, horizonEvents))
                           Wrap(
                             spacing: 10,
                             runSpacing: 10,
                             children: [
-                              _eclipseMiniBadge(
-                                context,
-                                'Visible',
-                                '${_formatEclipseTime(ritualBoundary['visible_start']?.toString())} → ${_formatEclipseTime(ritualBoundary['visible_end']?.toString())}',
-                              ),
-                              if (ritualBoundary['grast_uday'] == true)
+                              if (ritualBoundary['grast_uday'] == true ||
+                                  horizonEvents['grast_uday'] == true)
                                 _eclipseMiniBadge(
-                                  context,
-                                  'Sunrise Crossing',
-                                  _formatEclipseTime(
-                                      ritualBoundary['sunrise']?.toString()),
-                                ),
-                              if (ritualBoundary['grast_ast'] == true)
+                                    context, 'Grast Uday', 'True'),
+                              if (ritualBoundary['grast_ast'] == true ||
+                                  horizonEvents['grast_ast'] == true)
+                                _eclipseMiniBadge(context, 'Grast Ast', 'True'),
+                              if (ritualBoundary['is_chudamani_yoga'] == true)
                                 _eclipseMiniBadge(
-                                  context,
-                                  'Sunset Crossing',
-                                  _formatEclipseTime(
-                                      ritualBoundary['sunset']?.toString()),
-                                ),
+                                    context, 'Chudamani Yoga', 'True'),
                             ],
                           ),
-                        ],
-                      ),
+                        if ((ritualBoundary['scriptural_instructions'] ?? '')
+                            .toString()
+                            .isNotEmpty)
+                          _eclipseNote(
+                            context,
+                            ritualBoundary['scriptural_instructions']
+                                .toString(),
+                          ),
+                      ],
                     ),
                   ],
-                  if (sutak['relaxed_start'] != null) ...[
+                  if (punyaKaal['applicable'] == true) ...[
                     const SizedBox(height: 20),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.05),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: Colors.white.withOpacity(0.1),
-                          style: BorderStyle.solid,
-                        ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(Icons.info_outline_rounded,
-                                  size: 16,
-                                  color:
-                                      Colors.lightBlueAccent.withOpacity(0.8)),
-                              const SizedBox(width: 8),
-                              Text(
-                                'Relaxed Sutak',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .labelMedium
-                                    ?.copyWith(
-                                      color: Colors.lightBlueAccent
-                                          .withOpacity(0.8),
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                              ),
-                            ],
+                    _eclipseSection(
+                      context,
+                      icon: Icons.auto_awesome_rounded,
+                      title: 'Punya Kaal',
+                      accent: Colors.greenAccent,
+                      children: [
+                        _eclipseTimelineGrid(context, [
+                          _EclipseMetric(
+                            'Window',
+                            _formatTimeRange(
+                              punyaKaal['start']?.toString(),
+                              punyaKaal['end']?.toString(),
+                            ),
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            '${_formatEclipseTime(sutak['relaxed_start']?.toString())}  →  ${_formatEclipseTime(sutak['relaxed_end']?.toString())}',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
-                                ?.copyWith(
-                                  color: Colors.white.withOpacity(0.9),
-                                  fontWeight: FontWeight.w600,
-                                ),
+                          _EclipseMetric(
+                            'Rule',
+                            punyaKaal['rule_key']?.toString() ??
+                                'punya_while_locally_visible',
                           ),
-                        ],
-                      ),
+                        ]),
+                        if ((punyaKaal['note'] ?? '').toString().isNotEmpty)
+                          _eclipseNote(context, punyaKaal['note'].toString()),
+                      ],
                     ),
                   ],
                   if (postEclipseRitual['applicable'] == true) ...[
                     const SizedBox(height: 20),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.05),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: Colors.white.withOpacity(0.1),
-                        ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Post-Eclipse Ritual',
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelLarge
-                                ?.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                    _eclipseSection(
+                      context,
+                      icon: Icons.water_drop_rounded,
+                      title: 'Post-Eclipse Ritual',
+                      accent: Colors.cyanAccent,
+                      children: [
+                        _eclipseTimelineGrid(context, [
+                          _EclipseMetric(
+                            'Snana',
+                            postEclipseRitual['snana_required'] == true
+                                ? 'Required'
+                                : 'Not required',
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Snana: ${postEclipseRitual['snana_required'] == true ? 'Required' : 'Not required'}\nFresh Food: ${postEclipseRitual['fresh_food_after_eclipse'] == true ? 'After eclipse release' : 'Not applicable'}\nStarts: ${_formatEclipseTime(postEclipseRitual['starts_after']?.toString())}',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
-                                ?.copyWith(
-                                  color: Colors.white.withOpacity(0.9),
-                                  height: 1.45,
-                                ),
+                          _EclipseMetric(
+                            'Fresh Food',
+                            postEclipseRitual['fresh_food_after_eclipse'] ==
+                                    true
+                                ? 'After release'
+                                : 'Not applicable',
                           ),
-                        ],
-                      ),
+                          _EclipseMetric(
+                            'Snana/Homa After',
+                            _formatEclipseTime(
+                              postEclipseRitual['snana_homa_after']?.toString(),
+                            ),
+                          ),
+                          _EclipseMetric(
+                            'Food Allowed After',
+                            _formatEclipseTime(
+                              postEclipseRitual['food_allowed_after']
+                                  ?.toString(),
+                            ),
+                          ),
+                        ]),
+                        if ((postEclipseRitual[
+                                    'ritual_completion_requirement'] ??
+                                '')
+                            .toString()
+                            .isNotEmpty)
+                          _eclipseNote(
+                            context,
+                            postEclipseRitual['ritual_completion_requirement']
+                                .toString(),
+                          ),
+                      ],
                     ),
                   ],
                 ],
@@ -1877,6 +2062,32 @@ class _YearEclipseViewState extends State<YearEclipseView> {
       }
     } catch (_) {}
     return raw;
+  }
+
+  String _formatTimeRange(String? start, String? end) {
+    final formattedStart = _formatEclipseTime(start);
+    final formattedEnd = _formatEclipseTime(end);
+    if (formattedStart == 'N/A' && formattedEnd == 'N/A') {
+      return 'N/A';
+    }
+    return '$formattedStart → $formattedEnd';
+  }
+
+  String _formatSecondsDuration(Object? raw) {
+    final seconds = raw is num ? raw.toDouble() : double.tryParse('$raw');
+    if (seconds == null || seconds <= 0) {
+      return 'N/A';
+    }
+    final totalMinutes = (seconds / 60).round();
+    final hours = totalMinutes ~/ 60;
+    final minutes = totalMinutes % 60;
+    if (hours > 0 && minutes > 0) {
+      return '${hours}h ${minutes}m';
+    }
+    if (hours > 0) {
+      return '${hours}h';
+    }
+    return '${minutes}m';
   }
 
   String _formatDuration(String? raw) {
@@ -2015,14 +2226,97 @@ class _YearEclipseViewState extends State<YearEclipseView> {
     );
   }
 
-  String _ritualBoundaryLabel(String? type) {
-    return switch (type) {
-      'grast_uday' => 'Grast Uday',
-      'grast_ast' => 'Grast Ast',
-      'grast_uday_and_grast_ast' => 'Grast Uday and Ast',
-      'ordinary_visible_eclipse' => 'Ordinary Visible Eclipse',
-      _ => 'Ritual Boundary',
-    };
+  bool _hasAnySpecialEclipseFlag(
+    Map<String, dynamic> ritualBoundary,
+    Map<String, dynamic> horizonEvents,
+  ) {
+    return ritualBoundary['grast_uday'] == true ||
+        ritualBoundary['grast_ast'] == true ||
+        ritualBoundary['is_chudamani_yoga'] == true ||
+        horizonEvents['grast_uday'] == true ||
+        horizonEvents['grast_ast'] == true;
+  }
+
+  Widget _eclipseSection(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required Color accent,
+    required List<Widget> children,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: accent.withOpacity(0.18)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 17, color: accent.withOpacity(0.9)),
+              const SizedBox(width: 8),
+              Text(
+                title,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: accent,
+                      fontWeight: FontWeight.w800,
+                    ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ...children,
+        ],
+      ),
+    );
+  }
+
+  Widget _eclipseTimelineGrid(
+    BuildContext context,
+    List<_EclipseMetric> metrics,
+  ) {
+    final visibleMetrics = metrics
+        .where((metric) => metric.value.isNotEmpty && metric.value != 'N/A')
+        .toList();
+    if (visibleMetrics.isEmpty) {
+      return Text(
+        'Not applicable',
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Colors.white70,
+              fontWeight: FontWeight.w600,
+            ),
+      );
+    }
+    return Wrap(
+      spacing: 10,
+      runSpacing: 10,
+      children: visibleMetrics
+          .map(
+            (metric) => _eclipseMiniBadge(
+              context,
+              metric.label,
+              metric.value,
+            ),
+          )
+          .toList(),
+    );
+  }
+
+  Widget _eclipseNote(BuildContext context, String text) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Colors.white.withOpacity(0.88),
+              height: 1.42,
+            ),
+      ),
+    );
   }
 
   Widget _eclipseMiniBadge(BuildContext context, String label, String value) {
@@ -3549,4 +3843,11 @@ Widget _sectionHero(
       ],
     ),
   );
+}
+
+class _EclipseMetric {
+  const _EclipseMetric(this.label, this.value);
+
+  final String label;
+  final String value;
 }

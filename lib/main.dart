@@ -9,13 +9,17 @@ import 'package:nirnay_flutter/src/settings/app_settings.dart';
 import 'package:nirnay_flutter/src/settings/app_settings_controller.dart';
 import 'package:nirnay_flutter/src/services/view_cache_store.dart';
 import 'package:nirnay_flutter/ui/screens/home_screen.dart';
-import 'package:nirnay_flutter/ui/screens/settings_screen.dart';
 import 'package:nirnay_flutter/ui/theme/app_theme.dart';
 import 'package:nirnay_flutter/ui/screens/more_menu_screen.dart';
 import 'package:nirnay_flutter/ui/widgets/twilight_phases_card.dart';
 import 'package:nirnay_flutter/ui/widgets/solar_transits_card.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
+
+const String _festivalCacheNamespace = 'observances_festivals_v8';
+const String _vratCacheNamespace = 'observances_vrats_v8';
+const String _monthCacheNamespace = 'calendar_months_v4';
+const String _todayCacheNamespace = 'today_v2';
 
 Future<String> _extractJplKernel() async {
   final directory = await getApplicationDocumentsDirectory();
@@ -62,8 +66,7 @@ void main() async {
       jme.configureEngine('JPL', jplFile: kernelPath);
       print('Main: Initialized JPL Engine');
     } catch (e) {
-      print('Main: JPL failed, falling back to MOSHIER: $e');
-      jme.configureEngine('MOSHIER');
+      throw StateError('JPL engine initialization failed: $e');
     }
     service = PanchangService(jme);
   } catch (e, st) {
@@ -76,13 +79,13 @@ void main() async {
     settingsController = await AppSettingsController.load();
 
     // BACKGROUND PRE-CALCULATION (Frees splash screen immediately)
-    if (service != null && settingsController != null) {
+    if (service != null) {
       Future.microtask(() async {
         final settings = settingsController!.settings;
         final year = DateTime.now().year;
 
         try {
-          // 1. Warm up festivals (v5)
+          // 1. Warm up festivals
           final Map<String, dynamic> festivals =
               await PanchangService.computeTask<Map<String, dynamic>>(
             'festivals',
@@ -94,9 +97,9 @@ void main() async {
             kernelPath,
           );
           await viewCacheStore.writeJson(
-              'observances_festivals_v7', year.toString(), festivals);
+              _festivalCacheNamespace, year.toString(), festivals);
 
-          // 2. Warm up vrats (v5)
+          // 2. Warm up vrats
           final Map<String, dynamic> vrats =
               await PanchangService.computeTask<Map<String, dynamic>>(
             'vrats',
@@ -108,7 +111,7 @@ void main() async {
             kernelPath,
           );
           await viewCacheStore.writeJson(
-              'observances_vrats_v7', year.toString(), vrats);
+              _vratCacheNamespace, year.toString(), vrats);
 
           // 3. Warm up months (prev, current, next)
           final nowMonth = DateTime.now();
@@ -132,7 +135,7 @@ void main() async {
               },
               kernelPath,
             );
-            await viewCacheStore.writeJson('calendar_months_v3', key, computed);
+            await viewCacheStore.writeJson(_monthCacheNamespace, key, computed);
           }
           print('Main: Background pre-calculation complete.');
         } catch (e) {
@@ -232,6 +235,19 @@ class _MainDashboardState extends State<MainDashboard> {
 
   bool _isTodayLoading = false;
 
+  String _todayCacheKey(AppSettings settings, DateTime time) {
+    final date = DateFormat('yyyy-MM-dd').format(time);
+    final lat = settings.latitude.toStringAsFixed(4);
+    final lon = settings.longitude.toStringAsFixed(4);
+    return [
+      date,
+      lat,
+      lon,
+      settings.monthType.name,
+      settings.yearType.name,
+    ].join('_');
+  }
+
   Future<void> _refreshTodayCache(AppSettings settings) async {
     if (widget.panchangService == null) return;
 
@@ -244,6 +260,17 @@ class _MainDashboardState extends State<MainDashboard> {
     }
 
     if (_isTodayLoading) return;
+
+    final todayCacheKey = _todayCacheKey(settings, now);
+    final cached =
+        await viewCacheStore.readMap(_todayCacheNamespace, todayCacheKey);
+    if (cached != null && mounted) {
+      setState(() {
+        _todayDataCache = cached;
+        _lastCacheTime = now;
+      });
+      FlutterNativeSplash.remove();
+    }
 
     setState(() {
       _isTodayLoading = true;
@@ -263,6 +290,11 @@ class _MainDashboardState extends State<MainDashboard> {
         data,
         settings,
         now,
+      );
+      await viewCacheStore.writeJson(
+        _todayCacheNamespace,
+        todayCacheKey,
+        normalizedData,
       );
 
       if (mounted) {
@@ -295,16 +327,24 @@ class _MainDashboardState extends State<MainDashboard> {
     final monthKey =
         '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}';
     final isoDate = now.toIso8601String().split('T').first;
-    final monthData = await PanchangService.computeTask<Map<String, dynamic>>(
-      'month',
-      {
-        'year': now.year,
-        'month': now.month,
-        'latitude': settings.latitude,
-        'longitude': settings.longitude,
-      },
-      widget.jplKernelPath,
-    );
+    final cachedMonth =
+        await viewCacheStore.readMap(_monthCacheNamespace, monthKey);
+    final monthData = cachedMonth ??
+        await PanchangService.computeTask<Map<String, dynamic>>(
+          'month',
+          {
+            'year': now.year,
+            'month': now.month,
+            'latitude': settings.latitude,
+            'longitude': settings.longitude,
+            'monthType': settings.monthType.name,
+            'yearType': settings.yearType.name,
+          },
+          widget.jplKernelPath,
+        );
+    if (cachedMonth == null) {
+      await viewCacheStore.writeJson(_monthCacheNamespace, monthKey, monthData);
+    }
     final monthEntries =
         monthData[monthKey] as Map<String, dynamic>? ?? const {};
     final todayEntry =
@@ -335,6 +375,9 @@ class _MainDashboardState extends State<MainDashboard> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      FlutterNativeSplash.remove();
+    });
     _refreshTodayCache(widget.settingsController.settings);
   }
 
@@ -454,7 +497,8 @@ class _MainDashboardState extends State<MainDashboard> {
                     settings: widget.settingsController.settings),
                 const SizedBox(height: 16),
                 if (todayData['twilight_phases'] != null)
-                  TwilightPhasesCard(twilightData: todayData['twilight_phases']),
+                  TwilightPhasesCard(
+                      twilightData: todayData['twilight_phases']),
                 const SizedBox(height: 16),
                 if (todayData['solar_transits'] != null)
                   SolarTransitsCard(transitsData: todayData['solar_transits']),

@@ -159,26 +159,22 @@ class CivilCalendarService {
   }
 
   static String getRitu(double sunLon) {
-    int sIdx = (sunLon / 30.0).floor();
-    switch (sIdx) {
+    final normalized = sunLon % 360.0;
+    final longitude = normalized < 0.0 ? normalized + 360.0 : normalized;
+    final rituIndex = (((longitude + 30.0) % 360.0) / 60.0).floor();
+    switch (rituIndex) {
       case 0:
+        return 'Vasanta';
       case 1:
-        return 'Vasant';
-      case 2:
-      case 3:
         return 'Grishma';
-      case 4:
-      case 5:
+      case 2:
         return 'Varsha';
-      case 6:
-      case 7:
+      case 3:
         return 'Sharad';
-      case 8:
-      case 9:
-        return 'Hemant';
-      case 10:
-      case 11:
-        return 'Shishir';
+      case 4:
+        return 'Hemanta';
+      case 5:
+        return 'Shishira';
       default:
         return '';
     }

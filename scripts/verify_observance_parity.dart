@@ -11,22 +11,31 @@ const _bhujLongitude = 69.668339;
 
 void main(List<String> args) {
   final year = int.tryParse(_envOrArg('YEAR', args, 0) ?? '') ?? 2026;
+  final calendarType =
+      (_envOrArg('CALENDAR_TYPE', args, 1) ?? 'amanta').toLowerCase();
+  if (calendarType != 'amanta' && calendarType != 'purnimanta') {
+    stderr.writeln('CALENDAR_TYPE must be amanta or purnimanta.');
+    exitCode = 1;
+    return;
+  }
   final countsOnly = args.contains('--counts-only') ||
       Platform.environment['COUNTS_ONLY'] == '1';
   final coreRoot =
       Platform.environment['PANCHANG_CORE_ROOT'] ?? _defaultCoreRoot;
   final festivalsRefPath = Platform.environment['FESTIVALS_REF'] ??
-      '$coreRoot/scripts/output/amanta/en/festivals_only_$year.json';
+      '$coreRoot/scripts/output/$calendarType/en/festivals_only_$year.json';
   final vratsRefPath = Platform.environment['VRATS_REF'] ??
-      '$coreRoot/scripts/output/amanta/en/vrats_$year.json';
+      '$coreRoot/scripts/output/$calendarType/en/vrats_$year.json';
 
   final jme = JmeEph()..configureEngine('MOSHIER');
   final service = PanchangService(jme);
 
-  final generatedFestivals =
-      service.getYearlyFestivals(year, _bhujLatitude, _bhujLongitude);
-  final generatedVrats =
-      service.getYearlyVrats(year, _bhujLatitude, _bhujLongitude);
+  final generatedFestivals = service.getYearlyFestivals(
+      year, _bhujLatitude, _bhujLongitude,
+      calendarType: calendarType);
+  final generatedVrats = service.getYearlyVrats(
+      year, _bhujLatitude, _bhujLongitude,
+      calendarType: calendarType);
 
   final festivalRef = _readJson(festivalsRefPath)['festivals'];
   final vratRef = _readJson(vratsRefPath)['vrats'];
@@ -36,9 +45,15 @@ void main(List<String> args) {
     countsOnly: countsOnly,
     expected: _ExpectedPayload.fromReference(
       festivalRef,
+      dayCountKey: 'festival_day_count',
+      entryCountKey: 'festival_entry_count',
+      totalCountKey: 'total_festivals',
     ),
     actual: _ActualPayload.fromService(
       generatedFestivals,
+      dayCountKey: 'festival_day_count',
+      entryCountKey: 'festival_entry_count',
+      totalCountKey: 'total_festivals',
     ),
   );
 
@@ -47,10 +62,15 @@ void main(List<String> args) {
     countsOnly: countsOnly,
     expected: _ExpectedPayload.fromReference(
       vratRef,
-      extraIdentityRowsKey: 'recurring_weekday_vrats',
+      dayCountKey: 'vrat_day_count',
+      entryCountKey: 'vrat_entry_count',
+      totalCountKey: 'total_vrats',
     ),
     actual: _ActualPayload.fromService(
       generatedVrats,
+      dayCountKey: 'vrat_day_count',
+      entryCountKey: 'vrat_entry_count',
+      totalCountKey: 'total_vrats',
     ),
   );
 
@@ -60,7 +80,7 @@ void main(List<String> args) {
     return;
   }
 
-  print('\nObservance parity check passed for $year.');
+  print('\nObservance parity check passed for $calendarType $year.');
 }
 
 String? _envOrArg(String envName, List<String> args, int index) {
@@ -89,7 +109,7 @@ bool _verifyPayload({
   print(
       '  entries: reference=${expected.entryCount} flutter=${actual.entryCount}');
   print(
-      '  unique:  reference=${expected.totalCount} flutter=${actual.totalCount}');
+      '  total:   reference=${expected.totalCount} flutter=${actual.totalCount}');
 
   var ok = true;
   ok = _expectEqual('$label day count', expected.dayCount, actual.dayCount) &&
@@ -97,8 +117,8 @@ bool _verifyPayload({
   ok = _expectEqual(
           '$label entry count', expected.entryCount, actual.entryCount) &&
       ok;
-  ok = _expectEqual(
-          '$label unique count', expected.totalCount, actual.totalCount) &&
+  ok = _expectEqual('$label total catalog count', expected.totalCount,
+          actual.totalCount) &&
       ok;
 
   if (countsOnly) {
@@ -193,24 +213,17 @@ class _ExpectedPayload {
 
   factory _ExpectedPayload.fromReference(
     dynamic json, {
-    String? extraIdentityRowsKey,
+    required String dayCountKey,
+    required String entryCountKey,
+    required String totalCountKey,
   }) {
     final map = json as Map<String, dynamic>;
     final entries = _flattenByDate(map['by_date'] as Map<String, dynamic>);
-    final extraRows = extraIdentityRowsKey == null
-        ? const <_ObservanceEntry>[]
-        : ((map[extraIdentityRowsKey] as List?) ?? const [])
-            .cast<Map<String, dynamic>>()
-            .map(_entryFromMapWithoutDate)
-            .toList();
 
     return _ExpectedPayload(
-      dayCount: entries.map((entry) => entry.date).toSet().length,
-      entryCount: entries.length,
-      totalCount: {
-        ...entries.map((entry) => entry.name),
-        ...extraRows.map((entry) => entry.name),
-      }.length,
+      dayCount: _intField(map, dayCountKey),
+      entryCount: _intField(map, entryCountKey),
+      totalCount: _intField(map, totalCountKey),
       entries: entries,
     );
   }
@@ -229,7 +242,12 @@ class _ActualPayload {
     required this.entries,
   });
 
-  factory _ActualPayload.fromService(Map<String, dynamic> payload) {
+  factory _ActualPayload.fromService(
+    Map<String, dynamic> payload, {
+    required String dayCountKey,
+    required String entryCountKey,
+    required String totalCountKey,
+  }) {
     final metadata = payload['metadata'] as Map<String, dynamic>? ?? const {};
     final entries = ((payload['items'] as List?) ?? const [])
         .cast<Map<String, dynamic>>()
@@ -240,20 +258,11 @@ class _ActualPayload {
           ),
         )
         .toList();
-    final extraRows = ((payload['recurring_weekday_vrats'] as List?) ??
-            (metadata['recurring_weekday_vrats'] as List?) ??
-            const [])
-        .cast<Map<String, dynamic>>()
-        .map(_entryFromMapWithoutDate)
-        .toList();
 
     return _ActualPayload(
-      dayCount: entries.map((entry) => entry.date).toSet().length,
-      entryCount: entries.length,
-      totalCount: {
-        ...entries.map((entry) => entry.name),
-        ...extraRows.map((entry) => entry.name),
-      }.length,
+      dayCount: _intField(metadata, dayCountKey),
+      entryCount: _intField(metadata, entryCountKey),
+      totalCount: _intField(metadata, totalCountKey),
       entries: entries,
     );
   }
@@ -262,13 +271,6 @@ class _ActualPayload {
   final int entryCount;
   final int totalCount;
   final List<_ObservanceEntry> entries;
-}
-
-_ObservanceEntry _entryFromMapWithoutDate(Map<String, dynamic> row) {
-  return _ObservanceEntry(
-    date: '',
-    name: (row['name_key'] ?? row['name']).toString().trim(),
-  );
 }
 
 List<_ObservanceEntry> _flattenByDate(Map<String, dynamic> byDate) {
@@ -285,6 +287,17 @@ List<_ObservanceEntry> _flattenByDate(Map<String, dynamic> byDate) {
     }
   }
   return entries;
+}
+
+int _intField(Map<String, dynamic> map, String key) {
+  final value = map[key];
+  if (value is int) {
+    return value;
+  }
+  if (value is num) {
+    return value.toInt();
+  }
+  throw StateError('Missing integer field "$key" in payload metadata.');
 }
 
 class _ObservanceEntry {

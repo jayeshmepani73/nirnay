@@ -596,21 +596,29 @@ class ClassicalPeriodsEngine {
     required int tithiIndex,
     required List<Map<String, dynamic>> nakshatraWindows,
   }) {
-    final dayFifth = (sunsetJd - sunriseJd) / 5.0;
-    final nightFifth = (nextSunriseJd - sunsetJd) / 5.0;
+    final dayMuhurta = (sunsetJd - sunriseJd) / 15.0;
+    final nightMuhurta = (nextSunriseJd - sunsetJd) / 15.0;
     Map<String, dynamic> fivefold(
       String key,
       String name,
-      int index,
+      int divisionIndex,
       double baseJd,
-      double durationJd, {
-      String periodType = 'day',
+      double muhurtaDurationJd,
+      int elapsedMuhurtas,
+      int span, {
+      required String period,
     }) {
-      final startJd = baseJd + (index * durationJd);
-      final endJd = startJd + durationJd;
+      final startJd = baseJd + (elapsedMuhurtas * muhurtaDurationJd);
+      final endJd = startJd + (span * muhurtaDurationJd);
       return {
+        'period': period == 'day' ? 'Day' : 'Night',
+        'period_key': period,
         'name': name,
-        'division_number': index + 1,
+        'name_key': key,
+        'division_number': divisionIndex + 1,
+        'muhurta_start': elapsedMuhurtas + 1,
+        'muhurta_end': elapsedMuhurtas + span,
+        'muhurta_count': span,
         'start': _time(startJd),
         'end': _time(endJd),
         'start_iso': _iso(startJd),
@@ -619,27 +627,52 @@ class ClassicalPeriodsEngine {
         'end_jd': endJd,
         'duration_seconds': _seconds(startJd, endJd),
         'key': key,
-        'period_type': periodType,
+        'period_type': period,
       };
     }
 
-    final daylightFivefold = [
-      fivefold('pratah', 'Morning', 0, sunriseJd, dayFifth),
-      fivefold('sangava', 'Forenoon', 1, sunriseJd, dayFifth),
-      fivefold('madhyahna', 'Midday', 2, sunriseJd, dayFifth),
-      fivefold('aparahna', 'Afternoon', 3, sunriseJd, dayFifth),
-      fivefold('sayahna', 'Evening', 4, sunriseJd, dayFifth),
-    ];
-    final nighttimeFivefold = [
-      fivefold('pradosha', 'Pradosha', 0, sunsetJd, nightFifth,
-          periodType: 'night'),
-      fivefold('ratri', 'Ratri', 1, sunsetJd, nightFifth, periodType: 'night'),
-      fivefold('nishitha', 'Nishitha', 2, sunsetJd, nightFifth,
-          periodType: 'night'),
-      fivefold('usha', 'Usha', 3, sunsetJd, nightFifth, periodType: 'night'),
-      fivefold('arunodaya', 'Arunodaya', 4, sunsetJd, nightFifth,
-          periodType: 'night'),
-    ];
+    List<Map<String, dynamic>> buildFivefold(
+      double baseJd,
+      double muhurtaDurationJd,
+      String period,
+      List<String> keys,
+      List<String> names,
+      List<int> spans,
+    ) {
+      var elapsed = 0;
+      final rows = <Map<String, dynamic>>[];
+      for (var i = 0; i < names.length; i++) {
+        rows.add(fivefold(
+          keys[i],
+          names[i],
+          i,
+          baseJd,
+          muhurtaDurationJd,
+          elapsed,
+          spans[i],
+          period: period,
+        ));
+        elapsed += spans[i];
+      }
+      return rows;
+    }
+
+    final daylightFivefold = buildFivefold(
+      sunriseJd,
+      dayMuhurta,
+      'day',
+      const ['Pratah', 'Sangava', 'Madhyahna', 'Aparahna', 'Sayahna'],
+      const ['Morning', 'Forenoon', 'Midday', 'Afternoon', 'Evening'],
+      const [3, 3, 3, 3, 3],
+    );
+    final nighttimeFivefold = buildFivefold(
+      sunsetJd,
+      nightMuhurta,
+      'night',
+      const ['Pradosha', 'Ratri', 'Nishitha', 'Usha', 'Arunodaya'],
+      const ['Pradosha', 'Night', 'Nishitha', 'Dawn', 'Arunodaya'],
+      const [3, 4, 1, 5, 2],
+    );
 
     final pradosha = calculatePradoshaKaal(sunsetJd, nextSunriseJd, tithiIndex);
     final nishita = calculateNishitaMuhurta(sunsetJd, nextSunriseJd);
