@@ -12,6 +12,7 @@ class FestivalRuleEngine {
   // Chandra Darshana; otherwise the observance shifts to the previous (Amavasya-viddha) day.
   static const double govardhanSthulaChandraDarshanaMuhurtas = 9.0;
   static const double chandraDarshanaSsGrossSeparationDegrees = 12.0;
+  static const Set<int> chandraDarshanaSourceAttestedCandidateTithis = {1, 2};
   static const int chandraDarshanaMaxPostAmavasyaEvenings = 8;
 
   // Nag Panchami (Shravana Krishna Panchami) is paraviddha: the reference keeps the Panchami
@@ -3803,6 +3804,11 @@ class FestivalRuleEngine {
         continue;
       }
 
+      final absTithi = (ctx['tithi_index_abs'] as num?)?.toInt() ?? 0;
+      if (!chandraDarshanaSourceAttestedCandidateTithis.contains(absTithi)) {
+        continue;
+      }
+
       final candidate = _evaluateChandraDarshanaEvening(date, details);
       if (candidate == null) continue;
 
@@ -3819,6 +3825,11 @@ class FestivalRuleEngine {
     final sunriseJd = (ctx['sunrise_jd'] as num?)?.toDouble() ?? 0.0;
     final sunsetJd = (ctx['sunset_jd'] as num?)?.toDouble() ?? 0.0;
     final nextSunriseJd = (ctx['next_sunrise_jd'] as num?)?.toDouble() ?? 0.0;
+    final absTithi = (ctx['tithi_index_abs'] as num?)?.toInt() ?? 0;
+    if (!chandraDarshanaSourceAttestedCandidateTithis.contains(absTithi)) {
+      return null;
+    }
+
     final moonriseJd =
         _extractJd(details['Moonrise_JD'] ?? details['Moonrise']) ??
             _extractJd(ctx['moonrise_jd']);
@@ -3838,11 +3849,12 @@ class FestivalRuleEngine {
     final visibilityWindow =
         hasWindow ? {'start_jd': sunsetJd, 'end_jd': moonsetJd} : null;
 
-    final elongation = _smallestArcDegrees(
+    final directedSeparation = _normalizeDegrees(
         (ctx['moon_sun_elongation_at_sunset_degrees'] as num?)?.toDouble() ??
             0.0);
-    final twelveBhagaProxyPassed =
-        elongation >= chandraDarshanaSsGrossSeparationDegrees;
+    final waxingHalf = directedSeparation > 0.0 && directedSeparation < 180.0;
+    final twelveBhagaProxyPassed = waxingHalf &&
+        directedSeparation >= chandraDarshanaSsGrossSeparationDegrees;
     final proxy = _computeChandraDarshanaTithiProxy(details);
     final classification = _classifyChandraDarshanaEvening({
       'has_post_sunset_horizon_window': hasWindow,
@@ -3914,23 +3926,36 @@ class FestivalRuleEngine {
             'no_explicit_monthly_scriptural_date_command_in_seven_sources',
         'date_selection_basis': 'application_definition_first_visible_crescent',
         'date_selection_is_explicit_monthly_scriptural_rule': false,
-        'astronomical_basis': 'modern_proxy_for_surya_siddhanta_12_bhaga_rule',
+        'source_attested_tithi_scope': 'SHUKLA_PRATIPADA_DVITIYA_TRANSITION',
+        'operational_candidate_scope':
+            'SHUKLA_PRATIPADA_AND_SHUKLA_DVITIYA_ONLY',
+        'search_beyond_dvitiya': false,
+        'astronomical_basis':
+            'modern_ecliptic_longitude_proxy_for_surya_siddhanta_12_bhaga_indication',
         'astronomical_computation_basis':
-            'engine_longitudinal_separation_at_application_epoch_checked_against_12_degree_proxy_threshold',
+            'directed_moon_minus_sun_ecliptic_longitude_separation_at_local_sunset_checked_against_12_degree_proxy_threshold',
         'application_evaluation_epoch': 'local_sunset',
         'evaluation_epoch_is_explicitly_commanded_by_surya_siddhanta_10_1':
             false,
         'modern_proxy_for_surya_siddhanta_12_bhaga_rule': true,
+        'modern_proxy_for_surya_siddhanta_12_bhaga_indication': true,
         'claims_full_surya_siddhanta_chapter_10_recomputation': false,
+        'claims_modern_great_circle_elongation': false,
         'tithi_corroboration_basis': 'nibandha_tithi_visibility_indication',
         'tithi_indication_original_context':
             'darsa_anvadhana_and_govardhana_adjudication',
         'tithi_indication_monthly_use': 'application_level_analogy',
         'pradosha_basis': 'satsangijivan_childhood_samskara_analogy_only',
         'pradosha_muhurta_basis': 'dynamic_ratrimana_muhurta',
-        'modern_longitudinal_separation_degrees': elongation,
-        'modern_longitudinal_separation_at_local_sunset_degrees': elongation,
-        'surya_siddhanta_longitudinal_separation_degrees': null,
+        'modern_directed_moon_sun_longitude_separation_at_local_sunset_degrees':
+            directedSeparation,
+        'modern_longitude_separation_normalization':
+            'zero_to_360_directed_moon_minus_sun',
+        'visibility_proxy_requires_waxing_half': true,
+        'visibility_proxy_waxing_half_passed': waxingHalf,
+        'surya_siddhanta_oblique_ascensional_interval': null,
+        'surya_siddhanta_oblique_ascensional_interval_unit': null,
+        'surya_siddhanta_oblique_ascensional_interval_computed': false,
         'proxy_threshold_degrees': chandraDarshanaSsGrossSeparationDegrees,
         'moonset_lag_seconds': moonVisibilitySeconds,
         'moonset_lag_minutes': moonVisibilitySeconds / 60.0,
@@ -3951,9 +3976,12 @@ class FestivalRuleEngine {
           'status': twelveBhagaProxyPassed
               ? 'TWELVE_BHAGA_PROXY_PASSED'
               : 'TWELVE_BHAGA_PROXY_NOT_PASSED',
-          'method': 'modern_longitudinal_separation_proxy',
+          'method': 'modern_directed_ecliptic_longitude_separation_proxy',
           'threshold_degrees': chandraDarshanaSsGrossSeparationDegrees,
+          'requires_waxing_half': true,
+          'waxing_half_passed': waxingHalf,
           'claims_exact_siddhantic_recomputation': false,
+          'claims_modern_great_circle_elongation': false,
         },
         'nibandha_tithi_indication': {
           'status': proxy['aparahna_3'] == true
@@ -3986,6 +4014,10 @@ class FestivalRuleEngine {
           'date_selection_basis':
               'application_definition_first_visible_crescent',
           'date_selection_is_explicit_monthly_scriptural_rule': false,
+          'source_attested_tithi_scope': 'SHUKLA_PRATIPADA_DVITIYA_TRANSITION',
+          'operational_candidate_scope':
+              'SHUKLA_PRATIPADA_AND_SHUKLA_DVITIYA_ONLY',
+          'search_beyond_dvitiya': false,
         },
         'has_post_sunset_horizon_window': hasWindow,
         'tithi_proxy_applicable': proxy['applicable'],
@@ -4163,10 +4195,10 @@ class FestivalRuleEngine {
     }
   }
 
-  double _smallestArcDegrees(double degrees) {
+  double _normalizeDegrees(double degrees) {
     var d = degrees % 360.0;
     if (d < 0.0) d += 360.0;
-    return math.min(d, 360.0 - d);
+    return d;
   }
 
   Map<String, dynamic>? _deriveSnapshotTithiInterval(
