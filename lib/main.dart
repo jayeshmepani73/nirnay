@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -77,72 +78,6 @@ void main() async {
   AppSettingsController? settingsController;
   try {
     settingsController = await AppSettingsController.load();
-
-    // BACKGROUND PRE-CALCULATION (Frees splash screen immediately)
-    if (service != null) {
-      Future.microtask(() async {
-        final settings = settingsController!.settings;
-        final year = DateTime.now().year;
-
-        try {
-          // 1. Warm up festivals
-          final Map<String, dynamic> festivals =
-              await PanchangService.computeTask<Map<String, dynamic>>(
-            'festivals',
-            {
-              'year': year,
-              'latitude': settings.latitude,
-              'longitude': settings.longitude,
-            },
-            kernelPath,
-          );
-          await viewCacheStore.writeJson(
-              _festivalCacheNamespace, year.toString(), festivals);
-
-          // 2. Warm up vrats
-          final Map<String, dynamic> vrats =
-              await PanchangService.computeTask<Map<String, dynamic>>(
-            'vrats',
-            {
-              'year': year,
-              'latitude': settings.latitude,
-              'longitude': settings.longitude,
-            },
-            kernelPath,
-          );
-          await viewCacheStore.writeJson(
-              _vratCacheNamespace, year.toString(), vrats);
-
-          // 3. Warm up months (prev, current, next)
-          final nowMonth = DateTime.now();
-          final currentMonth = DateTime(nowMonth.year, nowMonth.month);
-          final prevMonth = DateTime(nowMonth.year, nowMonth.month - 1);
-          final nextMonth = DateTime(nowMonth.year, nowMonth.month + 1);
-
-          for (final dt in [currentMonth, prevMonth, nextMonth]) {
-            final key =
-                '${dt.year.toString().padLeft(4, '0')}-${dt.month.toString().padLeft(2, '0')}';
-            final computed =
-                await PanchangService.computeTask<Map<String, dynamic>>(
-              'month',
-              {
-                'year': dt.year,
-                'month': dt.month,
-                'latitude': settings.latitude,
-                'longitude': settings.longitude,
-                'monthType': settings.monthType.name,
-                'yearType': settings.yearType.name,
-              },
-              kernelPath,
-            );
-            await viewCacheStore.writeJson(_monthCacheNamespace, key, computed);
-          }
-          print('Main: Background pre-calculation complete.');
-        } catch (e) {
-          print('Main: Background pre-calculation failed: $e');
-        }
-      });
-    }
   } catch (e, st) {
     print('Failed to load AppSettingsController: $e');
     print(st);
@@ -226,6 +161,8 @@ class _MainDashboardState extends State<MainDashboard> {
   int _currentIndex = 0;
   Map<String, dynamic>? _todayDataCache;
   DateTime? _lastCacheTime;
+  String? _todayLoadError;
+  bool _hasStartedBackgroundWarmup = false;
 
   static const _titles = [
     'Today',
@@ -268,6 +205,7 @@ class _MainDashboardState extends State<MainDashboard> {
       setState(() {
         _todayDataCache = cached;
         _lastCacheTime = now;
+        _todayLoadError = null;
       });
       FlutterNativeSplash.remove();
     }
@@ -277,14 +215,10 @@ class _MainDashboardState extends State<MainDashboard> {
     });
 
     try {
-      final data = await PanchangService.computeTask<Map<String, dynamic>>(
-        'today',
-        {
-          'latitude': settings.latitude,
-          'longitude': settings.longitude,
-          'time': now.toIso8601String(),
-        },
-        widget.jplKernelPath,
+      final data = widget.panchangService!.getTodayPanchang(
+        latitude: settings.latitude,
+        longitude: settings.longitude,
+        time: now,
       );
       final normalizedData = await _mergeTodayMoonDataFromMonth(
         data,
@@ -302,18 +236,108 @@ class _MainDashboardState extends State<MainDashboard> {
           _todayDataCache = normalizedData;
           _lastCacheTime = now;
           _isTodayLoading = false;
+          _todayLoadError = null;
         });
       }
       FlutterNativeSplash.remove();
+      _startBackgroundWarmup(settings);
     } catch (e) {
       print('Error refreshing today cache: $e');
+      try {
+        final fallback = widget.panchangService!.getTodayPanchangFallback(
+          latitude: settings.latitude,
+          longitude: settings.longitude,
+          time: now,
+          error: e,
+        );
+        if (mounted) {
+          setState(() {
+            _todayDataCache = fallback;
+            _lastCacheTime = now;
+            _isTodayLoading = false;
+            _todayLoadError = null;
+          });
+        }
+        FlutterNativeSplash.remove();
+        _startBackgroundWarmup(settings);
+        return;
+      } catch (fallbackError) {
+        print('Error refreshing today fallback: $fallbackError');
+      }
       if (mounted) {
         setState(() {
           _isTodayLoading = false;
+          _todayLoadError =
+              'Unable to calculate today: ${e.toString()}. Pull to retry.';
         });
       }
       FlutterNativeSplash.remove();
     }
+  }
+
+  void _startBackgroundWarmup(AppSettings settings) {
+    if (_hasStartedBackgroundWarmup || widget.panchangService == null) return;
+    _hasStartedBackgroundWarmup = true;
+
+    unawaited(Future<void>(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 800));
+      final year = DateTime.now().year;
+      final nowMonth = DateTime.now();
+      final months = [
+        DateTime(nowMonth.year, nowMonth.month),
+        DateTime(nowMonth.year, nowMonth.month - 1),
+        DateTime(nowMonth.year, nowMonth.month + 1),
+      ];
+
+      try {
+        final festivals =
+            await PanchangService.computeTask<Map<String, dynamic>>(
+          'festivals',
+          {
+            'year': year,
+            'latitude': settings.latitude,
+            'longitude': settings.longitude,
+          },
+          widget.jplKernelPath,
+        );
+        await viewCacheStore.writeJson(
+            _festivalCacheNamespace, year.toString(), festivals);
+
+        final vrats = await PanchangService.computeTask<Map<String, dynamic>>(
+          'vrats',
+          {
+            'year': year,
+            'latitude': settings.latitude,
+            'longitude': settings.longitude,
+          },
+          widget.jplKernelPath,
+        );
+        await viewCacheStore.writeJson(
+            _vratCacheNamespace, year.toString(), vrats);
+
+        for (final dt in months) {
+          final key =
+              '${dt.year.toString().padLeft(4, '0')}-${dt.month.toString().padLeft(2, '0')}';
+          final computed =
+              await PanchangService.computeTask<Map<String, dynamic>>(
+            'month',
+            {
+              'year': dt.year,
+              'month': dt.month,
+              'latitude': settings.latitude,
+              'longitude': settings.longitude,
+              'monthType': settings.monthType.name,
+              'yearType': settings.yearType.name,
+            },
+            widget.jplKernelPath,
+          );
+          await viewCacheStore.writeJson(_monthCacheNamespace, key, computed);
+        }
+        print('Main: Background pre-calculation complete.');
+      } catch (e) {
+        print('Main: Background pre-calculation failed: $e');
+      }
+    }));
   }
 
   Future<Map<String, dynamic>> _mergeTodayMoonDataFromMonth(
@@ -329,22 +353,11 @@ class _MainDashboardState extends State<MainDashboard> {
     final isoDate = now.toIso8601String().split('T').first;
     final cachedMonth =
         await viewCacheStore.readMap(_monthCacheNamespace, monthKey);
-    final monthData = cachedMonth ??
-        await PanchangService.computeTask<Map<String, dynamic>>(
-          'month',
-          {
-            'year': now.year,
-            'month': now.month,
-            'latitude': settings.latitude,
-            'longitude': settings.longitude,
-            'monthType': settings.monthType.name,
-            'yearType': settings.yearType.name,
-          },
-          widget.jplKernelPath,
-        );
     if (cachedMonth == null) {
-      await viewCacheStore.writeJson(_monthCacheNamespace, monthKey, monthData);
+      print('Today moon merge: month cache unavailable for $monthKey');
+      return todayData;
     }
+    final monthData = cachedMonth;
     final monthEntries =
         monthData[monthKey] as Map<String, dynamic>? ?? const {};
     final todayEntry =
@@ -375,9 +388,6 @@ class _MainDashboardState extends State<MainDashboard> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      FlutterNativeSplash.remove();
-    });
     _refreshTodayCache(widget.settingsController.settings);
   }
 
@@ -452,19 +462,41 @@ class _MainDashboardState extends State<MainDashboard> {
     switch (_currentIndex) {
       case 0:
         if (_todayDataCache == null) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+          return RefreshIndicator(
+            onRefresh: () => _refreshTodayCache(settings),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
               children: [
-                CircularProgressIndicator(color: scheme.primary),
-                const SizedBox(height: 24),
-                Text(
-                  'Calculating Celestial Alignment...',
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: scheme.secondary,
-                        fontWeight: FontWeight.w500,
+                SizedBox(height: MediaQuery.of(context).size.height * 0.28),
+                Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (_isTodayLoading)
+                        CircularProgressIndicator(color: scheme.primary)
+                      else
+                        Icon(
+                          Icons.refresh_rounded,
+                          size: 42,
+                          color: scheme.primary,
+                        ),
+                      const SizedBox(height: 24),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 32),
+                        child: Text(
+                          _todayLoadError ??
+                              'Calculating Celestial Alignment...',
+                          textAlign: TextAlign.center,
+                          style:
+                              Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                    color: scheme.secondary,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                        ),
                       ),
-                ),
+                    ],
+                  ),
+                )
               ],
             ),
           );

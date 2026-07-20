@@ -78,8 +78,19 @@ class SunService {
     return {'sunrise': sunriseJd, 'sunset': sunsetJd};
   }
 
-  Map<String, Map<String, double>> getTwilightTimesJd(double jd, double lat, double lon,
+  Map<String, Map<String, double>> getTwilightTimesJd(
+      double jd, double lat, double lon,
       {double elevation = 0.0}) {
+    final searchJd = jd - 0.5;
+    final sunBounds = getSunriseSunsetJd(
+      searchJd,
+      lat,
+      lon,
+      elevation: elevation,
+    );
+    final sunriseJd = sunBounds['sunrise'] ?? 0.0;
+    final sunsetJd = sunBounds['sunset'] ?? 0.0;
+
     final geopos = calloc<Double>(3);
     geopos[0] = lon;
     geopos[1] = lat;
@@ -90,23 +101,51 @@ class SunService {
 
     const int riseTransFlags = JME_CALC_TRUE_POSITION;
 
-    Map<String, double> getRiseSetWithFlag(int twilightFlag) {
+    Map<String, double> getRiseSetWithFlag(
+      int twilightFlag,
+      double fallbackDepressionDegrees,
+    ) {
       double? riseJd, setJd;
-      
-      int rc = jme.bindings.jme_rise_trans(jd, JME_BODY_SUN, nullptr,
-          riseTransFlags, JME_RISE_RISE | twilightFlag, geopos, 1013.25, 15.0, tret, serr);
+
+      int rc = jme.bindings.jme_rise_trans(
+          searchJd,
+          JME_BODY_SUN,
+          nullptr,
+          riseTransFlags,
+          JME_RISE_RISE | twilightFlag,
+          geopos,
+          1013.25,
+          15.0,
+          tret,
+          serr);
       if (rc == JME_OK) riseJd = tret[0];
 
-      rc = jme.bindings.jme_rise_trans(jd, JME_BODY_SUN, nullptr,
-          riseTransFlags, JME_RISE_SET | twilightFlag, geopos, 1013.25, 15.0, tret, serr);
+      rc = jme.bindings.jme_rise_trans(
+          searchJd,
+          JME_BODY_SUN,
+          nullptr,
+          riseTransFlags,
+          JME_RISE_SET | twilightFlag,
+          geopos,
+          1013.25,
+          15.0,
+          tret,
+          serr);
       if (rc == JME_OK) setJd = tret[0];
 
-      return {'dawn': riseJd ?? 0.0, 'dusk': setJd ?? 0.0};
+      final fallbackOffsetJd = fallbackDepressionDegrees / 360.0;
+
+      return {
+        'dawn':
+            riseJd ?? (sunriseJd > 0.0 ? sunriseJd - fallbackOffsetJd : 0.0),
+        'dusk': setJd ?? (sunsetJd > 0.0 ? sunsetJd + fallbackOffsetJd : 0.0),
+      };
     }
 
-    final civil = getRiseSetWithFlag(JME_RISE_CIVIL_TWILIGHT);
-    final nautical = getRiseSetWithFlag(JME_RISE_NAUTICAL_TWILIGHT);
-    final astronomical = getRiseSetWithFlag(JME_RISE_ASTRONOMICAL_TWILIGHT);
+    final civil = getRiseSetWithFlag(JME_RISE_CIVIL_TWILIGHT, 6.0);
+    final nautical = getRiseSetWithFlag(JME_RISE_NAUTICAL_TWILIGHT, 12.0);
+    final astronomical =
+        getRiseSetWithFlag(JME_RISE_ASTRONOMICAL_TWILIGHT, 18.0);
 
     calloc.free(geopos);
     calloc.free(tret);
@@ -121,6 +160,19 @@ class SunService {
 
   Map<String, double> getSolarTransitsJd(double jd, double lat, double lon,
       {double elevation = 0.0}) {
+    final searchJd = jd - 0.5;
+    final sunBounds = getSunriseSunsetJd(
+      searchJd,
+      lat,
+      lon,
+      elevation: elevation,
+    );
+    final sunriseJd = sunBounds['sunrise'] ?? 0.0;
+    final sunsetJd = sunBounds['sunset'] ?? 0.0;
+    final fallbackNoon = sunriseJd > 0.0 && sunsetJd > sunriseJd
+        ? (sunriseJd + sunsetJd) / 2.0
+        : 0.0;
+
     final geopos = calloc<Double>(3);
     geopos[0] = lon;
     geopos[1] = lat;
@@ -133,19 +185,41 @@ class SunService {
 
     double? solarNoon, solarMidnight;
 
-    int rc = jme.bindings.jme_rise_trans(jd, JME_BODY_SUN, nullptr,
-        riseTransFlags, JME_RISE_MERIDIAN_TRANSIT, geopos, 1013.25, 15.0, tret, serr);
+    int rc = jme.bindings.jme_rise_trans(
+        searchJd,
+        JME_BODY_SUN,
+        nullptr,
+        riseTransFlags,
+        JME_RISE_MERIDIAN_TRANSIT,
+        geopos,
+        1013.25,
+        15.0,
+        tret,
+        serr);
     if (rc == JME_OK) solarNoon = tret[0];
 
-    rc = jme.bindings.jme_rise_trans(jd, JME_BODY_SUN, nullptr,
-        riseTransFlags, JME_RISE_ANTI_MERIDIAN_TRANSIT, geopos, 1013.25, 15.0, tret, serr);
+    rc = jme.bindings.jme_rise_trans(
+        searchJd,
+        JME_BODY_SUN,
+        nullptr,
+        riseTransFlags,
+        JME_RISE_ANTI_MERIDIAN_TRANSIT,
+        geopos,
+        1013.25,
+        15.0,
+        tret,
+        serr);
     if (rc == JME_OK) solarMidnight = tret[0];
 
     calloc.free(geopos);
     calloc.free(tret);
     calloc.free(serr);
 
-    return {'solar_noon': solarNoon ?? 0.0, 'solar_midnight': solarMidnight ?? 0.0};
+    return {
+      'solar_noon': solarNoon ?? fallbackNoon,
+      'solar_midnight':
+          solarMidnight ?? (fallbackNoon > 0.0 ? fallbackNoon + 0.5 : 0.0),
+    };
   }
 
   Map<String, double?> getMoonriseMoonsetJd(double jd, double lat, double lon,
@@ -197,7 +271,9 @@ class SunService {
 
   /// Get planet longitude (Ayanamsa-adjusted if needed).
   double getBodyLongitude(double jd, int planet,
-      {int flags = JME_CALC_HIGH_PRECISION | JME_CALC_SIDEREAL | JME_CALC_NO_ABERRATION}) {
+      {int flags = JME_CALC_HIGH_PRECISION |
+          JME_CALC_SIDEREAL |
+          JME_CALC_NO_ABERRATION}) {
     setAyanamsa(jd);
 
     final results = calloc<Double>(6);

@@ -1625,6 +1625,8 @@ class _YearEclipseViewState extends State<YearEclipseView> {
     final postEclipseRitual =
         item['post_eclipse_ritual'] as Map<String, dynamic>? ?? const {};
     final weekdayLabel = _weekdayForDisplayDate(dateKey);
+    final ritualDurationSeconds =
+        (ritual['duration_seconds'] as num?)?.toDouble();
 
     final isSolar = type.toLowerCase().contains('solar');
 
@@ -1778,6 +1780,10 @@ class _YearEclipseViewState extends State<YearEclipseView> {
                           ),
                         ),
                         _EclipseMetric(
+                          'Duration',
+                          _formatSecondsDuration(ritualDurationSeconds),
+                        ),
+                        _EclipseMetric(
                           'Standard Sutak',
                           _formatTimeRange(
                             (ritual['sutak'] as Map<String, dynamic>?)?['start']
@@ -1882,32 +1888,29 @@ class _YearEclipseViewState extends State<YearEclipseView> {
                               .isNotEmpty)
                             _EclipseMetric(
                               'Moonrise',
-                              _formatEclipseTime(
-                                  horizonEvents['moonrise']?.toString()),
+                              _formatEclipseEventTime(
+                                  horizonEvents['moonrise']),
                             ),
                           if ((horizonEvents['moonset'] ?? '')
                               .toString()
                               .isNotEmpty)
                             _EclipseMetric(
                               'Moonset',
-                              _formatEclipseTime(
-                                  horizonEvents['moonset']?.toString()),
+                              _formatEclipseEventTime(horizonEvents['moonset']),
                             ),
                           if ((horizonEvents['sunrise'] ?? '')
                               .toString()
                               .isNotEmpty)
                             _EclipseMetric(
                               'Sunrise',
-                              _formatEclipseTime(
-                                  horizonEvents['sunrise']?.toString()),
+                              _formatEclipseEventTime(horizonEvents['sunrise']),
                             ),
                           if ((horizonEvents['sunset'] ?? '')
                               .toString()
                               .isNotEmpty)
                             _EclipseMetric(
                               'Sunset',
-                              _formatEclipseTime(
-                                  horizonEvents['sunset']?.toString()),
+                              _formatEclipseEventTime(horizonEvents['sunset']),
                             ),
                         ]),
                         if (_hasAnySpecialEclipseFlag(
@@ -1957,8 +1960,10 @@ class _YearEclipseViewState extends State<YearEclipseView> {
                           ),
                           _EclipseMetric(
                             'Rule',
-                            punyaKaal['rule_key']?.toString() ??
-                                'punya_while_locally_visible',
+                            _humanizeEclipseKey(
+                              punyaKaal['rule_key']?.toString() ??
+                                  'punya_while_locally_visible',
+                            ),
                           ),
                         ]),
                         if ((punyaKaal['note'] ?? '').toString().isNotEmpty)
@@ -2062,6 +2067,60 @@ class _YearEclipseViewState extends State<YearEclipseView> {
       }
     } catch (_) {}
     return raw;
+  }
+
+  String _formatEclipseEventTime(Object? raw) {
+    if (raw == null) return 'N/A';
+    if (raw is Map) {
+      final time = raw['time']?.toString();
+      if (time != null && time.isNotEmpty) {
+        return _formatEclipseTime(time);
+      }
+      final role = raw['role']?.toString();
+      final type = raw['type']?.toString();
+      if (role != null || type != null) {
+        return _humanizeEclipseKey(role ?? type ?? '');
+      }
+      return 'N/A';
+    }
+    return _formatEclipseTime(raw.toString());
+  }
+
+  String _humanizeEclipseKey(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty || trimmed == 'null') return 'N/A';
+
+    const known = {
+      'punya_while_locally_visible': 'While locally visible',
+      'punya_from_grast_udaya_to_visible_end':
+          'From grast udaya to visible end',
+      'punya_from_grastasta_visible_start_to_sunset':
+          'From visible start to grast ast',
+      'astronomical_moksha': 'Astronomical moksha',
+      'snana_after_moksha_then_fresh_food':
+          'Bathe after moksha, then take fresh food',
+      'ordinary_visible_eclipse': 'Ordinary visible eclipse',
+      'grast_uday': 'Grast Uday',
+      'grast_ast': 'Grast Ast',
+      'moonrise': 'Moonrise',
+      'moonset': 'Moonset',
+      'sunrise': 'Sunrise',
+      'sunset': 'Sunset',
+    };
+    final exact = known[trimmed];
+    if (exact != null) return exact;
+
+    final words = trimmed
+        .replaceAll(RegExp(r'[_-]+'), ' ')
+        .split(RegExp(r'\s+'))
+        .where((word) => word.isNotEmpty)
+        .toList();
+    if (words.isEmpty) return trimmed;
+    return words
+        .map((word) => word.length == 1
+            ? word.toUpperCase()
+            : '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}')
+        .join(' ');
   }
 
   String _formatTimeRange(String? start, String? end) {
