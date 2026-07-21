@@ -303,6 +303,22 @@ class PanchangService {
     final sunriseJd = (ctx['sunrise_jd'] as num?)?.toDouble();
     final nextSunriseJd = (ctx['next_sunrise_jd'] as num?)?.toDouble();
     final previousSunriseJd = (ctx['previous_sunrise_jd'] as num?)?.toDouble();
+    final thirdSunriseJd = (ctx['third_sunrise_jd'] as num?)?.toDouble();
+    final dvadashiEndJd =
+        phaseTithi == 11 ? _findTithiWindowEnd(windows, tithiNumber + 1) : null;
+    final dashamiStartJd = phaseTithi == 11
+        ? _findTithiWindowStart(windows, tithiNumber - 1)
+        : null;
+    final followingPakshaEndVriddhi =
+        phaseTithi == 11 && tithiEndJd != null && sunriseJd != null
+            ? _followingPakshaEndTithiHasVriddhi(
+                tithiNumber,
+                tithiEndJd,
+                sunriseJd,
+                (ctx['observer_latitude'] as num?)?.toDouble(),
+                (ctx['observer_longitude'] as num?)?.toDouble(),
+              )
+            : null;
 
     if (tithiStartJd == null ||
         tithiEndJd == null ||
@@ -332,6 +348,10 @@ class PanchangService {
             tradition: 'Smarta',
             previousSunriseJd: previousSunriseJd,
             sunsetJd: (ctx['sunset_jd'] as num?)?.toDouble(),
+            dvadashiEndJd: dvadashiEndJd,
+            thirdSunriseJd: thirdSunriseJd,
+            dashamiStartJd: dashamiStartJd,
+            followingPakshaEndVriddhi: followingPakshaEndVriddhi,
             monthAmanta: hinduCalendar['Month_Amanta']?.toString(),
             paksha: tithi['paksha']?.toString(),
           )
@@ -347,6 +367,10 @@ class PanchangService {
             tradition: 'Vaishnava',
             previousSunriseJd: previousSunriseJd,
             sunsetJd: (ctx['sunset_jd'] as num?)?.toDouble(),
+            dvadashiEndJd: dvadashiEndJd,
+            thirdSunriseJd: thirdSunriseJd,
+            dashamiStartJd: dashamiStartJd,
+            followingPakshaEndVriddhi: followingPakshaEndVriddhi,
             monthAmanta: hinduCalendar['Month_Amanta']?.toString(),
             paksha: tithi['paksha']?.toString(),
           )
@@ -354,7 +378,6 @@ class PanchangService {
 
     Map<String, dynamic>? parana;
     if (phaseTithi == 11) {
-      final dvadashiEndJd = _findTithiWindowEnd(windows, tithiNumber + 1);
       if (dvadashiEndJd != null) {
         parana = _buildEkadashiParanaPayload(
           dvadashiStartJd: tithiEndJd,
@@ -442,6 +465,64 @@ class PanchangService {
     }
 
     return null;
+  }
+
+  double? _findTithiWindowStart(
+    List<Map<String, dynamic>> windows,
+    int absoluteTithiIndex,
+  ) {
+    for (final window in windows) {
+      if ((window['index'] as int?) == absoluteTithiIndex) {
+        return (window['start_jd'] as num?)?.toDouble();
+      }
+    }
+
+    return null;
+  }
+
+  bool _followingPakshaEndTithiHasVriddhi(
+    int ekadashiTithiNumber,
+    double searchFromJd,
+    double sunriseJd,
+    double? observerLatitude,
+    double? observerLongitude,
+  ) {
+    if (observerLatitude == null || observerLongitude == null) {
+      return false;
+    }
+
+    final pakshaEndTithiNumber = ekadashiTithiNumber <= 15 ? 15 : 30;
+    final pakshaEndStartAngle = (pakshaEndTithiNumber - 1) * 12.0;
+    final pakshaEndEndAngle = pakshaEndTithiNumber * 12.0;
+
+    final pakshaEndStartJd = TransitEngine.findAngleCrossing(
+      searchFromJd + 0.000001,
+      pakshaEndStartAngle,
+      1,
+      (jd) => TransitEngine.getMoonSunAngle(jme, jd),
+    );
+    final pakshaEndEndJd = TransitEngine.findAngleCrossing(
+      pakshaEndStartJd + 0.000001,
+      pakshaEndEndAngle,
+      1,
+      (jd) => TransitEngine.getMoonSunAngle(jme, jd),
+    );
+
+    var sunrisesInPakshaEnd = 0;
+    for (var dayOffset = 1; dayOffset <= 7; dayOffset++) {
+      final futureSunriseJd = sunService.getSunriseSunsetJd(
+        sunriseJd + dayOffset,
+        observerLatitude,
+        observerLongitude,
+      )['sunrise'];
+      if (futureSunriseJd != null &&
+          pakshaEndStartJd <= futureSunriseJd &&
+          futureSunriseJd < pakshaEndEndJd) {
+        sunrisesInPakshaEnd++;
+      }
+    }
+
+    return sunrisesInPakshaEnd >= 2;
   }
 
   Map<String, Map<String, String>> _formatTwilights(
@@ -712,15 +793,18 @@ class PanchangService {
     final double sunset;
     final double previousSunrise;
     final double nextSunrise;
+    final double thirdSunrise;
 
     final riseSet = sunService.getSunriseSunsetJd(startJd, lat, lon);
     final previousRiseSet =
         sunService.getSunriseSunsetJd(startJd - 1.0, lat, lon);
     final nextRiseSet = sunService.getSunriseSunsetJd(startJd + 1.0, lat, lon);
+    final thirdRiseSet = sunService.getSunriseSunsetJd(startJd + 2.0, lat, lon);
     sunrise = riseSet['sunrise']!;
     sunset = riseSet['sunset']!;
     previousSunrise = previousRiseSet['sunrise']!;
     nextSunrise = nextRiseSet['sunrise']!;
+    thirdSunrise = thirdRiseSet['sunrise']!;
 
     // Festival/vrat resolution needs Moonset_JD for Chandra Darshana
     // visibility, so lightweight snapshots must still carry moonrise/moonset.
@@ -996,12 +1080,15 @@ class PanchangService {
         'ends_day_relation': moonsetDayRelation,
       },
       'Resolution_Context': {
+        'observer_latitude': lat,
+        'observer_longitude': lon,
         'sunrise_jd': sunrise,
         'previous_sunrise_jd': previousSunrise,
         'previous_sunset_jd': previousSunset,
         'sunset_jd': sunset,
         'next_sunrise_jd': nextSunrise,
         'next_sunset_jd': nextRiseSet['sunset']!,
+        'third_sunrise_jd': thirdSunrise,
         'prev_sunset_jd': previousSunset,
         'prev_moonset_jd': previousMoonRiseSet['moonset'],
         'prev_moon_sun_elongation_at_sunset_degrees': prevMoonSunAngleAtSunset,
@@ -1021,6 +1108,7 @@ class PanchangService {
             OutputFormatter.formatJdIso(jme, previousSunrise),
         'sunset_iso': OutputFormatter.formatJdIso(jme, sunset),
         'next_sunrise_iso': OutputFormatter.formatJdIso(jme, nextSunrise),
+        'third_sunrise_iso': OutputFormatter.formatJdIso(jme, thirdSunrise),
         'sankranti_rashi':
             currentSign != nextSign ? (currentSign + 1) % 12 : null,
       },
@@ -1301,6 +1389,7 @@ class PanchangService {
         bool isMatched = false;
         String observanceDateStr = '';
         Map<String, dynamic>? resolved;
+        bool isShiftedVaishnavaEkadashiName = false;
 
         if (isNakshatra) {
           resolved = ruleEngine.resolveNakshatraBasedFestival(
@@ -1467,8 +1556,46 @@ class PanchangService {
           }
         }
 
+        if (!isMatched &&
+            yesterdayDetails != null &&
+            _matchesShiftedVaishnavaEkadashiName(
+              rules,
+              todayDetails,
+              yesterdayDetails,
+            )) {
+          final yesterdayVaishnava = (yesterdayDetails['Ekadashi_Observance']
+                      as Map<String, dynamic>?)?['ekadashi_vaishnava']
+                  as Map<String, dynamic>? ??
+              const {};
+          resolved = {
+            'festival_name': name,
+            'required_tithi': rules['tithi'] is int ? rules['tithi'] : 11,
+            'paksha': rules['paksha']?.toString() ??
+                yesterdayDetails['Tithi']?['paksha']?.toString() ??
+                'Shukla',
+            'calendar_type':
+                todayDetails['Hindu_Calendar']?['Calendar_Type']?.toString() ??
+                    'amanta',
+            'karmakala_type':
+                rules['karmakala_type']?.toString() ?? 'arunodaya',
+            'standard_date': yesterdayStr,
+            'observance_date': dateStr,
+            'observance_note':
+                'Shifted to Dwadashi by Satsangijivan Ekadashi nirnay',
+            'decision': {
+              'winning_reason':
+                  'vaishnava_satsangijivan_shifted_named_ekadashi',
+              'ekadashi_selection': yesterdayVaishnava,
+            },
+          };
+          isMatched = true;
+          observanceDateStr = dateStr;
+          isShiftedVaishnavaEkadashiName = true;
+        }
+
         if (isMatched) {
-          if ((rules['require_vaishnava_ekadashi_today'] ?? false) == true) {
+          if (!isShiftedVaishnavaEkadashiName &&
+              (rules['require_vaishnava_ekadashi_today'] ?? false) == true) {
             final vaishnava = (todayDetails['Ekadashi_Observance']
                         as Map<String, dynamic>?)?['ekadashi_vaishnava']
                     as Map<String, dynamic>? ??
@@ -1666,6 +1793,8 @@ class PanchangService {
                 as Map<String, dynamic>? ??
             const {};
         if (yesterdayVaishnava['fasting_day'] == 'Tomorrow_Mahadvadashi') {
+          final mahadwadashi =
+              _mahadwadashiSubtypeForVaishnavaDecision(yesterdayVaishnava);
           final iskconUniqueKey = 'ISKCON Ekadashi_$dateStr';
           if (!seen.contains(iskconUniqueKey)) {
             seen.add(iskconUniqueKey);
@@ -1698,10 +1827,9 @@ class PanchangService {
               'name': 'Mahadwadashi',
               'original_name': 'Mahadwadashi',
               'date': dateStr,
-              'description':
-                  'Mahadwadashi fasting day derived from Vaishnava Ekadashi observance rules when fast shifts to Dwadashi',
+              'description': mahadwadashi['description'],
               'deity': 'Vishnu',
-              'aliases': const ['Vaishnava Mahadwadashi'],
+              'aliases': mahadwadashi['aliases'],
               'fasting': true,
               'is_major': true,
               'observance_note':
@@ -1709,6 +1837,100 @@ class PanchangService {
               'decision': {
                 'winning_reason':
                     yesterdayVaishnava['status'] ?? 'Mahadvadashi',
+              },
+              'detail': {
+                'Month_Amanta':
+                    todayDetails['Hindu_Calendar']?['Month_Amanta']?.toString(),
+              },
+            });
+          }
+        }
+
+        if (yesterdayVaishnava['fasting_day'] == 'Tomorrow' &&
+            yesterdayVaishnava['case_key'] ==
+                'vaishnava_satsangijivan_ekadashi_vriddhi_second_day') {
+          final uniqueKey = 'Mahadwadashi_$dateStr';
+          if (!seen.contains(uniqueKey)) {
+            seen.add(uniqueKey);
+            items.add({
+              'name': 'Mahadwadashi',
+              'original_name': 'Mahadwadashi',
+              'date': dateStr,
+              'description':
+                  'Unmilini Mahadwadashi occurs when Ekadashi extends to a second sunrise and Dwadashi begins on the selected fasting day.',
+              'deity': 'Vishnu',
+              'aliases': const [
+                'Unmilini Mahadwadashi',
+                'Vaishnava Mahadwadashi'
+              ],
+              'fasting': true,
+              'is_major': true,
+              'observance_note':
+                  'Derived from Vaishnava Ekadashi observance rules',
+              'decision': {
+                'winning_reason': 'Unmilini_Mahadwadashi',
+              },
+              'detail': {
+                'Month_Amanta':
+                    todayDetails['Hindu_Calendar']?['Month_Amanta']?.toString(),
+              },
+            });
+          }
+        }
+
+        if (todayVaishnava['fasting_day'] == 'Today' &&
+            todayVaishnava['case_key'] ==
+                'vaishnava_trisparsha_dwadashi_kshaya') {
+          final uniqueKey = 'Mahadwadashi_$dateStr';
+          if (!seen.contains(uniqueKey)) {
+            seen.add(uniqueKey);
+            items.add({
+              'name': 'Mahadwadashi',
+              'original_name': 'Mahadwadashi',
+              'date': dateStr,
+              'description':
+                  'Trisparsha Mahadwadashi occurs when Ekadashi, a lost Dwadashi and Trayodashi meet within the same sunrise-to-sunrise day.',
+              'deity': 'Vishnu',
+              'aliases': const [
+                'Trisparsha Mahadwadashi',
+                'Vaishnava Mahadwadashi'
+              ],
+              'fasting': true,
+              'is_major': true,
+              'observance_note':
+                  'Derived from Vaishnava Ekadashi observance rules',
+              'decision': {
+                'winning_reason': 'Trisparsha_Mahadvadashi',
+              },
+              'detail': {
+                'Month_Amanta':
+                    todayDetails['Hindu_Calendar']?['Month_Amanta']?.toString(),
+              },
+            });
+          }
+        }
+
+        if (_isVijayaMahadwadashi(todayDetails)) {
+          final uniqueKey = 'Mahadwadashi_$dateStr';
+          if (!seen.contains(uniqueKey)) {
+            seen.add(uniqueKey);
+            items.add({
+              'name': 'Mahadwadashi',
+              'original_name': 'Mahadwadashi',
+              'date': dateStr,
+              'description':
+                  'Vijaya Mahadwadashi occurs when Shukla Dwadashi coincides with Shravana nakshatra.',
+              'deity': 'Vishnu',
+              'aliases': const [
+                'Vijaya Mahadwadashi',
+                'Vaishnava Mahadwadashi'
+              ],
+              'fasting': true,
+              'is_major': true,
+              'observance_note':
+                  'Derived from Vaishnava Dwadashi observance rules',
+              'decision': {
+                'winning_reason': 'Vijaya_Mahadvadashi',
               },
               'detail': {
                 'Month_Amanta':
@@ -2097,6 +2319,141 @@ class PanchangService {
         'year': year,
       }
     };
+  }
+
+  Map<String, dynamic> _mahadwadashiSubtypeForVaishnavaDecision(
+    Map<String, dynamic> decision,
+  ) {
+    final caseKey = decision['case_key']?.toString() ?? '';
+    final status = decision['status']?.toString() ?? '';
+    const subtypeByCase = {
+      'vaishnava_satsangijivan_dwadashi_vriddhi_mahadvadashi':
+          'Vanjuli Mahadwadashi',
+      'vaishnava_kshaya_mahadvadashi': 'Unmilini Mahadwadashi',
+      'vaishnava_unmillani_mahadvadashi': 'Unmilini Mahadwadashi',
+      'vaishnava_satsangijivan_ekadashi_vriddhi_dwadashi_kshaya':
+          'Pakshavarddhini Mahadwadashi',
+      'vaishnava_pakshavarddhini_mahadvadashi': 'Pakshavarddhini Mahadwadashi',
+      'vaishnava_satsangijivan_dashami_kshaya_mahadvadashi':
+          'Vijaya Mahadwadashi',
+      'vaishnava_dashami_55_ghati_vedha': 'Trisparsha Mahadwadashi',
+      'vaishnava_trisparsha_dwadashi_kshaya': 'Trisparsha Mahadwadashi',
+    };
+    const subtypeByStatus = {
+      'Dvadashi_Vriddhi_Mahadvadashi': 'Vanjuli Mahadwadashi',
+      'Kshaya_Ekadashi': 'Unmilini Mahadwadashi',
+      'Unmillani_Mahadvadashi': 'Unmilini Mahadwadashi',
+      'Vriddhi_Ekadashi_Dvadashi_Kshaya': 'Pakshavarddhini Mahadwadashi',
+      'Pakshavarddhini_Mahadvadashi': 'Pakshavarddhini Mahadwadashi',
+      'Dashami_Kshaya': 'Vijaya Mahadwadashi',
+      'Viddha_Ekadashi': 'Trisparsha Mahadwadashi',
+      'Trisparsha_Mahadvadashi': 'Trisparsha Mahadwadashi',
+    };
+    final subtype = subtypeByCase[caseKey] ?? subtypeByStatus[status];
+    final aliases = <String>['Vaishnava Mahadwadashi'];
+    if (subtype != null) {
+      aliases.insert(0, subtype);
+    }
+
+    return {
+      'aliases': aliases,
+      'description': subtype != null
+          ? '$subtype fasting day observed in the Vaishnava Ekadashi tradition'
+          : 'Mahadwadashi fasting day observed in the Vaishnava Ekadashi tradition',
+    };
+  }
+
+  bool _isVijayaMahadwadashi(Map<String, dynamic> todayDetails) {
+    final tithiIndex = (todayDetails['Ekadashi_Observance']
+            as Map<String, dynamic>?)?['phase_tithi_number'] as int? ??
+        todayDetails['Tithi']?['index'] as int? ??
+        0;
+    final phaseTithi = ((tithiIndex - 1) % 15) + 1;
+    final paksha = todayDetails['Tithi']?['paksha']?.toString() ?? '';
+    final nakshatra = todayDetails['Nakshatra']?['name']?.toString() ?? '';
+
+    return phaseTithi == 12 && paksha == 'Shukla' && nakshatra == 'Shravana';
+  }
+
+  bool _matchesShiftedVaishnavaEkadashiName(
+    Map<String, dynamic> rules,
+    Map<String, dynamic> todayDetails,
+    Map<String, dynamic> yesterdayDetails,
+  ) {
+    if (rules['tithi'] != 11 ||
+        rules['require_vaishnava_ekadashi_today'] != true) {
+      return false;
+    }
+
+    final yesterdayVaishnava = (yesterdayDetails['Ekadashi_Observance']
+                as Map<String, dynamic>?)?['ekadashi_vaishnava']
+            as Map<String, dynamic>? ??
+        const {};
+    if (yesterdayVaishnava['fasting_day'] != 'Tomorrow_Mahadvadashi') {
+      return false;
+    }
+
+    final todayPhaseTithi = (todayDetails['Ekadashi_Observance']
+            as Map<String, dynamic>?)?['phase_tithi_number'] as int? ??
+        todayDetails['Tithi']?['index'] as int? ??
+        0;
+    final yesterdayPhaseTithi = (yesterdayDetails['Ekadashi_Observance']
+            as Map<String, dynamic>?)?['phase_tithi_number'] as int? ??
+        yesterdayDetails['Tithi']?['index'] as int? ??
+        0;
+    if (todayPhaseTithi != 12 || yesterdayPhaseTithi != 11) {
+      return false;
+    }
+
+    if (rules['paksha'] != null ||
+        rules['paksha_amanta'] != null ||
+        rules['paksha_purnimanta'] != null) {
+      final calendar =
+          yesterdayDetails['Hindu_Calendar'] as Map<String, dynamic>? ??
+              const {};
+      final calendarType = calendar['Calendar_Type']?.toString().toLowerCase();
+      final dynamic rulePaksha =
+          calendarType == 'purnimanta' && rules['paksha_purnimanta'] != null
+              ? rules['paksha_purnimanta']
+              : calendarType != 'purnimanta' && rules['paksha_amanta'] != null
+                  ? rules['paksha_amanta']
+                  : rules['paksha'] ?? 'Shukla';
+      final rulePakshas = rulePaksha == 'Both'
+          ? const ['Shukla', 'Krishna']
+          : rulePaksha is List
+              ? rulePaksha.map((e) => e.toString()).toList()
+              : [rulePaksha.toString()];
+      final yesterdayPaksha =
+          yesterdayDetails['Tithi']?['paksha']?.toString() ?? '';
+      if (!rulePakshas.contains(yesterdayPaksha)) {
+        return false;
+      }
+    }
+
+    final hasMonthRule = rules['month_amanta'] != null ||
+        rules['month_purnimanta'] != null ||
+        rules['allowed_months_amanta'] != null ||
+        rules['allowed_months_purnimanta'] != null;
+    if (hasMonthRule) {
+      final yesterdayCalendar =
+          yesterdayDetails['Hindu_Calendar'] as Map<String, dynamic>? ??
+              const {};
+      final todayCalendar =
+          todayDetails['Hindu_Calendar'] as Map<String, dynamic>? ?? const {};
+      if (!ruleEngine.monthRuleMatches(rules, yesterdayCalendar) &&
+          !ruleEngine.monthRuleMatches(rules, todayCalendar)) {
+        return false;
+      }
+    }
+
+    if (rules['adhika_only'] == true) {
+      final todayAdhika = todayDetails['Hindu_Calendar']?['Is_Adhika'] == true;
+      final yesterdayAdhika =
+          yesterdayDetails['Hindu_Calendar']?['Is_Adhika'] == true;
+      return todayAdhika || yesterdayAdhika;
+    }
+
+    return true;
   }
 
   int _catalogFestivalCount() {

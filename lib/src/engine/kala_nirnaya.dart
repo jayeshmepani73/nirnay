@@ -419,6 +419,10 @@ class KalaNirnayaEngine {
     String tradition = 'Vaishnava',
     double? previousSunriseJd,
     double? sunsetJd,
+    double? dvadashiEndJd,
+    double? thirdSunriseJd,
+    double? dashamiStartJd,
+    bool? followingPakshaEndVriddhi,
     double arunodayaGhatikasParam = arunodayaGhatikas,
     String? monthAmanta,
     String? paksha,
@@ -457,41 +461,106 @@ class KalaNirnayaEngine {
         (ekadashiStartJd <= sunriseJd) && (ekadashiEndJd > sunriseJd);
     bool ekadashiAtNextSunrise =
         (ekadashiStartJd <= nextSunriseJd) && (ekadashiEndJd > nextSunriseJd);
+    bool ekadashiAtPreviousSunrise = previousSunriseJd != null &&
+        (ekadashiStartJd <= previousSunriseJd) &&
+        (ekadashiEndJd > previousSunriseJd);
     bool dashamiAtSunrise = dashamiEndJd > sunriseJd;
     bool dashamiAtArunodaya = dashamiEndJd > arunodayaJd;
+    bool dashamiAtPreviousSunrise = dashamiStartJd != null &&
+        previousSunriseJd != null &&
+        dashamiStartJd <= previousSunriseJd &&
+        dashamiEndJd > previousSunriseJd;
+    bool dashamiKshaya = dashamiStartJd != null &&
+        previousSunriseJd != null &&
+        !dashamiAtPreviousSunrise &&
+        !dashamiAtSunrise;
     bool ekadashiVriddhi = ekadashiAtSunrise && ekadashiAtNextSunrise;
     bool ekadashiKshaya = !ekadashiAtSunrise && !ekadashiAtNextSunrise;
+    thirdSunriseJd ??= nextSunriseJd + math.max(0.0, nextSunriseJd - sunriseJd);
+    bool dvadashiAtNextSunrise = dvadashiEndJd != null &&
+        dvadashiStartJd <= nextSunriseJd &&
+        dvadashiEndJd > nextSunriseJd;
+    bool dvadashiAtThirdSunrise = dvadashiEndJd != null &&
+        dvadashiStartJd <= thirdSunriseJd &&
+        dvadashiEndJd > thirdSunriseJd;
+    bool dvadashiVriddhi = dvadashiAtNextSunrise && dvadashiAtThirdSunrise;
+    bool dvadashiKshaya = dvadashiEndJd != null &&
+        !dvadashiAtNextSunrise &&
+        !dvadashiAtThirdSunrise;
 
     result['ekadashi_at_sunrise'] = ekadashiAtSunrise;
     result['ekadashi_at_next_sunrise'] = ekadashiAtNextSunrise;
+    result['ekadashi_at_previous_sunrise'] = ekadashiAtPreviousSunrise;
     result['dashami_at_sunrise'] = dashamiAtSunrise;
     result['dashami_at_arunodaya'] = dashamiAtArunodaya;
+    result['dashami_start_jd'] = dashamiStartJd;
+    result['dashami_at_previous_sunrise'] = dashamiAtPreviousSunrise;
+    result['is_dashami_kshaya'] = dashamiKshaya;
     result['is_ekadashi_vriddhi'] = ekadashiVriddhi;
     result['is_ekadashi_kshaya'] = ekadashiKshaya;
+    result['dvadashi_end_jd'] = dvadashiEndJd;
+    result['third_sunrise_jd'] = thirdSunriseJd;
+    result['dvadashi_at_next_sunrise'] = dvadashiAtNextSunrise;
+    result['dvadashi_at_third_sunrise'] = dvadashiAtThirdSunrise;
+    result['is_dvadashi_vriddhi'] = dvadashiVriddhi;
+    result['is_dvadashi_kshaya'] = dvadashiKshaya;
+    result['is_following_paksha_end_vriddhi'] =
+        followingPakshaEndVriddhi == true;
 
     if (tradition == 'Vaishnava') {
       bool dashamiPiercesNirnayVedha = dashamiEndJd > dashamiVedhaThresholdJd;
       result['dashami_pierces_nirnay_vedha'] = dashamiPiercesNirnayVedha;
-      if (ekadashiVriddhi && !dashamiPiercesNirnayVedha) {
+      if (ekadashiAtPreviousSunrise && ekadashiAtSunrise) {
         result['status'] = 'Vriddhi_Ekadashi';
-        result['case_key'] = 'vaishnava_vriddhi_clean_first_day';
+        result['case_key'] =
+            'vaishnava_satsangijivan_ekadashi_vriddhi_second_day';
         result['fasting_day'] = 'Today';
-      } else if (ekadashiAtSunrise && !dashamiPiercesNirnayVedha) {
-        result['status'] = 'Shuddha_Ekadashi';
-        result['case_key'] = 'vaishnava_shuddha_clean';
-        result['fasting_day'] = 'Today';
+      } else if (ekadashiVriddhi && dvadashiKshaya) {
+        result['status'] = 'Vriddhi_Ekadashi_Dvadashi_Kshaya';
+        result['case_key'] =
+            'vaishnava_satsangijivan_ekadashi_vriddhi_dwadashi_kshaya';
+        result['fasting_day'] = 'Tomorrow';
+      } else if (ekadashiVriddhi) {
+        result['status'] = 'Vriddhi_Ekadashi';
+        result['case_key'] =
+            'vaishnava_satsangijivan_ekadashi_vriddhi_second_day';
+        result['fasting_day'] = 'Tomorrow';
+      } else if (followingPakshaEndVriddhi == true) {
+        result['status'] = 'Pakshavarddhini_Mahadvadashi';
+        result['case_key'] = 'vaishnava_pakshavarddhini_mahadvadashi';
+        result['fasting_day'] = 'Tomorrow_Mahadvadashi';
       } else if (dashamiPiercesNirnayVedha) {
         result['status'] = 'Viddha_Ekadashi';
         result['case_key'] = 'vaishnava_dashami_55_ghati_vedha';
         result['fasting_day'] = 'Tomorrow_Mahadvadashi';
-      } else if (ekadashiAtNextSunrise) {
-        result['status'] = 'Ekadashi_Next_Day';
-        result['case_key'] = 'vaishnava_ekadashi_next_sunrise';
-        result['fasting_day'] = 'Tomorrow';
+      } else if (dvadashiKshaya) {
+        result['status'] = 'Trisparsha_Mahadvadashi';
+        result['case_key'] = 'vaishnava_trisparsha_dwadashi_kshaya';
+        result['fasting_day'] = 'Today';
+      } else if (dashamiKshaya) {
+        result['status'] = 'Dashami_Kshaya';
+        result['case_key'] =
+            'vaishnava_satsangijivan_dashami_kshaya_mahadvadashi';
+        result['fasting_day'] = 'Tomorrow_Mahadvadashi';
       } else if (ekadashiKshaya) {
         result['status'] = 'Kshaya_Ekadashi';
         result['case_key'] = 'vaishnava_kshaya_mahadvadashi';
         result['fasting_day'] = 'Tomorrow_Mahadvadashi';
+      } else if (dvadashiVriddhi) {
+        result['status'] = 'Dvadashi_Vriddhi_Mahadvadashi';
+        result['case_key'] =
+            'vaishnava_satsangijivan_dwadashi_vriddhi_mahadvadashi';
+        result['fasting_day'] = 'Tomorrow_Mahadvadashi';
+        result['capable_devotee_fast_option'] = 'Today_And_Tomorrow';
+        result['primary_fast_day'] = 'Tomorrow_Mahadvadashi';
+      } else if (ekadashiAtSunrise && !dashamiPiercesNirnayVedha) {
+        result['status'] = 'Shuddha_Ekadashi';
+        result['case_key'] = 'vaishnava_shuddha_clean';
+        result['fasting_day'] = 'Today';
+      } else if (ekadashiAtNextSunrise) {
+        result['status'] = 'Ekadashi_Next_Day';
+        result['case_key'] = 'vaishnava_ekadashi_next_sunrise';
+        result['fasting_day'] = 'Tomorrow';
       } else {
         result['status'] = 'Unmillani_Mahadvadashi';
         result['case_key'] = 'vaishnava_unmillani_mahadvadashi';
