@@ -1080,9 +1080,7 @@ class FestivalRuleEngine {
     }
 
     if (kshaya) {
-      return kshayaPreference == 'last'
-          ? right['day_offset'].compareTo(left['day_offset'])
-          : left['day_offset'].compareTo(right['day_offset']);
+      return _compareKshayaPreference(left, right, kshayaPreference);
     }
 
     if (left['target_at_karmakala'] != right['target_at_karmakala']) {
@@ -1091,6 +1089,51 @@ class FestivalRuleEngine {
 
     if (left['target_at_sunrise'] != right['target_at_sunrise']) {
       return right['target_at_sunrise'] ? 1 : -1;
+    }
+
+    return left['day_offset'].compareTo(right['day_offset']);
+  }
+
+  /// Kshaya tithi touches neither sunrise. Prefer:
+  /// - merged_host_day / merged_day / host_day: civil day hosting the skipped tithi interval
+  /// - last: later candidate day
+  /// - first (default): earlier candidate day
+  int _compareKshayaPreference(
+    Map<String, dynamic> left,
+    Map<String, dynamic> right,
+    String kshayaPreference,
+  ) {
+    final preference = kshayaPreference.trim().toLowerCase();
+
+    if (preference == 'merged_host_day' ||
+        preference == 'merged_day' ||
+        preference == 'host_day' ||
+        preference == 'merged') {
+      final leftHost = left['target_during_observance'] == true;
+      final rightHost = right['target_during_observance'] == true;
+      if (leftHost != rightHost) {
+        // Prefer the day that hosts the skipped tithi interval.
+        return (rightHost ? 1 : 0).compareTo(leftHost ? 1 : 0);
+      }
+
+      final leftOverlap = (left['target_window_overlap_seconds'] as num?)
+              ?.toDouble() ??
+          (left['winning_window_overlap_seconds'] as num?)?.toDouble() ??
+          0.0;
+      final rightOverlap = (right['target_window_overlap_seconds'] as num?)
+              ?.toDouble() ??
+          (right['winning_window_overlap_seconds'] as num?)?.toDouble() ??
+          0.0;
+      if (leftOverlap != rightOverlap) {
+        return rightOverlap.compareTo(leftOverlap);
+      }
+
+      // Stable fallback: earlier civil day of the host pair.
+      return left['day_offset'].compareTo(right['day_offset']);
+    }
+
+    if (preference == 'last') {
+      return right['day_offset'].compareTo(left['day_offset']);
     }
 
     return left['day_offset'].compareTo(right['day_offset']);
@@ -1109,9 +1152,7 @@ class FestivalRuleEngine {
           : left['day_offset'].compareTo(right['day_offset']);
     }
     if (kshaya) {
-      return kshayaPreference == 'last'
-          ? right['day_offset'].compareTo(left['day_offset'])
-          : left['day_offset'].compareTo(right['day_offset']);
+      return _compareKshayaPreference(left, right, kshayaPreference);
     }
     return 0;
   }
@@ -1925,7 +1966,24 @@ class FestivalRuleEngine {
       return _markSpecialWinner(day2, 'generic_accept_viddha_day2');
     }
 
-    if (kshayaPreference == 'first') {
+    final preference = kshayaPreference.trim().toLowerCase();
+    if (preference == 'merged_host_day' ||
+        preference == 'merged_day' ||
+        preference == 'host_day' ||
+        preference == 'merged') {
+      final day1Host = day1['target_during_observance'] == true;
+      final day2Host = day2['target_during_observance'] == true;
+      if (day1Host && !day2Host) {
+        return _markSpecialWinner(day1, 'generic_kshaya_merged_host_day1');
+      }
+      if (day2Host && !day1Host) {
+        return _markSpecialWinner(day2, 'generic_kshaya_merged_host_day2');
+      }
+      return _markSpecialWinner(
+          day1, 'generic_kshaya_merged_host_fallback_day1');
+    }
+
+    if (preference == 'first') {
       return _markSpecialWinner(day1, 'generic_kshaya_fallback_first');
     }
 
@@ -4381,10 +4439,23 @@ class FestivalRuleEngine {
     if (!supported.contains(kala)) {
       throw ArgumentError("Unknown karmakala_type '$kala' for $name");
     }
-    for (final field in ['vriddhi_preference', 'kshaya_preference']) {
-      if (rule.containsKey(field) && !['first', 'last'].contains(rule[field])) {
-        throw ArgumentError("Invalid $field for $name");
-      }
+    if (rule.containsKey('vriddhi_preference') &&
+        !['first', 'last'].contains(rule['vriddhi_preference'])) {
+      throw ArgumentError('Invalid vriddhi_preference for $name');
+    }
+
+    // kshaya: first | last | merged_host_day (host civil day of the skipped tithi interval)
+    const allowedKshaya = [
+      'first',
+      'last',
+      'merged_host_day',
+      'merged_day',
+      'host_day',
+      'merged',
+    ];
+    if (rule.containsKey('kshaya_preference') &&
+        !allowedKshaya.contains(rule['kshaya_preference'])) {
+      throw ArgumentError('Invalid kshaya_preference for $name');
     }
   }
 
