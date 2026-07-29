@@ -195,6 +195,88 @@ class PanchangService {
     }).toList(growable: false);
   }
 
+  /// Moon rashi segments from [sunriseJd, nextSunriseJd), clipped to the
+  /// panchang day. Usually 1 segment; 2 when the Moon changes sign mid-day.
+  List<Map<String, dynamic>> _buildMoonSignSegments({
+    required double sunriseJd,
+    required double nextSunriseJd,
+  }) {
+    final rawWindows = _filterWindowsToRange(
+      windowBuilder.buildMoonSignWindows(
+        sunriseJd - 0.5,
+        nextSunriseJd + 0.5,
+      ),
+      sunriseJd,
+      nextSunriseJd,
+    );
+    if (rawWindows.isEmpty) {
+      final moonLon =
+          sunService.getBodyLongitude(sunriseJd, JME_BODY_MOON);
+      final sign = (moonLon / 30.0).floor() % 12;
+      return [
+        {
+          'index': sign,
+          'name': OutputFormatter.signName(sign),
+          'start_jd': sunriseJd,
+          'end_jd': nextSunriseJd,
+          'start_time': OutputFormatter.formatJdTime(jme, sunriseJd),
+          'end_time': OutputFormatter.formatJdTime(jme, nextSunriseJd),
+          'start_iso': OutputFormatter.formatJdIso(jme, sunriseJd),
+          'end_iso': OutputFormatter.formatJdIso(jme, nextSunriseJd),
+          'till_time': OutputFormatter.formatJdTime(jme, nextSunriseJd),
+          'from_time': OutputFormatter.formatJdTime(jme, sunriseJd),
+        },
+      ];
+    }
+
+    return rawWindows.map((window) {
+      final rawIndex = window['index'] as int;
+      final startJd = (window['start_jd'] as num).toDouble();
+      final endJd = (window['end_jd'] as num).toDouble();
+      // Clip to the local panchang day [sunrise, next_sunrise).
+      final clippedStart = startJd < sunriseJd ? sunriseJd : startJd;
+      final clippedEnd = endJd > nextSunriseJd ? nextSunriseJd : endJd;
+      return {
+        'index': rawIndex,
+        'name': OutputFormatter.signName(rawIndex),
+        'start_jd': clippedStart,
+        'end_jd': clippedEnd,
+        'start_time': OutputFormatter.formatJdTime(jme, clippedStart),
+        'end_time': OutputFormatter.formatJdTime(jme, clippedEnd),
+        'start_iso': OutputFormatter.formatJdIso(jme, clippedStart),
+        'end_iso': OutputFormatter.formatJdIso(jme, clippedEnd),
+        'till_time': OutputFormatter.formatJdTime(jme, clippedEnd),
+        'from_time': OutputFormatter.formatJdTime(jme, clippedStart),
+      };
+    }).toList(growable: false);
+  }
+
+  /// Dual-line display when the Moon changes rashi during the day, e.g.
+  /// "Vrischika till 07:30:12 AM\nDhanu from 07:30:12 AM".
+  String _formatMoonSignDisplay(
+    List<Map<String, dynamic>> segments, {
+    String? fallbackName,
+  }) {
+    if (segments.isEmpty) {
+      return fallbackName ?? '';
+    }
+    if (segments.length == 1) {
+      return segments.first['name']?.toString() ?? fallbackName ?? '';
+    }
+    final lines = <String>[];
+    for (var i = 0; i < segments.length; i++) {
+      final seg = segments[i];
+      final name = seg['name']?.toString() ?? '';
+      if (name.isEmpty) continue;
+      if (i == 0) {
+        lines.add('$name till ${seg['till_time']}');
+      } else {
+        lines.add('$name from ${seg['from_time']}');
+      }
+    }
+    return lines.join('\n');
+  }
+
   Map<String, dynamic> _buildMonthCalendarTithiDisplay(
     Map<String, dynamic> snapshot,
   ) {
@@ -1006,6 +1088,14 @@ class PanchangService {
       'Sun_Sign_Index': (sunLonAtSunrise / 30).floor(),
       'Moon_Sign': OutputFormatter.signName((moonLonAtSunrise / 30).floor()),
       'Moon_Sign_Index': (moonLonAtSunrise / 30).floor(),
+      // Full-day moon rashi segments (sunrise → next sunrise). Populated for
+      // high-precision day detail so the UI can show "A till X / B from Y".
+      'Moon_Sign_Segments': lightweight
+          ? const <Map<String, dynamic>>[]
+          : _buildMoonSignSegments(
+              sunriseJd: sunrise,
+              nextSunriseJd: nextSunrise,
+            ),
       'Hindu_Calendar': {
         'Calendar_Type': normalizedCalendarType,
         'Ayana': ayanaLabel,
@@ -1204,12 +1294,24 @@ class PanchangService {
                 .floor(),
           )
         : snapshot['Sun_Sign'];
+    // Moon sign for the day is always sunrise-based (panchang day). When the
+    // Moon changes rashi mid-day, Moon_Sign_Segments / moon_sign_display show
+    // both signs with till/from times. Optional live sign is only moon_sign_now.
+    final sunriseMoonSign = snapshot['Moon_Sign'] as String? ?? '';
     final liveMoonSign = liveMomentJd != null
         ? OutputFormatter.signName(
             (sunService.getBodyLongitude(liveMomentJd, JME_BODY_MOON) / 30)
                 .floor(),
           )
-        : snapshot['Moon_Sign'];
+        : sunriseMoonSign;
+
+    final moonSignSegments =
+        (snapshot['Moon_Sign_Segments'] as List?)?.cast<Map<String, dynamic>>() ??
+            const <Map<String, dynamic>>[];
+    final moonSignDisplay = _formatMoonSignDisplay(
+      moonSignSegments,
+      fallbackName: sunriseMoonSign,
+    );
 
     // Muhurta Engine Calculations
     final sunriseDt = jme
@@ -1254,9 +1356,15 @@ class PanchangService {
     return {
       ...snapshot,
       'Sun_Sign': liveSunSign,
-      'Moon_Sign': liveMoonSign,
+      // Keep day Moon_Sign at sunrise; dual till/from lives in display fields.
+      'Moon_Sign': sunriseMoonSign,
       'sun_sign': liveSunSign,
-      'moon_sign': liveMoonSign,
+      'moon_sign': sunriseMoonSign,
+      'moon_sign_now': liveMoonSign,
+      'Moon_Sign_Segments': moonSignSegments,
+      'moon_sign_segments': moonSignSegments,
+      'moon_sign_display': moonSignDisplay,
+      'Moon_Sign_Display': moonSignDisplay,
       'twilight_phases': _formatTwilights(sunService.getTwilightTimesJd(
           snapshot['Resolution_Context']['sunrise_jd'], latitude, longitude)),
       'solar_transits': _formatSolarTransits(sunService.getSolarTransitsJd(

@@ -3022,6 +3022,10 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
             ...fullData,
             'sun_sign': fullData['sun_sign'] ?? fullData['Sun_Sign'],
             'moon_sign': fullData['moon_sign'] ?? fullData['Moon_Sign'],
+            'moon_sign_display': fullData['moon_sign_display'] ??
+                fullData['Moon_Sign_Display'],
+            'moon_sign_segments': fullData['moon_sign_segments'] ??
+                fullData['Moon_Sign_Segments'],
             'sunrise': fullData['sunrise'],
             'sunrise_iso': fullData['sunrise_iso'] ??
                 fullData['Resolution_Context']?['sunrise_iso'],
@@ -3052,18 +3056,12 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
     }
   }
 
+  /// Day-detail always loads the civil panchang day (midnight local), so
+  /// Moon_Sign is sunrise-based and moon_sign_display can show dual till/from
+  /// when the Moon changes rashi mid-day. Stamping wall-clock "now" onto other
+  /// days incorrectly flipped the Moon sign after a transit.
   DateTime _detailRequestDateTime(DateTime date) {
-    final now = DateTime.now();
-    return DateTime(
-      date.year,
-      date.month,
-      date.day,
-      now.hour,
-      now.minute,
-      now.second,
-      now.millisecond,
-      now.microsecond,
-    );
+    return DateTime(date.year, date.month, date.day);
   }
 
   @override
@@ -3476,7 +3474,11 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
           tithi['paksha_name']?.toString() ?? '',
         ),
         _infoCard(context, 'Sun Sign', entry['sun_sign']?.toString() ?? ''),
-        _infoCard(context, 'Moon Sign', entry['moon_sign']?.toString() ?? ''),
+        _infoCard(
+          context,
+          'Moon Sign',
+          _moonSignDisplayValue(entry),
+        ),
         _infoCard(
           context,
           'Sunrise',
@@ -3511,6 +3513,36 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
         _flagCard(context, 'Amavasya', entry['is_amavasya'] == true),
       ],
     );
+  }
+
+  /// Prefer dual till/from moon-sign display when the Moon changes rashi mid-day.
+  String _moonSignDisplayValue(Map<String, dynamic> entry) {
+    final display = entry['moon_sign_display']?.toString().trim();
+    if (display != null && display.isNotEmpty) {
+      return display;
+    }
+    final segments = entry['moon_sign_segments'] as List? ??
+        entry['Moon_Sign_Segments'] as List?;
+    if (segments != null && segments.length >= 2) {
+      final lines = <String>[];
+      for (var i = 0; i < segments.length; i++) {
+        final seg = segments[i];
+        if (seg is! Map) continue;
+        final name = seg['name']?.toString() ?? '';
+        if (name.isEmpty) continue;
+        if (i == 0) {
+          final till = seg['till_time'] ?? seg['end_time'] ?? '';
+          lines.add('$name till $till');
+        } else {
+          final from = seg['from_time'] ?? seg['start_time'] ?? '';
+          lines.add('$name from $from');
+        }
+      }
+      if (lines.isNotEmpty) return lines.join('\n');
+    }
+    return entry['moon_sign']?.toString() ??
+        entry['Moon_Sign']?.toString() ??
+        '';
   }
 
   Widget _infoCard(BuildContext context, String label, String value) {

@@ -472,7 +472,7 @@ void main() {
   });
 
   test(
-      'Daily panchang detail exposes full rise-set date-times and time-based live signs',
+      'Daily panchang detail exposes rise-set times, live sun, sunrise moon + segments',
       () {
     if (!_hasBundledHostJme()) {
       return;
@@ -503,15 +503,45 @@ void main() {
       (service.sunService.getBodyLongitude(detailMomentJd, JME_BODY_SUN) / 30)
           .floor(),
     );
-    final expectedMoonSign = OutputFormatter.signName(
+    final expectedLiveMoonSign = OutputFormatter.signName(
       (service.sunService.getBodyLongitude(detailMomentJd, JME_BODY_MOON) / 30)
+          .floor(),
+    );
+    final sunriseJd =
+        (result['Resolution_Context']['sunrise_jd'] as num).toDouble();
+    final expectedSunriseMoonSign = OutputFormatter.signName(
+      (service.sunService.getBodyLongitude(sunriseJd, JME_BODY_MOON) / 30)
           .floor(),
     );
 
     expect(result['sun_sign'], expectedSunSign);
-    expect(result['moon_sign'], expectedMoonSign);
     expect(result['Sun_Sign'], expectedSunSign);
-    expect(result['Moon_Sign'], expectedMoonSign);
+    // Day moon sign is always at sunrise; live value is moon_sign_now only.
+    expect(result['moon_sign'], expectedSunriseMoonSign);
+    expect(result['Moon_Sign'], expectedSunriseMoonSign);
+    expect(result['moon_sign_now'], expectedLiveMoonSign);
+
+    final segments =
+        (result['moon_sign_segments'] as List?)?.cast<Map<String, dynamic>>() ??
+            const <Map<String, dynamic>>[];
+    expect(segments, isNotEmpty);
+    expect(segments.first['name'], expectedSunriseMoonSign);
+    expect(result['moon_sign_display'], isA<String>());
+    expect(
+      (result['moon_sign_display'] as String).contains(expectedSunriseMoonSign),
+      isTrue,
+    );
+    if (segments.length >= 2) {
+      expect(
+        result['moon_sign_display'],
+        contains('till'),
+      );
+      expect(
+        result['moon_sign_display'],
+        contains('from'),
+      );
+    }
+
     expect(
       result['sunrise_iso'],
       matches(RegExp(r'^\d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2} [AP]M$')),
@@ -534,6 +564,39 @@ void main() {
         matches(RegExp(r'^\d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2} [AP]M$')),
       ),
     );
+  });
+
+  test('Moon sign dual display on rashi transit day (Bhuj 2026-07-26)', () {
+    if (!_hasBundledHostJme()) {
+      return;
+    }
+
+    final jme = JmeEph();
+    jme.configureEngine('MOSHIER');
+    final service = PanchangService(jme);
+
+    final result = service.getDailyPanchang(
+      date: DateTime(2026, 7, 26),
+      latitude: 23.2472446,
+      longitude: 69.668339,
+    );
+
+    final segments =
+        (result['moon_sign_segments'] as List?)?.cast<Map<String, dynamic>>() ??
+            const <Map<String, dynamic>>[];
+    expect(segments.length, greaterThanOrEqualTo(1));
+    expect(result['moon_sign'], segments.first['name']);
+    expect(result['moon_sign_display'], isNotEmpty);
+
+    // On this day the Moon typically leaves Vrischika mid-morning for Dhanu.
+    if (segments.length >= 2) {
+      expect(segments[0]['name'], isNot(equals(segments[1]['name'])));
+      final display = result['moon_sign_display'] as String;
+      expect(display, contains('till'));
+      expect(display, contains('from'));
+      expect(display, contains(segments[0]['name'] as String));
+      expect(display, contains(segments[1]['name'] as String));
+    }
   });
 
   test('Month calendar moon visibility matches panchang-core day semantics',

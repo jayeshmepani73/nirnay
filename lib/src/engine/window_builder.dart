@@ -65,6 +65,18 @@ class WindowBuilder {
     });
   }
 
+  /// Find Moon rashi (sign) boundaries (Moon crosses multiples of 30°).
+  List<Map<String, dynamic>> buildMoonSignWindows(
+      double startJd, double endJd) {
+    return _buildWindows(
+      startJd,
+      endJd,
+      30.0,
+      (jd) => sunService.getBodyLongitude(jd, JME_BODY_MOON),
+      (angle) => (angle / 30.0).floor(),
+    );
+  }
+
   /// General boundary finder for cyclic angles.
   List<Map<String, dynamic>> _buildWindows(
       double startJd,
