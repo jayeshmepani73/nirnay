@@ -1,19 +1,27 @@
 import 'dart:math' as math;
 
 import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
+import 'package:nirnay_flutter/src/engine/chandra_yallop.dart';
 import 'package:nirnay_flutter/src/engine/kala_nirnaya.dart';
 import 'package:nirnay_flutter/src/engine/transit_engine.dart';
 
 class FestivalRuleEngine {
   static const double rakshaBandhanUdayaPurnimaThresholdMuhurtas = 3.0;
 
-  // Govardhan/Annakut "Sthula Chandra Darshana" threshold: if Kartika Shukla Pratipada
-  // persists at least 9 muhurtas past sunrise the day is treated as free of Sthula
-  // Chandra Darshana; otherwise the observance shifts to the previous (Amavasya-viddha) day.
+  // Dharma Sindhu / SJ 4.58 Govardhan thresholds (mirrors FestivalRuleConstants.php).
+  // Below 9 dinamana-muhurtas after sunrise → Amavasya-viddha previous day.
+  // ≥10 muhurtas → full later-Pratipada rites day.
+  static const double govardhanPreviousViddhaFallbackBelowMuhurtas = 9.0;
+  static const double govardhanLaterPratipadaFullRitesMuhurtas = 10.0;
+  // Legacy alias kept for any external references.
   static const double govardhanSthulaChandraDarshanaMuhurtas = 9.0;
-  static const double chandraDarshanaSsGrossSeparationDegrees = 12.0;
-  static const Set<int> chandraDarshanaSourceAttestedCandidateTithis = {1, 2};
-  static const int chandraDarshanaMaxPostAmavasyaEvenings = 8;
+  // Chandra Darshana hybrid (mirrors FestivalRuleChandraDarshana.php production).
+  static const int chandraDarshanaMaxPostAmavasyaEvenings = 6;
+  static const double chandraDarshanaSs101EclipticMinDeg = 12.0;
+  static const double chandraDarshanaDharmaSindhuAparahnaMinMuhurtas = 3.0;
+  static const double chandraDarshanaDharmaSindhuPradoshaMinMuhurtas = 6.0;
+  static const String chandraDarshanaYallopMinCategory = 'B';
+  static const bool chandraDarshanaApplyDanjonGuard = true;
 
   // Nag Panchami (Shravana Krishna Panchami) is paraviddha: the reference keeps the Panchami
   // pierced by the Shashthi that spans at least 6 local dinamana-ghadis past sunrise.
@@ -75,11 +83,12 @@ class FestivalRuleEngine {
 
   Map<String, dynamic>? resolveMajorFestival(
       String festivalName,
-      Map<String, dynamic> rule,
+      Map<String, dynamic> ruleInput,
       DateTime date,
       Map<String, dynamic> today,
       Map<String, dynamic> tomorrow,
       [Map<String, dynamic> Function(DateTime)? fetchHistoricalSnapshot]) {
+    var rule = Map<String, dynamic>.from(ruleInput);
     var ctxToday = today['Resolution_Context'] as Map<String, dynamic>? ?? {};
     var ctxTomorrow =
         tomorrow['Resolution_Context'] as Map<String, dynamic>? ?? {};
@@ -101,6 +110,27 @@ class FestivalRuleEngine {
     // 2. Solar Sankranti Support
     if (rule['type'] == 'solar_sankranti') {
       return _resolveSolarSankranti(festivalName, rule, date, today, tomorrow);
+    }
+
+    // Named Ashwina Amavasya under purnimanta is the prior (Mahalaya) Amavasya and must
+    // use sunrise attribution. Deepavali/Chopda/Lakshmi always keep amanta Ashwina aparahna
+    // civil-day logic under both calendars.
+    final calendarTypeEarly = (today['Hindu_Calendar']?['Calendar_Type']?.toString() ??
+            'amanta')
+        .toLowerCase();
+    if (calendarTypeEarly == 'purnimanta' &&
+        rule['darsha_amavasya_aparahna_table'] == true &&
+        !_isDeepavaliCivilDayLocked(festivalName, rule) &&
+        _normalizeMonthName(
+                (rule['month_purnimanta'] ?? rule['month_amanta'] ?? '').toString()) ==
+            'ashvina') {
+      rule = {
+        ...rule,
+        'darsha_amavasya_aparahna_table': false,
+        'karmakala_type': 'sunrise',
+        'require_sunrise_vyapini': true,
+        'strict_karmakala': true,
+      };
     }
 
     // 3. Chandra Darshana Visibility Support
@@ -551,12 +581,27 @@ class FestivalRuleEngine {
     }
 
     final allowedSunSigns = <int>[
-      if (rule['sun_sign'] is int) rule['sun_sign'] as int,
-      ...((rule['allowed_sun_signs'] as List?)?.whereType<int>() ?? const []),
+      if (rule['sun_sign'] is num) (rule['sun_sign'] as num).toInt(),
+      ...((rule['allowed_sun_signs'] as List?)
+              ?.whereType<num>()
+              .map((s) => s.toInt()) ??
+          const []),
     ];
     if (allowedSunSigns.isNotEmpty) {
-      final todaySunSign = today['Sun_Sign_Index'] as int?;
-      final tomorrowSunSign = tomorrow['Sun_Sign_Index'] as int?;
+      int? _sunSignIndex(Map<String, dynamic> snap) {
+        final raw = snap['Sun_Sign_Index'];
+        if (raw is num) return raw.toInt();
+        final lon = snap['sun_sunrise_lon'];
+        if (lon is num) {
+          var n = lon.toDouble() % 360.0;
+          if (n < 0) n += 360.0;
+          return n ~/ 30.0;
+        }
+        return null;
+      }
+
+      final todaySunSign = _sunSignIndex(today);
+      final tomorrowSunSign = _sunSignIndex(tomorrow);
       if (todayMatch &&
           (todaySunSign == null || !allowedSunSigns.contains(todaySunSign))) {
         todayMatch = false;
@@ -656,14 +701,38 @@ class FestivalRuleEngine {
       }
     }
 
-    final requiresPurnima = rule['requires_purnima'] == true;
+    var requiresPurnima = rule['requires_purnima'] == true;
+    final purnimaRequiredMonths = (rule['purnima_required_months_amanta'] as List? ??
+            const [])
+        .map((m) => _normalizeMonthName(m.toString()))
+        .where((m) => m.isNotEmpty)
+        .toList();
+    final calendar =
+        today['Hindu_Calendar'] as Map<String, dynamic>? ?? const {};
+    final amantaMonth = _normalizeMonthName(
+        (calendar['Month_Amanta_En'] ?? calendar['Month_Amanta'] ?? '')
+            .toString());
+    if (purnimaRequiredMonths.isNotEmpty &&
+        amantaMonth.isNotEmpty &&
+        purnimaRequiredMonths.contains(amantaMonth)) {
+      requiresPurnima = true;
+    }
     if (requiresPurnima) {
       final todayTithi = today['Tithi'] as Map<String, dynamic>? ?? {};
       final tomorrowTithi = tomorrow['Tithi'] as Map<String, dynamic>? ?? {};
-      final isPurnimaToday = todayTithi['paksha'] == 'Shukla' &&
-          (todayTithi['index'] as int? ?? 0) == 15;
-      final isPurnimaTomorrow = tomorrowTithi['paksha'] == 'Shukla' &&
-          (tomorrowTithi['index'] as int? ?? 0) == 15;
+      final allowPurnimaEve =
+          rule['allow_shukla_chaturdashi_purnima_eve'] == true;
+      final todayIdx = (todayTithi['index'] as num?)?.toInt() ?? 0;
+      final tomorrowIdx = (tomorrowTithi['index'] as num?)?.toInt() ?? 0;
+      final isPurnimaToday = (todayTithi['paksha'] == 'Shukla' && todayIdx == 15) ||
+          (allowPurnimaEve &&
+              todayTithi['paksha'] == 'Shukla' &&
+              todayIdx == 14);
+      final isPurnimaTomorrow =
+          (tomorrowTithi['paksha'] == 'Shukla' && tomorrowIdx == 15) ||
+              (allowPurnimaEve &&
+                  tomorrowTithi['paksha'] == 'Shukla' &&
+                  tomorrowIdx == 14);
 
       if (todayMatch && isPurnimaToday) {
         return _buildNakshatraResult(
@@ -688,6 +757,12 @@ class FestivalRuleEngine {
         );
       }
       return null;
+    }
+
+    // Vriddhi (two sunrises): prefer last day when rule asks for it (Arudra Darshan).
+    final vriddhiPreference = rule['vriddhi_preference']?.toString() ?? '';
+    if (todayMatch && tomorrowMatch && vriddhiPreference == 'last') {
+      todayMatch = false;
     }
 
     if (todayMatch) {
@@ -1372,8 +1447,24 @@ class FestivalRuleEngine {
     if (rule['diwali_truth_table'] == true) {
       return _resolveDiwaliTruthTable(candidates);
     }
+    // PHP also routes any fasting tithi-11 through Vaishnava ekadashi nirnay.
+    final ruleTithi = rule['tithi'];
+    final isEkadashiRule = ruleTithi is int &&
+        ruleTithi == 11 &&
+        (rule['fasting'] == true ||
+            rule['ekadashi_nirnay_table'] == true ||
+            rule['require_vaishnava_ekadashi_today'] == true);
+    // Vaishnava default_tradition: never let madhyahna entry prefer override
+    // Vaishnava Ekadashi nirnay (named must match ISKCON fasting day).
+    const isVaishnavaMode = true; // mirrors PanchangService.defaultFestivalTradition
+    if (rule['prefer_tithi_entry_before_madhyahna'] == true &&
+        !(isVaishnavaMode && isEkadashiRule)) {
+      final winner = _resolveTithiEntryBeforeMadhyahna(candidates);
+      if (winner != null) return winner;
+    }
     if (rule['ekadashi_nirnay_table'] == true ||
-        rule['require_vaishnava_ekadashi_today'] == true) {
+        rule['require_vaishnava_ekadashi_today'] == true ||
+        isEkadashiRule) {
       return _resolveEkadashiNirnayTruthTable(candidates, targetInterval);
     }
     if (rule['purnima_vrat_18_ghadi_rule'] == true) {
@@ -1383,10 +1474,13 @@ class FestivalRuleEngine {
       return _resolvePradoshTruthTable(candidates);
     }
     if (rule['sankashti_truth_table'] == true || _isSankashtiRule(rule)) {
-      return _resolveSankashtiTruthTable(candidates);
+      return _resolveSankashtiTruthTable(candidates, rule);
     }
     if (rule['vinayaki_chaturthi_truth_table'] == true) {
       return _resolveVinayakiChaturthiTruthTable(candidates);
+    }
+    if (rule['narasimha_jayanti_truth_table'] == true) {
+      return _resolveNarasimhaJayantiTruthTable(candidates);
     }
     if (rule['raksha_bandhan_truth_table'] == true) {
       return _resolveRakshaBandhanTruthTable(candidates, targetInterval);
@@ -1469,6 +1563,7 @@ class FestivalRuleEngine {
       'pradosh_truth_table',
       'sankashti_truth_table',
       'vinayaki_chaturthi_truth_table',
+      'narasimha_jayanti_truth_table',
       'raksha_bandhan_truth_table',
       'govardhan_annakut_truth_table',
       'nag_panchami_paraviddha_table',
@@ -1843,6 +1938,7 @@ class FestivalRuleEngine {
     return null;
   }
 
+  /// Mirror FestivalRuleTruthTables::resolveJanmashtamiTruthTable (PHP).
   Map<String, dynamic>? _resolveJanmashtamiTruthTable(
     List<Map<String, dynamic>> candidates,
     Map<String, dynamic> today,
@@ -1866,21 +1962,28 @@ class FestivalRuleEngine {
     if (_previousTithiActiveAtPoint(today, targetInterval, 'sunset')) {
       return _markSpecialWinner(day2, 'janmashtami_saptami_viddha_choose_day2');
     }
-    if (day1['nakshatra_matches'] == true &&
-        day2['nakshatra_matches'] != true) {
-      return _markSpecialWinner(day1, 'janmashtami_shuddha_rohini_day1');
-    }
+    // Pure Rohini on day2 only when day2 still has Ashtami during observance/karmakala.
     if (day1['nakshatra_matches'] != true &&
-        day2['nakshatra_matches'] == true) {
+        day2['nakshatra_matches'] == true &&
+        (day2['target_during_observance'] == true ||
+            day2['target_at_karmakala'] == true)) {
       return _markSpecialWinner(day2, 'janmashtami_shuddha_rohini_day2');
     }
-    if (day1['nakshatra_matches'] == true) {
+    // Rohini on day1: prefer day2 only if day2 still has target.
+    if (day1['nakshatra_matches'] == true &&
+        (day2['target_during_observance'] == true ||
+            day2['target_at_karmakala'] == true)) {
       return _markSpecialWinner(
           day2, 'janmashtami_rohini_both_days_choose_day2');
     }
     if (day1['target_at_karmakala'] == true &&
         day2['target_at_karmakala'] != true) {
       return _markSpecialWinner(day1, 'janmashtami_nishitha_only_day1');
+    }
+    // Sunrise shuddha Ashtami day1 (no nishitha Rohini yoga).
+    if (day1['target_during_observance'] == true) {
+      return _markSpecialWinner(
+          day1, 'janmashtami_shuddha_sunrise_ashtami_day1');
     }
     if (day2['target_during_observance'] == true) {
       return _markSpecialWinner(
@@ -1890,9 +1993,7 @@ class FestivalRuleEngine {
             : 'janmashtami_no_rohini_default_day2',
       );
     }
-    return day1['target_during_observance'] == true
-        ? _markSpecialWinner(day1, 'janmashtami_no_rohini_fallback_day1')
-        : null;
+    return null;
   }
 
   Map<String, dynamic>? _resolveSkandaSashtiTruthTable(
@@ -2232,7 +2333,7 @@ class FestivalRuleEngine {
     List<Map<String, dynamic>> candidates,
     Map<String, dynamic> targetInterval,
   ) {
-    // SJ 4.58 / Bhuj Mandir: sayahna-vyapini + ≥9 muhurtas; else Amavasya-viddha prev day.
+    // SJ 4.58 + Dharma Sindhu (mirrors FestivalRuleTruthTables.php).
     if (candidates.length < 2) return null;
     final day1 = candidates[0];
     final day2 = candidates[1];
@@ -2271,39 +2372,48 @@ class FestivalRuleEngine {
     Map<String, dynamic> targetInterval,
   ) {
     final sunriseJd = (day['sunrise_jd'] as num?)?.toDouble() ?? 0.0;
-    final sunsetJd = (day['sunset_jd'] as num?)?.toDouble() ?? 0.0;
-    final targetStartJd =
-        (targetInterval['start_jd'] as num?)?.toDouble() ?? 0.0;
     final targetEndJd = (targetInterval['end_jd'] as num?)?.toDouble() ?? 0.0;
     final dayMuhurtaSeconds =
         (day['day_muhurta_seconds'] as num?)?.toDouble() ?? 0.0;
-    final thresholdSeconds =
-        govardhanSthulaChandraDarshanaMuhurtas * dayMuhurtaSeconds;
+    final fallbackThresholdSeconds =
+        govardhanPreviousViddhaFallbackBelowMuhurtas * dayMuhurtaSeconds;
+    final fullRitesThresholdSeconds =
+        govardhanLaterPratipadaFullRitesMuhurtas * dayMuhurtaSeconds;
     final postSunriseSeconds =
         math.max(0.0, (targetEndJd - sunriseJd) * 86400.0);
 
+    // SJ 4.58: sayahna-vyapini = overlap with local sayankala window
+    // (not a requirement that the tithi still be running at the sunset instant).
     final sayahnaVyapini =
-        sunsetJd > 0.0 && targetStartJd < sunsetJd && targetEndJd > sunsetJd;
+        ((day['target_window_overlap_seconds'] as num?)?.toDouble() ?? 0.0) >
+            0.0;
     if (!sayahnaVyapini) {
       return {
         'safe': false,
-        'reason':
-            'govardhan_pratipada_not_sayahna_or_dwitiya_evening_use_amavasya_viddha_prev_day',
+        'reason': 'govardhan_pratipada_not_sayahna_use_amavasya_viddha_prev_day',
       };
     }
 
-    if (thresholdSeconds <= 0.0 || postSunriseSeconds < thresholdSeconds) {
+    if (fallbackThresholdSeconds <= 0.0 ||
+        postSunriseSeconds < fallbackThresholdSeconds) {
       return {
         'safe': false,
         'reason':
-            'govardhan_below_9_muhurta_sthula_chandra_darshana_amavasya_viddha_prev_day',
+            'govardhan_pratipada_below_9_muhurta_use_amavasya_viddha_prev_day',
+      };
+    }
+
+    if (fullRitesThresholdSeconds > 0.0 &&
+        postSunriseSeconds >= fullRitesThresholdSeconds) {
+      return {
+        'safe': true,
+        'reason': 'govardhan_pratipada_10_muhurta_sayahna_later_day',
       };
     }
 
     return {
       'safe': true,
-      'reason':
-          'govardhan_pratipada_9_muhurta_sayahna_no_sthula_chandra_darshana_same_day',
+      'reason': 'govardhan_pratipada_9_plus_muhurta_sayahna_later_day',
     };
   }
 
@@ -2804,16 +2914,27 @@ class FestivalRuleEngine {
 
     final day1AtSunrise = day1['target_at_sunrise'] == true;
     final day2AtSunrise = day2['target_at_sunrise'] == true;
+    final day1Overlap =
+        (day1['target_window_overlap_seconds'] as num?)?.toDouble() ?? 0.0;
+    final day2Overlap =
+        (day2['target_window_overlap_seconds'] as num?)?.toDouble() ?? 0.0;
+
+    // Prefer prior day when Amavasya covers that day's aparahna and next
+    // sunrise is Amavasya (PHP: darsha_amavasya_day_before_sunrise_aparahna).
+    if (day2AtSunrise &&
+        !day1AtSunrise &&
+        day1Overlap > 0.0 &&
+        day1['target_during_observance'] == true) {
+      return _markSpecialWinner(
+          day1, 'darsha_amavasya_day_before_sunrise_aparahna');
+    }
+
     if (day1AtSunrise &&
         day2AtSunrise &&
         day1['target_during_observance'] == true) {
       return _markSpecialWinner(day1, 'darsha_amavasya_vriddhi_first_day');
     }
 
-    final day1Overlap =
-        (day1['target_window_overlap_seconds'] as num?)?.toDouble() ?? 0.0;
-    final day2Overlap =
-        (day2['target_window_overlap_seconds'] as num?)?.toDouble() ?? 0.0;
     if (day1Overlap > 0.0 && day2Overlap > 0.0) {
       if ((day1Overlap - day2Overlap).abs() < 1.0) {
         return day2['target_during_observance'] == true
@@ -2841,6 +2962,28 @@ class FestivalRuleEngine {
     return day2['target_during_observance'] == true
         ? _markSpecialWinner(day2, 'darsha_amavasya_no_aparahna_second_day')
         : null;
+  }
+
+  /// Mirror FestivalRuleTruthTables::resolveTithiEntryBeforeMadhyahna (PHP).
+  Map<String, dynamic>? _resolveTithiEntryBeforeMadhyahna(
+    List<Map<String, dynamic>> candidates,
+  ) {
+    if (candidates.isEmpty) return null;
+    final day1 = candidates[0];
+    final start =
+        (day1['target_interval_start_jd'] as num?)?.toDouble() ?? 0.0;
+    final sunrise = (day1['sunrise_jd'] as num?)?.toDouble() ?? 0.0;
+    final sunset = (day1['sunset_jd'] as num?)?.toDouble() ?? 0.0;
+    if (start <= 0.0 || sunrise <= 0.0 || sunset <= sunrise) {
+      return null;
+    }
+    final madhyahna = sunrise + ((sunset - sunrise) / 2.0);
+    if (start > sunrise + 1e-9 &&
+        start < madhyahna - 1e-9 &&
+        day1['target_during_observance'] == true) {
+      return _markSpecialWinner(day1, 'target_tithi_entry_before_madhyahna');
+    }
+    return null;
   }
 
   Map<String, dynamic>? _resolveEkadashiNirnayTruthTable(
@@ -2917,12 +3060,15 @@ class FestivalRuleEngine {
     return null;
   }
 
+  /// Mirror FestivalRuleTruthTables::resolveSankashtiTruthTable (PHP).
   Map<String, dynamic>? _resolveSankashtiTruthTable(
-    List<Map<String, dynamic>> candidates,
-  ) {
+    List<Map<String, dynamic>> candidates, [
+    Map<String, dynamic>? rule,
+  ]) {
     if (candidates.length < 2) return null;
     final day1 = candidates[0];
     final day2 = candidates[1];
+    final ruleMap = rule ?? const <String, dynamic>{};
 
     final day1Moonrise = day1['target_at_karmakala'] == true;
     final day2Moonrise = day2['target_at_karmakala'] == true;
@@ -2938,10 +3084,25 @@ class FestivalRuleEngine {
     if (day2Moonrise && day2['target_during_observance'] == true) {
       return _markSankashtiWinner(day2, 'sankashti_only_day2_moonrise_vyapini');
     }
-    if (day1['target_during_observance'] != true &&
-        day2['target_during_observance'] == true) {
-      return _markSankashtiWinner(
-          day2, 'sankashti_neither_moonrise_vyapini_choose_day2');
+    // Non-strict: fall back when moonrise vyapini is absent (PHP).
+    if (ruleMap['strict_karmakala'] != true) {
+      if (day1['target_during_observance'] != true &&
+          day2['target_during_observance'] == true) {
+        return _markSankashtiWinner(
+            day2, 'sankashti_neither_moonrise_vyapini_choose_day2');
+      }
+      if (!day1Moonrise &&
+          !day2Moonrise &&
+          day1['target_at_sunrise'] == true) {
+        return _markSankashtiWinner(
+            day1, 'sankashti_no_moonrise_vyapini_sunrise_chaturthi_day1');
+      }
+      if (!day1Moonrise &&
+          !day2Moonrise &&
+          day2['target_at_sunrise'] == true) {
+        return _markSankashtiWinner(
+            day2, 'sankashti_no_moonrise_vyapini_sunrise_chaturthi_day2');
+      }
     }
     return null;
   }
@@ -3809,14 +3970,13 @@ class FestivalRuleEngine {
     final seasons = <String, Map<String, dynamic>>{};
     for (int i = chandraDarshanaMaxPostAmavasyaEvenings; i >= 0; i--) {
       final d = date.subtract(Duration(days: i));
-      final details = d == date ? today : fetchHistoricalSnapshot(d);
-      final ctx =
-          details['Resolution_Context'] as Map<String, dynamic>? ?? const {};
-      if (ctx.isEmpty) continue;
+      final details = _sameCivilDay(d, date) ? today : fetchHistoricalSnapshot(d);
+      final day = _chandraDarshanaDayBundle(d, details);
+      if (day == null) continue;
 
-      final absTithi = (ctx['tithi_index_abs'] as num?)?.toInt() ?? 0;
+      final absTithi = day['tithi_index_abs'] as int;
       if (absTithi == 30) {
-        final endJd = (ctx['tithi_end_jd'] as num?)?.toDouble() ?? 0.0;
+        final endJd = day['tithi_end_jd'] as double;
         if (endJd > 0.0 && endJd <= todaySunset + 1e-9) {
           seasons[endJd.toStringAsFixed(5)] = {
             'amavasya_end_jd': endJd,
@@ -3826,14 +3986,14 @@ class FestivalRuleEngine {
       }
 
       if (absTithi == 1) {
-        final endJd = (ctx['tithi_start_jd'] as num?)?.toDouble() ?? 0.0;
-        final sunriseJd = (ctx['sunrise_jd'] as num?)?.toDouble() ?? 0.0;
-        if (endJd > 0.0 && endJd <= todaySunset + 1e-9) {
-          final anchor = sunriseJd > 0.0 && endJd < sunriseJd
+        final startJd = day['tithi_start_jd'] as double;
+        final sunriseJd = day['sunrise_jd'] as double;
+        if (startJd > 0.0 && startJd <= todaySunset + 1e-9) {
+          final anchor = sunriseJd > 0.0 && startJd < sunriseJd
               ? d.subtract(const Duration(days: 1))
               : d;
-          seasons[endJd.toStringAsFixed(5)] = {
-            'amavasya_end_jd': endJd,
+          seasons[startJd.toStringAsFixed(5)] = {
+            'amavasya_end_jd': startJd,
             'anchor_date': anchor.toIso8601String().split('T').first,
           };
         }
@@ -3852,24 +4012,32 @@ class FestivalRuleEngine {
     final anchor = DateTime.parse(season['anchor_date'].toString());
     for (int i = 0; i < chandraDarshanaMaxPostAmavasyaEvenings; i++) {
       final date = anchor.add(Duration(days: i));
-      if (date.isAfter(currentDate)) return null;
+      if (_civilDayAfter(date, currentDate)) return null;
 
       final details = fetchHistoricalSnapshot(date);
-      final ctx =
-          details['Resolution_Context'] as Map<String, dynamic>? ?? const {};
-      final sunset = (ctx['sunset_jd'] as num?)?.toDouble() ?? 0.0;
-      if (sunset + 1e-9 < (season['amavasya_end_jd'] as num).toDouble()) {
-        continue;
-      }
+      final day = _chandraDarshanaDayBundle(date, details);
+      if (day == null) continue;
 
-      final absTithi = (ctx['tithi_index_abs'] as num?)?.toInt() ?? 0;
-      if (!chandraDarshanaSourceAttestedCandidateTithis.contains(absTithi)) {
-        continue;
-      }
+      final prevDate = date.subtract(const Duration(days: 1));
+      final nextDate = date.add(const Duration(days: 1));
+      final nextNextDate = date.add(const Duration(days: 2));
+      final prevDay =
+          _chandraDarshanaDayBundle(prevDate, fetchHistoricalSnapshot(prevDate));
+      final nextDay =
+          _chandraDarshanaDayBundle(nextDate, fetchHistoricalSnapshot(nextDate));
+      final nextNextDay = _chandraDarshanaDayBundle(
+          nextNextDate, fetchHistoricalSnapshot(nextNextDate));
+      if (prevDay == null || nextDay == null || nextNextDay == null) continue;
 
-      final candidate = _evaluateChandraDarshanaEvening(date, details);
-      if (candidate == null) continue;
-
+      final candidate = _evaluateChandraDarshanaEvening(
+        date,
+        day,
+        prevDay,
+        nextDay,
+        nextNextDay,
+        (season['amavasya_end_jd'] as num).toDouble(),
+        details,
+      );
       if (candidate['operational_candidate'] == true) {
         return candidate;
       }
@@ -3877,301 +4045,533 @@ class FestivalRuleEngine {
     return null;
   }
 
-  Map<String, dynamic>? _evaluateChandraDarshanaEvening(
+  Map<String, dynamic>? _chandraDarshanaDayBundle(
       DateTime date, Map<String, dynamic> details) {
-    final ctx = details['Resolution_Context'] as Map<String, dynamic>? ?? {};
-    final sunriseJd = (ctx['sunrise_jd'] as num?)?.toDouble() ?? 0.0;
-    final sunsetJd = (ctx['sunset_jd'] as num?)?.toDouble() ?? 0.0;
-    final nextSunriseJd = (ctx['next_sunrise_jd'] as num?)?.toDouble() ?? 0.0;
-    final absTithi = (ctx['tithi_index_abs'] as num?)?.toInt() ?? 0;
-    if (!chandraDarshanaSourceAttestedCandidateTithis.contains(absTithi)) {
-      return null;
+    final ctx =
+        details['Resolution_Context'] as Map<String, dynamic>? ?? const {};
+    if (ctx.isEmpty) return null;
+
+    final observer = details['Observer'] as Map<String, dynamic>? ?? const {};
+    return {
+      'date': date.toIso8601String().split('T').first,
+      'details': details,
+      'tithi_index_abs': (ctx['tithi_index_abs'] as num?)?.toInt() ?? 0,
+      'tithi_start_jd': (ctx['tithi_start_jd'] as num?)?.toDouble() ?? 0.0,
+      'tithi_end_jd': (ctx['tithi_end_jd'] as num?)?.toDouble() ?? 0.0,
+      'sunrise_jd': (ctx['sunrise_jd'] as num?)?.toDouble() ?? 0.0,
+      'sunset_jd': (ctx['sunset_jd'] as num?)?.toDouble() ?? 0.0,
+      'next_sunrise_jd': (ctx['next_sunrise_jd'] as num?)?.toDouble() ?? 0.0,
+      'moonrise_jd':
+          _extractJd(details['Moonrise_JD'] ?? details['Moonrise']),
+      'moonset_jd': _extractJd(details['Moonset_JD'] ?? details['Moonset']),
+      'snapshot_elong_deg': _normalizeDegrees(
+          (ctx['moon_sun_elongation_at_sunset_degrees'] as num?)?.toDouble() ??
+              0.0),
+      'illumination_percent':
+          (ctx['moon_illumination_at_sunset_percent'] as num?)?.toDouble() ??
+              0.0,
+      'observer_latitude': (ctx['observer_latitude'] as num?)?.toDouble() ??
+          (observer['latitude'] as num?)?.toDouble() ??
+          0.0,
+      'observer_longitude': (ctx['observer_longitude'] as num?)?.toDouble() ??
+          (observer['longitude'] as num?)?.toDouble() ??
+          0.0,
+      'observer_elevation_m': (ctx['observer_elevation_m'] as num?)?.toDouble() ??
+          (observer['elevation_m'] as num?)?.toDouble() ??
+          (observer['elevation'] as num?)?.toDouble() ??
+          0.0,
+    };
+  }
+
+  Map<String, dynamic> _evaluateChandraDarshanaEvening(
+    DateTime date,
+    Map<String, dynamic> day,
+    Map<String, dynamic> prevDay,
+    Map<String, dynamic> nextDay,
+    Map<String, dynamic> nextNextDay,
+    double amavasyaEndJd,
+    Map<String, dynamic> details,
+  ) {
+    final sunrise = day['sunrise_jd'] as double;
+    final sunset = day['sunset_jd'] as double;
+    final nextSunrise = day['next_sunrise_jd'] as double;
+    final moonset = day['moonset_jd'];
+
+    if (sunrise <= 0.0 || sunset <= sunrise || nextSunrise <= sunset) {
+      return _chandraDarshanaRejectedCandidate(
+          date, day, 'REJECTED_MALFORMED_CANDIDATE',
+          'Required sunrise/sunset context is malformed.', null);
     }
 
-    final moonriseJd =
-        _extractJd(details['Moonrise_JD'] ?? details['Moonrise']) ??
-            _extractJd(ctx['moonrise_jd']);
-    final moonsetJd = _extractJd(details['Moonset_JD'] ?? details['Moonset']) ??
-        _extractJd(ctx['moonset_jd']);
-
-    if (sunriseJd <= 0.0 ||
-        sunsetJd <= sunriseJd ||
-        nextSunriseJd <= sunsetJd) {
-      return null;
+    if (sunset <= amavasyaEndJd) {
+      return _chandraDarshanaRejectedCandidate(
+          date,
+          day,
+          'REJECTED_BEFORE_CONJUNCTION',
+          'Sunset occurred before Amavasya end.',
+          null);
     }
 
-    final hasWindow = moonriseJd != null &&
-        moonsetJd != null &&
-        moonriseJd < sunsetJd &&
-        sunsetJd < moonsetJd;
-    final visibilityWindow =
-        hasWindow ? {'start_jd': sunsetJd, 'end_jd': moonsetJd} : null;
-
-    final directedSeparation = _normalizeDegrees(
-        (ctx['moon_sun_elongation_at_sunset_degrees'] as num?)?.toDouble() ??
-            0.0);
-    final waxingHalf = directedSeparation > 0.0 && directedSeparation < 180.0;
-    final twelveBhagaProxyPassed = waxingHalf &&
-        directedSeparation >= chandraDarshanaSsGrossSeparationDegrees;
-    final proxy = _computeChandraDarshanaTithiProxy(details);
-    final classification = _classifyChandraDarshanaEvening({
-      'has_post_sunset_horizon_window': hasWindow,
-      'twelve_bhaga_proxy_passed': twelveBhagaProxyPassed,
-      'tithi_proxy_aparahna_3': proxy['aparahna_3'] == true,
-      'tithi_proxy_applicable': proxy['applicable'] == true,
-    });
-    final operationalCandidate = hasWindow && twelveBhagaProxyPassed;
-
-    final nightMuhurtaSeconds = ((nextSunriseJd - sunsetJd) * 86400.0) / 15.0;
-    final pradoshaEnd = sunsetJd + (3.0 * nightMuhurtaSeconds) / 86400.0;
-    final visibilityDuringPradosha =
-        hasWindow && math.min(moonsetJd, pradoshaEnd) > sunsetJd;
-
-    var targetTithi = (ctx['tithi_index_abs'] as num?)?.toInt() ?? 0;
-    if (targetTithi != 1 && targetTithi != 2) {
-      targetTithi = proxy['applicable'] == true ? 1 : 2;
+    if (moonset == null || !(moonset as num).toDouble().isFinite) {
+      return _chandraDarshanaRejectedCandidate(date, day,
+          'REJECTED_MOONSET_UNAVAILABLE', 'Moonset JD unavailable.', null);
     }
 
-    final targetInterval =
-        _deriveSnapshotTithiInterval(targetTithi, 'Shukla', details, null) ??
-            {
-              'start_jd':
-                  (ctx['tithi_start_jd'] as num?)?.toDouble() ?? sunsetJd,
-              'end_jd': (ctx['tithi_end_jd'] as num?)?.toDouble() ?? sunsetJd,
-            };
+    final moonsetF = (moonset as num).toDouble();
+    final lagDays = moonsetF - sunset;
+    if (lagDays <= 0.0) {
+      return _chandraDarshanaRejectedCandidate(
+          date,
+          day,
+          'REJECTED_NO_POSITIVE_LAG',
+          'Moon sets before or simultaneously with sunset.',
+          null);
+    }
 
-    final moonVisibilitySeconds = visibilityWindow == null
-        ? 0.0
-        : math.max(
-            0.0,
-            ((visibilityWindow['end_jd'] as num).toDouble() -
-                    (visibilityWindow['start_jd'] as num).toDouble()) *
-                86400.0);
-    final overlapSeconds = visibilityWindow == null
-        ? 0.0
-        : _intervalOverlapSeconds(targetInterval, visibilityWindow);
-    final targetAtSunrise = _isTargetAtPoint(sunriseJd, targetInterval);
-    final targetDaylightOverlapSeconds = sunsetJd > sunriseJd
-        ? _intervalOverlapSeconds(
-            targetInterval, {'start_jd': sunriseJd, 'end_jd': sunsetJd})
-        : 0.0;
-    final reason = _chandraDarshanaReasonForClassification(classification);
+    final yallop = _chandraDarshanaYallopMetrics(
+      details,
+      sunset,
+      moonsetF,
+      day['observer_latitude'] as double,
+      day['observer_longitude'] as double,
+      day['observer_elevation_m'] as double,
+    );
+    if (yallop['ok'] != true) {
+      return _chandraDarshanaRejectedCandidate(
+        date,
+        day,
+        'REJECTED_MODERN_YALLOP_COMPUTE_FAILED',
+        (yallop['status'] ?? 'Yallop calculation failed').toString(),
+        yallop,
+      );
+    }
+
+    final rawQ = yallop['q'];
+    if (rawQ is! num || !rawQ.toDouble().isFinite) {
+      return _chandraDarshanaRejectedCandidate(
+        date,
+        day,
+        'REJECTED_MODERN_YALLOP_NO_Q',
+        'Modern Yallop calculation did not return a finite q value.',
+        yallop,
+      );
+    }
+
+    final q = rawQ.toDouble();
+    final belowDanjon = yallop['danjon_guard_condition_met'] == true;
+    final rejectDanjon = chandraDarshanaApplyDanjonGuard && belowDanjon;
+    final passesModernYallop = chandraYallopPasses(
+            q, chandraDarshanaYallopMinCategory, rejectDanjon) &&
+        yallop['is_waxing'] == true;
+
+    final sunsetWaxing = _chandraDarshanaDirectedWaxingAtSunset(sunset);
+    if (sunsetWaxing['ok'] != true) {
+      return _chandraDarshanaRejectedCandidate(
+        date,
+        day,
+        'REJECTED_SS10_1_ECLIPTIC_COMPUTE_FAILED',
+        'Unable to compute directed Moon-minus-Sun ecliptic separation at local sunset.',
+        yallop,
+      );
+    }
+
+    final waxingSepDeg =
+        (sunsetWaxing['directed_sep_deg'] as num?)?.toDouble() ?? 0.0;
+    final ss10Passed = sunsetWaxing['is_waxing'] == true &&
+        waxingSepDeg >= chandraDarshanaSs101EclipticMinDeg;
+
+    final classicalGates = _evaluateChandraDarshanaClassicalHybridGates(
+        day, nextDay, nextNextDay);
+    final ds3AparahnaPassed =
+        classicalGates['dharma_sindhu']['ds_3_muhurta_aparahna_passed'] == true;
+    final ds6PradoshaPassed =
+        classicalGates['dharma_sindhu']['ds_6_muhurta_pradosha_passed'] == true;
+    final isKsayaPratipada =
+        classicalGates['nirnayamrita']['is_ksaya_pratipada'] == true;
+    final tithiAtSunrise = day['tithi_index_abs'] as int;
+
+    final metrics = <String, dynamic>{
+      'date': day['date'],
+      'tithi_index_abs': tithiAtSunrise,
+      'modern_yallop': yallop,
+      'ss10_1': {
+        'waxing_ecliptic_separation_deg':
+            double.parse(waxingSepDeg.toStringAsFixed(4)),
+        'threshold_deg': chandraDarshanaSs101EclipticMinDeg,
+        'passed': ss10Passed,
+        'is_waxing_at_sunset': sunsetWaxing['is_waxing'] == true,
+        'sun_ecliptic_longitude_deg':
+            (sunsetWaxing['sun_lon_deg'] as num?)?.toDouble() ?? 0.0,
+        'moon_ecliptic_longitude_deg':
+            (sunsetWaxing['moon_lon_deg'] as num?)?.toDouble() ?? 0.0,
+        'calculation_time_jd': sunset,
+        'calculation_basis':
+            'directed_moon_minus_sun_ecliptic_longitude_at_local_sunset',
+      },
+      'dharma_sindhu': classicalGates['dharma_sindhu'],
+      'nirnayamrita': classicalGates['nirnayamrita'],
+      ...yallop,
+    };
+
+    if (!passesModernYallop) {
+      return _chandraDarshanaRejectedCandidate(
+        date,
+        day,
+        rejectDanjon
+            ? 'REJECTED_DANJON_GUARD'
+            : 'REJECTED_MODERN_YALLOP_Q_BELOW_THRESHOLD',
+        'Modern Yallop q=${q.toStringAsFixed(4)} (cat ${yallop['q_category'] ?? '?'}) failed threshold or Danjon guard.',
+        metrics,
+      );
+    }
+
+    if (!ss10Passed) {
+      return _chandraDarshanaRejectedCandidate(
+        date,
+        day,
+        'REJECTED_SS10_1_BELOW_12_DEG',
+        'SS 10.1 failed: Waxing ecliptic separation ${waxingSepDeg.toStringAsFixed(2)} deg < 12.0 deg floor.',
+        metrics,
+      );
+    }
+
+    if (isKsayaPratipada) {
+      return _chandraDarshanaRejectedCandidate(
+        date,
+        day,
+        'DEFERRED_NIRNAYAMRITA_KSAYA_PRATIPADA',
+        'Nirnayamrita mandate: Kshaya Pratipada detected on Day 1; observation deferred to Day 2.',
+        metrics,
+      );
+    }
+
+    if (tithiAtSunrise != 1 && tithiAtSunrise != 2) {
+      return _chandraDarshanaRejectedCandidate(
+        date,
+        day,
+        'REJECTED_OUTSIDE_PRATIPADA_DVITIYA_FIELD',
+        'Candidate sunrise tithi $tithiAtSunrise is outside the permitted Shukla Pratipada/Dvitiya observance field.',
+        metrics,
+      );
+    }
+
+    final pratipadaEarlyExceptionPassed =
+        ds3AparahnaPassed || ds6PradoshaPassed;
+    if (tithiAtSunrise == 1 && !pratipadaEarlyExceptionPassed) {
+      return _chandraDarshanaRejectedCandidate(
+        date,
+        day,
+        'DEFERRED_PRATIPADA_EARLY_EXCEPTION_NOT_MET',
+        'Pratipada early Chandra Darshana exception not met; continue to the Dvitiya civil-day default path.',
+        metrics,
+      );
+    }
+
+    final String statusCode = tithiAtSunrise == 1
+        ? 'SUCCESS_PRATIPADA_EARLY_EXCEPTION'
+        : (pratipadaEarlyExceptionPassed
+            ? 'SUCCESS_DVITIYA_DEFAULT_WITH_DHARMA_SINDHU_CORROBORATION'
+            : 'SUCCESS_DVITIYA_DEFAULT_MODERN_SS10_ONLY');
+
+    return _chandraDarshanaAcceptedCandidate(
+      date,
+      day,
+      statusCode,
+      'Hybrid Engine Success: Modern Yallop q=${q.toStringAsFixed(4)} (cat ${yallop['q_category'] ?? '?'}) + SS 10.1 (${waxingSepDeg.toStringAsFixed(2)} deg >= 12 deg). Tithi at sunrise=$tithiAtSunrise. Pratipada early-exception/Dvitiya corroboration: Aparahna=${ds3AparahnaPassed ? 'YES' : 'NO'}, Pradosha=${ds6PradoshaPassed ? 'YES' : 'NO'}.',
+      metrics,
+    );
+  }
+
+  Map<String, dynamic> _chandraDarshanaYallopMetrics(
+    Map<String, dynamic> details,
+    double sunsetJd,
+    double moonsetJd,
+    double lat,
+    double lon,
+    double elevationM,
+  ) {
+    final ctx =
+        details['Resolution_Context'] as Map<String, dynamic>? ?? const {};
+    final cached = ctx['chandra_yallop'];
+    if (cached is Map<String, dynamic>) return cached;
+
+    final eph = jme;
+    if (eph == null) {
+      return {'ok': false, 'status': 'JME_UNAVAILABLE'};
+    }
+    return chandraYallopEvaluateEvening(
+        eph, sunsetJd, moonsetJd, lat, lon, elevationM);
+  }
+
+  Map<String, dynamic> _chandraDarshanaDirectedWaxingAtSunset(double sunsetJd) {
+    final eph = jme;
+    if (eph == null) {
+      return {
+        'directed_sep_deg': 0.0,
+        'is_waxing': false,
+        'sun_lon_deg': 0.0,
+        'moon_lon_deg': 0.0,
+        'ok': false,
+      };
+    }
+    return chandraYallopDirectedWaxing(eph, sunsetJd);
+  }
+
+  Map<String, double> _chandraDarshanaDvitiyaInterval(
+    Map<String, dynamic> day,
+    Map<String, dynamic> nextDay,
+    Map<String, dynamic> nextNextDay,
+  ) {
+    final absTithi = day['tithi_index_abs'] as int;
+
+    if (absTithi == 2) {
+      return {
+        'start_jd': day['tithi_start_jd'] as double,
+        'end_jd': day['tithi_end_jd'] as double,
+      };
+    }
+
+    if (absTithi == 1) {
+      final dvitiyaStartJd = day['tithi_end_jd'] as double;
+      final nextAbs = nextDay['tithi_index_abs'] as int;
+      if (nextAbs == 2) {
+        return {
+          'start_jd': dvitiyaStartJd,
+          'end_jd': nextDay['tithi_end_jd'] as double,
+        };
+      }
+      if (nextAbs == 1 && (nextNextDay['tithi_index_abs'] as int) == 2) {
+        return {
+          'start_jd': nextDay['tithi_end_jd'] as double,
+          'end_jd': nextNextDay['tithi_end_jd'] as double,
+        };
+      }
+      return {'start_jd': 0.0, 'end_jd': 0.0};
+    }
+
+    if (absTithi == 30) {
+      final nextAbs = nextDay['tithi_index_abs'] as int;
+      if (nextAbs == 2) {
+        return {
+          'start_jd': nextDay['tithi_start_jd'] as double,
+          'end_jd': nextDay['tithi_end_jd'] as double,
+        };
+      }
+      if (nextAbs == 1 && (nextNextDay['tithi_index_abs'] as int) == 2) {
+        return {
+          'start_jd': nextDay['tithi_end_jd'] as double,
+          'end_jd': nextNextDay['tithi_end_jd'] as double,
+        };
+      }
+    }
+
+    return {'start_jd': 0.0, 'end_jd': 0.0};
+  }
+
+  Map<String, dynamic> _evaluateChandraDarshanaClassicalHybridGates(
+    Map<String, dynamic> day,
+    Map<String, dynamic> nextDay,
+    Map<String, dynamic> nextNextDay,
+  ) {
+    final sunrise = day['sunrise_jd'] as double;
+    final sunset = day['sunset_jd'] as double;
+    final nextSunrise = day['next_sunrise_jd'] as double;
+
+    final daylightDuration = sunset - sunrise;
+    final dayMuhurta = daylightDuration > 0.0 ? daylightDuration / 15.0 : 0.0;
+    final nightDuration = nextSunrise - sunset;
+    final nightMuhurta = nightDuration > 0.0 ? nightDuration / 15.0 : 0.0;
+
+    final aparahnaStart = sunrise + (9.0 * dayMuhurta);
+    final aparahnaEnd = sunrise + (12.0 * dayMuhurta);
+
+    final dvitiya =
+        _chandraDarshanaDvitiyaInterval(day, nextDay, nextNextDay);
+    final dvitiyaStartJd = dvitiya['start_jd']!;
+    final dvitiyaEndJd = dvitiya['end_jd']!;
+
+    var aparahnaOverlapJd = 0.0;
+    if (dvitiyaStartJd > 0.0 && dvitiyaEndJd > dvitiyaStartJd) {
+      aparahnaOverlapJd = math.max(
+          0.0,
+          math.min(aparahnaEnd, dvitiyaEndJd) -
+              math.max(aparahnaStart, dvitiyaStartJd));
+    }
+    final aparahnaMuhurtas =
+        dayMuhurta > 0.0 ? aparahnaOverlapJd / dayMuhurta : 0.0;
+    final ds3MuhurtaAparahnaPassed = aparahnaMuhurtas >=
+        chandraDarshanaDharmaSindhuAparahnaMinMuhurtas - 1e-6;
+
+    final pradoshaStart = sunset;
+    final pradoshaEnd = sunset + (6.0 * nightMuhurta);
+    var pradoshaOverlapJd = 0.0;
+    if (dvitiyaStartJd > 0.0 && dvitiyaEndJd > dvitiyaStartJd) {
+      pradoshaOverlapJd = math.max(
+          0.0,
+          math.min(pradoshaEnd, dvitiyaEndJd) -
+              math.max(pradoshaStart, dvitiyaStartJd));
+    }
+    final pradoshaMuhurtas =
+        nightMuhurta > 0.0 ? pradoshaOverlapJd / nightMuhurta : 0.0;
+    final ds6MuhurtaPradoshaPassed = pradoshaMuhurtas >=
+        chandraDarshanaDharmaSindhuPradoshaMinMuhurtas - 1e-6;
+
+    // Operational detector (PHP production): Amavasya→Dvitiya sunrise pattern.
+    final absTithi = day['tithi_index_abs'] as int;
+    final nextAbsTithi = nextDay['tithi_index_abs'] as int;
+    final amavasyaEnd = day['tithi_end_jd'] as double;
+    final isKsayaPratipada = absTithi == 30 &&
+        nextAbsTithi == 2 &&
+        amavasyaEnd > sunrise &&
+        amavasyaEnd < nextSunrise;
+
+    return {
+      'dharma_sindhu': {
+        'dvitiya_start_jd': dvitiyaStartJd,
+        'dvitiya_end_jd': dvitiyaEndJd,
+        'dvitiya_interval_available':
+            dvitiyaStartJd > 0.0 && dvitiyaEndJd > dvitiyaStartJd,
+        'aparahna_start_jd': aparahnaStart,
+        'aparahna_end_jd': aparahnaEnd,
+        'aparahna_dvitiya_muhurtas':
+            double.parse(aparahnaMuhurtas.toStringAsFixed(4)),
+        'ds_3_muhurta_aparahna_passed': ds3MuhurtaAparahnaPassed,
+        'pradosha_start_jd': pradoshaStart,
+        'pradosha_end_jd': pradoshaEnd,
+        'pradosha_dvitiya_muhurtas':
+            double.parse(pradoshaMuhurtas.toStringAsFixed(4)),
+        'ds_6_muhurta_pradosha_passed': ds6MuhurtaPradoshaPassed,
+      },
+      'nirnayamrita': {
+        'is_ksaya_pratipada': isKsayaPratipada,
+        'day1_sunrise_tithi_abs': absTithi,
+        'day2_sunrise_tithi_abs': nextAbsTithi,
+        'day2_deferral_enforced': isKsayaPratipada,
+      },
+    };
+  }
+
+  Map<String, dynamic> _chandraDarshanaRejectedCandidate(
+    DateTime date,
+    Map<String, dynamic> day,
+    String statusCode,
+    String reason,
+    Map<String, dynamic>? metrics,
+  ) {
+    return _chandraDarshanaCandidate(
+        date, day, false, statusCode, reason, metrics);
+  }
+
+  Map<String, dynamic> _chandraDarshanaAcceptedCandidate(
+    DateTime date,
+    Map<String, dynamic> day,
+    String statusCode,
+    String reason,
+    Map<String, dynamic> metrics,
+  ) {
+    return _chandraDarshanaCandidate(
+        date, day, true, statusCode, reason, metrics);
+  }
+
+  Map<String, dynamic> _chandraDarshanaCandidate(
+    DateTime date,
+    Map<String, dynamic> day,
+    bool accepted,
+    String statusCode,
+    String reason,
+    Map<String, dynamic>? metrics,
+  ) {
+    final sunrise = day['sunrise_jd'] as double;
+    final sunset = day['sunset_jd'] as double;
+    final moonset = day['moonset_jd'] is num
+        ? (day['moonset_jd'] as num).toDouble()
+        : sunset;
+    final metricsArray = metrics ?? const <String, dynamic>{};
+    final dharmaSindhu = metricsArray['dharma_sindhu'] is Map
+        ? Map<String, dynamic>.from(metricsArray['dharma_sindhu'] as Map)
+        : const <String, dynamic>{};
+    final dvitiyaStartJd =
+        (dharmaSindhu['dvitiya_start_jd'] as num?)?.toDouble() ?? 0.0;
+    final dvitiyaEndJd =
+        (dharmaSindhu['dvitiya_end_jd'] as num?)?.toDouble() ?? 0.0;
+    final hasExactDvitiyaInterval =
+        dvitiyaStartJd > 0.0 && dvitiyaEndJd > dvitiyaStartJd;
+    final targetTithi = accepted && hasExactDvitiyaInterval
+        ? 2
+        : day['tithi_index_abs'] as int;
+    final targetInterval = accepted && hasExactDvitiyaInterval
+        ? {'start_jd': dvitiyaStartJd, 'end_jd': dvitiyaEndJd}
+        : {
+            'start_jd': day['tithi_start_jd'],
+            'end_jd': day['tithi_end_jd'],
+          };
+    final visibilityWindow = {
+      'start_jd': sunset,
+      'end_jd': math.max(sunset, moonset),
+    };
+    final moonVisibilitySeconds = math.max(
+        0.0,
+        ((visibilityWindow['end_jd'] as double) -
+                (visibilityWindow['start_jd'] as double)) *
+            86400.0);
+    final targetWindowOverlapSeconds =
+        _intervalOverlapSeconds(targetInterval, visibilityWindow);
+    final daylightOverlapSeconds = _intervalOverlapSeconds(
+        targetInterval, {'start_jd': sunrise, 'end_jd': sunset});
+    final reasonKey = _chandraDarshanaReasonForStatus(statusCode);
 
     return {
       'date': date.toIso8601String().split('T').first,
       'day_offset': 0,
       'required_tithi': targetTithi,
       'target_interval': targetInterval,
-      'visibility_window':
-          visibilityWindow ?? {'start_jd': sunsetJd, 'end_jd': sunsetJd},
-      'target_at_sunrise': targetAtSunrise,
-      'target_at_karmakala': overlapSeconds > 0.0,
-      'target_window_overlap_seconds': overlapSeconds,
-      'target_daylight_overlap_seconds': targetDaylightOverlapSeconds,
+      'visibility_window': visibilityWindow,
+      'target_at_sunrise': _isTargetAtPoint(sunrise, targetInterval),
+      'target_at_karmakala': targetWindowOverlapSeconds > 0.0,
+      'target_window_overlap_seconds': targetWindowOverlapSeconds,
+      'target_daylight_overlap_seconds': daylightOverlapSeconds,
       'moon_visibility_seconds': moonVisibilitySeconds,
-      'classification': classification,
-      'operational_candidate': operationalCandidate,
-      'reason': reason,
+      'classification': statusCode,
+      'operational_candidate': accepted,
+      'reason': reasonKey,
       'visibility_assessment': {
-        'model': 'source_sensitive_monthly_chandra_darshana_first_crescent',
-        'operational_candidate': operationalCandidate,
-        'geometrically_supported_by_engine_proxy': operationalCandidate,
+        'model': 'chandra_darshana_hybrid_engine',
+        'description': 'chandra_darshana_hybrid_engine_description',
+        'operational_candidate': accepted,
         'actual_observation': 'UNKNOWN',
-        'classification': classification,
-        'summary_classification': classification,
+        'classification': statusCode,
+        'summary_classification': statusCode,
+        'status_code': statusCode,
+        'reason': reasonKey,
+        'reason_detail': reason,
+        'selection_mode': accepted ? 'HYBRID_MODERN_PLUS_CLASSICAL' : null,
         'strict_source_only_result': 'MONTHLY_DATE_TEXTUALLY_UNDETERMINED',
-        'strict_source_only_reason_key':
-            'no_explicit_monthly_scriptural_date_command_in_seven_sources',
-        'date_selection_basis': 'application_definition_first_visible_crescent',
+        'date_selection_basis': 'hybrid_scripture_modern_first_crescent',
         'date_selection_is_explicit_monthly_scriptural_rule': false,
-        'source_attested_tithi_scope': 'SHUKLA_PRATIPADA_DVITIYA_TRANSITION',
-        'operational_candidate_scope':
-            'SHUKLA_PRATIPADA_AND_SHUKLA_DVITIYA_ONLY',
-        'search_beyond_dvitiya': false,
-        'astronomical_basis':
-            'modern_ecliptic_longitude_proxy_for_surya_siddhanta_12_bhaga_indication',
-        'astronomical_computation_basis':
-            'directed_moon_minus_sun_ecliptic_longitude_separation_at_local_sunset_checked_against_12_degree_proxy_threshold',
-        'application_evaluation_epoch': 'local_sunset',
-        'evaluation_epoch_is_explicitly_commanded_by_surya_siddhanta_10_1':
-            false,
-        'modern_proxy_for_surya_siddhanta_12_bhaga_rule': true,
-        'modern_proxy_for_surya_siddhanta_12_bhaga_indication': true,
-        'claims_full_surya_siddhanta_chapter_10_recomputation': false,
-        'claims_modern_great_circle_elongation': false,
-        'tithi_corroboration_basis': 'nibandha_tithi_visibility_indication',
-        'tithi_indication_original_context':
-            'darsa_anvadhana_and_govardhana_adjudication',
-        'tithi_indication_monthly_use': 'application_level_analogy',
-        'pradosha_basis': 'satsangijivan_childhood_samskara_analogy_only',
-        'pradosha_muhurta_basis': 'dynamic_ratrimana_muhurta',
-        'modern_directed_moon_sun_longitude_separation_at_local_sunset_degrees':
-            directedSeparation,
-        'modern_longitude_separation_normalization':
-            'zero_to_360_directed_moon_minus_sun',
-        'visibility_proxy_requires_waxing_half': true,
-        'visibility_proxy_waxing_half_passed': waxingHalf,
-        'surya_siddhanta_oblique_ascensional_interval': null,
-        'surya_siddhanta_oblique_ascensional_interval_unit': null,
-        'surya_siddhanta_oblique_ascensional_interval_computed': false,
-        'proxy_threshold_degrees': chandraDarshanaSsGrossSeparationDegrees,
+        'gates_included': {
+          'modern_layer': 'chandra_darshana_gate_modern_yallop_tn69',
+          'danjon_guard': chandraDarshanaApplyDanjonGuard,
+          'ss10_1': 'chandra_darshana_gate_ss10_1',
+          'dharma_sindhu_aparahna': 'chandra_darshana_gate_dharma_sindhu_aparahna',
+          'dharma_sindhu_pradosha': 'chandra_darshana_gate_dharma_sindhu_pradosha',
+          'nirnayamrita': 'chandra_darshana_gate_nirnayamrita_kshaya',
+        },
+        'metrics': metricsArray,
+        'modern_yallop': metricsArray['modern_yallop'] is Map
+            ? metricsArray['modern_yallop']
+            : metricsArray,
+        'ss10_1': metricsArray['ss10_1'],
+        'dharma_sindhu': metricsArray['dharma_sindhu'],
+        'nirnayamrita': metricsArray['nirnayamrita'],
         'moonset_lag_seconds': moonVisibilitySeconds,
         'moonset_lag_minutes': moonVisibilitySeconds / 60.0,
-        'illumination_percent':
-            (ctx['moon_illumination_at_sunset_percent'] as num?)?.toDouble() ??
-                0.0,
-        'horizon': {
-          'status': hasWindow
-              ? 'POST_SUNSET_HORIZON_WINDOW'
-              : 'NO_POST_SUNSET_HORIZON_WINDOW',
-          'method': 'rise_set_window_proxy',
-          'requires_moonrise_before_sunset': true,
-          'requires_moonset_after_sunset': true,
-          'note':
-              'Rise/set proxy; not an apparent upper-limb altitude and next-set search.',
+        'illumination_percent': day['illumination_percent'],
+        'observer': {
+          'latitude': day['observer_latitude'],
+          'longitude': day['observer_longitude'],
+          'elevation_m': day['observer_elevation_m'],
         },
-        'surya_siddhanta_visibility': {
-          'status': twelveBhagaProxyPassed
-              ? 'TWELVE_BHAGA_PROXY_PASSED'
-              : 'TWELVE_BHAGA_PROXY_NOT_PASSED',
-          'method': 'modern_directed_ecliptic_longitude_separation_proxy',
-          'threshold_degrees': chandraDarshanaSsGrossSeparationDegrees,
-          'requires_waxing_half': true,
-          'waxing_half_passed': waxingHalf,
-          'claims_exact_siddhantic_recomputation': false,
-          'claims_modern_great_circle_elongation': false,
-        },
-        'nibandha_tithi_indication': {
-          'status': proxy['aparahna_3'] == true
-              ? 'FULL_APARAHNA_INDICATION_PRESENT'
-              : 'FULL_APARAHNA_INDICATION_NOT_ESTABLISHED',
-          'applicable': proxy['applicable'],
-          'original_context': 'darsa_anvadhana_and_govardhana_adjudication',
-          'monthly_use': 'application_level_analogy',
-        },
-        'stronger_six_muhurta_indication': {
-          'status': proxy['to_sunset_6'] == true
-              ? 'SIX_MUHURTA_INTERVAL_COVERED'
-              : 'SIX_MUHURTA_INTERVAL_NOT_COVERED',
-          'requires_dvitiya_start_at_or_before_aparahna_start': true,
-          'requires_dvitiya_end_at_or_after_sunset': true,
-        },
-        'pradosha': {
-          'status': visibilityDuringPradosha
-              ? 'PRADOSHA_OVERLAP_PRESENT'
-              : 'NO_PRADOSHA_OVERLAP',
-          'basis': 'satsangijivan_childhood_samskara_analogy_only',
-          'muhurta_basis': 'dynamic_ratrimana_muhurta',
-          'used_as_rejection_rule': false,
-        },
-        'monthly_observance': {
-          'strict_source_only_status': 'MONTHLY_DATE_TEXTUALLY_UNDETERMINED',
-          'application_status': operationalCandidate
-              ? 'APPLICATION_FIRST_CRESCENT_CANDIDATE'
-              : 'NOT_SELECTED_BY_APPLICATION_MODEL',
-          'date_selection_basis':
-              'application_definition_first_visible_crescent',
-          'date_selection_is_explicit_monthly_scriptural_rule': false,
-          'source_attested_tithi_scope': 'SHUKLA_PRATIPADA_DVITIYA_TRANSITION',
-          'operational_candidate_scope':
-              'SHUKLA_PRATIPADA_AND_SHUKLA_DVITIYA_ONLY',
-          'search_beyond_dvitiya': false,
-        },
-        'has_post_sunset_horizon_window': hasWindow,
-        'tithi_proxy_applicable': proxy['applicable'],
-        'dvitiya_covers_full_aparahna_3_muhurtas': proxy['aparahna_3'],
-        'dvitiya_covers_aparahna_through_sunset_6_muhurtas':
-            proxy['to_sunset_6'],
-        'pratipada_post_sunrise_muhurtas':
-            proxy['pratipada_post_sunrise_muhurtas'],
-        'dvitiya_start_jd': proxy['dvitiya_start_jd'],
-        'dvitiya_end_jd': proxy['dvitiya_end_jd'],
-        'visibility_during_pradosha': visibilityDuringPradosha,
-        'forbidden_modern_thresholds_applied': false,
-        'reason': reason,
-        'basis': 'application_definition_first_visible_crescent',
       },
-    };
-  }
-
-  String _classifyChandraDarshanaEvening(Map<String, bool> flags) {
-    if (flags['has_post_sunset_horizon_window'] == true &&
-        flags['twelve_bhaga_proxy_passed'] == true &&
-        flags['tithi_proxy_applicable'] == true &&
-        flags['tithi_proxy_aparahna_3'] == true) {
-      return 'APPLICATION_CRESCENT_CANDIDATE_WITH_NIBANDHA_INDICATION';
-    }
-    if (flags['has_post_sunset_horizon_window'] == true &&
-        flags['twelve_bhaga_proxy_passed'] == true) {
-      return 'APPLICATION_CRESCENT_CANDIDATE';
-    }
-    if (flags['tithi_proxy_applicable'] == true &&
-        flags['tithi_proxy_aparahna_3'] == true) {
-      return 'NIBANDHA_TITHI_INDICATION_ASTRONOMICAL_PROXY_DIVERGENCE';
-    }
-    if (flags['has_post_sunset_horizon_window'] != true) {
-      return 'NO_POST_SUNSET_HORIZON_WINDOW';
-    }
-    return 'TWELVE_BHAGA_PROXY_NOT_PASSED';
-  }
-
-  Map<String, dynamic> _computeChandraDarshanaTithiProxy(
-      Map<String, dynamic> details) {
-    final ctx = details['Resolution_Context'] as Map<String, dynamic>? ?? {};
-    final absTithi = (ctx['tithi_index_abs'] as num?)?.toInt() ?? 0;
-    final sunriseJd = (ctx['sunrise_jd'] as num?)?.toDouble() ?? 0.0;
-    final sunsetJd = (ctx['sunset_jd'] as num?)?.toDouble() ?? 0.0;
-    final dayMuhurtaSeconds =
-        sunsetJd > sunriseJd ? ((sunsetJd - sunriseJd) * 86400.0) / 15.0 : 0.0;
-
-    Map<String, dynamic> emptyProxy() => {
-          'applicable': false,
-          'aparahna_3': false,
-          'to_sunset_6': false,
-          'pratipada_post_sunrise_muhurtas': null,
-          'dvitiya_start_jd': null,
-          'dvitiya_end_jd': null,
-        };
-
-    if (dayMuhurtaSeconds <= 0.0 || absTithi != 1 || jme == null) {
-      return emptyProxy();
-    }
-
-    final aparahnaStart = sunriseJd + (9.0 * dayMuhurtaSeconds) / 86400.0;
-    final aparahnaEnd = sunriseJd + (12.0 * dayMuhurtaSeconds) / 86400.0;
-    final pratipadaEnd = (ctx['tithi_end_jd'] as num?)?.toDouble() ?? 0.0;
-    if (pratipadaEnd <= 0.0) return emptyProxy();
-
-    final dvitiyaStart = pratipadaEnd;
-    final eph = jme!;
-    final dvitiyaEnd = TransitEngine.findAngleCrossing(
-      dvitiyaStart + 1e-5,
-      24.0,
-      1,
-      (jd) => TransitEngine.getMoonSunAngle(eph, jd),
-    );
-    if (dvitiyaEnd <= dvitiyaStart) {
-      return {
-        'applicable': true,
-        'aparahna_3': false,
-        'to_sunset_6': false,
-        'pratipada_post_sunrise_muhurtas': null,
-        'dvitiya_start_jd': dvitiyaStart,
-        'dvitiya_end_jd': null,
-      };
-    }
-
-    return {
-      'applicable': true,
-      'aparahna_3': dvitiyaStart <= aparahnaStart + 1e-9 &&
-          dvitiyaEnd >= aparahnaEnd - 1e-9,
-      'to_sunset_6':
-          dvitiyaStart <= aparahnaStart + 1e-9 && dvitiyaEnd >= sunsetJd - 1e-9,
-      'pratipada_post_sunrise_muhurtas':
-          math.max(0.0, (pratipadaEnd - sunriseJd) * 86400.0) /
-              dayMuhurtaSeconds,
-      'dvitiya_start_jd': dvitiyaStart,
-      'dvitiya_end_jd': dvitiyaEnd,
     };
   }
 
@@ -4187,21 +4587,19 @@ class FestivalRuleEngine {
         (winner['target_daylight_overlap_seconds'] as num?)?.toDouble() ?? 0.0;
     final moonVisibilitySeconds =
         (winner['moon_visibility_seconds'] as num).toDouble();
-    final dayOffset = winner['day_offset'] as int;
 
     return {
       'festival_name': festivalName,
       'required_tithi': winner['required_tithi'],
       'paksha': 'Shukla',
-      'karmakala_type': rule['karmakala_type'] ?? 'moonrise',
-      'tithi_at_karmakala_today': dayOffset == 0 && overlapSeconds > 0.0,
-      'tithi_at_karmakala_tomorrow': dayOffset == 1 && overlapSeconds > 0.0,
-      'tithi_coverage_seconds_today': dayOffset == 0 ? overlapSeconds : 0.0,
-      'tithi_coverage_seconds_tomorrow': dayOffset == 1 ? overlapSeconds : 0.0,
-      'tithi_at_sunrise_today':
-          dayOffset == 0 && winner['target_at_sunrise'] == true,
-      'tithi_at_sunrise_tomorrow':
-          dayOffset == 1 && winner['target_at_sunrise'] == true,
+      'karmakala_type':
+          rule['karmakala_type'] ?? 'chandra_darshana_visibility',
+      'tithi_at_karmakala_today': overlapSeconds > 0.0,
+      'tithi_at_karmakala_tomorrow': false,
+      'tithi_coverage_seconds_today': overlapSeconds,
+      'tithi_coverage_seconds_tomorrow': 0.0,
+      'tithi_at_sunrise_today': winner['target_at_sunrise'] == true,
+      'tithi_at_sunrise_tomorrow': false,
       'is_tithi_vriddhi': false,
       'is_tithi_kshaya': false,
       'target_tithi_start_jd': targetInterval['start_jd'],
@@ -4238,19 +4636,102 @@ class FestivalRuleEngine {
     };
   }
 
-  String _chandraDarshanaReasonForClassification(String classification) {
-    switch (classification) {
-      case 'APPLICATION_CRESCENT_CANDIDATE_WITH_NIBANDHA_INDICATION':
-        return 'chandra_darshana_application_crescent_candidate_with_nibandha_indication';
-      case 'APPLICATION_CRESCENT_CANDIDATE':
-        return 'chandra_darshana_application_crescent_candidate';
-      case 'NIBANDHA_TITHI_INDICATION_ASTRONOMICAL_PROXY_DIVERGENCE':
-        return 'chandra_darshana_nibandha_tithi_indication_astronomical_proxy_divergence';
-      case 'NO_POST_SUNSET_HORIZON_WINDOW':
-        return 'chandra_darshana_no_post_sunset_horizon_window';
+  String _chandraDarshanaReasonForStatus(String statusCode) {
+    switch (statusCode) {
+      case 'SUCCESS_PRATIPADA_EARLY_EXCEPTION':
+        return 'chandra_darshana_success_pratipada_early_exception';
+      case 'SUCCESS_DVITIYA_DEFAULT_WITH_DHARMA_SINDHU_CORROBORATION':
+        return 'chandra_darshana_success_dvitiya_with_dharma_sindhu_corroboration';
+      case 'SUCCESS_DVITIYA_DEFAULT_MODERN_SS10_ONLY':
+        return 'chandra_darshana_success_dvitiya_modern_ss10_only';
+      case 'SUCCESS_HYBRID_RESOLVED_MODERN_SS10_ONLY':
+        return 'chandra_darshana_success_hybrid_modern_ss10_only';
       default:
-        return 'chandra_darshana_twelve_bhaga_proxy_not_passed';
+        return 'chandra_darshana_hybrid_candidate_rejected';
     }
+  }
+
+  bool _sameCivilDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
+  bool _civilDayAfter(DateTime a, DateTime b) {
+    final aa = DateTime(a.year, a.month, a.day);
+    final bb = DateTime(b.year, b.month, b.day);
+    return aa.isAfter(bb);
+  }
+
+  bool _isDeepavaliCivilDayLocked(
+      String festivalName, Map<String, dynamic> rule) {
+    if (rule['lock_deepavali_civil_day'] == true) return true;
+    const lockedNames = {
+      'Chopda Pujan',
+      'Lakshmi Puja (Deepavali)',
+      'Lakshmi Puja',
+      'Diwali',
+      'Deepavali',
+    };
+    if (lockedNames.contains(festivalName)) return true;
+    for (final alias in (rule['aliases'] as List?) ?? const []) {
+      if (lockedNames.contains(alias.toString())) return true;
+    }
+    return false;
+  }
+
+  Map<String, dynamic>? _resolveNarasimhaJayantiTruthTable(
+      List<Map<String, dynamic>> candidates) {
+    if (candidates.length < 2) return null;
+    final day1 = candidates[0];
+    final day2 = candidates[1];
+
+    final day1Vyapti =
+        ((day1['target_window_overlap_seconds'] as num?)?.toDouble() ?? 0.0) >
+            0.0 ||
+        day1['target_at_karmakala'] == true;
+    final day2Vyapti =
+        ((day2['target_window_overlap_seconds'] as num?)?.toDouble() ?? 0.0) >
+            0.0 ||
+        day2['target_at_karmakala'] == true;
+    final day1Sunrise = day1['target_at_sunrise'] == true;
+    final day2Sunrise = day2['target_at_sunrise'] == true;
+    final isKshaya = !day1Sunrise && !day2Sunrise;
+
+    if (isKshaya) {
+      if (day1Vyapti) {
+        return _markSpecialWinner(
+            day1, 'narasimha_kshaya_accept_pradosha_day1');
+      }
+      if (day2Vyapti) {
+        return _markSpecialWinner(
+            day2, 'narasimha_kshaya_accept_pradosha_day2');
+      }
+      return _markSpecialWinner(day1, 'narasimha_kshaya_fallback_day1');
+    }
+
+    if (day2Vyapti && day2Sunrise) {
+      return _markSpecialWinner(day2, 'narasimha_sunrise_chaturdashi_day2');
+    }
+    if (day1Vyapti && day1Sunrise) {
+      return _markSpecialWinner(day1, 'narasimha_sunrise_chaturdashi_day1');
+    }
+    if (day1Vyapti && !day2Vyapti) {
+      return _markSpecialWinner(day1, 'narasimha_pradosha_only_day1');
+    }
+    if (day2Vyapti && !day1Vyapti) {
+      return _markSpecialWinner(day2, 'narasimha_pradosha_only_day2');
+    }
+    if (day2Sunrise) {
+      return _markSpecialWinner(day2, 'narasimha_sunrise_fallback_day2');
+    }
+    if (day1Sunrise) {
+      final targetStartJd =
+          (day1['target_interval_start_jd'] as num?)?.toDouble() ?? 0.0;
+      final day1SunriseJd = (day1['sunrise_jd'] as num?)?.toDouble() ?? 0.0;
+      if (targetStartJd > 0.0 && targetStartJd < (day1SunriseJd - 0.25)) {
+        return null;
+      }
+      return _markSpecialWinner(day1, 'narasimha_sunrise_fallback_day1');
+    }
+    return _markSpecialWinner(day2, 'narasimha_fallback_day2');
   }
 
   double _normalizeDegrees(double degrees) {
@@ -4304,15 +4785,29 @@ class FestivalRuleEngine {
     Map<String, dynamic> today,
     Map<String, dynamic> tomorrow,
   ) {
+    // Prefer service-level _shouldEmitSolarSankrantiToday which also inspects
+    // yesterday for after_sunset_next_day_punya_rule. This path is a fallback.
     final ctxToday = today['Resolution_Context'] as Map<String, dynamic>? ?? {};
-    if (ctxToday['sankranti_rashi'] == rule['rashi']) {
-      return {
-        'festival_name': festivalName,
-        'observance_date': date.toIso8601String().split('T')[0],
-        'type': 'solar_sankranti'
-      };
+    final target = rule['rashi'];
+    final afterSunset = rule['after_sunset_next_day_punya_rule'] == true;
+    final todayMatches = ctxToday['sankranti_rashi'] == target;
+    if (!afterSunset) {
+      if (!todayMatches) return null;
+    } else {
+      final sankrantiJd = (ctxToday['sankranti_jd'] as num?)?.toDouble();
+      final sunsetJd = (ctxToday['sunset_jd'] as num?)?.toDouble();
+      final afterSs = sankrantiJd != null &&
+          sunsetJd != null &&
+          sankrantiJd > sunsetJd + 1e-9;
+      if (todayMatches && afterSs) return null;
+      if (!todayMatches) return null;
+      if (afterSs) return null;
     }
-    return null;
+    return {
+      'festival_name': festivalName,
+      'observance_date': date.toIso8601String().split('T')[0],
+      'type': 'solar_sankranti'
+    };
   }
 
   Map<String, dynamic>? _resolveRakshaBandhanTruthTable(

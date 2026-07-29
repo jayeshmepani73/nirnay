@@ -764,23 +764,40 @@ class _YearObservanceViewState extends State<YearObservanceView> {
     });
   }
 
+  /// Disk + in-memory cache namespace. Bump when observance payload shape changes
+  /// or when stale empty caches must be invalidated (e.g. 2025 listing bug).
+  String get _observanceCacheNamespace =>
+      'observances_${widget.title.toLowerCase()}_v9';
+
+  bool _isUsableObservancePayload(Map<String, dynamic>? data) {
+    if (data == null) return false;
+    final items = data['items'];
+    // A civil year of festivals/vrats is never empty for a full catalog.
+    // Empty payloads are almost always a failed/partial write — recompute.
+    return items is List && items.isNotEmpty;
+  }
+
   Future<void> _primeYear(int year) async {
-    if (_yearCache.containsKey(year)) {
-      setState(() {});
+    final inMemory = _yearCache[year];
+    if (_isUsableObservancePayload(inMemory)) {
+      if (mounted) setState(() {});
       return;
     }
+    // Drop unusable in-memory entry so we recompute.
+    _yearCache.remove(year);
 
     final cached = await viewCacheStore.readMap(
-      'observances_${widget.title.toLowerCase()}_v8',
+      _observanceCacheNamespace,
       year.toString(),
     );
-    if (cached != null && mounted) {
+    if (_isUsableObservancePayload(cached) && mounted) {
       setState(() {
-        _yearCache[year] = cached;
+        _yearCache[year] = cached!;
       });
       return;
     }
 
+    if (!mounted) return;
     setState(() {
       _isLoading = true;
     });
@@ -800,15 +817,25 @@ class _YearObservanceViewState extends State<YearObservanceView> {
         widget.jplKernelPath,
       );
 
-      await viewCacheStore.writeJson(
-        'observances_${widget.title.toLowerCase()}_v8',
-        year.toString(),
-        computed,
-      );
+      // Never persist a failed/empty yearly payload (caused 2025 empty list).
+      if (_isUsableObservancePayload(computed)) {
+        await viewCacheStore.writeJson(
+          _observanceCacheNamespace,
+          year.toString(),
+          computed,
+        );
+      } else {
+        print(
+          'YearObservanceView: refusing to cache empty $taskType for $year '
+          '(items=${(computed['items'] as List?)?.length ?? 'null'})',
+        );
+      }
 
       if (mounted) {
         setState(() {
-          _yearCache[year] = computed;
+          if (_isUsableObservancePayload(computed)) {
+            _yearCache[year] = computed;
+          }
           _isLoading = false;
         });
       }
@@ -936,14 +963,47 @@ class _YearObservanceViewState extends State<YearObservanceView> {
                   )
                 : observances.isEmpty
                     ? Center(
-                        child: Text(
-                          isFiltered
-                              ? 'No results match your filters'
-                              : widget.emptyTitle,
-                          style:
-                              Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    color: scheme.onSurfaceVariant,
-                                  ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                isFiltered
+                                    ? 'No results match your filters'
+                                    : widget.emptyTitle,
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleMedium
+                                    ?.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                    ),
+                              ),
+                              if (!isFiltered) ...[
+                                const SizedBox(height: 12),
+                                Text(
+                                  'If this year should have data, tap Retry to recompute.',
+                                  textAlign: TextAlign.center,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.copyWith(
+                                        color: scheme.onSurfaceVariant,
+                                      ),
+                                ),
+                                const SizedBox(height: 16),
+                                FilledButton.icon(
+                                  onPressed: () {
+                                    _yearCache.remove(_visibleYear);
+                                    _primeYear(_visibleYear);
+                                  },
+                                  icon: const Icon(Icons.refresh_rounded),
+                                  label: const Text('Retry'),
+                                ),
+                              ],
+                            ],
+                          ),
                         ),
                       )
                     : NotificationListener<ScrollNotification>(

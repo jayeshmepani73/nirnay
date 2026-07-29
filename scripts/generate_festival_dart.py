@@ -1,33 +1,55 @@
+#!/usr/bin/env python3
+"""Regenerate lib/src/engine/festival_data.dart from panchang-core festivals dump."""
+
+from __future__ import annotations
+
 import json
+from pathlib import Path
 
-with open('../panchang-core/scripts/festivals_dump.json', 'r', encoding='utf-8') as f:
-    data = json.load(f)
+HERE = Path(__file__).resolve().parent
+FLUTTER_ROOT = HERE.parent
+PANCHANG_CORE = FLUTTER_ROOT.parent / "panchang-core"
+DUMP = PANCHANG_CORE / "scripts" / "festivals_dump.json"
+OUT = FLUTTER_ROOT / "lib" / "src" / "engine" / "festival_data.dart"
 
-dart_code = """// GENERATED CODE - DO NOT MODIFY BY HAND
 
-class FestivalData {
-  static const Map<dynamic, Map<String, dynamic>> tithiVratas = {
-"""
+def main() -> None:
+    if not DUMP.exists():
+        raise SystemExit(
+            f"Missing {DUMP}. Run: php {PANCHANG_CORE / 'scripts' / 'dump_festivals.php'}"
+        )
 
-for key, value in data.get('tithi_vratas', {}).items():
-    if key.isdigit():
-        dart_code += f"    {key}: {json.dumps(value, ensure_ascii=False)},\n"
-    else:
-        dart_code += f"    {json.dumps(key, ensure_ascii=False)}: {json.dumps(value, ensure_ascii=False)},\n"
+    data = json.loads(DUMP.read_text(encoding="utf-8"))
 
-dart_code += """  };
+    lines = [
+        "// GENERATED CODE - DO NOT MODIFY BY HAND",
+        "",
+        "class FestivalData {",
+        "  static const Map<dynamic, Map<String, dynamic>> tithiVratas = {",
+    ]
 
-  static const Map<String, Map<String, dynamic>> festivals = {
-"""
+    for key, value in data.get("tithi_vratas", {}).items():
+        encoded = json.dumps(value, ensure_ascii=False)
+        if str(key).isdigit():
+            lines.append(f"    {key}: {encoded},")
+        else:
+            lines.append(f"    {json.dumps(key, ensure_ascii=False)}: {encoded},")
 
-for key, value in data.get('festivals', {}).items():
-    dart_code += f"    {json.dumps(key, ensure_ascii=False)}: {json.dumps(value, ensure_ascii=False)},\n"
+    lines.append("  };")
+    lines.append("")
+    lines.append("  static const Map<String, Map<String, dynamic>> festivals = {")
 
-dart_code += """  };
-}
-"""
+    for key, value in data.get("festivals", {}).items():
+        encoded = json.dumps(value, ensure_ascii=False)
+        lines.append(f"    {json.dumps(key, ensure_ascii=False)}: {encoded},")
 
-with open('lib/src/engine/festival_data.dart', 'w', encoding='utf-8') as f:
-    f.write(dart_code)
+    lines.append("  };")
+    lines.append("}")
+    lines.append("")
 
-print("Generated lib/src/engine/festival_data.dart")
+    OUT.write_text("\n".join(lines), encoding="utf-8")
+    print(f"Generated {OUT.relative_to(FLUTTER_ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

@@ -6,7 +6,7 @@ import 'package:nirnay_flutter/src/services/panchang_service.dart';
 void main() {
   final jme = JmeEph()..configureEngine('MOSHIER');
   final service = PanchangService(jme);
-  final ruleEngine = FestivalRuleEngine();
+  final ruleEngine = FestivalRuleEngine(jme: jme);
   const lat = 23.2472446;
   const lon = 69.668339;
 
@@ -30,12 +30,15 @@ void main() {
       date: DateTime(2026, 1, 20), latitude: lat, longitude: lon);
   final jan21 = service.getDailyPanchang(
       date: DateTime(2026, 1, 21), latitude: lat, longitude: lon);
+  Map<String, dynamic> fetchSnapshot(DateTime d) => service.getDailyPanchang(
+      date: d, latitude: lat, longitude: lon);
   final resolved = ruleEngine.resolveMajorFestival(
     'Chandra Darshana',
     FestivalData.festivals['Chandra Darshana']!,
     DateTime(2026, 1, 20),
     jan20,
     jan21,
+    fetchSnapshot,
   );
   print('Direct Jan20 resolve: $resolved');
 

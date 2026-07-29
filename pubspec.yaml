@@ -10,7 +10,9 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.6
-  jpl_moshier_ephemeris_dart: ^1.0.0
+  # Local source of truth with CALCEPH-enabled desktop/mobile runtimes.
+  jpl_moshier_ephemeris_dart:
+    path: ../jpl_moshier_ephemeris_dart
   ffi: ^2.1.2
   intl: ^0.20.2
   timezone: ^0.10.1

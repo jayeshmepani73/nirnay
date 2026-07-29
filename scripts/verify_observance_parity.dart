@@ -1,8 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
 import 'package:nirnay_flutter/src/services/panchang_service.dart';
+
+import 'jme_jpl_bootstrap.dart';
 
 const _defaultCoreRoot =
     '/home/shreesoftech/projects/test1/astro_packages/user-ffi-wrappers/panchang-core';
@@ -27,7 +28,8 @@ void main(List<String> args) {
   final vratsRefPath = Platform.environment['VRATS_REF'] ??
       '$coreRoot/scripts/output/$calendarType/en/vrats_$year.json';
 
-  final jme = JmeEph()..configureEngine('MOSHIER');
+  // Match panchang-core production: ENGINE=JPL + de440s.bsp via CALCEPH.
+  final jme = createJplEngine();
   final service = PanchangService(jme);
 
   final generatedFestivals = service.getYearlyFestivals(
@@ -249,12 +251,14 @@ class _ActualPayload {
     required String totalCountKey,
   }) {
     final metadata = payload['metadata'] as Map<String, dynamic>? ?? const {};
+    // Compare by identity (name_key) to match reference by_date name_key,
+    // which is the panchang-core canonical identity (display name may differ).
     final entries = ((payload['items'] as List?) ?? const [])
         .cast<Map<String, dynamic>>()
         .map(
           (item) => _ObservanceEntry(
             date: item['date'].toString(),
-            name: item['name'].toString(),
+            name: (item['name_key'] ?? item['name']).toString(),
           ),
         )
         .toList();

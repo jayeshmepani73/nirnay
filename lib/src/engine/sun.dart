@@ -13,6 +13,15 @@ class SunService {
     jme.bindings.jme_set_sidereal_mode(JME_SIDEREAL_LAHIRI, 0.0, 0.0);
   }
 
+  /// Safe decode of C serr buffers (may be empty or non-UTF8 on some failures).
+  static String _serrMessage(Pointer<Char> serr) {
+    try {
+      return serr.cast<Utf8>().toDartString();
+    } catch (_) {
+      return 'jme_rise_trans failed (non-utf8 serr)';
+    }
+  }
+
   /// Get sunrise and sunset as UTC Julian Days.
   Map<String, double> getSunriseSunsetJd(double jd, double lat, double lon,
       {double elevation = 0.0}) {
@@ -29,9 +38,13 @@ class SunService {
     const int riseTransFlags = JME_CALC_TRUE_POSITION;
     const int panchangaVisibleUpperLimbFlags = 0;
 
+    // Search from civil-day floor so callers may pass an arbitrary JD on that day
+    // (e.g. a previous sunrise + N days).
+    final searchJd = jd.floorToDouble();
+
     // Sunrise
     int rc = jme.bindings.jme_rise_trans(
-        jd,
+        searchJd,
         JME_BODY_SUN,
         nullptr, // null object name
         riseTransFlags,
@@ -43,16 +56,17 @@ class SunService {
         serr);
 
     if (rc != JME_OK) {
+      final msg = _serrMessage(serr);
       calloc.free(geopos);
       calloc.free(tret);
       calloc.free(serr);
-      throw Exception('Sunrise failed: ${serr.cast<Utf8>().toDartString()}');
+      throw Exception('Sunrise failed: $msg');
     }
     double sunriseJd = tret[0];
 
-    // Sunset
+    // Sunset — search from just after sunrise on the same civil day.
     rc = jme.bindings.jme_rise_trans(
-        jd,
+        sunriseJd > 0 ? sunriseJd + 1e-6 : searchJd,
         JME_BODY_SUN,
         nullptr,
         riseTransFlags,
@@ -64,10 +78,11 @@ class SunService {
         serr);
 
     if (rc != JME_OK) {
+      final msg = _serrMessage(serr);
       calloc.free(geopos);
       calloc.free(tret);
       calloc.free(serr);
-      throw Exception('Sunset failed: ${serr.cast<Utf8>().toDartString()}');
+      throw Exception('Sunset failed: $msg');
     }
     double sunsetJd = tret[0];
 

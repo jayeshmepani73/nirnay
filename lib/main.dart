@@ -17,8 +17,9 @@ import 'package:nirnay_flutter/ui/widgets/solar_transits_card.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 
-const String _festivalCacheNamespace = 'observances_festivals_v8';
-const String _vratCacheNamespace = 'observances_vrats_v8';
+// Bump when yearly observance payloads change or stale empty caches must die.
+const String _festivalCacheNamespace = 'observances_festivals_v9';
+const String _vratCacheNamespace = 'observances_vrats_v9';
 const String _monthCacheNamespace = 'calendar_months_v4';
 const String _todayCacheNamespace = 'today_v2';
 
@@ -300,8 +301,12 @@ class _MainDashboardState extends State<MainDashboard> {
           },
           widget.jplKernelPath,
         );
-        await viewCacheStore.writeJson(
-            _festivalCacheNamespace, year.toString(), festivals);
+        // Skip caching empty yearly payloads (avoids permanent empty listing).
+        final festItems = festivals['items'];
+        if (festItems is List && festItems.isNotEmpty) {
+          await viewCacheStore.writeJson(
+              _festivalCacheNamespace, year.toString(), festivals);
+        }
 
         final vrats = await PanchangService.computeTask<Map<String, dynamic>>(
           'vrats',
@@ -312,8 +317,11 @@ class _MainDashboardState extends State<MainDashboard> {
           },
           widget.jplKernelPath,
         );
-        await viewCacheStore.writeJson(
-            _vratCacheNamespace, year.toString(), vrats);
+        final vratItems = vrats['items'];
+        if (vratItems is List && vratItems.isNotEmpty) {
+          await viewCacheStore.writeJson(
+              _vratCacheNamespace, year.toString(), vrats);
+        }
 
         for (final dt in months) {
           final key =

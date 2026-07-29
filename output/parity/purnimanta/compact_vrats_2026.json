@@ -1,0 +1,1294 @@
+{
+  "meta": {
+    "calendar_type": "purnimanta",
+    "from": "01-2026",
+    "to": "12-2026",
+    "location": {
+      "city": "Bhuj",
+      "country": "IN",
+      "latitude": 23.2472446,
+      "longitude": 69.668339,
+      "timezone": "Asia/Kolkata",
+      "elevation": 0
+    },
+    "source": "nirnay_flutter parity vs panchang-core v10.8.0",
+    "type": "compact_vrats"
+  },
+  "vrats": [
+    {
+      "name": "Adhika Purnima Vrat",
+      "aliases": [],
+      "dates": [
+        "2026-05-30"
+      ]
+    },
+    {
+      "name": "Ahoi Ashtami",
+      "aliases": [],
+      "dates": [
+        "2026-11-01"
+      ]
+    },
+    {
+      "name": "Aja Ekadashi",
+      "aliases": [
+        "Annada Ekadashi",
+        "Kaliya Dalana Ekadashi"
+      ],
+      "dates": [
+        "2026-09-07"
+      ]
+    },
+    {
+      "name": "Akhand Dwadashi",
+      "aliases": [
+        "Agahan Akhand Dwadashi",
+        "Akhand Dwadashi Vrat",
+        "Akhanda Dwadashi",
+        "Magshar Akhand Dwadashi",
+        "Margashirsha Akhand Dwadashi"
+      ],
+      "dates": [
+        "2026-12-21"
+      ]
+    },
+    {
+      "name": "Akhuratha Sankashti Chaturthi",
+      "aliases": [
+        "Akhuratha Sankashti",
+        "Sankashti Chaturthi"
+      ],
+      "dates": [
+        "2026-12-26"
+      ]
+    },
+    {
+      "name": "Amalaki Ekadashi",
+      "aliases": [
+        "Amla Ekadashi",
+        "Rangbhari Ekadashi"
+      ],
+      "dates": [
+        "2026-02-27"
+      ]
+    },
+    {
+      "name": "Apara Ekadashi",
+      "aliases": [
+        "Achala Ekadashi"
+      ],
+      "dates": [
+        "2026-05-13"
+      ]
+    },
+    {
+      "name": "Ashadha Purnima Vrat",
+      "aliases": [],
+      "dates": [
+        "2026-07-29"
+      ]
+    },
+    {
+      "name": "Ashoka Ashtami Vrat",
+      "aliases": [],
+      "dates": [
+        "2026-03-26"
+      ]
+    },
+    {
+      "name": "Ashvina Purnima",
+      "aliases": [
+        "Ashwina Purnima",
+        "Ashwina Purnima Vrat"
+      ],
+      "dates": [
+        "2026-10-26"
+      ]
+    },
+    {
+      "name": "Balarama Jayanti",
+      "aliases": [
+        "Baladeva Chhath",
+        "Balarama Jayanti (Hala Shashthi)",
+        "Balbhadra Jayanti",
+        "Baldev Chhath",
+        "Hal Shashthi (Balarama Jayanti)"
+      ],
+      "dates": [
+        "2026-09-16"
+      ]
+    },
+    {
+      "name": "Bhadrapada Purnima",
+      "aliases": [
+        "Bhadrapada Purnima Vrat"
+      ],
+      "dates": [
+        "2026-09-26"
+      ]
+    },
+    {
+      "name": "Bhalachandra Sankashti Chaturthi",
+      "aliases": [
+        "Bhalachandra Sankashti",
+        "Sankashti Chaturthi"
+      ],
+      "dates": [
+        "2026-03-06"
+      ]
+    },
+    {
+      "name": "Bhanu Saptami",
+      "aliases": [],
+      "dates": [
+        "2026-01-25",
+        "2026-06-21",
+        "2026-10-18"
+      ]
+    },
+    {
+      "name": "Bhauma Pradosh Vrat",
+      "aliases": [
+        "Pradosh Vrat"
+      ],
+      "dates": [
+        "2026-04-28",
+        "2026-08-25",
+        "2026-09-08"
+      ]
+    },
+    {
+      "name": "Budha Pradosh Vrat",
+      "aliases": [
+        "Pradosh Vrat"
+      ],
+      "dates": [
+        "2026-04-15"
+      ]
+    },
+    {
+      "name": "Chaitra Purnima Vrat",
+      "aliases": [],
+      "dates": [
+        "2026-04-01"
+      ]
+    },
+    {
+      "name": "Chaitri Dolotsav",
+      "aliases": [
+        "Chaitra Sud 11 Vishnu Dolotsav",
+        "Chaitri Hindola",
+        "Vimala Ekadashi",
+        "Vimala Ekadashi Dolotsav"
+      ],
+      "dates": [
+        "2026-03-29"
+      ]
+    },
+    {
+      "name": "Chandra Darshana",
+      "aliases": [],
+      "dates": [
+        "2026-01-20",
+        "2026-02-18",
+        "2026-03-20",
+        "2026-04-18",
+        "2026-06-16",
+        "2026-07-15",
+        "2026-08-14",
+        "2026-09-12",
+        "2026-10-12",
+        "2026-11-11",
+        "2026-12-10"
+      ]
+    },
+    {
+      "name": "Chandrayan Vrat",
+      "aliases": [],
+      "dates": [
+        "2026-01-02"
+      ]
+    },
+    {
+      "name": "Chaturmasa Begins",
+      "aliases": [
+        "Chaturmas Prarambh",
+        "Devashayana Kala Begins"
+      ],
+      "dates": [
+        "2026-07-25"
+      ]
+    },
+    {
+      "name": "Chaturmasa Ends",
+      "aliases": [
+        "Chaturmas Samapt",
+        "Devashayana Kala Ends"
+      ],
+      "dates": [
+        "2026-11-21"
+      ]
+    },
+    {
+      "name": "Chhath Puja (Sandhya Arghya)",
+      "aliases": [
+        "Chhath Puja (Surya Shashthi)"
+      ],
+      "dates": [
+        "2026-11-15"
+      ]
+    },
+    {
+      "name": "Dahi Vrata Begins",
+      "aliases": [],
+      "dates": [
+        "2026-08-23"
+      ]
+    },
+    {
+      "name": "Darsha Amavasya",
+      "aliases": [],
+      "dates": [
+        "2026-01-18",
+        "2026-02-17",
+        "2026-03-18",
+        "2026-04-17",
+        "2026-05-16",
+        "2026-06-14",
+        "2026-07-14",
+        "2026-08-12",
+        "2026-09-10",
+        "2026-10-10",
+        "2026-11-08",
+        "2026-12-08"
+      ]
+    },
+    {
+      "name": "Devshayani Ekadashi",
+      "aliases": [
+        "Ashadhi Ekadashi",
+        "Devpodhi Ekadashi",
+        "Harishayani Ekadashi",
+        "Prathama Ekadashi",
+        "Shayani Ekadashi",
+        "Toli Ekadashi"
+      ],
+      "dates": [
+        "2026-07-25"
+      ]
+    },
+    {
+      "name": "Devutthana (Prabodhini) Ekadashi",
+      "aliases": [
+        "Dev Uthani Ekadashi",
+        "Devuthi Ekadashi",
+        "Devutthana Ekadashi",
+        "Gauna Devutthana Ekadashi",
+        "Haribodhini Ekadashi",
+        "Kartiki Ekadashi",
+        "Papaharini Ekadashi",
+        "Prabodhini Ekadashi",
+        "Uttana Ekadashi",
+        "Vaishnava Devutthana Ekadashi",
+        "Vishnu Prabodhini Ekadashi"
+      ],
+      "dates": [
+        "2026-11-21"
+      ]
+    },
+    {
+      "name": "Dharmadev Janmotsav",
+      "aliases": [],
+      "dates": [
+        "2026-11-21"
+      ]
+    },
+    {
+      "name": "Dudh Vrata Begins",
+      "aliases": [],
+      "dates": [
+        "2026-09-22"
+      ]
+    },
+    {
+      "name": "Dwidala Vrata Begins",
+      "aliases": [
+        "Dwidal Vrata Begins"
+      ],
+      "dates": [
+        "2026-10-22"
+      ]
+    },
+    {
+      "name": "Dwijapriya Sankashti Chaturthi",
+      "aliases": [
+        "Dwijapriya Sankashti",
+        "Sankashti Chaturthi"
+      ],
+      "dates": [
+        "2026-02-05"
+      ]
+    },
+    {
+      "name": "Ekadanta Sankashti Chaturthi",
+      "aliases": [
+        "Ekadanta Sankashti",
+        "Sankashti Chaturthi"
+      ],
+      "dates": [
+        "2026-05-05"
+      ]
+    },
+    {
+      "name": "First Mangala Gauri Vrat",
+      "aliases": [],
+      "dates": [
+        "2026-08-18"
+      ]
+    },
+    {
+      "name": "Fourth Mangala Gauri Vrat",
+      "aliases": [],
+      "dates": [
+        "2026-09-08"
+      ]
+    },
+    {
+      "name": "Gajanana Sankashti Chaturthi",
+      "aliases": [
+        "Gajanana Sankashti",
+        "Sankashti Chaturthi"
+      ],
+      "dates": [
+        "2026-08-02"
+      ]
+    },
+    {
+      "name": "Ganadhipa Sankashti Chaturthi",
+      "aliases": [
+        "Ganadhipa Sankashti",
+        "Sankashti Chaturthi"
+      ],
+      "dates": [
+        "2026-11-27"
+      ]
+    },
+    {
+      "name": "Gangaur",
+      "aliases": [
+        "Gauri Teej",
+        "Gauri Tritiya",
+        "Saubhagya Gauri Tritiya"
+      ],
+      "dates": [
+        "2026-03-21"
+      ]
+    },
+    {
+      "name": "Guru Pradosh Vrat",
+      "aliases": [
+        "Pradosh Vrat"
+      ],
+      "dates": [
+        "2026-01-01",
+        "2026-05-14",
+        "2026-05-28",
+        "2026-09-24",
+        "2026-10-08"
+      ]
+    },
+    {
+      "name": "Hari Jayanti",
+      "aliases": [
+        "Shree Hari Jayanti",
+        "Shree Hari Navmi",
+        "Shri Hari Jayanti"
+      ],
+      "dates": [
+        "2026-01-27",
+        "2026-02-25",
+        "2026-04-25",
+        "2026-05-24",
+        "2026-06-23",
+        "2026-07-22",
+        "2026-08-21",
+        "2026-09-20",
+        "2026-10-20",
+        "2026-11-18",
+        "2026-12-18"
+      ]
+    },
+    {
+      "name": "Hatadi Festival",
+      "aliases": [],
+      "dates": [
+        "2026-11-21"
+      ]
+    },
+    {
+      "name": "Heramba Sankashti Chaturthi",
+      "aliases": [
+        "Heramba Sankashti",
+        "Sankashti Chaturthi"
+      ],
+      "dates": [
+        "2026-08-31"
+      ]
+    },
+    {
+      "name": "ISKCON Ekadashi",
+      "aliases": [
+        "Vaishnava Ekadashi"
+      ],
+      "dates": [
+        "2026-01-14",
+        "2026-01-29",
+        "2026-02-13",
+        "2026-02-27",
+        "2026-03-15",
+        "2026-03-29",
+        "2026-04-13",
+        "2026-04-27",
+        "2026-05-13",
+        "2026-05-27",
+        "2026-06-11",
+        "2026-06-25",
+        "2026-07-11",
+        "2026-07-25",
+        "2026-08-09",
+        "2026-08-23",
+        "2026-09-07",
+        "2026-09-22",
+        "2026-10-06",
+        "2026-10-22",
+        "2026-11-05",
+        "2026-11-21",
+        "2026-12-04",
+        "2026-12-20"
+      ]
+    },
+    {
+      "name": "Indira Ekadashi",
+      "aliases": [
+        "Ekadashi Shradh",
+        "Pitri Uddhar Ekadashi"
+      ],
+      "dates": [
+        "2026-10-06"
+      ]
+    },
+    {
+      "name": "Jaya Ekadashi",
+      "aliases": [
+        "Bhaimi Ekadashi",
+        "Bhishma Ekadashi",
+        "Gauna Jaya Ekadashi",
+        "Vaishnava Jaya Ekadashi"
+      ],
+      "dates": [
+        "2026-01-29"
+      ]
+    },
+    {
+      "name": "Jivitputrika Vrat (Jitiya)",
+      "aliases": [],
+      "dates": [
+        "2026-10-03"
+      ]
+    },
+    {
+      "name": "Kalashtami",
+      "aliases": [],
+      "dates": [
+        "2026-01-11",
+        "2026-02-09",
+        "2026-03-11",
+        "2026-04-10",
+        "2026-05-10",
+        "2026-07-08",
+        "2026-08-06",
+        "2026-09-04",
+        "2026-10-03",
+        "2026-11-02",
+        "2026-12-01",
+        "2026-12-31"
+      ]
+    },
+    {
+      "name": "Kalki Jayanti",
+      "aliases": [],
+      "dates": [
+        "2026-08-18"
+      ]
+    },
+    {
+      "name": "Kamada Ekadashi",
+      "aliases": [
+        "Kamana Ekadashi",
+        "Phalda Ekadashi"
+      ],
+      "dates": [
+        "2026-03-29"
+      ]
+    },
+    {
+      "name": "Kamika Ekadashi",
+      "aliases": [],
+      "dates": [
+        "2026-08-09"
+      ]
+    },
+    {
+      "name": "Kannada Hanuman Vratam",
+      "aliases": [],
+      "dates": [
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "Kartika Purnima",
+      "aliases": [
+        "Dev Deepavali",
+        "Kartika Purnima Vrat",
+        "Tripuri Purnima"
+      ],
+      "dates": [
+        "2026-11-24"
+      ]
+    },
+    {
+      "name": "Karva Chauth",
+      "aliases": [
+        "Karak Chaturthi",
+        "Karwa Chauth"
+      ],
+      "dates": [
+        "2026-10-29"
+      ]
+    },
+    {
+      "name": "Krishna Janmashtami",
+      "aliases": [
+        "Gokulashtami",
+        "Krishna Janmashtami (Swaminarayan-Uddhav)"
+      ],
+      "dates": [
+        "2026-09-04"
+      ]
+    },
+    {
+      "name": "Krishna Janmashtami (Smarta)",
+      "aliases": [],
+      "dates": [
+        "2026-09-04"
+      ]
+    },
+    {
+      "name": "Krishnapingala Sankashti Chaturthi",
+      "aliases": [
+        "Krishnapingala Sankashti",
+        "Sankashti Chaturthi"
+      ],
+      "dates": [
+        "2026-07-03"
+      ]
+    },
+    {
+      "name": "Kurma Jayanti (Vaishakha Purnima Tradition)",
+      "aliases": [
+        "Kurma Avatara Appearance",
+        "Kurma Jayanti",
+        "Shri Koorma Jayanti"
+      ],
+      "dates": [
+        "2026-05-01"
+      ]
+    },
+    {
+      "name": "Lambodara Sankashti Chaturthi",
+      "aliases": [
+        "Lambodara Sankashti",
+        "Sankashti Chaturthi"
+      ],
+      "dates": [
+        "2026-01-06"
+      ]
+    },
+    {
+      "name": "Maghi Purnima",
+      "aliases": [
+        "Guru Ravidas Jayanti",
+        "Lalita Jayanti",
+        "Magha Purnima",
+        "Magha Purnima Vrat"
+      ],
+      "dates": [
+        "2026-02-01"
+      ]
+    },
+    {
+      "name": "Maha Sangada Hara Chathurti",
+      "aliases": [],
+      "dates": [
+        "2026-08-31"
+      ]
+    },
+    {
+      "name": "Maha Shivaratri",
+      "aliases": [],
+      "dates": [
+        "2026-02-15"
+      ]
+    },
+    {
+      "name": "Mahadwadashi",
+      "aliases": [
+        "Unmilini Mahadwadashi",
+        "Vaishnava Mahadwadashi",
+        "Vijaya Mahadwadashi"
+      ],
+      "dates": [
+        "2026-05-27",
+        "2026-09-23"
+      ]
+    },
+    {
+      "name": "Margashirsha Purnima Vrat",
+      "aliases": [
+        "Margashirsha Purnima"
+      ],
+      "dates": [
+        "2026-12-23"
+      ]
+    },
+    {
+      "name": "Masik Durgashtami",
+      "aliases": [],
+      "dates": [
+        "2026-01-26",
+        "2026-02-24",
+        "2026-03-26",
+        "2026-04-24",
+        "2026-05-23",
+        "2026-06-22",
+        "2026-07-21",
+        "2026-08-20",
+        "2026-09-19",
+        "2026-10-19",
+        "2026-11-17",
+        "2026-12-17"
+      ]
+    },
+    {
+      "name": "Masik Karthigai",
+      "aliases": [],
+      "dates": [
+        "2026-01-27",
+        "2026-02-23",
+        "2026-03-23",
+        "2026-04-19",
+        "2026-05-16",
+        "2026-06-13",
+        "2026-07-10",
+        "2026-08-07",
+        "2026-09-03",
+        "2026-09-30",
+        "2026-10-27",
+        "2026-11-24",
+        "2026-12-21"
+      ]
+    },
+    {
+      "name": "Masik Krishna Janmashtami",
+      "aliases": [],
+      "dates": [
+        "2026-01-10",
+        "2026-02-09",
+        "2026-03-11",
+        "2026-04-09",
+        "2026-05-09",
+        "2026-06-08",
+        "2026-07-07",
+        "2026-08-05",
+        "2026-09-04",
+        "2026-10-03",
+        "2026-11-01",
+        "2026-11-30",
+        "2026-12-30"
+      ]
+    },
+    {
+      "name": "Masik Shivaratri",
+      "aliases": [],
+      "dates": [
+        "2026-01-16",
+        "2026-03-17",
+        "2026-04-15",
+        "2026-05-15",
+        "2026-06-13",
+        "2026-07-12",
+        "2026-08-11",
+        "2026-09-09",
+        "2026-10-08",
+        "2026-11-07",
+        "2026-12-07"
+      ]
+    },
+    {
+      "name": "Matsya Jayanti",
+      "aliases": [],
+      "dates": [
+        "2026-03-21"
+      ]
+    },
+    {
+      "name": "Mohini Ekadashi",
+      "aliases": [
+        "Laxmi Narayan Ekadashi"
+      ],
+      "dates": [
+        "2026-04-27"
+      ]
+    },
+    {
+      "name": "Mokshada Ekadashi (Geeta Jayanti)",
+      "aliases": [
+        "Geeta Jayanti",
+        "Gita Jayanti Ekadashi",
+        "Mauna Ekadashi",
+        "Mokshada Ekadashi"
+      ],
+      "dates": [
+        "2026-12-20"
+      ]
+    },
+    {
+      "name": "Narasimha Jayanti",
+      "aliases": [],
+      "dates": [
+        "2026-04-30"
+      ]
+    },
+    {
+      "name": "Nirjala Ekadashi",
+      "aliases": [
+        "Bhima Ekadashi",
+        "Bhimseni Ekadashi",
+        "Pandava Ekadashi"
+      ],
+      "dates": [
+        "2026-06-25"
+      ]
+    },
+    {
+      "name": "Padmini Ekadashi",
+      "aliases": [
+        "Kamala Ekadashi",
+        "Padmini Vishuddha Ekadashi",
+        "Purushottami Ekadashi"
+      ],
+      "dates": [
+        "2026-05-27"
+      ]
+    },
+    {
+      "name": "Pandharpur Yatra",
+      "aliases": [
+        "Ashadhi Ekadashi Yatra",
+        "Ashadhi Wari",
+        "Pandharpur Wari"
+      ],
+      "dates": [
+        "2026-07-25"
+      ]
+    },
+    {
+      "name": "Papankusha Ekadashi",
+      "aliases": [],
+      "dates": [
+        "2026-10-22"
+      ]
+    },
+    {
+      "name": "Papmochani Ekadashi",
+      "aliases": [
+        "Papavimocani Ekadashi"
+      ],
+      "dates": [
+        "2026-03-15"
+      ]
+    },
+    {
+      "name": "Parama Ekadashi",
+      "aliases": [
+        "Parama Shuddha Ekadashi"
+      ],
+      "dates": [
+        "2026-06-11"
+      ]
+    },
+    {
+      "name": "Parashurama Jayanti (Pradosha Tradition)",
+      "aliases": [],
+      "dates": [
+        "2026-04-19"
+      ]
+    },
+    {
+      "name": "Parivartini Ekadashi",
+      "aliases": [
+        "Danleela Mahotsav",
+        "Dol Gyaras",
+        "Jal Jhilani Ekadashi",
+        "Jayanti Ekadashi",
+        "Padma Ekadashi",
+        "Parshva Ekadashi",
+        "Parsva Ekadashi",
+        "Vamana Ekadashi"
+      ],
+      "dates": [
+        "2026-09-22"
+      ]
+    },
+    {
+      "name": "Pausha Purnima Vrat",
+      "aliases": [
+        "Paush Purnima Vrat"
+      ],
+      "dates": [
+        "2026-01-03"
+      ]
+    },
+    {
+      "name": "Phalguna Purnima",
+      "aliases": [
+        "Chaitanya Mahaprabhu Jayanti",
+        "Dol Purnima",
+        "Gaura Purnima",
+        "Lakshmi Jayanti",
+        "Phalguna Purnima Vrat",
+        "Vasanta Purnima"
+      ],
+      "dates": [
+        "2026-03-03"
+      ]
+    },
+    {
+      "name": "Rama Ekadashi",
+      "aliases": [
+        "Rambha Ekadashi",
+        "Rameshwaram Ekadashi"
+      ],
+      "dates": [
+        "2026-11-05"
+      ]
+    },
+    {
+      "name": "Rama Navami (Smarta)",
+      "aliases": [
+        "Rama Navami"
+      ],
+      "dates": [
+        "2026-03-26"
+      ]
+    },
+    {
+      "name": "Rama Navami (Vaishnava)",
+      "aliases": [
+        "Rama Navami"
+      ],
+      "dates": [
+        "2026-03-27"
+      ]
+    },
+    {
+      "name": "Ramanand Swami Appearance Festival",
+      "aliases": [
+        "Ramanand Swami Pradurbhavotsav"
+      ],
+      "dates": [
+        "2026-09-04"
+      ]
+    },
+    {
+      "name": "Ravi Pradosh Vrat",
+      "aliases": [
+        "Pradosh Vrat"
+      ],
+      "dates": [
+        "2026-03-01",
+        "2026-07-12",
+        "2026-07-26",
+        "2026-11-22",
+        "2026-12-06"
+      ]
+    },
+    {
+      "name": "Rohini Vrat",
+      "aliases": [],
+      "dates": [
+        "2026-01-01",
+        "2026-01-28",
+        "2026-02-25",
+        "2026-03-24",
+        "2026-04-20",
+        "2026-05-18",
+        "2026-06-14",
+        "2026-07-12",
+        "2026-08-08",
+        "2026-09-04",
+        "2026-10-01",
+        "2026-10-29",
+        "2026-11-25",
+        "2026-12-23"
+      ]
+    },
+    {
+      "name": "Second Mangala Gauri Vrat",
+      "aliases": [],
+      "dates": [
+        "2026-08-25"
+      ]
+    },
+    {
+      "name": "Shaka Vrata Begins",
+      "aliases": [],
+      "dates": [
+        "2026-07-25"
+      ]
+    },
+    {
+      "name": "Shani Jayanti",
+      "aliases": [
+        "Shani Dev Jayanti"
+      ],
+      "dates": [
+        "2026-05-16"
+      ]
+    },
+    {
+      "name": "Shani Pradosh Vrat",
+      "aliases": [
+        "Pradosh Vrat",
+        "Shani Trayodashi"
+      ],
+      "dates": [
+        "2026-02-14",
+        "2026-06-27"
+      ]
+    },
+    {
+      "name": "Shattila Ekadashi",
+      "aliases": [
+        "Tila Ekadashi",
+        "Tilda Ekadashi"
+      ],
+      "dates": [
+        "2026-01-14"
+      ]
+    },
+    {
+      "name": "Sheetala Satam",
+      "aliases": [
+        "Sheetala Saptami"
+      ],
+      "dates": [
+        "2026-09-03"
+      ]
+    },
+    {
+      "name": "Shravana Purnima",
+      "aliases": [
+        "Gayatri Jayanti",
+        "Hayagriva Jayanti",
+        "Narali Purnima",
+        "Raksha Bandhan",
+        "Rakshabandh",
+        "Rakshabandhan",
+        "Shravana Purnima Vrat"
+      ],
+      "dates": [
+        "2026-08-28"
+      ]
+    },
+    {
+      "name": "Shravana Putrada Ekadashi",
+      "aliases": [
+        "Pavitra Ekadashi",
+        "Pavitra Utsav",
+        "Pavitran Ekadashi",
+        "Pavitropana Ekadashi",
+        "Pavitrotsava",
+        "Vaishnava Shravana Putrada Ekadashi"
+      ],
+      "dates": [
+        "2026-08-23"
+      ]
+    },
+    {
+      "name": "Shravana Somvar (Monday Fasting)",
+      "aliases": [],
+      "dates": [
+        "2026-08-03",
+        "2026-08-10",
+        "2026-08-17",
+        "2026-08-24"
+      ]
+    },
+    {
+      "name": "Shri Satyanarayana Vrat",
+      "aliases": [],
+      "dates": [
+        "2026-01-02",
+        "2026-02-01",
+        "2026-03-02",
+        "2026-04-01",
+        "2026-05-01",
+        "2026-05-30",
+        "2026-06-29",
+        "2026-07-28",
+        "2026-08-27",
+        "2026-09-26",
+        "2026-10-25",
+        "2026-11-24",
+        "2026-12-23"
+      ]
+    },
+    {
+      "name": "Shukra Pradosh Vrat",
+      "aliases": [
+        "Pradosh Vrat"
+      ],
+      "dates": [
+        "2026-01-16",
+        "2026-01-30",
+        "2026-06-12",
+        "2026-10-23",
+        "2026-11-06"
+      ]
+    },
+    {
+      "name": "Soma Pradosh Vrat",
+      "aliases": [
+        "Pradosh Vrat"
+      ],
+      "dates": [
+        "2026-03-16",
+        "2026-03-30",
+        "2026-08-10",
+        "2026-12-21"
+      ]
+    },
+    {
+      "name": "Swaminarayan Jayanti (Hari-Nom)",
+      "aliases": [],
+      "dates": [
+        "2026-03-27"
+      ]
+    },
+    {
+      "name": "Swaminarayan Varaha Jayanti",
+      "aliases": [
+        "Shree Varaha Jayanti"
+      ],
+      "dates": [
+        "2026-08-16"
+      ]
+    },
+    {
+      "name": "Thai Poosam",
+      "aliases": [
+        "Thai Pusam",
+        "Thaipusam"
+      ],
+      "dates": [
+        "2026-02-01"
+      ]
+    },
+    {
+      "name": "Third Mangala Gauri Vrat",
+      "aliases": [],
+      "dates": [
+        "2026-09-01"
+      ]
+    },
+    {
+      "name": "Utpanna Ekadashi",
+      "aliases": [
+        "Utpatti Ekadashi"
+      ],
+      "dates": [
+        "2026-12-04"
+      ]
+    },
+    {
+      "name": "Vaikasi Visakam",
+      "aliases": [],
+      "dates": [
+        "2026-05-30"
+      ]
+    },
+    {
+      "name": "Vaikuntha Chaturdashi",
+      "aliases": [],
+      "dates": [
+        "2026-11-23"
+      ]
+    },
+    {
+      "name": "Vaishakha Purnima",
+      "aliases": [
+        "Buddha Purnima",
+        "Chitra Pournami",
+        "Vaishakha Purnima Vrat"
+      ],
+      "dates": [
+        "2026-05-01"
+      ]
+    },
+    {
+      "name": "Vakratunda Sankashti Chaturthi",
+      "aliases": [
+        "Sankashti Chaturthi",
+        "Vakratunda Sankashti"
+      ],
+      "dates": [
+        "2026-10-29"
+      ]
+    },
+    {
+      "name": "Varaha Jayanti",
+      "aliases": [],
+      "dates": [
+        "2026-09-13"
+      ]
+    },
+    {
+      "name": "Varalakshmi Vratam",
+      "aliases": [],
+      "dates": [
+        "2026-08-28"
+      ]
+    },
+    {
+      "name": "Varuthini Ekadashi",
+      "aliases": [
+        "Baruthani Ekadashi"
+      ],
+      "dates": [
+        "2026-04-13"
+      ]
+    },
+    {
+      "name": "Vat Purnima",
+      "aliases": [
+        "Jyeshtha Purnima",
+        "Vat Savitri Purnima"
+      ],
+      "dates": [
+        "2026-06-29"
+      ]
+    },
+    {
+      "name": "Vat Savitri Vrat",
+      "aliases": [
+        "North Indian Vat Savitri Vrat",
+        "Vat Savitri Amavasya"
+      ],
+      "dates": [
+        "2026-05-16"
+      ]
+    },
+    {
+      "name": "Vibhuvana Sankashti Chaturthi",
+      "aliases": [
+        "Sankashti Chaturthi",
+        "Vibhuvana Sankashti"
+      ],
+      "dates": [
+        "2026-06-03"
+      ]
+    },
+    {
+      "name": "Vighnaraja Sankashti Chaturthi",
+      "aliases": [
+        "Sankashti Chaturthi",
+        "Vighnaraja Sankashti"
+      ],
+      "dates": [
+        "2026-09-29"
+      ]
+    },
+    {
+      "name": "Vijaya Ekadashi",
+      "aliases": [],
+      "dates": [
+        "2026-02-13"
+      ]
+    },
+    {
+      "name": "Vikata Sankashti Chaturthi",
+      "aliases": [
+        "Sankashti Chaturthi",
+        "Vikata Sankashti"
+      ],
+      "dates": [
+        "2026-04-05"
+      ]
+    },
+    {
+      "name": "Vinayaki Chaturthi",
+      "aliases": [],
+      "dates": [
+        "2026-01-22",
+        "2026-02-21",
+        "2026-03-22",
+        "2026-04-20",
+        "2026-05-20",
+        "2026-06-18",
+        "2026-07-17",
+        "2026-08-16",
+        "2026-09-14",
+        "2026-10-14",
+        "2026-11-13",
+        "2026-12-13"
+      ]
+    },
+    {
+      "name": "Vratni Purnima",
+      "aliases": [],
+      "dates": [
+        "2026-01-03",
+        "2026-02-01",
+        "2026-03-03",
+        "2026-04-01",
+        "2026-05-01",
+        "2026-05-30",
+        "2026-06-29",
+        "2026-07-29",
+        "2026-08-27",
+        "2026-09-26",
+        "2026-10-25",
+        "2026-11-24",
+        "2026-12-23"
+      ]
+    },
+    {
+      "name": "Yamuna Chhath",
+      "aliases": [],
+      "dates": [
+        "2026-03-24"
+      ]
+    },
+    {
+      "name": "Yogini Ekadashi",
+      "aliases": [
+        "Anasara Ekadashi",
+        "Khalilagi Ekadashi"
+      ],
+      "dates": [
+        "2026-07-11"
+      ]
+    }
+  ]
+}

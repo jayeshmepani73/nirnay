@@ -267,11 +267,10 @@ packages:
   jpl_moshier_ephemeris_dart:
     dependency: "direct main"
     description:
-      name: jpl_moshier_ephemeris_dart
-      sha256: "98fc72236fc77baddacad940d27eadc5c632287f9be63cb0f7dc781ab5564159"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.0.0"
+      path: "../jpl_moshier_ephemeris_dart"
+      relative: true
+    source: path
+    version: "1.1.0"
   json_annotation:
     dependency: transitive
     description:
