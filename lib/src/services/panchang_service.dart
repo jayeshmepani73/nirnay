@@ -1041,9 +1041,12 @@ class PanchangService {
     final kaliSamvat = CivilCalendarService.getKaliSamvat(vikramSamvat);
     final gujaratiSamvat = CivilCalendarService.getGujaratiSamvat(
         vikramSamvat, hinduMonth['Amanta_Index']);
-    final samvatsara = CivilCalendarService.getSamvatsara(vikramSamvat);
-    final samvatsaraNorth =
-        CivilCalendarService.getSamvatsaraNorth(vikramSamvat);
+    final samvatsaraFields = CivilCalendarService.buildSamvatsaraCalendarFields(
+      vikramSamvat: vikramSamvat,
+      sakaSamvat: sakaSamvat,
+      gujaratiSamvat: gujaratiSamvat,
+      date: civilDate,
+    );
     // Existing fields only: nirayana Ayana/Ritu from sidereal sunrise sun.
     final ayana = CivilCalendarService.getAyana(sunLonAtSunrise);
     final ritu = CivilCalendarService.getRitu(sunLonAtSunrise);
@@ -1118,8 +1121,7 @@ class PanchangService {
         'Gujarati_Samvat': gujaratiSamvat,
         'Saka_Samvat': sakaSamvat,
         'Kali_Samvat': kaliSamvat,
-        'Samvatsara': samvatsara,
-        'Samvatsara_North': samvatsaraNorth,
+        ...samvatsaraFields,
         'Month_Amanta': hinduMonth['Month_Amanta'],
         'Month_Amanta_En': hinduMonth['Month_Amanta'],
         'Month_Purnimanta': hinduMonth['Month_Purnimanta'],

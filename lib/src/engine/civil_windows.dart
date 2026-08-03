@@ -70,7 +70,13 @@ class CivilWindowBuilder {
       'samvatsara_windows': buildCivilCalendarWindows(
           start,
           end,
-          (d) => CivilCalendarService.getSamvatsara(
+          (d) => CivilCalendarService.getSamvatsaraSouth(
+              CivilCalendarService.getSamvat(
+                  d.year, d.month)['Vikram_Samvat'])),
+      'samvatsara_south_windows': buildCivilCalendarWindows(
+          start,
+          end,
+          (d) => CivilCalendarService.getSamvatsaraSouth(
               CivilCalendarService.getSamvat(
                   d.year, d.month)['Vikram_Samvat'])),
       'samvatsara_north_windows': buildCivilCalendarWindows(
@@ -79,6 +85,24 @@ class CivilWindowBuilder {
           (d) => CivilCalendarService.getSamvatsaraNorth(
               CivilCalendarService.getSamvat(
                   d.year, d.month)['Vikram_Samvat'])),
+      'samvatsara_brihaspati_windows': buildCivilCalendarWindows(
+          start,
+          end,
+          (d) => CivilCalendarService.getSamvatsaraBrihaspati(d)),
+      // Gujarati name tracks Kartika year; civil-day windows use approximate
+      // April-based Vikram→Gujarati lag is not applied here (month windows
+      // use true Gujarati Samvat from Amanta index in the full panchang API).
+      'samvatsara_gujarati_windows': buildCivilCalendarWindows(
+          start,
+          end,
+          (d) {
+            final vikram = CivilCalendarService.getSamvat(
+                d.year, d.month)['Vikram_Samvat'] as int;
+            // Civil approximation: Gujarati year is typically VS−1 until Kartika.
+            // Full day API uses Amanta_Index for exact Kartika boundary.
+            final gujaratiApprox = vikram - 1;
+            return CivilCalendarService.getSamvatsaraGujarati(gujaratiApprox);
+          }),
     };
   }
 }

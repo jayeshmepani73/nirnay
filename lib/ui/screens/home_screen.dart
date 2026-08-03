@@ -464,15 +464,11 @@ class PanchangCard extends StatelessWidget {
                         rituKey: 'Sayana_Ritu',
                       )!,
                     ),
-                  if (hindu['Samvatsara'] != null)
-                    Text(
-                      '${hindu['Samvatsara']} Samvatsara',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                            fontStyle: FontStyle.italic,
-                          ),
-                      textAlign: TextAlign.center,
-                    ),
+                  if (hindu['Samvatsara'] != null ||
+                      hindu['Samvatsara_South'] != null ||
+                      hindu['Samvatsara_North'] != null ||
+                      hindu['Samvatsara_Gujarati'] != null)
+                    ..._buildSamvatsaraSummary(context, hindu, scheme),
                 ],
               ),
             ),
@@ -519,6 +515,53 @@ class PanchangCard extends StatelessWidget {
       style: textStyle,
       textAlign: TextAlign.center,
     );
+  }
+
+  /// Regional Saṃvatsara summary (South Shaka, North Vikram/Brihaspati, Gujarati).
+  List<Widget> _buildSamvatsaraSummary(
+    BuildContext context,
+    Map<String, dynamic> hindu,
+    ColorScheme scheme,
+  ) {
+    final south = hindu['Samvatsara_South']?.toString() ??
+        hindu['Samvatsara']?.toString();
+    final northDisplay = hindu['Samvatsara_North_Display']?.toString() ??
+        hindu['Samvatsara_North']?.toString();
+    final gujarati = hindu['Samvatsara_Gujarati']?.toString();
+    final saka = hindu['Saka_Samvat']?.toString();
+    final vikram = hindu['Vikram_Samvat']?.toString();
+    final gujYear = hindu['Gujarati_Samvat']?.toString();
+
+    final lines = <String>[];
+    if (south != null && south.isNotEmpty) {
+      final era = saka != null && saka.isNotEmpty ? ' (Shaka $saka)' : '';
+      lines.add('South · $south$era');
+    }
+    if (northDisplay != null && northDisplay.isNotEmpty) {
+      final era = vikram != null && vikram.isNotEmpty ? ' (Vikram $vikram)' : '';
+      lines.add('North · $northDisplay$era');
+    }
+    if (gujarati != null && gujarati.isNotEmpty) {
+      final era =
+          gujYear != null && gujYear.isNotEmpty ? ' (Gujarati $gujYear)' : '';
+      lines.add('Gujarati · $gujarati$era');
+    }
+
+    if (lines.isEmpty) return const [];
+
+    final style = Theme.of(context).textTheme.bodyMedium?.copyWith(
+          color: scheme.onSurfaceVariant,
+          fontStyle: FontStyle.italic,
+        );
+
+    return [
+      for (final line in lines)
+        Text(
+          line,
+          style: style,
+          textAlign: TextAlign.center,
+        ),
+    ];
   }
 
   Widget _buildActionStrip(BuildContext context, Map<String, dynamic> data) {
