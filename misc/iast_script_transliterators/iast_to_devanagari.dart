@@ -1,8 +1,8 @@
 // ignore_for_file: avoid_print, curly_braces_in_flow_control_structures, require_trailing_commas
 
 // iast_to_devanagari.dart
+import 'example.dart' as ex;
 
-import 'example.dart';
 //
 // A comprehensive, single-file script transliterator that converts IAST
 // (International Alphabet of Sanskrit Transliteration) and broader ISO 15919
@@ -28,6 +28,12 @@ import 'example.dart';
 //     - Digit conversion (preserve ASCII or convert to Devanagari).
 //     - Punctuation/Danda handling.
 //     - Specialized "OM" symbol conversion.
+
+/// Romanization profile.
+enum RomanizationProfile {
+  strictIast,
+  extendedIndic,
+}
 
 /// Controls how unknown Latin characters are handled.
 enum IastToDevanagariUnknownLatinPolicy {
@@ -64,6 +70,7 @@ enum IastToDevanagariAmbiguousLPolicy {
 /// Comprehensive options for [IastToDevanagariString.toDevanagariFromIast].
 class IastToDevanagariOptions {
   const IastToDevanagariOptions({
+    this.profile = RomanizationProfile.strictIast,
     this.unknownLatinPolicy = IastToDevanagariUnknownLatinPolicy.passThrough,
     this.digitPolicy = IastToDevanagariDigitPolicy.preserveAscii,
     this.punctuationPolicy = IastToDevanagariPunctuationPolicy.preserve,
@@ -77,6 +84,7 @@ class IastToDevanagariOptions {
     this.collapseWhitespace = false,
   });
 
+  final RomanizationProfile profile;
   final IastToDevanagariUnknownLatinPolicy unknownLatinPolicy;
   final IastToDevanagariDigitPolicy digitPolicy;
   final IastToDevanagariPunctuationPolicy punctuationPolicy;
@@ -127,11 +135,11 @@ class _IastToDevanagariConverter {
     'ō': 'ओ',
     'au': 'औ',
     'ă': 'ऄ',
-    'ĕ': 'ऍ',
+    'ĕ': 'ऎ',
     'ê': 'ऍ',
     'ĕ': 'ऎ',
     'æ': 'ॲ',
-    'ŏ': 'ऑ',
+    'ŏ': 'ऒ',
     'ô': 'ऑ',
     'ŏ': 'ऒ',
     'oe': 'ॳ',
@@ -160,11 +168,11 @@ class _IastToDevanagariConverter {
     'ō': 'ो',
     'au': 'ौ',
     'ă': '',
-    'ĕ': 'ॅ',
+    'ĕ': 'ॆ',
     'ê': 'ॅ',
     'ĕ': 'ॆ',
     'æ': 'ॅ',
-    'ŏ': 'ॉ',
+    'ŏ': 'ॊ',
     'ô': 'ॉ',
     'ŏ': 'ॊ',
     'oe': 'ऺ',
@@ -207,7 +215,9 @@ class _IastToDevanagariConverter {
     'r': 'र',
     'l': 'ल',
     'v': 'व',
+    'w': 'व',
     'ś': 'श',
+    'sh': 'श',
     'ṣ': 'ष',
     's': 'स',
     'h': 'ह',
@@ -228,16 +238,24 @@ class _IastToDevanagariConverter {
     'ž': 'ॹ',
     'zh': 'ॹ',
     'ǧ': 'ॻ',
-    'gga': 'ॻ',
-    'jja': 'ॼ',
-    'za': 'ज़',
-    'ddda': 'ॾ',
-    'ɗa': 'ॾ',
-    'bba': 'ॿ',
-    'ɓa': 'ॿ',
+    // Full-letter aliases without an embedded inherent "a" (that "a" is a
+    // syllable vowel, not part of the consonant token — see audit: chatgpt).
+    'gg': 'ॻ',
+    'jj': 'ॼ',
+    'ddd': 'ॾ',
+    'ɗ': 'ॾ',
+    'bb': 'ॿ',
+    'ɓ': 'ॿ',
     'ḍḍ': 'ॸ',
-    'yya': 'ॺ',
-    'ʔ': 'ॽ'
+    'yy': 'ॺ',
+    'ʔ': 'ॽ',
+    'ṯ': 'त़',
+    'ḏ': 'द़',
+    'ẖ': 'ह़',
+    's̱': 'स़',
+    'ẕ': 'ज़',
+    'g̱': 'ग़',
+    'ḵ': 'ख़'
   };
   static const Map<String, String> signs = {
     'm̐': 'ँ',
@@ -246,10 +264,21 @@ class _IastToDevanagariConverter {
     'ṃ': 'ं',
     'ṁ': 'ं',
     'ḥ': 'ः',
-    '\'': 'ऽ',
-    '\u0301': '॑',
-    '\u0300': '॒',
-    '\u030D': '॑',
+    "'": 'ऽ',
+    '\u2018': 'ऽ',
+    '\u2019': 'ऽ',
+    '\u02BC': 'ऽ',
+    // Vedic / accent marks (Latin combining → Devanagari Vedic).
+    // U+0951 udātta, U+0952 anudātta are the standard pair.
+    // U+1CDA double svarita is used for circumflex / double-vertical
+    // (previous U+0953/U+0954 mappings were incorrect — audit: chatgpt).
+    '\u0301': '॑', // acute → udātta
+    '\u0300': '॒', // grave → anudātta
+    '\u030D': '॑', // vertical line above → udātta alias
+    '\u030E': '᳚', // double vertical above → double svarita
+    '\u0302': '᳚', // circumflex → double svarita (common Latin svarita)
+    '\u0320': '॒', // minus below → anudātta alias only (not macron-below;
+    // U+0331 / U+0329 are ISO letter-builders for ṉ/ḻ etc., not accents)
     '\u0900': 'ऀ',
     '\u0970': '॰',
     '\u0971': 'ॱ'
@@ -321,7 +350,7 @@ class _IastToDevanagariConverter {
       } else if (options.punctuationPolicy ==
               IastToDevanagariPunctuationPolicy.indicDanda &&
           ch == '.') {
-        if (i < runes.length && runes[i] == 0x2E) {
+        if (i + 1 < runes.length && runes[i + 1] == 0x2E) {
           // next is also '.'
           buf.write(doubleDanda);
           i += 1;
@@ -348,7 +377,13 @@ class _IastToDevanagariConverter {
       (rune >= 0x0100 && rune <= 0x024F) ||
       (rune >= 0x0250 && rune <= 0x02FF) ||
       (rune >= 0x1E00 && rune <= 0x1EFF) ||
-      (rune >= 0x0300 && rune <= 0x036F);
+      (rune >= 0x0300 && rune <= 0x036F) ||
+      // Keep avagraha markers inside the Latin word token so so'ham → सोऽहम्
+      // (ASCII ', curly quotes, modifier letter apostrophe).
+      rune == 0x27 ||
+      rune == 0x2018 ||
+      rune == 0x2019 ||
+      rune == 0x02BC;
 
   static String _convertLatinWord(
       String word, IastToDevanagariOptions options) {
@@ -357,6 +392,7 @@ class _IastToDevanagariConverter {
     final out = StringBuffer();
     var i = 0;
     var pendingConsonant = false;
+    final deferredAccents = <String>[];
 
     while (i < text.length) {
       final ch = text.substring(i, i + 1);
@@ -364,7 +400,18 @@ class _IastToDevanagariConverter {
       if (pendingConsonant) {
         final vowel = _matchContextualVowel(text, i, options, true);
         if (vowel != null) {
-          if (vowel != 'a') out.write(vowelSigns[vowel]);
+          if (vowel != 'a') {
+            var sign = vowelSigns[vowel]!;
+            if (options.profile == RomanizationProfile.extendedIndic) {
+              if (vowel == 'e') sign = 'ॆ';
+              if (vowel == 'o') sign = 'ॊ';
+            }
+            out.write(sign);
+          }
+          if (deferredAccents.isNotEmpty) {
+            out.write(deferredAccents.join());
+            deferredAccents.clear();
+          }
           i += vowel.length;
           pendingConsonant = false;
           continue;
@@ -372,6 +419,35 @@ class _IastToDevanagariConverter {
 
         final sign = _matchKey(text, i, _signKeys);
         if (sign != null) {
+          if (sign == "'" ||
+              sign == '\u2018' ||
+              sign == '\u2019' ||
+              sign == '\u02BC') {
+            if (!_isAvagrahaContext(text, i)) {
+              out.write(sign);
+              i += sign.length;
+              pendingConsonant = false;
+              continue;
+            }
+          }
+          if (_isVedicAccent(sign)) {
+            var nextIdx = i + sign.length;
+            while (nextIdx < text.length) {
+              final nextSign = _matchKey(text, nextIdx, _signKeys);
+              if (nextSign != null && _isVedicAccent(nextSign)) {
+                nextIdx += nextSign.length;
+              } else {
+                break;
+              }
+            }
+            final nextVowel =
+                _matchContextualVowel(text, nextIdx, options, true);
+            if (nextVowel != null) {
+              deferredAccents.add(_getScriptSign(sign, options));
+              i += sign.length;
+              continue;
+            }
+          }
           out.write(_getScriptSign(sign, options));
           i += sign.length;
           pendingConsonant = false;
@@ -385,6 +461,15 @@ class _IastToDevanagariConverter {
           continue;
         }
 
+        // Unknown combining mark after a consonant: keep inherent 'a',
+        // do not insert virama, drop the stray mark (audit: qwen).
+        final pendingCp = ch.runes.first;
+        if (pendingCp >= 0x0300 && pendingCp <= 0x036F) {
+          pendingConsonant = false;
+          i += 1;
+          continue;
+        }
+
         // End of cluster
         out.write(virama);
         pendingConsonant = false;
@@ -393,6 +478,16 @@ class _IastToDevanagariConverter {
 
       final sign = _matchKey(text, i, _signKeys);
       if (sign != null) {
+        if (sign == "'" ||
+            sign == '\u2018' ||
+            sign == '\u2019' ||
+            sign == '\u02BC') {
+          if (!_isAvagrahaContext(text, i)) {
+            out.write(sign);
+            i += sign.length;
+            continue;
+          }
+        }
         out.write(_getScriptSign(sign, options));
         i += sign.length;
         continue;
@@ -408,8 +503,21 @@ class _IastToDevanagariConverter {
 
       final vowel = _matchContextualVowel(text, i, options, false);
       if (vowel != null) {
-        out.write(independentVowels[vowel]);
+        var ind = independentVowels[vowel]!;
+        if (options.profile == RomanizationProfile.extendedIndic) {
+          if (vowel == 'e') ind = 'ऎ';
+          if (vowel == 'o') ind = 'ऒ';
+        }
+        out.write(ind);
         i += vowel.length;
+        continue;
+      }
+
+      // Drop stray NFD combining marks that were not folded into a letter
+      // and not matched as a Vedic/sign token (audit: qwen — script leakage).
+      final cp = ch.runes.first;
+      if (cp >= 0x0300 && cp <= 0x036F) {
+        i += 1;
         continue;
       }
 
@@ -427,6 +535,8 @@ class _IastToDevanagariConverter {
 
     final lMatch = _matchLVariant(text, i);
     if (lMatch != null) {
+      if (_startsWithVowel(text, i + lMatch.length)) return null;
+      if (options.profile == RomanizationProfile.strictIast) return lMatch;
       if (options.ambiguousLPolicy ==
           IastToDevanagariAmbiguousLPolicy.preferVocalic) return lMatch;
       if (options.ambiguousLPolicy ==
@@ -437,6 +547,7 @@ class _IastToDevanagariConverter {
 
     final rMatch = _matchRVariant(text, i);
     if (rMatch != null) {
+      if (options.profile == RomanizationProfile.strictIast) return rMatch;
       if (pendingConsonant) return rMatch;
       if (!_startsWithVowel(text, i + rMatch.length)) return rMatch;
       return null;
@@ -454,10 +565,13 @@ class _IastToDevanagariConverter {
     if (match == null) return null;
 
     if (match == 'ṛ' || match == 'ṛh') {
+      if (options.profile == RomanizationProfile.strictIast) return null;
       if (!_startsWithVowel(text, i + match.length)) return null;
     }
 
     if (match == 'ḷ') {
+      if (_startsWithVowel(text, i + 1)) return 'ḷ';
+      if (options.profile == RomanizationProfile.strictIast) return null;
       if (options.ambiguousLPolicy ==
           IastToDevanagariAmbiguousLPolicy.preferConsonant) return 'ḷ';
       if (options.ambiguousLPolicy ==
@@ -489,6 +603,39 @@ class _IastToDevanagariConverter {
     if (i >= text.length) return false;
     return _matchKey(text, i, _vowelKeys) != null ||
         _matchKey(text, i, _independentVowelKeys) != null;
+  }
+
+  static bool _isAvagrahaContext(String text, int i) {
+    if (i == 0 || i == text.length - 1) return false;
+
+    // Skip backward over combining marks (0x0300 - 0x036F)
+    var prev = i - 1;
+    while (prev >= 0 &&
+        text.codeUnitAt(prev) >= 0x0300 &&
+        text.codeUnitAt(prev) <= 0x036F) {
+      prev--;
+    }
+
+    // Skip forward over combining marks
+    var next = i + 1;
+    while (next < text.length &&
+        text.codeUnitAt(next) >= 0x0300 &&
+        text.codeUnitAt(next) <= 0x036F) {
+      next++;
+    }
+
+    if (prev < 0 || next >= text.length) return false;
+    return _isAlphabeticLatinRune(text.codeUnitAt(prev)) &&
+        _isAlphabeticLatinRune(text.codeUnitAt(next));
+  }
+
+  static bool _isAlphabeticLatinRune(int rune) {
+    return (rune >= 0x41 && rune <= 0x5A) ||
+        (rune >= 0x61 && rune <= 0x7A) ||
+        (rune >= 0x00C0 && rune <= 0x00FF) ||
+        (rune >= 0x0100 && rune <= 0x024F) ||
+        (rune >= 0x0250 && rune <= 0x02FF) ||
+        (rune >= 0x1E00 && rune <= 0x1EFF);
   }
 
   static String? _matchKey(String text, int i, List<String> keys) {
@@ -540,7 +687,7 @@ class _IastToDevanagariConverter {
 
     if (marks.isEmpty) return foldedBase;
 
-    final markSet = marks.toSet();
+    final markSet = marks;
     final hasDotBelow = markSet.contains(0x0323);
     final hasRingBelow = markSet.contains(0x0325);
     final hasDotAbove = markSet.contains(0x0307);
@@ -571,6 +718,18 @@ class _IastToDevanagariConverter {
       out = 'ñ';
     } else if (lower == 'n' && hasLineBelow) {
       out = 'ṉ';
+    } else if (lower == 't' && hasLineBelow) {
+      out = 'ṯ';
+    } else if (lower == 'd' && hasLineBelow) {
+      out = 'ḏ';
+    } else if (lower == 'h' && hasLineBelow) {
+      out = 'ẖ';
+    } else if (lower == 's' && hasLineBelow) {
+      out = 's̱';
+    } else if (lower == 'z' && hasLineBelow) {
+      out = 'ẕ';
+    } else if (lower == 'g' && hasLineBelow) {
+      out = 'g̱';
     } else if (lower == 'm' && (hasDotBelow || hasDotAbove)) {
       out = 'ṃ';
     } else if (lower == 'h' && hasDotBelow) {
@@ -633,8 +792,17 @@ class _IastToDevanagariConverter {
       if (m == 0x0307 && (out == 'ṅ' || out == 'ṃ' || out == 'ẏ' || out == 'ġ'))
         continue;
       if (m == 0x0303 && out == 'ñ') continue;
-      if (m == 0x0331 && (out == 'ṉ' || out == 'ḵ' || out == 'ṟ')) continue;
-      if (m == 0x035F && out == 'ḵ') continue;
+      if (m == 0x0331 &&
+          (out == 'ṉ' ||
+              out == 'ḵ' ||
+              out == 'ṟ' ||
+              out == 'ṯ' ||
+              out == 'ḏ' ||
+              out == 'ẖ' ||
+              out == 's̱' ||
+              out == 'ẕ' ||
+              out == 'g̱')) continue;
+      if (m == 0x035F && (out == 'ḵ' || out == 'g̱')) continue;
       if (m == 0x0324 && out == 'ḻ') continue;
       if (m == 0x0306 && (out == 'ă' || out == 'ĕ' || out == 'ŏ')) continue;
       if (m == 0x0302 && (out == 'ê' || out == 'ô')) continue;
@@ -733,7 +901,14 @@ class _IastToDevanagariConverter {
   }
 
   static bool _isVedicAccent(String sign) =>
-      sign == '\u0301' || sign == '\u0300' || sign == '\u030D';
+      sign == '\u0301' ||
+      sign == '\u0300' ||
+      sign == '\u030D' ||
+      sign == '\u030E' ||
+      sign == '\u0302' ||
+      sign == '\u0320';
+  // U+0331 / U+0329 intentionally excluded: ISO letter builders for ṉ/ḻ
+  // (audit: qwen).
 
   static String _handleUnknownLatin(
       String ch, IastToDevanagariOptions options) {
@@ -749,62 +924,18 @@ class _IastToDevanagariConverter {
 
   static const String _protectedOm = '\uE100';
 
+  /// Single-pass OM protection (audit: meta — multi-pass index corruption).
   static String _protectOmWords(String input) {
-    final patterns = ['oṃ', 'oṁ', 'oṁ', 'aum'];
-    var text = input.toLowerCase();
-    var result = input; // Keep original casing outside OM
-    for (final pattern in patterns) {
-      var i = 0;
-      final out = StringBuffer();
-      while (i < text.length) {
-        if (text.startsWith(pattern, i) &&
-            _isWordBoundary(text, i - 1) &&
-            _isWordBoundary(text, i + pattern.length)) {
-          out.write(_protectedOm);
-          i += pattern.length;
-        } else {
-          out.write(result[i]);
-          i += 1;
-        }
-      }
-      text = text.replaceAll(pattern, _protectedOm); // Update lowercase tracker
-      result = out.toString();
-    }
-    return result;
-  }
-
-  static bool _isWordBoundary(String text, int i) {
-    if (i < 0 || i >= text.length) return true;
-    final rune = text.runes.elementAt(i);
-    return !_isLatinRune(rune) && !RegExp(r'[0-9]').hasMatch(text[i]);
+    final re = RegExp(
+      r'(?<![A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0300-\u036F])'
+      r'(oṃ|oṁ|oṁ|aum)'
+      r'(?![A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0300-\u036F])',
+      caseSensitive: false,
+    );
+    return input.replaceAllMapped(re, (_) => _protectedOm);
   }
 }
 
-// ===========================================================================
-// Comprehensive Smoke Test (100+ cases matching Plain-English depth)
-// ===========================================================================
 void main() {
-  const samples = transliterationSmokeSamples;
-
-  print('--- Devanagari Transliteration Test ---');
-  for (final s in samples) {
-    print('$s -> ${s.toDevanagariFromIast()}');
-  }
-
-  print('\n--- Option Test: Digits ---');
-  const digitOpts = IastToDevanagariOptions(
-      digitPolicy: IastToDevanagariDigitPolicy.convertToScript);
-  print('12345 -> ${'12345'.toDevanagariFromIast(options: digitOpts)}');
-
-  print('\n--- Option Test: Danda ---');
-  const dandaOpts = IastToDevanagariOptions(
-      punctuationPolicy: IastToDevanagariPunctuationPolicy.indicDanda);
-  print(
-      'End. Double end.. -> ${'End. Double end..'.toDevanagariFromIast(options: dandaOpts)}');
-
-  print('\n--- Option Test: OM Sign ---');
-  const omOpts =
-      IastToDevanagariOptions(omPolicy: IastToDevanagariOmPolicy.useOmSign);
-  print(
-      'oṃ namaḥ śivāya -> ${'oṃ namaḥ śivāya'.toDevanagariFromIast(options: omOpts)}');
+  ex.runDevanagariTests();
 }

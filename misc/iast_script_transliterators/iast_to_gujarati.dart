@@ -1,8 +1,8 @@
 // ignore_for_file: avoid_print, curly_braces_in_flow_control_structures, require_trailing_commas
 
 // iast_to_gujarati.dart
+import 'example.dart' as ex;
 
-import 'example.dart';
 //
 // A comprehensive, single-file script transliterator that converts IAST
 // (International Alphabet of Sanskrit Transliteration) and broader ISO 15919
@@ -28,6 +28,12 @@ import 'example.dart';
 //     - Digit conversion (preserve ASCII or convert to Gujarati).
 //     - Punctuation/Danda handling.
 //     - Specialized "OM" symbol conversion.
+
+/// Romanization profile.
+enum RomanizationProfile {
+  strictIast,
+  extendedIndic,
+}
 
 /// Controls how unknown Latin characters are handled.
 enum IastToGujaratiUnknownLatinPolicy {
@@ -64,6 +70,7 @@ enum IastToGujaratiAmbiguousLPolicy {
 /// Comprehensive options for [IastToGujaratiString.toGujaratiFromIast].
 class IastToGujaratiOptions {
   const IastToGujaratiOptions({
+    this.profile = RomanizationProfile.strictIast,
     this.unknownLatinPolicy = IastToGujaratiUnknownLatinPolicy.passThrough,
     this.digitPolicy = IastToGujaratiDigitPolicy.preserveAscii,
     this.punctuationPolicy = IastToGujaratiPunctuationPolicy.preserve,
@@ -77,6 +84,7 @@ class IastToGujaratiOptions {
     this.collapseWhitespace = false,
   });
 
+  final RomanizationProfile profile;
   final IastToGujaratiUnknownLatinPolicy unknownLatinPolicy;
   final IastToGujaratiDigitPolicy digitPolicy;
   final IastToGujaratiPunctuationPolicy punctuationPolicy;
@@ -203,7 +211,9 @@ class _IastToGujaratiConverter {
     'r': 'ર',
     'l': 'લ',
     'v': 'વ',
+    'w': 'વ',
     'ś': 'શ',
+    'sh': 'શ',
     'ṣ': 'ષ',
     's': 'સ',
     'h': 'હ',
@@ -226,16 +236,23 @@ class _IastToGujaratiConverter {
     'ža': 'ૹ',
     'zha': 'ૹ',
     'ǧ': 'ગ઼',
-    'gga': 'ગ઼',
-    'jja': 'જ઼',
-    'za': 'જ઼',
-    'ddda': 'ડ઼',
-    'ɗa': 'ડ઼',
-    'bba': 'બ઼',
-    'ɓa': 'બ઼',
+    // Full-letter aliases without embedded inherent "a" (audit: chatgpt).
+    'gg': 'ગ઼',
+    'jj': 'જ઼',
+    'ddd': 'ડ઼',
+    'ɗ': 'ડ઼',
+    'bb': 'બ઼',
+    'ɓ': 'બ઼',
     'ḍḍ': 'ડ઼',
-    'yya': 'ય઼',
-    'ʔ': 'ઽ'
+    'yy': 'ય઼',
+    'ʔ': 'ઽ',
+    'ṯ': 'ત઼',
+    'ḏ': 'દ઼',
+    'ẖ': 'હ઼',
+    's̱': 'સ઼',
+    'ẕ': 'જ઼',
+    'g̱': 'ગ઼',
+    'ḵ': 'ખ઼'
   };
   static const Map<String, String> signs = {
     'm̐': 'ઁ',
@@ -244,10 +261,20 @@ class _IastToGujaratiConverter {
     'ṃ': 'ં',
     'ṁ': 'ં',
     'ḥ': 'ઃ',
-    '\'': 'ઽ',
-    '\u0301': '\u0301',
-    '\u0300': '\u0300',
-    '\u030D': '\u030D',
+    "'": 'ઽ',
+    '\u2018': 'ઽ',
+    '\u2019': 'ઽ',
+    '\u02BC': 'ઽ',
+    // Vedic accents: Unicode allows U+0951/U+0952 with non-Devanagari
+    // Brahmic scripts (audit: chatgpt/claude — stop Latin pass-through).
+    '\u0301': '॑', // acute → udātta
+    '\u0300': '॒', // grave → anudātta
+    '\u030D': '॑',
+    '\u030E': '᳚', // double vertical → double svarita
+    '\u0302': '᳚', // circumflex → double svarita
+    '\u0320': '॒',
+    // U+0AFA–U+0AFF are Khoja Arabic-transliteration signs, not Vedic;
+    // keep as identity only for passthrough of already-Gujarati text.
     '\u0AFA': '\u0AFA',
     '\u0AFB': '\u0AFB',
     '\u0AFC': '\u0AFC',
@@ -324,7 +351,7 @@ class _IastToGujaratiConverter {
       } else if (options.punctuationPolicy ==
               IastToGujaratiPunctuationPolicy.indicDanda &&
           ch == '.') {
-        if (i < runes.length && runes[i] == 0x2E) {
+        if (i + 1 < runes.length && runes[i + 1] == 0x2E) {
           // next is also '.'
           buf.write(doubleDanda);
           i += 1;
@@ -351,7 +378,12 @@ class _IastToGujaratiConverter {
       (rune >= 0x0100 && rune <= 0x024F) ||
       (rune >= 0x0250 && rune <= 0x02FF) ||
       (rune >= 0x1E00 && rune <= 0x1EFF) ||
-      (rune >= 0x0300 && rune <= 0x036F);
+      (rune >= 0x0300 && rune <= 0x036F) ||
+      // Keep avagraha markers inside the Latin word token (so'ham → સોઽહમ્).
+      rune == 0x27 ||
+      rune == 0x2018 ||
+      rune == 0x2019 ||
+      rune == 0x02BC;
 
   static String _convertLatinWord(String word, IastToGujaratiOptions options) {
     var text = _normalizeAndLowercase(word, options);
@@ -359,6 +391,7 @@ class _IastToGujaratiConverter {
     final out = StringBuffer();
     var i = 0;
     var pendingConsonant = false;
+    final deferredAccents = <String>[];
 
     while (i < text.length) {
       final ch = text.substring(i, i + 1);
@@ -367,6 +400,10 @@ class _IastToGujaratiConverter {
         final vowel = _matchContextualVowel(text, i, options, true);
         if (vowel != null) {
           if (vowel != 'a') out.write(vowelSigns[vowel]);
+          if (deferredAccents.isNotEmpty) {
+            out.write(deferredAccents.join());
+            deferredAccents.clear();
+          }
           i += vowel.length;
           pendingConsonant = false;
           continue;
@@ -374,6 +411,31 @@ class _IastToGujaratiConverter {
 
         final sign = _matchKey(text, i, _signKeys);
         if (sign != null) {
+          if (sign == "'" || sign == '\u2018' || sign == '\u2019' || sign == '\u02BC') {
+            if (!_isAvagrahaContext(text, i)) {
+              out.write(sign);
+              i += sign.length;
+              pendingConsonant = false;
+              continue;
+            }
+          }
+          if (_isVedicAccent(sign)) {
+            var nextIdx = i + sign.length;
+            while (nextIdx < text.length) {
+              final nextSign = _matchKey(text, nextIdx, _signKeys);
+              if (nextSign != null && _isVedicAccent(nextSign)) {
+                nextIdx += nextSign.length;
+              } else {
+                break;
+              }
+            }
+            final nextVowel = _matchContextualVowel(text, nextIdx, options, true);
+            if (nextVowel != null) {
+              deferredAccents.add(_getScriptSign(sign, options));
+              i += sign.length;
+              continue;
+            }
+          }
           out.write(_getScriptSign(sign, options));
           i += sign.length;
           pendingConsonant = false;
@@ -387,6 +449,15 @@ class _IastToGujaratiConverter {
           continue;
         }
 
+        // Unknown combining mark after a consonant: keep inherent 'a',
+        // do not insert virama, drop the stray mark (audit: qwen).
+        final pendingCp = ch.runes.first;
+        if (pendingCp >= 0x0300 && pendingCp <= 0x036F) {
+          pendingConsonant = false;
+          i += 1;
+          continue;
+        }
+
         // End of cluster
         out.write(virama);
         pendingConsonant = false;
@@ -395,6 +466,13 @@ class _IastToGujaratiConverter {
 
       final sign = _matchKey(text, i, _signKeys);
       if (sign != null) {
+        if (sign == "'" || sign == '\u2018' || sign == '\u2019' || sign == '\u02BC') {
+          if (!_isAvagrahaContext(text, i)) {
+            out.write(sign);
+            i += sign.length;
+            continue;
+          }
+        }
         out.write(_getScriptSign(sign, options));
         i += sign.length;
         continue;
@@ -415,6 +493,13 @@ class _IastToGujaratiConverter {
         continue;
       }
 
+      // Drop stray NFD combining marks (audit: qwen — script leakage).
+      final cp = ch.runes.first;
+      if (cp >= 0x0300 && cp <= 0x036F) {
+        i += 1;
+        continue;
+      }
+
       out.write(_handleUnknownLatin(ch, options));
       i += 1;
     }
@@ -429,6 +514,8 @@ class _IastToGujaratiConverter {
 
     final lMatch = _matchLVariant(text, i);
     if (lMatch != null) {
+      if (_startsWithVowel(text, i + lMatch.length)) return null;
+      if (options.profile == RomanizationProfile.strictIast) return lMatch;
       if (options.ambiguousLPolicy ==
           IastToGujaratiAmbiguousLPolicy.preferVocalic) return lMatch;
       if (options.ambiguousLPolicy ==
@@ -439,6 +526,7 @@ class _IastToGujaratiConverter {
 
     final rMatch = _matchRVariant(text, i);
     if (rMatch != null) {
+      if (options.profile == RomanizationProfile.strictIast) return rMatch;
       if (pendingConsonant) return rMatch;
       if (!_startsWithVowel(text, i + rMatch.length)) return rMatch;
       return null;
@@ -456,10 +544,13 @@ class _IastToGujaratiConverter {
     if (match == null) return null;
 
     if (match == 'ṛ' || match == 'ṛh') {
+      if (options.profile == RomanizationProfile.strictIast) return null;
       if (!_startsWithVowel(text, i + match.length)) return null;
     }
 
     if (match == 'ḷ') {
+      if (_startsWithVowel(text, i + 1)) return 'ḷ';
+      if (options.profile == RomanizationProfile.strictIast) return null;
       if (options.ambiguousLPolicy ==
           IastToGujaratiAmbiguousLPolicy.preferConsonant) return 'ḷ';
       if (options.ambiguousLPolicy == IastToGujaratiAmbiguousLPolicy.context &&
@@ -490,6 +581,39 @@ class _IastToGujaratiConverter {
     if (i >= text.length) return false;
     return _matchKey(text, i, _vowelKeys) != null ||
         _matchKey(text, i, _independentVowelKeys) != null;
+  }
+
+  static bool _isAvagrahaContext(String text, int i) {
+    if (i == 0 || i == text.length - 1) return false;
+
+    // Skip backward over combining marks (U+0300–U+036F) to find the real base
+    var prev = i - 1;
+    while (prev >= 0 &&
+        text.codeUnitAt(prev) >= 0x0300 &&
+        text.codeUnitAt(prev) <= 0x036F) {
+      prev--;
+    }
+
+    // Skip forward over combining marks after the apostrophe
+    var next = i + 1;
+    while (next < text.length &&
+        text.codeUnitAt(next) >= 0x0300 &&
+        text.codeUnitAt(next) <= 0x036F) {
+      next++;
+    }
+
+    if (prev < 0 || next >= text.length) return false;
+    return _isAlphabeticLatinRune(text.codeUnitAt(prev)) &&
+        _isAlphabeticLatinRune(text.codeUnitAt(next));
+  }
+
+  static bool _isAlphabeticLatinRune(int rune) {
+    return (rune >= 0x41 && rune <= 0x5A) ||
+        (rune >= 0x61 && rune <= 0x7A) ||
+        (rune >= 0x00C0 && rune <= 0x00FF) ||
+        (rune >= 0x0100 && rune <= 0x024F) ||
+        (rune >= 0x0250 && rune <= 0x02FF) ||
+        (rune >= 0x1E00 && rune <= 0x1EFF);
   }
 
   static String? _matchKey(String text, int i, List<String> keys) {
@@ -541,7 +665,7 @@ class _IastToGujaratiConverter {
 
     if (marks.isEmpty) return foldedBase;
 
-    final markSet = marks.toSet();
+    final markSet = marks;
     final hasDotBelow = markSet.contains(0x0323);
     final hasRingBelow = markSet.contains(0x0325);
     final hasDotAbove = markSet.contains(0x0307);
@@ -572,6 +696,18 @@ class _IastToGujaratiConverter {
       out = 'ñ';
     } else if (lower == 'n' && hasLineBelow) {
       out = 'ṉ';
+    } else if (lower == 't' && hasLineBelow) {
+      out = 'ṯ';
+    } else if (lower == 'd' && hasLineBelow) {
+      out = 'ḏ';
+    } else if (lower == 'h' && hasLineBelow) {
+      out = 'ẖ';
+    } else if (lower == 's' && hasLineBelow) {
+      out = 's̱';
+    } else if (lower == 'z' && hasLineBelow) {
+      out = 'ẕ';
+    } else if (lower == 'g' && hasLineBelow) {
+      out = 'g̱';
     } else if (lower == 'm' && (hasDotBelow || hasDotAbove)) {
       out = 'ṃ';
     } else if (lower == 'h' && hasDotBelow) {
@@ -634,8 +770,8 @@ class _IastToGujaratiConverter {
       if (m == 0x0307 && (out == 'ṅ' || out == 'ṃ' || out == 'ẏ' || out == 'ġ'))
         continue;
       if (m == 0x0303 && out == 'ñ') continue;
-      if (m == 0x0331 && (out == 'ṉ' || out == 'ḵ' || out == 'ṟ')) continue;
-      if (m == 0x035F && out == 'ḵ') continue;
+      if (m == 0x0331 && (out == 'ṉ' || out == 'ḵ' || out == 'ṟ' || out == 'ṯ' || out == 'ḏ' || out == 'ẖ' || out == 's̱' || out == 'ẕ' || out == 'g̱')) continue;
+      if (m == 0x035F && (out == 'ḵ' || out == 'g̱')) continue;
       if (m == 0x0324 && out == 'ḻ') continue;
       if (m == 0x0306 && (out == 'ă' || out == 'ĕ' || out == 'ŏ')) continue;
       if (m == 0x0302 && (out == 'ê' || out == 'ô')) continue;
@@ -734,7 +870,13 @@ class _IastToGujaratiConverter {
   }
 
   static bool _isVedicAccent(String sign) =>
-      sign == '́' || sign == '̀' || sign == '̍';
+      sign == '\u0301' ||
+      sign == '\u0300' ||
+      sign == '\u030D' ||
+      sign == '\u030E' ||
+      sign == '\u0302' ||
+      sign == '\u0320';
+  // U+0331 / U+0329 excluded: ISO letter builders for ṉ/ḻ (audit: qwen).
 
   static String _handleUnknownLatin(String ch, IastToGujaratiOptions options) {
     return switch (options.unknownLatinPolicy) {
@@ -747,47 +889,20 @@ class _IastToGujaratiConverter {
 
   // --- OM PROTECTION ---
 
-  static const String _protectedOm = '';
+  static const String _protectedOm = '\uE100';
 
+  /// Single-pass OM protection (audit: meta — multi-pass index corruption).
   static String _protectOmWords(String input) {
-    final patterns = ['oṃ', 'oṁ', 'oṁ', 'aum'];
-    var text = input.toLowerCase();
-    var result = input; // Keep original casing outside OM
-    for (final pattern in patterns) {
-      var i = 0;
-      final out = StringBuffer();
-      while (i < text.length) {
-        if (text.startsWith(pattern, i) &&
-            _isWordBoundary(text, i - 1) &&
-            _isWordBoundary(text, i + pattern.length)) {
-          out.write(_protectedOm);
-          i += pattern.length;
-        } else {
-          out.write(result[i]);
-          i += 1;
-        }
-      }
-      text = text.replaceAll(pattern, _protectedOm); // Update lowercase tracker
-      result = out.toString();
-    }
-    return result;
-  }
-
-  static bool _isWordBoundary(String text, int i) {
-    if (i < 0 || i >= text.length) return true;
-    final rune = text.runes.elementAt(i);
-    return !_isLatinRune(rune) && !RegExp(r'[0-9]').hasMatch(text[i]);
+    final re = RegExp(
+      r'(?<![A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0300-\u036F])'
+      r'(oṃ|oṁ|oṁ|aum)'
+      r'(?![A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0300-\u036F])',
+      caseSensitive: false,
+    );
+    return input.replaceAllMapped(re, (_) => _protectedOm);
   }
 }
 
-// ===========================================================================
-// Comprehensive Smoke Test (100+ cases matching Plain-English depth)
-// ===========================================================================
 void main() {
-  const samples = transliterationSmokeSamples;
-
-  print('--- Gujarati Transliteration Test ---');
-  for (final s in samples) {
-    print('$s -> ${s.toGujaratiFromIast()}');
-  }
+  ex.runGujaratiTests();
 }

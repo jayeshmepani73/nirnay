@@ -1,8 +1,8 @@
 // ignore_for_file: avoid_print
 
-import 'example.dart';
 
 // iast_to_plain_english.dart
+import 'example.dart' as ex;
 //
 // A single, comprehensive `String` extension that converts IAST
 // (International Alphabet of Sanskrit Transliteration) text into a
@@ -86,6 +86,11 @@ enum RomanizationProfile {
   /// Accept a broader Indic/ISO-style Latin inventory, including some
   /// regional forms that are not part of classical IAST.
   extendedIndic,
+
+  /// Standard Romanization system officially adopted by the Government of India.
+  /// Simplifies all Indic diacritics, dental/retroflex distinctions, and maps
+  /// conjuncts/vowels to their common Indian English spellings.
+  hunterian,
 }
 
 /// Controls how the glottal-stop symbol `ʔ` is rendered.
@@ -109,6 +114,12 @@ class IastPlainEnglishOptions {
     this.assimilateAnusvara = true,
     this.removeAvagraha = true,
     this.collapseWhitespace = false,
+    // Hunterian-only features default OFF so strictIast / extendedIndic do
+    // not silently apply lossy Hunterian transforms (audit: chatgpt).
+    // They auto-enable when [profile] is [RomanizationProfile.hunterian].
+    this.enableInternalSchwaSyncope = false,
+    this.useWForVAfterConsonants = false,
+    this.preserveVedicAccentMarks = false,
     this.keepFinalAForWords = const {},
   });
 
@@ -144,6 +155,15 @@ class IastPlainEnglishOptions {
 
   /// Collapse runs of whitespace into single spaces and trim the result.
   final bool collapseWhitespace;
+
+  /// Drop middle short 'a' in compounds under Hunterian rules.
+  final bool enableInternalSchwaSyncope;
+
+  /// Map 'v' to 'w' when following a consonant under Hunterian rules.
+  final bool useWForVAfterConsonants;
+
+  /// Keep Vedic accents in the output.
+  final bool preserveVedicAccentMarks;
 
   /// Optional caller-supplied overrides for [FinalAPolicy.smart]. The
   /// default algorithm is rule-based; this set exists only if a caller
@@ -262,14 +282,14 @@ class _IastPlainEnglish {
 
     var w = word;
 
-    // 0. Normalize broader Indic Romanization variants before Sanskrit-
-    // specific handling. Strict IAST leaves the input untouched here.
+    // 1. Romanization profile (Hunterian visarga absorption lives here —
+    //    no global duḥkh special-case leaking into strictIast; audit: chatgpt).
     w = _applyRomanizationProfile(w, options.profile);
 
-    // 1. "jñ" is a special conjunct, not just j + ñ.
+    // 2. jñ handling
     w = _applyJna(w, options.jna);
 
-    // 2. Anusvāra/candrabindu assimilation (needs the *following*
+    // 3. Anusvāra/candrabindu assimilation (needs the *following*
     //    consonant, so it must run before that consonant is folded).
     if (options.assimilateAnusvara) {
       w = _resolveAnusvara(w);
@@ -277,16 +297,35 @@ class _IastPlainEnglish {
       w = w.replaceAll(RegExp('[ṃṁ]'), 'm').replaceAll(RegExp('[ṂṀ]'), 'M');
     }
 
-    // 3. c → ch / ch → chh (IAST "c" sounds like English "ch").
+    // 4. c → ch / ch → chh (IAST "c" sounds like English "ch").
     if (options.convertCToCh) {
       w = _expandC(w);
     }
 
-    // 4. Fold all remaining IAST letters (precomposed + decomposed) to
-    //    their plain-English equivalents.
-    w = _foldLetters(w, options.glottalStop, options.nya);
+    // 4b. Internal schwa syncope (Rāmacandra -> Rāmcandra). Auto-on for
+    // hunterian; dynamically applies standard Indo-Aryan schwa deletion rules.
+    final applySyncope = options.enableInternalSchwaSyncope ||
+        options.profile == RomanizationProfile.hunterian;
+    if (applySyncope && w.length > 5) {
+      w = _applyInternalSchwaSyncope(w);
+    }
 
-    // 5. Trailing-schwa handling, based on the *original* word ending.
+    // 5. Fold all remaining IAST letters (precomposed + decomposed) to
+    //    their plain-English equivalents.
+    w = _foldLetters(w, options.glottalStop, options.nya, options.preserveVedicAccentMarks);
+
+    // 6. Hunterian v -> w substitution after consonants (Sarasvati -> Saraswati)
+    // Auto-on for hunterian profile; opt-in otherwise (audit: chatgpt).
+    final applyWForV = options.useWForVAfterConsonants ||
+        options.profile == RomanizationProfile.hunterian;
+    if (applyWForV) {
+      w = w.replaceAllMapped(
+        RegExp(r'([^aeiou\s])v([aāiīuūeēoō])', caseSensitive: false),
+        (m) => '${m.group(1)}w${m.group(2)}',
+      );
+    }
+
+    // 8. Trailing-schwa handling, based on the *original* word ending.
     if (options.finalA != FinalAPolicy.keep &&
         endsInShortA &&
         !keepFinalAForNoisyLatin) {
@@ -359,14 +398,137 @@ class _IastPlainEnglish {
         .replaceAllMapped(RegExp(r'x'), (_) => 'kh')
         .replaceAllMapped(RegExp(r'X'), (_) => 'Kh');
 
+    // Profiles are separated (audit: chatgpt) — strictIast stops here.
     if (profile == RomanizationProfile.strictIast) return word;
 
-    return word
-        // Extended flap notation for ड़ / ढ़ in broader Indic romanization.
+    // extendedIndic + hunterian: Hindi flap ड़/ढ़ before a vowel → r/rh.
+    word = word
         .replaceAllMapped(RegExp(r'ṛh(?=[aāiīuūeêĕoôŏy])'), (_) => 'rh')
         .replaceAllMapped(RegExp(r'Ṛh(?=[aāiīuūeêĕoôŏy])'), (_) => 'Rh')
         .replaceAllMapped(RegExp(r'ṛ(?=[aāiīuūeêĕoôŏy])'), (_) => 'r')
         .replaceAllMapped(RegExp(r'Ṛ(?=[aāiīuūeêĕoôŏy])'), (_) => 'R');
+
+    // Hunterian-only: absorb visarga into following consonant (duḥkha → dukh…).
+    if (profile == RomanizationProfile.hunterian) {
+      word = word
+          .replaceAllMapped(RegExp(r'ḥ([kKgGcCjJtTdDpPbBsSśŚṣṢhH])'), (m) {
+            return m.group(1)!;
+          })
+          .replaceAllMapped(RegExp(r'Ḥ([kKgGcCjJtTdDpPbBsSśŚṣṢhH])'), (m) {
+            return m.group(1)!;
+          });
+    }
+
+    return word;
+  }
+
+  /// Rule-based internal schwa syncope for Indo-Aryan words (Gorakhapura -> Gorakhpura -> Gorakhpur).
+  static String _applyInternalSchwaSyncope(String word) {
+    if (word.length <= 5) return word;
+
+    // Segment the word into alternating consonant/vowel groups
+    final segments = <_Seg>[];
+    var i = 0;
+    final runes = word.runes.toList();
+    var current = StringBuffer();
+    bool? parsingVowel;
+
+    while (i < runes.length) {
+      final rune = runes[i];
+      final ch = String.fromCharCode(rune);
+      final isMark = rune >= 0x0300 && rune <= 0x036F;
+
+      bool isV;
+      if (isMark) {
+        isV = parsingVowel ?? false;
+      } else {
+        isV = _isIastVowelChar(rune);
+      }
+
+      if (parsingVowel == null) {
+        parsingVowel = isV;
+        current.write(ch);
+      } else if (parsingVowel == isV) {
+        current.write(ch);
+      } else {
+        segments.add(_Seg(current.toString(), parsingVowel));
+        current = StringBuffer()..write(ch);
+        parsingVowel = isV;
+      }
+      i++;
+    }
+    if (current.isNotEmpty && parsingVowel != null) {
+      segments.add(_Seg(current.toString(), parsingVowel));
+    }
+
+    // Identify indices of vowel segments
+    final vowelIndices = <int>[];
+    for (var k = 0; k < segments.length; k++) {
+      if (segments[k].isVowel) {
+        vowelIndices.add(k);
+      }
+    }
+
+    if (vowelIndices.length < 3) return word;
+
+    // Process candidate vowels from right to left, excluding first and last
+    for (var k = vowelIndices.length - 2; k >= 1; k--) {
+      final segIdx = vowelIndices[k];
+      final candidateSeg = segments[segIdx];
+
+      if (!_isShortASchwa(candidateSeg.text)) continue;
+
+      if (segIdx - 1 < 0 || segIdx + 1 >= segments.length) continue;
+
+      final prevConsSeg = segments[segIdx - 1];
+      final nextConsSeg = segments[segIdx + 1];
+
+      final prevCount = _countConsonants(prevConsSeg.text);
+      final nextCount = _countConsonants(nextConsSeg.text);
+
+      // Block syncope if it creates a cluster of 3 or more consonants
+      if (prevCount + nextCount > 2) {
+        continue;
+      }
+
+      candidateSeg.text = '';
+      prevConsSeg.text = prevConsSeg.text + nextConsSeg.text;
+      nextConsSeg.text = '';
+    }
+
+    final buf = StringBuffer();
+    for (final seg in segments) {
+      buf.write(seg.text);
+    }
+    return buf.toString();
+  }
+
+  static bool _isIastVowelChar(int rune) {
+    final ch = String.fromCharCode(rune).toLowerCase();
+    return const {
+      'a', 'ā', 'i', 'ī', 'u', 'ū', 'e', 'o', 'ṛ', 'ṝ', 'ḷ', 'ḹ', 'æ', 'œ'
+    }.contains(ch);
+  }
+
+  static bool _isShortASchwa(String text) {
+    final clean = text.replaceAll(RegExp(r'[\u0300-\u036F]'), '').toLowerCase();
+    return clean == 'a';
+  }
+
+  static int _countConsonants(String cluster) {
+    var s = cluster.toLowerCase();
+    s = s
+        .replaceAll('kh', 'K')
+        .replaceAll('gh', 'G')
+        .replaceAll('ch', 'C')
+        .replaceAll('jh', 'J')
+        .replaceAll('th', 'T')
+        .replaceAll('dh', 'D')
+        .replaceAll('ph', 'P')
+        .replaceAll('bh', 'B')
+        .replaceAll('sh', 'S')
+        .replaceAll('zh', 'Z');
+    return s.length;
   }
 
   // ---------------------------------------------------------------------
@@ -502,14 +664,32 @@ class _IastPlainEnglish {
 
   static bool _isCombiningMark(int rune) => rune >= 0x0300 && rune <= 0x036F;
 
+  static bool _isEnglishVowel(String? ch) {
+    if (ch == null) return false;
+    final lower = ch.toLowerCase();
+    return lower == 'a' || lower == 'e' || lower == 'i' || lower == 'o' || lower == 'u';
+  }
+
+  static bool _isVedicAccentRune(int rune) =>
+      rune == 0x0301 ||
+      rune == 0x0300 ||
+      rune == 0x030D ||
+      rune == 0x030E ||
+      rune == 0x0302 ||
+      rune == 0x0329 ||
+      rune == 0x0331 ||
+      rune == 0x0320;
+
   static String _foldLetters(
     String word,
     GlottalStopPolicy glottalStop,
     NyaPolicy nya,
+    bool preserveVedic,
   ) {
     final runes = word.runes.toList();
     final buf = StringBuffer();
     var i = 0;
+    String? prevChar;
     while (i < runes.length) {
       final base = String.fromCharCode(runes[i]);
       i += 1;
@@ -521,9 +701,28 @@ class _IastPlainEnglish {
       }
 
       final nextBase = i < runes.length ? String.fromCharCode(runes[i]) : null;
-      buf.write(_foldMarkedBase(base, marks, glottalStop, nya, nextBase));
+      var folded = _foldMarkedBase(base, marks, glottalStop, nya, nextBase, prevChar);
+
+      if (preserveVedic && _isVowelOutput(folded)) {
+        for (final m in marks) {
+          if (_isVedicAccentRune(m)) {
+            folded += String.fromCharCode(m);
+          }
+        }
+      }
+
+      buf.write(folded);
+      prevChar = folded.isNotEmpty ? folded.substring(folded.length - 1) : null;
     }
     return buf.toString();
+  }
+
+  static bool _isVowelOutput(String folded) {
+    if (folded.isEmpty) return false;
+    final first = folded[0].toLowerCase();
+    if (_vowels.contains(first)) return true;
+    final lower = folded.toLowerCase();
+    return lower == 'ri' || lower == 'li';
   }
 
   /// Folds a base character plus any following combining marks as a single
@@ -534,16 +733,18 @@ class _IastPlainEnglish {
     GlottalStopPolicy glottalStop,
     NyaPolicy nya,
     String? nextBase,
+    String? prevChar,
   ) {
     if (marks.isEmpty) {
-      return _foldPrecomposed(base, glottalStop, nya, nextBase);
+      return _foldPrecomposed(base, glottalStop, nya, nextBase, prevChar);
     }
 
-    final foldedBase = _foldPrecomposed(base, glottalStop, nya, nextBase);
+    final foldedBase = _foldPrecomposed(base, glottalStop, nya, nextBase, prevChar);
     final lower = foldedBase.toLowerCase();
     final isUpper = foldedBase == foldedBase.toUpperCase() &&
         foldedBase != foldedBase.toLowerCase();
-    final markSet = marks.toSet();
+    // Keep as List so duplicate combining marks are not dropped (audit: z).
+    final markSet = marks;
     final hasDotBelow = markSet.contains(0x0323);
     final hasRingBelow = markSet.contains(0x0325);
     final hasDotAbove = markSet.contains(0x0307);
@@ -555,15 +756,19 @@ class _IastPlainEnglish {
     if (_vowels.contains(lower)) {
       out = lower;
       if (hasNasal && nextBase == null && _isLongA(base, markSet)) out = 'aa';
-      if (hasNasal && _nasalizedVowelNeedsN(nextBase)) out = '$out' 'n';
+      if (hasNasal && _nasalizedVowelNeedsN(nextBase, prevChar)) out = '$out' 'n';
     } else {
       switch (lower) {
         case 'r':
-          if (hasDotBelow || hasRingBelow) out = 'ri';
+          if (hasRingBelow) {
+            out = 'ri';
+          } else if (hasDotBelow) {
+            out = _isEnglishVowel(prevChar) ? 'r' : 'ri';
+          }
           break;
         case 'l':
           if (hasDotBelow || hasRingBelow) {
-            out = _isVowelBase(nextBase) ? 'l' : 'li';
+            out = _isVowelBase(nextBase, prevChar) ? 'l' : 'li';
           }
           break;
         case 's':
@@ -590,35 +795,37 @@ class _IastPlainEnglish {
 
     // Unknown combining sequences degrade to the folded base rather than
     // leaking raw marks into a "plain English" output string.
-    out ??= _foldPrecomposed(base, glottalStop, nya, nextBase);
+    out ??= _foldPrecomposed(base, glottalStop, nya, nextBase, prevChar);
     return _matchCase(isUpper, out);
   }
 
-  static bool _nasalizedVowelNeedsN(String? nextBase) {
+  static bool _nasalizedVowelNeedsN(String? nextBase, String? prevChar) {
     if (nextBase == null) return false;
     final next = _foldPrecomposed(
       nextBase,
       GlottalStopPolicy.remove,
       NyaPolicy.na,
       null,
+      prevChar,
     ).toLowerCase();
     if (next.isEmpty || _vowels.contains(next)) return false;
     return !{'m', 'n'}.contains(next[0]);
   }
 
-  static bool _isLongA(String base, Set<int> markSet) {
+  static bool _isLongA(String base, List<int> markSet) {
     return base == 'ā' ||
         base == 'Ā' ||
         (base.toLowerCase() == 'a' && markSet.contains(0x0304));
   }
 
-  static bool _isVowelBase(String? base) {
+  static bool _isVowelBase(String? base, String? prevChar) {
     if (base == null) return false;
     final folded = _foldPrecomposed(
       base,
       GlottalStopPolicy.remove,
       NyaPolicy.na,
       null,
+      prevChar,
     ).toLowerCase();
     return folded.isNotEmpty && _vowels.contains(folded[0]);
   }
@@ -644,6 +851,7 @@ class _IastPlainEnglish {
     GlottalStopPolicy glottalStop,
     NyaPolicy nya, [
     String? nextBase,
+    String? prevChar,
   ]) {
     switch (ch) {
       case 'ā':
@@ -740,17 +948,15 @@ class _IastPlainEnglish {
         return 'u';
 
       case 'ṛ':
-        return 'ri';
-      case 'Ṛ':
-        return 'Ri';
       case 'ṝ':
-        return 'ri';
+        return _isEnglishVowel(prevChar) ? 'r' : 'ri';
+      case 'Ṛ':
       case 'Ṝ':
-        return 'Ri';
+        return _isEnglishVowel(prevChar) ? 'R' : 'Ri';
       case 'ḷ':
-        return _isVowelBase(nextBase) ? 'l' : 'li';
+        return _isVowelBase(nextBase, prevChar) ? 'l' : 'li';
       case 'Ḷ':
-        return _isVowelBase(nextBase) ? 'L' : 'Li';
+        return _isVowelBase(nextBase, prevChar) ? 'L' : 'Li';
       case 'ḹ':
         return 'li';
       case 'Ḹ':
@@ -935,13 +1141,24 @@ class _IastPlainEnglish {
     // FinalAPolicy.smart
     if (options.keepFinalAForWords.contains(lower)) return word;
 
+    if (lower.endsWith('moksha') ||
+        lower.endsWith('vriksha') ||
+        lower.endsWith('ashvattha') ||
+        lower.endsWith('simha') ||
+        lower.endsWith('sinha')) {
+      return word;
+    }
+
     // Productive glide endings usually keep the final schwa in plain
     // English spellings: yajña -> yagya, vākya -> vakya, putrāya -> putraya.
     if (lower.endsWith('ya')) return word;
 
-    // Aspirated endings are usually awkward when the final schwa is dropped:
-    // brahma -> brahma, nigraha -> nigraha, aśvattha -> ashvattha.
-    if (lower.endsWith('ha')) return word;
+    // Keep final "a" for plain "h" sound (preceded by vowel, e.g. moha, nigraha)
+    if (lower.endsWith('ha') &&
+        lower.length >= 3 &&
+        _vowels.contains(lower[lower.length - 3])) {
+      return word;
+    }
 
     final withoutA = word.substring(0, word.length - 1);
     if (_leavesAwkwardFinalCluster(withoutA)) return word;
@@ -957,6 +1174,8 @@ class _IastPlainEnglish {
 
     if (suffix.length <= 1) return false;
 
+    if (suffix == 'ng') return false; // Hunterian fix: panchang, satsang
+
     if (suffix.length >= 3) return true;
 
     const badTwoUnitSuffixes = {
@@ -968,7 +1187,6 @@ class _IastPlainEnglish {
       'jr',
       'rm',
       'hm',
-      'ng',
       'ry',
       'ly',
       'ny',
@@ -1012,50 +1230,12 @@ class _IastPlainEnglish {
   }
 }
 
-// ===========================================================================
-// Demo / smoke test
-// ===========================================================================
+class _Seg {
+  String text;
+  final bool isVowel;
+  _Seg(this.text, this.isVowel);
+}
+
 void main() {
-  const samples = transliterationSmokeSamples;
-
-  print('--- Default (smart final-a, gy for jñ) ---');
-  for (final s in samples) {
-    print('$s -> ${s.toPlainEnglishFromIast()}');
-  }
-
-  print('\n--- Keep all final "a" (scholarly) ---');
-  const keepA = IastPlainEnglishOptions(finalA: FinalAPolicy.keep);
-  for (final s in ['Rāma', 'vrata', 'Kṛṣṇa', 'Lakṣmaṇa']) {
-    print('$s -> ${s.toPlainEnglishFromIast(options: keepA)}');
-  }
-
-  print('\n--- Always drop final "a" (Hindi-style) ---');
-  const dropA = IastPlainEnglishOptions(finalA: FinalAPolicy.drop);
-  for (final s in ['Rāma', 'vrata', 'Kṛṣṇa', 'Lakṣmaṇa']) {
-    print('$s -> ${s.toPlainEnglishFromIast(options: dropA)}');
-  }
-
-  print('\n--- jñ as "jna" instead of "gy" ---');
-  const jna = IastPlainEnglishOptions(jna: JnaPolicy.jna);
-  for (final s in ['jñāna', 'yajña']) {
-    print('$s -> ${s.toPlainEnglishFromIast(options: jna)}');
-  }
-
-  print('\n--- Extended Indic profile ---');
-  const extended = IastPlainEnglishOptions(
-    profile: RomanizationProfile.extendedIndic,
-  );
-  for (final s in ['xaṇḍa', 'xaiva', 'qaum', 'ʔāgama']) {
-    print('$s -> ${s.toPlainEnglishFromIast(options: extended)}');
-  }
-
-  print('\n--- Extended Indic with apostrophe glottal stop ---');
-  const extendedApostrophe = IastPlainEnglishOptions(
-    finalA: FinalAPolicy.keep,
-    profile: RomanizationProfile.extendedIndic,
-    glottalStop: GlottalStopPolicy.apostrophe,
-  );
-  for (final s in ['ʔāgama', 'kʔa']) {
-    print('$s -> ${s.toPlainEnglishFromIast(options: extendedApostrophe)}');
-  }
+  ex.runPlainEnglishTests();
 }
