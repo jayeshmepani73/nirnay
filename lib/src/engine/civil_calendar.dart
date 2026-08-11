@@ -1,8 +1,121 @@
 class CivilCalendarService {
+  /// Civil Gregorian approximation only (month ≥ April).
+  ///
+  /// **Do not use for day/month Hindu_Calendar labels.** Prefer:
+  /// - [resolveEraYearsFromAmantaContext] when Amānta start is known
+  /// - [eraYearsFromHinduCalendar] when a day/month payload is available
+  /// - [yearLabelFromEraYears] for UI year strings
   static Map<String, dynamic> getSamvat(int year, int month) {
     int vikramSamvat = (month < 4) ? (year + 56) : (year + 57);
     int sakaSamvat = (month < 4) ? (year - 79) : (year - 78);
     return {'Vikram_Samvat': vikramSamvat, 'Saka_Samvat': sakaSamvat};
+  }
+
+  /// Chaitradi Vikram from current Amānta month start (local).
+  ///
+  /// Māgha–Phālguna (index ≥ 9) starting in Jan–Mar → year+56; else year+57.
+  /// Matches panchang-core 11.0.0 / calendar-period windows.
+  static int resolveChaitradiVikramSamvat(
+    DateTime amantaMonthStartLocal,
+    int amantaIndex,
+  ) {
+    if (amantaIndex >= 9 && amantaMonthStartLocal.month <= 3) {
+      return amantaMonthStartLocal.year + 56;
+    }
+    return amantaMonthStartLocal.year + 57;
+  }
+
+  /// Full era-year block for day/month Hindu_Calendar (period-window parity).
+  static Map<String, int> resolveEraYearsFromAmantaContext(
+    DateTime amantaMonthStartLocal,
+    int amantaIndex,
+  ) {
+    final vikram =
+        resolveChaitradiVikramSamvat(amantaMonthStartLocal, amantaIndex);
+    return {
+      'Vikram_Samvat': vikram,
+      'Saka_Samvat': vikram - 135,
+      'Kali_Samvat': getKaliSamvat(vikram),
+      'Gujarati_Samvat': getGujaratiSamvat(vikram, amantaIndex),
+    };
+  }
+
+  /// Read Amānta-resolved era years from a Hindu_Calendar / hindu_calendar map.
+  ///
+  /// Returns null if Vikram is missing so callers can avoid the civil April fallback
+  /// when real engine values exist.
+  static Map<String, int>? eraYearsFromHinduCalendar(
+    Map<String, dynamic>? hinduCalendar,
+  ) {
+    if (hinduCalendar == null) return null;
+    final vikram = _asInt(hinduCalendar['Vikram_Samvat']);
+    if (vikram == null) return null;
+    final saka = _asInt(hinduCalendar['Saka_Samvat']) ?? (vikram - 135);
+    final kali = _asInt(hinduCalendar['Kali_Samvat']) ?? getKaliSamvat(vikram);
+    final gujarati = _asInt(hinduCalendar['Gujarati_Samvat']) ??
+        getGujaratiSamvat(
+          vikram,
+          _asInt(hinduCalendar['Amanta_Index']) ?? 0,
+        );
+    return {
+      'Vikram_Samvat': vikram,
+      'Saka_Samvat': saka,
+      'Kali_Samvat': kali,
+      'Gujarati_Samvat': gujarati,
+    };
+  }
+
+  /// Prefer Hindu_Calendar era years; only if absent, civil April [getSamvat].
+  static Map<String, int> eraYearsPreferringHinduCalendar(
+    Map<String, dynamic>? hinduCalendar, {
+    int? civilYear,
+    int? civilMonth,
+    int amantaIndexFallback = 0,
+  }) {
+    final fromHindu = eraYearsFromHinduCalendar(hinduCalendar);
+    if (fromHindu != null) return fromHindu;
+
+    final year = civilYear ?? DateTime.now().year;
+    final month = civilMonth ?? DateTime.now().month;
+    final civil = getSamvat(year, month);
+    final vikram = civil['Vikram_Samvat'] as int;
+    final amantaIndex =
+        _asInt(hinduCalendar?['Amanta_Index']) ?? amantaIndexFallback;
+    return {
+      'Vikram_Samvat': vikram,
+      'Saka_Samvat': civil['Saka_Samvat'] as int,
+      'Kali_Samvat': getKaliSamvat(vikram),
+      'Gujarati_Samvat': getGujaratiSamvat(vikram, amantaIndex),
+    };
+  }
+
+  static int? _asInt(dynamic value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    if (value is String) return int.tryParse(value);
+    return null;
+  }
+
+  /// UI year label from resolved era years (no April recompute).
+  static String yearLabelForType(
+    String yearType, // vikram | gujarati | saka | kali
+    Map<String, int> eraYears,
+  ) {
+    final vikram = eraYears['Vikram_Samvat']!;
+    final saka = eraYears['Saka_Samvat']!;
+    final kali = eraYears['Kali_Samvat']!;
+    final gujarati = eraYears['Gujarati_Samvat']!;
+    switch (yearType) {
+      case 'gujarati':
+        return 'Gujarati Samvat $gujarati';
+      case 'saka':
+        return 'Saka Samvat $saka';
+      case 'kali':
+        return 'Kali Samvat $kali';
+      case 'vikram':
+      default:
+        return 'Vikram Samvat $vikram';
+    }
   }
 
   static int getKaliSamvat(int vikramSamvat) {
@@ -14,6 +127,19 @@ class CivilCalendarService {
         ? vikramSamvat
         : vikramSamvat - 1; // Kartika (7) is New Year
   }
+
+  // Bārhaspatya model keys (panchang-core 11.0.0 parity).
+  static const String modelClassicalSs = 'classical_ss';
+  static const String modelGrahalaghava = 'grahalaghava';
+  static const String modelMakaranda = 'makaranda';
+  static const String modelModernEphemeris = 'modern_ephemeris';
+  static const String defaultBrihaspatiModel = modelClassicalSs;
+  static const String statusCanonical = 'canonical';
+  static const String statusExperimental = 'experimental';
+  static const String statusAstronomicalComparator = 'astronomical_comparator';
+  static const String familyTraditionalBarhaspatya = 'traditional_barhaspatya';
+  static const String familyTraditionalMeanJupiter = 'traditional_mean_jupiter';
+  static const String familyModernEphemeris = 'modern_ephemeris';
 
   static const List<String> samvatsaraNames = [
     'Prabhava',
@@ -105,28 +231,54 @@ class CivilCalendarService {
   /// Mean-Bṛhaspati (mean-Jovian) name for a civil date.
   /// Transition ≈ 21 April (md ≥ 421); epoch year 1973 → index 0 of cycle
   /// such that 2026 after 21 Apr → Raudri, before → Siddharthi.
-  static String getSamvatsaraBrihaspati(DateTime date) {
+  ///
+  /// Optional [model] accepted for panchang-core 11.0.0 API parity; non-classical
+  /// projection engines live in PHP. Name spine currently shared.
+  static String getSamvatsaraBrihaspati(DateTime date, {String? model}) {
+    // ignore: unused_local_variable
+    final resolved = (model ?? defaultBrihaspatiModel).toLowerCase();
     final monthDay = date.month * 100 + date.day;
     final effectiveYear = monthDay >= 421 ? date.year : date.year - 1;
     final index = ((effectiveYear - 1973) % 60 + 60) % 60;
     return samvatsaraNames[index];
   }
 
-  /// Full regional Saṃvatsara block for Hindu_Calendar payloads.
+  /// Full regional Saṃvatsara block for Hindu_Calendar payloads (11.0.0 parity).
   static Map<String, dynamic> buildSamvatsaraCalendarFields({
     required int vikramSamvat,
     required int sakaSamvat,
     required int gujaratiSamvat,
     DateTime? date,
+    String? model,
   }) {
+    var brihaspatiModel =
+        (model ?? defaultBrihaspatiModel).trim().toLowerCase();
+    if (brihaspatiModel.isEmpty ||
+        brihaspatiModel == 'classical' ||
+        brihaspatiModel == 'ss' ||
+        brihaspatiModel == 'default') {
+      brihaspatiModel = modelClassicalSs;
+    }
     final south = getSamvatsaraSouth(vikramSamvat);
     final north = getSamvatsaraNorth(vikramSamvat);
     final gujarati = getSamvatsaraGujarati(gujaratiSamvat);
     final brihaspati = date != null
-        ? getSamvatsaraBrihaspati(date)
-        : north;
-    final northDisplay =
-        north == brihaspati ? north : '$north / $brihaspati';
+        ? getSamvatsaraBrihaspati(date, model: brihaspatiModel)
+        : null;
+    final northDisplay = brihaspati == null || north == brihaspati
+        ? north
+        : '$north / $brihaspati';
+
+    var modelStatus = statusCanonical;
+    var modelFamily = familyTraditionalBarhaspatya;
+    if (brihaspatiModel == modelMakaranda ||
+        brihaspatiModel == modelGrahalaghava) {
+      modelStatus = statusExperimental;
+      modelFamily = familyTraditionalMeanJupiter;
+    } else if (brihaspatiModel == modelModernEphemeris) {
+      modelStatus = statusAstronomicalComparator;
+      modelFamily = familyModernEphemeris;
+    }
 
     return {
       'Samvatsara': south,
@@ -134,6 +286,8 @@ class CivilCalendarService {
       'Samvatsara_South_Prefix': 'South',
       'Samvatsara_North': north,
       'Samvatsara_Brihaspati': brihaspati,
+      'Samvatsara_Brihaspati_Model': brihaspatiModel,
+      'Samvatsara_Brihaspati_Model_Status': modelStatus,
       'Samvatsara_North_Display': northDisplay,
       'Samvatsara_Gujarati': gujarati,
       'Samvatsara_Systems': {
@@ -142,28 +296,31 @@ class CivilCalendarService {
           'era': 'Shaka',
           'era_year': sakaSamvat,
           'name': south,
-          'system': 'continuous_60',
+          'system': 'south_lunisolar_continuous',
         },
         'north_vikram': {
           'region': 'North',
           'era': 'Vikram_Chaitradi',
           'era_year': vikramSamvat,
           'name': north,
-          'system': 'vikram_era_linked_60',
+          'system': 'north_lunisolar',
         },
         'north_brihaspati': {
-          'region': 'North',
-          'era': 'Mean_Brihaspati',
+          'region': 'North/Classical',
+          'era': 'Barhaspatya_Mean_Sign',
           'era_year': null,
           'name': brihaspati,
-          'system': 'mean_jovian_60',
+          'system': 'barhaspatya_mean_sign',
+          'model': brihaspatiModel,
+          'model_status': modelStatus,
+          'model_family': modelFamily,
         },
         'gujarati_vikram': {
           'region': 'Gujarat',
           'era': 'Gujarati_Vikram',
           'era_year': gujaratiSamvat,
           'name': gujarati,
-          'system': 'gujarati_kartika_60',
+          'system': 'gujarati_lunisolar',
         },
       },
     };

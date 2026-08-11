@@ -1218,16 +1218,25 @@ class _YearObservanceViewState extends State<YearObservanceView> {
   }
 
   String _yearLabel(int gregorianYear) {
-    final base = CivilCalendarService.getSamvat(gregorianYear, 1);
-    final vikram = base['Vikram_Samvat'] as int;
+    // Year-only navigator has no Amānta context. Use mid-year civil month so
+    // labels track the post-Chaitra Chaitradi year that covers most of the
+    // Gregorian year (not January's pre-Chaitra year via static April cutoff).
+    final era = CivilCalendarService.eraYearsPreferringHinduCalendar(
+      null,
+      civilYear: gregorianYear,
+      civilMonth: 6,
+      // Mid-year is still pre-Kartika, so Gujarati is typically VS−1.
+      amantaIndexFallback: 2,
+    );
     return switch (widget.yearType) {
-      CalendarYearType.vikramSamvat => 'Vikram Samvat $vikram',
+      CalendarYearType.vikramSamvat =>
+        CivilCalendarService.yearLabelForType('vikram', era),
       CalendarYearType.gujaratiSamvat =>
-        'Gujarati Samvat ${CivilCalendarService.getGujaratiSamvat(vikram, 8)}',
+        CivilCalendarService.yearLabelForType('gujarati', era),
       CalendarYearType.sakaSamvat =>
-        'Saka Samvat ${base['Saka_Samvat'] as int}',
+        CivilCalendarService.yearLabelForType('saka', era),
       CalendarYearType.kaliSamvat =>
-        'Kali Samvat ${CivilCalendarService.getKaliSamvat(vikram)}',
+        CivilCalendarService.yearLabelForType('kali', era),
     };
   }
 
@@ -1678,16 +1687,25 @@ class _YearEclipseViewState extends State<YearEclipseView> {
   }
 
   String _yearLabel(int gregorianYear) {
-    final base = CivilCalendarService.getSamvat(gregorianYear, 1);
-    final vikram = base['Vikram_Samvat'] as int;
+    // Year-only navigator has no Amānta context. Use mid-year civil month so
+    // labels track the post-Chaitra Chaitradi year that covers most of the
+    // Gregorian year (not January's pre-Chaitra year via static April cutoff).
+    final era = CivilCalendarService.eraYearsPreferringHinduCalendar(
+      null,
+      civilYear: gregorianYear,
+      civilMonth: 6,
+      // Mid-year is still pre-Kartika, so Gujarati is typically VS−1.
+      amantaIndexFallback: 2,
+    );
     return switch (widget.yearType) {
-      CalendarYearType.vikramSamvat => 'Vikram Samvat $vikram',
+      CalendarYearType.vikramSamvat =>
+        CivilCalendarService.yearLabelForType('vikram', era),
       CalendarYearType.gujaratiSamvat =>
-        'Gujarati Samvat ${CivilCalendarService.getGujaratiSamvat(vikram, 8)}',
+        CivilCalendarService.yearLabelForType('gujarati', era),
       CalendarYearType.sakaSamvat =>
-        'Saka Samvat ${base['Saka_Samvat'] as int}',
+        CivilCalendarService.yearLabelForType('saka', era),
       CalendarYearType.kaliSamvat =>
-        'Kali Samvat ${CivilCalendarService.getKaliSamvat(vikram)}',
+        CivilCalendarService.yearLabelForType('kali', era),
     };
   }
 
@@ -2960,45 +2978,44 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
   }
 
   String _yearLabelForMonth(DateTime month, Map<String, dynamic> monthData) {
-    int amantaIndex = 0;
-    for (final value in monthData.values) {
-      final data = value as Map<String, dynamic>;
-      final hinduCalendar =
-          data['hindu_calendar'] as Map<String, dynamic>? ?? const {};
-      final rawMonthName = hinduCalendar['Month_Amanta'] as String? ?? '';
-      const monthOrder = [
-        'Chaitra',
-        'Vaishakha',
-        'Jyeshtha',
-        'Ashadha',
-        'Shravana',
-        'Bhadrapada',
-        'Ashvina',
-        'Kartika',
-        'Margashirsha',
-        'Pausha',
-        'Magha',
-        'Phalguna',
-      ];
-      final cleaned = rawMonthName
-          .replaceAll(' (Intercalary)', '')
-          .replaceAll(' (Decayed)', '');
-      final idx = monthOrder.indexOf(cleaned);
-      if (idx >= 0) {
-        amantaIndex = idx;
-        break;
+    // Prefer Amānta-resolved era years from any day cell (panchang-core 11.0.0).
+    // Mid-month sample tracks the dominant lunar month of the civil month.
+    Map<String, dynamic>? hinduCalendar;
+    final midKey =
+        '${month.year.toString().padLeft(4, '0')}-${month.month.toString().padLeft(2, '0')}-15';
+    final midEntry = monthData[midKey] as Map<String, dynamic>?;
+    if (midEntry != null) {
+      hinduCalendar =
+          midEntry['hindu_calendar'] as Map<String, dynamic>?;
+    }
+    if (hinduCalendar == null || hinduCalendar['Vikram_Samvat'] == null) {
+      for (final value in monthData.values) {
+        final data = value as Map<String, dynamic>;
+        final hc =
+            data['hindu_calendar'] as Map<String, dynamic>? ?? const {};
+        if (hc['Vikram_Samvat'] != null) {
+          hinduCalendar = hc;
+          break;
+        }
+        if (hinduCalendar == null && hc.isNotEmpty) {
+          hinduCalendar = hc;
+        }
       }
     }
-    final base = CivilCalendarService.getSamvat(month.year, month.month);
-    final vikram = base['Vikram_Samvat'] as int;
+    final era = CivilCalendarService.eraYearsPreferringHinduCalendar(
+      hinduCalendar,
+      civilYear: month.year,
+      civilMonth: month.month,
+    );
     return switch (widget.yearType) {
-      CalendarYearType.vikramSamvat => 'Vikram Samvat $vikram',
+      CalendarYearType.vikramSamvat =>
+        CivilCalendarService.yearLabelForType('vikram', era),
       CalendarYearType.gujaratiSamvat =>
-        'Gujarati Samvat ${CivilCalendarService.getGujaratiSamvat(vikram, amantaIndex)}',
+        CivilCalendarService.yearLabelForType('gujarati', era),
       CalendarYearType.sakaSamvat =>
-        'Saka Samvat ${base['Saka_Samvat'] as int}',
+        CivilCalendarService.yearLabelForType('saka', era),
       CalendarYearType.kaliSamvat =>
-        'Kali Samvat ${CivilCalendarService.getKaliSamvat(vikram)}',
+        CivilCalendarService.yearLabelForType('kali', era),
     };
   }
 }
@@ -3388,16 +3405,23 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
     final splitLabel = tithiDisplay['has_multiple_tithis'] == true
         ? tithiIndexes.map(_compactTithiIndex).join('/')
         : null;
-    final base = CivilCalendarService.getSamvat(date.year, date.month);
-    final vikram = base['Vikram_Samvat'] as int;
+    // Prefer engine Hindu_Calendar era years (Amānta/Chaitradi), never recompute
+    // via civil April static cutoff when the day payload already has them.
+    final era = CivilCalendarService.eraYearsPreferringHinduCalendar(
+      hinduCalendar,
+      civilYear: date.year,
+      civilMonth: date.month,
+      amantaIndexFallback: amantaIndex < 0 ? 0 : amantaIndex,
+    );
     final yearLabel = switch (yearType) {
-      CalendarYearType.vikramSamvat => 'Vikram Samvat $vikram',
+      CalendarYearType.vikramSamvat =>
+        CivilCalendarService.yearLabelForType('vikram', era),
       CalendarYearType.gujaratiSamvat =>
-        'Gujarati Samvat ${CivilCalendarService.getGujaratiSamvat(vikram, amantaIndex < 0 ? 0 : amantaIndex)}',
+        CivilCalendarService.yearLabelForType('gujarati', era),
       CalendarYearType.sakaSamvat =>
-        'Saka Samvat ${base['Saka_Samvat'] as int}',
+        CivilCalendarService.yearLabelForType('saka', era),
       CalendarYearType.kaliSamvat =>
-        'Kali Samvat ${CivilCalendarService.getKaliSamvat(vikram)}',
+        CivilCalendarService.yearLabelForType('kali', era),
     };
 
     return Container(

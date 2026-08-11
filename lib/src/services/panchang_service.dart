@@ -1034,13 +1034,37 @@ class PanchangService {
         ? (moonriseDate == moonsetDate ? 'same_day' : 'next_day')
         : null;
 
-    final samvatMap =
-        CivilCalendarService.getSamvat(civilDate.year, civilDate.month);
-    final vikramSamvat = samvatMap['Vikram_Samvat'] as int;
-    final sakaSamvat = samvatMap['Saka_Samvat'] as int;
-    final kaliSamvat = CivilCalendarService.getKaliSamvat(vikramSamvat);
-    final gujaratiSamvat = CivilCalendarService.getGujaratiSamvat(
-        vikramSamvat, hinduMonth['Amanta_Index']);
+    // Era years from Amānta month start (Chaitradi / Kartika) — panchang-core 11.0.0.
+    final amantaStartJd = (hinduMonth['Start_Amavasya_JD'] as num?)?.toDouble() ??
+        (hinduMonth['Amanta_Start_JD'] as num?)?.toDouble();
+    final amantaIndex = (hinduMonth['Amanta_Index'] as num?)?.toInt() ?? 0;
+    late final Map<String, int> eraYears;
+    if (amantaStartJd != null) {
+      final amantaStartLocal =
+          jme.jdToUtcDateTime(amantaStartJd).toLocal();
+      eraYears = CivilCalendarService.resolveEraYearsFromAmantaContext(
+        amantaStartLocal,
+        amantaIndex,
+      );
+    } else {
+      // Fallback civil approximation if month start JD missing.
+      final civil = CivilCalendarService.getSamvat(
+        civilDate.year,
+        civilDate.month,
+      );
+      final v = civil['Vikram_Samvat'] as int;
+      eraYears = {
+        'Vikram_Samvat': v,
+        'Saka_Samvat': civil['Saka_Samvat'] as int,
+        'Kali_Samvat': CivilCalendarService.getKaliSamvat(v),
+        'Gujarati_Samvat':
+            CivilCalendarService.getGujaratiSamvat(v, amantaIndex),
+      };
+    }
+    final vikramSamvat = eraYears['Vikram_Samvat']!;
+    final sakaSamvat = eraYears['Saka_Samvat']!;
+    final kaliSamvat = eraYears['Kali_Samvat']!;
+    final gujaratiSamvat = eraYears['Gujarati_Samvat']!;
     final samvatsaraFields = CivilCalendarService.buildSamvatsaraCalendarFields(
       vikramSamvat: vikramSamvat,
       sakaSamvat: sakaSamvat,
@@ -3320,11 +3344,35 @@ class PanchangService {
       if (w.containsKey('index')) {
         res['index'] = w['index'];
       }
+      // panchang-core 11.0.0 public period fields
+      if (w.containsKey('year')) {
+        res['year'] = w['year'];
+      }
+      if (w.containsKey('era_year')) {
+        res['era_year'] = w['era_year'];
+      }
+      if (w.containsKey('value')) {
+        res['value'] = w['value'];
+      }
+      for (final meta in const [
+        'brihaspati_model',
+        'brihaspati_model_status',
+        'brihaspati_model_family',
+        'assignment_rule',
+      ]) {
+        if (w.containsKey(meta)) {
+          res[meta] = w[meta];
+        }
+      }
       return res;
     }).toList();
   }
 
   /// Helper API: Get Calendar Period Windows Range
+  ///
+  /// Era / Saṃvatsara windows (Vikram, Śaka, Kali, Gujarati, regional names)
+  /// follow panchang-core 11.0.0: derived from Amānta lunar-month starts
+  /// (Chaitradi / Kartika), not the civil April Gregorian approximation.
   Map<String, dynamic> getCalendarPeriodWindowsRange({
     required int fromYear,
     required int fromMonth,
@@ -3336,25 +3384,202 @@ class PanchangService {
     double startJd = _toJd(start);
     double endJd = _toJd(end.add(const Duration(days: 1)));
 
+    final amantaWindows = hinduMonthService.buildLunarMonthPeriodWindows(
+        startJd, endJd, 0.0, 'Month_Amanta');
+    final purnimantaWindows = hinduMonthService.buildLunarMonthPeriodWindows(
+        startJd, endJd, 180.0, 'Month_Purnimanta');
+
     Map<String, dynamic> base = {
       'ayana_windows':
           _formatWindows(solarWindows.buildAyanaWindows(startJd, endJd)),
       'ritu_windows':
           _formatWindows(solarWindows.buildRituWindows(startJd, endJd)),
-      'amanta_month_windows': _formatWindows(hinduMonthService
-          .buildLunarMonthPeriodWindows(startJd, endJd, 0.0, 'Month_Amanta')),
-      'purnimanta_month_windows': _formatWindows(
-          hinduMonthService.buildLunarMonthPeriodWindows(
-              startJd, endJd, 180.0, 'Month_Purnimanta')),
+      'amanta_month_windows': _formatWindows(amantaWindows),
+      'purnimanta_month_windows': _formatWindows(purnimantaWindows),
     };
 
-    var civils = civilWindows.getAllCivilWindows(
-        start, end.add(const Duration(days: 1)));
-    civils.forEach((key, val) {
-      base[key] = _formatWindows(val as List<Map<String, dynamic>>);
-    });
+    // Amānta-based era years / Saṃvatsara names (11.0.0 parity).
+    final vikramWindows =
+        _buildChaitradiVikramSamvatWindows(amantaWindows);
+    final sakaWindows = _buildSakaSamvatWindows(amantaWindows);
+    final kaliWindows = _buildKaliSamvatWindows(amantaWindows);
+    final gujaratiYearWindows =
+        _buildGujaratiSamvatWindows(amantaWindows);
+    final southNameWindows =
+        _buildSamvatsaraNameWindows(amantaWindows, north: false);
+    final northNameWindows =
+        _buildSamvatsaraNameWindows(amantaWindows, north: true);
+    final gujaratiNameWindows =
+        _buildGujaratiSamvatsaraWindows(gujaratiYearWindows);
+
+    base['vikram_samvat_windows'] = _formatWindows(vikramWindows);
+    base['saka_samvat_windows'] = _formatWindows(sakaWindows);
+    base['kali_samvat_windows'] = _formatWindows(kaliWindows);
+    base['gujarati_samvat_windows'] = _formatWindows(gujaratiYearWindows);
+    base['samvatsara_windows'] = _formatWindows(southNameWindows);
+    base['samvatsara_south_windows'] = _formatWindows(southNameWindows);
+    base['samvatsara_north_windows'] = _formatWindows(northNameWindows);
+    base['samvatsara_gujarati_windows'] = _formatWindows(gujaratiNameWindows);
+
+    // Bārhaspatya classical continuous approx (~21 Apr); multi-model projectors
+    // live in panchang-core PHP.
+    final brihaspati = civilWindows.buildCivilCalendarWindows(
+      start,
+      end.add(const Duration(days: 1)),
+      (d) => CivilCalendarService.getSamvatsaraBrihaspati(d),
+    );
+    base['samvatsara_brihaspati_windows'] = _formatWindows(brihaspati);
 
     return base;
+  }
+
+  /// Chaitradi Vikram for one Amānta month window (start_jd + index).
+  int _resolveChaitradiVikramFromAmantaWindow(Map<String, dynamic> window) {
+    final startJd = (window['start_jd'] as num).toDouble();
+    final index = (window['index'] as num?)?.toInt() ?? 0;
+    final startLocal = jme.jdToUtcDateTime(startJd).toLocal();
+    return CivilCalendarService.resolveChaitradiVikramSamvat(startLocal, index);
+  }
+
+  List<Map<String, dynamic>> _mergeAdjacentPeriodWindows(
+    List<Map<String, dynamic>> windows,
+  ) {
+    if (windows.isEmpty) return windows;
+    final merged = <Map<String, dynamic>>[Map<String, dynamic>.from(windows.first)];
+    for (var i = 1; i < windows.length; i++) {
+      final prev = merged.last;
+      final cur = windows[i];
+      if (prev['value'] == cur['value']) {
+        prev['end_jd'] = cur['end_jd'];
+        if (cur.containsKey('end_iso')) {
+          prev['end_iso'] = cur['end_iso'];
+        }
+      } else {
+        merged.add(Map<String, dynamic>.from(cur));
+      }
+    }
+    return merged;
+  }
+
+  List<Map<String, dynamic>> _buildChaitradiVikramSamvatWindows(
+    List<Map<String, dynamic>> amantaWindows,
+  ) {
+    final windows = amantaWindows.map((window) {
+      final vikram = _resolveChaitradiVikramFromAmantaWindow(window);
+      final name = CivilCalendarService.getSamvatsaraNorth(vikram);
+      return {
+        'name': name,
+        'value': vikram,
+        'year': vikram,
+        'era_year': vikram,
+        'start_jd': window['start_jd'],
+        'end_jd': window['end_jd'],
+        'index': window['index'],
+      };
+    }).toList();
+    return _mergeAdjacentPeriodWindows(windows);
+  }
+
+  List<Map<String, dynamic>> _buildSakaSamvatWindows(
+    List<Map<String, dynamic>> amantaWindows,
+  ) {
+    final windows = amantaWindows.map((window) {
+      final vikram = _resolveChaitradiVikramFromAmantaWindow(window);
+      final saka = vikram - 135;
+      final name = CivilCalendarService.getSamvatsaraSouth(vikram);
+      return {
+        'name': name,
+        'value': saka,
+        'year': saka,
+        'era_year': saka,
+        'start_jd': window['start_jd'],
+        'end_jd': window['end_jd'],
+        'index': window['index'],
+      };
+    }).toList();
+    return _mergeAdjacentPeriodWindows(windows);
+  }
+
+  List<Map<String, dynamic>> _buildKaliSamvatWindows(
+    List<Map<String, dynamic>> amantaWindows,
+  ) {
+    final windows = amantaWindows.map((window) {
+      final vikram = _resolveChaitradiVikramFromAmantaWindow(window);
+      final kali = CivilCalendarService.getKaliSamvat(vikram);
+      return {
+        'name': kali.toString(),
+        'value': kali,
+        'year': kali,
+        'era_year': kali,
+        'start_jd': window['start_jd'],
+        'end_jd': window['end_jd'],
+        'index': window['index'],
+      };
+    }).toList();
+    return _mergeAdjacentPeriodWindows(windows);
+  }
+
+  List<Map<String, dynamic>> _buildGujaratiSamvatWindows(
+    List<Map<String, dynamic>> amantaWindows,
+  ) {
+    final windows = amantaWindows.map((window) {
+      final vikram = _resolveChaitradiVikramFromAmantaWindow(window);
+      final index = (window['index'] as num?)?.toInt() ?? 0;
+      final gujarati =
+          CivilCalendarService.getGujaratiSamvat(vikram, index);
+      return {
+        'name': gujarati.toString(),
+        'value': gujarati,
+        'year': gujarati,
+        'era_year': gujarati,
+        'start_jd': window['start_jd'],
+        'end_jd': window['end_jd'],
+        'index': index,
+      };
+    }).toList();
+    return _mergeAdjacentPeriodWindows(windows);
+  }
+
+  List<Map<String, dynamic>> _buildSamvatsaraNameWindows(
+    List<Map<String, dynamic>> amantaWindows, {
+    required bool north,
+  }) {
+    final windows = amantaWindows.map((window) {
+      final vikram = _resolveChaitradiVikramFromAmantaWindow(window);
+      final name = north
+          ? CivilCalendarService.getSamvatsaraNorth(vikram)
+          : CivilCalendarService.getSamvatsaraSouth(vikram);
+      final eraYear = north ? vikram : vikram - 135;
+      return {
+        'name': name,
+        'value': name,
+        'year': eraYear,
+        'era_year': eraYear,
+        'start_jd': window['start_jd'],
+        'end_jd': window['end_jd'],
+        'index': window['index'],
+      };
+    }).toList();
+    return _mergeAdjacentPeriodWindows(windows);
+  }
+
+  List<Map<String, dynamic>> _buildGujaratiSamvatsaraWindows(
+    List<Map<String, dynamic>> gujaratiYearWindows,
+  ) {
+    final windows = gujaratiYearWindows.map((window) {
+      final year = window['value'] as int;
+      final name = CivilCalendarService.getSamvatsaraGujarati(year);
+      return {
+        'name': name,
+        'value': name,
+        'year': year,
+        'era_year': year,
+        'start_jd': window['start_jd'],
+        'end_jd': window['end_jd'],
+        if (window.containsKey('index')) 'index': window['index'],
+      };
+    }).toList();
+    return _mergeAdjacentPeriodWindows(windows);
   }
 
   /// 5. Eclipses (The fifth API)

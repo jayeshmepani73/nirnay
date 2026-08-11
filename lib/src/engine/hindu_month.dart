@@ -75,6 +75,8 @@ class HinduMonthService {
     return {
       'Start_Amavasya_JD': startAmavasya,
       'End_Amavasya_JD': endAmavasya,
+      'Amanta_Start_JD': startAmavasya,
+      'Amanta_End_JD': endAmavasya,
       'Month_Amanta': amantaName,
       'Month_Purnimanta': purnimantaName,
       'Amanta_Index': amantaIdx,
