@@ -1809,6 +1809,8 @@ class PanchangService {
           }
 
           // After Pradosh weekday classification, identity key becomes the named weekday form.
+          String? weekdayClassifier;
+          String? namingBasis;
           if (name == 'Pradosh Vrat' && resolved != null) {
             final dateObj = DateTime.parse(resolved['observance_date']);
             final dayOfWeek = dateObj.weekday % 7;
@@ -1836,6 +1838,53 @@ class PanchangService {
             displayDeity = (dayOfWeek == 6) ? 'Shiva/Shani' : 'Shiva';
             aliases = ['Pradosh Vrat'];
             if (dayOfWeek == 6) aliases.add('Shani Trayodashi');
+          } else if (_isAmavasyaNamedObservance(name)) {
+            // Named Amavasya → may alias Amavasya.
+            // Weekday names elevate generic Amavasya only (Mon/Tue/Sat).
+            // Never attach Somavati/Shani onto Magha/Darsha rows.
+            final aliasSet = <String>{
+              for (final a in aliases) a.toString(),
+            };
+            if (name == 'Amavasya' && resolved != null) {
+              final weekdayInfo = _amavasyaWeekdayClassifier(
+                resolved['observance_date']?.toString() ?? '',
+              );
+              if (weekdayInfo != null) {
+                identityKey = weekdayInfo['identity'] as String;
+                displayName = _localizedFestivalName(identityKey);
+                displayDesc =
+                    weekdayInfo['description'] as String? ?? displayDesc;
+                displayDeity =
+                    weekdayInfo['deity'] as String? ?? displayDeity;
+                aliasSet.addAll(['Amavasya', 'Amas']);
+                for (final extra
+                    in (weekdayInfo['extra_aliases'] as List?) ?? const []) {
+                  aliasSet.add(extra.toString());
+                }
+                weekdayClassifier = identityKey;
+                namingBasis = 'vaar';
+              } else {
+                displayName = _localizedFestivalName(name);
+              }
+            } else {
+              // Māsa-/event-named may alias → Amavasya.
+              // Darsha stays its own technical subset identity.
+              if (name != 'Darsha Amavasya' &&
+                  name != 'Adhika Darsha Amavasya') {
+                aliasSet.add('Amavasya');
+              }
+              final rawDisplay = rules['display_name'];
+              if (rawDisplay is String && rawDisplay.isNotEmpty) {
+                aliasSet.add(identityKey);
+                aliasSet.add(name);
+                displayName = _localizedFestivalName(rawDisplay);
+              } else {
+                displayName = _localizedFestivalName(name);
+              }
+            }
+            aliases = aliasSet
+                .where((a) => a != identityKey && a != displayName)
+                .toList();
           } else {
             final rawDisplay = rules['display_name'];
             if (rawDisplay is String && rawDisplay.isNotEmpty) {
@@ -1879,6 +1928,14 @@ class PanchangService {
               'observance_note': resolved?['observance_note'],
               'decision': resolved,
               'rules_applied': resolved ?? rules,
+              if (weekdayClassifier != null || namingBasis != null)
+                'calculation_basis': {
+                  if (weekdayClassifier != null)
+                    'weekday_classifier': weekdayClassifier,
+                  if (weekdayClassifier != null)
+                    'weekday_classifier_key': weekdayClassifier,
+                  if (namingBasis != null) 'naming_basis': namingBasis,
+                },
               'detail': {
                 if (tIdx != null) 'tithi_index': tIdx,
                 if (tIdx != null)
@@ -2688,9 +2745,24 @@ class PanchangService {
   }
 
   int _catalogFestivalCount() {
-    return FestivalData.festivals.values
-        .where((definition) => definition['fasting'] != true)
-        .length;
+    final identities = <String>{};
+    FestivalData.festivals.forEach((key, definition) {
+      if (definition['fasting'] == true) {
+        return;
+      }
+      // Generic Amavasya expands to weekday identities at emit time.
+      if (key == 'Amavasya') {
+        identities.addAll(const [
+          'Amavasya',
+          'Somavati Amavasya',
+          'Bhaumavati Amavasya',
+          'Shani Amavasya',
+        ]);
+        return;
+      }
+      identities.add((definition['identity_key'] ?? key).toString());
+    });
+    return identities.length;
   }
 
   int _catalogVratCount() {
@@ -4397,6 +4469,56 @@ class PanchangService {
       'Bhagavat Saptah Samapt': 'Bhagavat Saptah Ends',
     };
     return labels[name] ?? name;
+  }
+
+  static bool _isAmavasyaNamedObservance(String name) {
+    if (name == 'Amavasya' ||
+        name == 'Darsha Amavasya' ||
+        name == 'Adhika Darsha Amavasya') {
+      return true;
+    }
+    return name.endsWith('Amavasya') ||
+        name.endsWith('Amavasai') ||
+        name == 'Aadi Amavasya (Karkidaka Vavu)';
+  }
+
+  /// Genuine weekday Amavasya names — Monday / Tuesday / Saturday only.
+  /// Dart [DateTime.weekday]: Mon=1 … Sun=7 → map to Carbon Sunday=0.
+  static Map<String, dynamic>? _amavasyaWeekdayClassifier(String observanceDate) {
+    final iso = observanceDate.length >= 10
+        ? observanceDate.substring(0, 10)
+        : observanceDate;
+    final dateObj = DateTime.tryParse(iso);
+    if (dateObj == null) return null;
+    final dayOfWeek = dateObj.weekday % 7; // Sun=0 … Sat=6
+    switch (dayOfWeek) {
+      case 1:
+        return {
+          'identity': 'Somavati Amavasya',
+          'description':
+              'Amavasya falling on Monday (Somavar), dedicated to Shiva and Parvati; auspicious for marital longevity, holy baths and pitru tarpan.',
+          'deity': 'Shiva/Parvati',
+          'extra_aliases': ['Somvati Amavasya'],
+        };
+      case 2:
+        return {
+          'identity': 'Bhaumavati Amavasya',
+          'description':
+              'Amavasya falling on Tuesday (Mangalvar / Bhauma), associated with Hanuman and Mangal remedies including debt relief.',
+          'deity': 'Hanuman/Mangal',
+          'extra_aliases': ['Bhauma Amavasya'],
+        };
+      case 6:
+        return {
+          'identity': 'Shani Amavasya',
+          'description':
+              'Amavasya falling on Saturday (Shanivar), dedicated to Lord Shani; preferred for Sade Sati / Dhaiya remedies and Saturn-related discipline.',
+          'deity': 'Shani',
+          'extra_aliases': ['Shanichari Amavasya'],
+        };
+      default:
+        return null;
+    }
   }
 
   /// Mirrors FestivalRelativeDaySupport::shouldEmitSolarSankrantiToday.
