@@ -205,7 +205,8 @@ class CivilCalendarService {
 
   /// Southern continuous 60-name cycle (Shaka / Ugadi-linked).
   /// Bare name kept for festival rules; use [getSamvatsaraSouth] for clarity.
-  static String getSamvatsara(int vikramSamvat) => getSamvatsaraSouth(vikramSamvat);
+  static String getSamvatsara(int vikramSamvat) =>
+      getSamvatsaraSouth(vikramSamvat);
 
   static String getSamvatsaraSouth(int vikramSamvat) {
     // Equivalent to (Saka + 11) % 60 because Vikram − Saka = 135.
@@ -240,18 +241,19 @@ class CivilCalendarService {
     // Jupiter-ingress timing projection is ported.
     final resolved = (model ?? defaultBrihaspatiModel).toLowerCase();
     assert(resolved.isNotEmpty);
-    return samvatsaraNames[
-        _classicalBrihaspatiIndex(_localDateTimeToJd(date))];
+    return samvatsaraNames[_classicalBrihaspatiIndex(_localDateTimeToJd(date))];
   }
 
   static const double _kaliEpochJd = 588465.5;
   static const double _suryaSiddhantaSolarYearDays = 1577917828.0 / 4320000.0;
   static const double _ruleJovianDays = 361;
-  static const int _bijaStartExpir361iYear = 4601;
+  static const int _bijaStartExpiredKaliYear = 4601;
   static const double _jdEpsilon = 1.0e-10;
 
-  static double _localDateTimeToJd(DateTime date) {
-    return 2440587.5 + date.toUtc().mil=> 2440587.5 + date.toUtc().millisecondsSinceEpoch / 86400000.0;
+  static double _localDateTimeToJd(DateTime date) =>
+      2440587.5 + date.toUtc().millisecondsSinceEpoch / 86400000.0;
+
+  static int _floorDiv(int a, int b) {
     var q = a ~/ b;
     final r = a % b;
     if (r != 0 && a < 0) q--;
@@ -263,8 +265,10 @@ class CivilCalendarService {
     return r < 0 ? r + b : r;
   }
 
-  static int _expiredKaliYearAtJd(double jd) {
-    return (jd - _kaliEpochJd) / _sury=> ((jd - _kaliEpochJd) / _suryaSiddhantaSolarYearDays).floor();Map<String, num> eanMesha(int k) {
+  static int _expiredKaliYearAtJd(double jd) =>
+      ((jd - _kaliEpochJd) / _suryaSiddhantaSolarYearDays).floor();
+
+  static Map<String, num> _stateAtMeanMesha(int k) {
     final useBija = k >= _bijaStartExpiredKaliYear;
     final numerator = useBija ? 117 : 211;
     final denominator = useBija ? 10000 : 18000;
@@ -285,18 +289,23 @@ class CivilCalendarService {
     };
   }
 
-  static int forwardIndexDistance(int from, int to) {
-    return ((to - from) % 60 + 60) % 60=> ((to - from) % 60 + 60) % 60;(jd) {
+  static int forwardIndexDistance(int from, int to) =>
+      ((to - from) % 60 + 60) % 60;
+
+  static int _classicalBrihaspatiIndex(double jd) {
     final approximateK = _expiredKaliYearAtJd(jd);
     final boundaries = classicalBoundaries(approximateK - 3, approximateK + 3);
-    final startIndex = boundingNewIndex(jd, boundaries);
+    var startIndex = boundingNewIndex(jd, boundaries);
     if (startIndex == null) {
-      startIndestartIndex ??= boundingNewIndex(
+      startIndex ??= boundingNewIndex(
         jd,
         classicalBoundaries(approximateK - 10, approximateK + 10),
-      );ow StateError(
-        'Unable to determine a classical Barhaspatya window around JD $jd',
       );
+      if (startIndex == null) {
+        throw StateError(
+          'Unable to determine a classical Barhaspatya window around JD $jd',
+        );
+      }
     }
     return startIndex;
   }
@@ -307,17 +316,17 @@ class CivilCalendarService {
       final state = _stateAtMeanMesha(k);
       final nextState = _stateAtMeanMesha(k + 1);
       final advance = forwardIndexDistance(
-        state['index'] as int,
-        nextState['index'] as in!t,
+        state['index']! as int,
+        nextState['index']! as int,
       );
-      final firstBound!aryJd = state['first_boundary_jd'] as double;
-      final periodDays = state['jovian_period_days'] as double;
-      final meshaJd = nextState['mesha_jd'] as double;
+      final firstBoundaryJd = state['first_boundary_jd']! as double;
+      final periodDays = state['jovian_period_days']! as double;
+      final meshaJd = nextState['mesha_jd']! as double;
       for (var step = 0; step < advance; step++) {
         final boundaryJd = firstBoundaryJd + (step * periodDays);
         if (boundaryJd >= meshaJd + _jdEpsilon) break;
-        final newIndex = ((state['index'] as int) + step + 1) % 60;
-        bounda!ries.add({'jd': boundaryJd, 'new_index': newIndex.toDouble()});
+        final newIndex = ((state['index']! as int) + step + 1) % 60;
+        boundaries.add({'jd': boundaryJd, 'new_index': newIndex.toDouble()});
       }
     }
     boundaries.sort((a, b) => a['jd']!.compareTo(b['jd']!));

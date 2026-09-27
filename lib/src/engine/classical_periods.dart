@@ -3,7 +3,6 @@ import 'package:nirnay_flutter/src/engine/jme_extensions.dart';
 import 'package:nirnay_flutter/src/services/output_formatter.dart';
 
 class ClassicalPeriodsEngine {
-
   ClassicalPeriodsEngine(this.jme);
   final JmeEph jme;
 

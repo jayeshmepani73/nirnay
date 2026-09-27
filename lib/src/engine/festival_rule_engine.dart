@@ -6,7 +6,6 @@ import 'package:nirnay_flutter/src/engine/kala_nirnaya.dart';
 import 'package:nirnay_flutter/src/engine/transit_engine.dart';
 
 class FestivalRuleEngine {
-
   FestivalRuleEngine({this.jme});
   static const double rakshaBandhanUdayaPurnimaThresholdMuhurtas = 3;
 
@@ -216,7 +215,8 @@ class FestivalRuleEngine {
     final bool strictKarmakala =
         rule['strict_karmakala'] ?? (karmakalaType != 'sunrise');
     final bool preferFirstKarmakala = rule['prefer_first_karmakala'] ?? false;
-    final bool preferGrowthBeforeScore = rule['prefer_growth_before_score'] ?? false;
+    final bool preferGrowthBeforeScore =
+        rule['prefer_growth_before_score'] ?? false;
     final bool preferNakshatra = rule['prefer_nakshatra'] ?? false;
     final int? requiredWeekday = rule['weekday'];
 
@@ -367,8 +367,7 @@ class FestivalRuleEngine {
       return null;
     }
 
-    final winner =
-        bestResolution['winner'] as Map<String, dynamic>;
+    final winner = bestResolution['winner'] as Map<String, dynamic>;
     requiredTithi = bestResolution['required_tithi'] as int;
     tithiAtSunriseToday = bestResolution['tithi_at_sunrise_today'] as bool;
     tithiAtSunriseTomorrow =
@@ -457,7 +456,8 @@ class FestivalRuleEngine {
     DateTime date,
     Map<String, dynamic> today,
     Map<String, dynamic> tomorrow,
-  ) => _resolveNakshatraFestival(festivalName, rule, date, today, tomorrow);
+  ) =>
+      _resolveNakshatraFestival(festivalName, rule, date, today, tomorrow);
 
   dynamic _resolveRulePaksha(
       Map<String, dynamic> rule, Map<String, dynamic> calendar,
@@ -802,20 +802,21 @@ class FestivalRuleEngine {
     String nakshatraName,
     String reason,
     double overlapSeconds,
-  ) => {
-      'festival_name': festivalName,
-      'required_nakshatra': nakshatraName,
-      'karmakala_type': karmakalaType,
-      'standard_date': observanceDate.toIso8601String().split('T')[0],
-      'observance_date': observanceDate.toIso8601String().split('T')[0],
-      'observance_note': null,
-      'decision': {
-        'nakshatra_based': true,
-        'nakshatra_name': nakshatraName,
-        'winning_reason': reason,
-        'winning_nakshatra_window_overlap_seconds': overlapSeconds,
-      },
-    };
+  ) =>
+      {
+        'festival_name': festivalName,
+        'required_nakshatra': nakshatraName,
+        'karmakala_type': karmakalaType,
+        'standard_date': observanceDate.toIso8601String().split('T')[0],
+        'observance_date': observanceDate.toIso8601String().split('T')[0],
+        'observance_note': null,
+        'decision': {
+          'nakshatra_based': true,
+          'nakshatra_name': nakshatraName,
+          'winning_reason': reason,
+          'winning_nakshatra_window_overlap_seconds': overlapSeconds,
+        },
+      };
 
   DateTime? _nakshatraEntryCivilDate(
     Map<String, dynamic> details,
@@ -937,7 +938,8 @@ class FestivalRuleEngine {
       String karmakalaType,
       int dayOffset,
       Map<String, dynamic> rule) {
-    final ctxTemp = details['Resolution_Context'] as Map<String, dynamic>? ?? {};
+    final ctxTemp =
+        details['Resolution_Context'] as Map<String, dynamic>? ?? {};
     final ctx = Map<String, dynamic>.from(ctxTemp);
     // Prefer numeric JD sources only; string clock times (e.g. "09:32:00 PM") are not JDs.
     final dynamic moonriseRaw = details['Moonrise_JD'] ??
@@ -1280,7 +1282,8 @@ class FestivalRuleEngine {
     return earliest;
   }
 
-  bool _isTargetAtPoint(double jd, Map<String, dynamic> targetInterval) => targetInterval['start_jd'] <= jd && targetInterval['end_jd'] > jd;
+  bool _isTargetAtPoint(double jd, Map<String, dynamic> targetInterval) =>
+      targetInterval['start_jd'] <= jd && targetInterval['end_jd'] > jd;
 
   double _karmakalaJd(String type, Map<String, dynamic> ctx) {
     final window = _karmakalaWindowJd(type, ctx);
@@ -1393,7 +1396,8 @@ class FestivalRuleEngine {
 
   double _intervalOverlapSeconds(
       Map<String, dynamic> targetInterval, Map<String, dynamic> window) {
-    final double start = math.max(targetInterval['start_jd'], window['start_jd']);
+    final double start =
+        math.max(targetInterval['start_jd'], window['start_jd']);
     final double end = math.min(targetInterval['end_jd'], window['end_jd']);
     return math.max(0, (end - start) * 86400.0);
   }
@@ -1615,27 +1619,31 @@ class FestivalRuleEngine {
         _isSankashtiRule(rule);
   }
 
-  bool _isEkadashiNirnayRule(Map<String, dynamic> rule) => (rule['tithi'] as int? ?? 0) == 11 &&
-        (rule['ekadashi_nirnay_table'] == true ||
-            rule['require_vaishnava_ekadashi_today'] == true);
+  bool _isEkadashiNirnayRule(Map<String, dynamic> rule) =>
+      (rule['tithi'] as int? ?? 0) == 11 &&
+      (rule['ekadashi_nirnay_table'] == true ||
+          rule['require_vaishnava_ekadashi_today'] == true);
 
-  bool _isPradoshRule(Map<String, dynamic> rule) => (rule['tithi'] as int? ?? 0) == 13 &&
-        _normalizeKarmakalaType((rule['karmakala_type'] ?? '').toString()) ==
-            'pradosha' &&
-        rule['fasting'] == true;
+  bool _isPradoshRule(Map<String, dynamic> rule) =>
+      (rule['tithi'] as int? ?? 0) == 13 &&
+      _normalizeKarmakalaType((rule['karmakala_type'] ?? '').toString()) ==
+          'pradosha' &&
+      rule['fasting'] == true;
 
-  bool _isSankashtiRule(Map<String, dynamic> rule) => (rule['tithi'] as int? ?? 0) == 4 &&
-        (rule['paksha']?.toString() ?? '') == 'Krishna' &&
-        _normalizeKarmakalaType((rule['karmakala_type'] ?? '').toString()) ==
-            'moonrise' &&
-        (rule['description']?.toString() ?? '')
-            .toLowerCase()
-            .contains('sankashti');
+  bool _isSankashtiRule(Map<String, dynamic> rule) =>
+      (rule['tithi'] as int? ?? 0) == 4 &&
+      (rule['paksha']?.toString() ?? '') == 'Krishna' &&
+      _normalizeKarmakalaType((rule['karmakala_type'] ?? '').toString()) ==
+          'moonrise' &&
+      (rule['description']?.toString() ?? '')
+          .toLowerCase()
+          .contains('sankashti');
 
-  bool _isPhuldolotsavaRule(Map<String, dynamic> rule) => (rule['resolver']?.toString() ?? '') == 'phuldolotsava' ||
-        (rule['family']?.toString() ?? '') == 'phuldolotsava' ||
-        (rule['dual_day_rule']?.toString() ?? '') ==
-            'if_purnima_and_pratipada_both_have_sunrise_uttara_phalguni_choose_purnima';
+  bool _isPhuldolotsavaRule(Map<String, dynamic> rule) =>
+      (rule['resolver']?.toString() ?? '') == 'phuldolotsava' ||
+      (rule['family']?.toString() ?? '') == 'phuldolotsava' ||
+      (rule['dual_day_rule']?.toString() ?? '') ==
+          'if_purnima_and_pratipada_both_have_sunrise_uttara_phalguni_choose_purnima';
 
   /// Satsangi Jeevan 4.60 Phuldolotsava:
   /// - Phalguna boundary around Shukla Purnima → Krishna Pratipada
@@ -2392,8 +2400,7 @@ class FestivalRuleEngine {
         govardhanPreviousViddhaFallbackBelowMuhurtas * dayMuhurtaSeconds;
     final fullRitesThresholdSeconds =
         govardhanLaterPratipadaFullRitesMuhurtas * dayMuhurtaSeconds;
-    final postSunriseSeconds =
-        math.max(0, (targetEndJd - sunriseJd) * 86400.0);
+    final postSunriseSeconds = math.max(0, (targetEndJd - sunriseJd) * 86400.0);
 
     // SJ 4.58: sayahna-vyapini = overlap with local sayankala window
     // (not a requirement that the tithi still be running at the sunset instant).
@@ -3326,11 +3333,12 @@ class FestivalRuleEngine {
   Map<String, dynamic> _markSpecialWinner(
     Map<String, dynamic> candidate,
     String reason,
-  ) => {
-      ...candidate,
-      'reason': reason,
-      'score': math.max((candidate['score'] as int?) ?? 0, 20000),
-    };
+  ) =>
+      {
+        ...candidate,
+        'reason': reason,
+        'score': math.max((candidate['score'] as int?) ?? 0, 20000),
+      };
 
   bool _previousTithiActiveAtPoint(
     Map<String, dynamic> details,
@@ -3920,10 +3928,9 @@ class FestivalRuleEngine {
     final calendarType =
         (calendar['Calendar_Type']?.toString() ?? 'amanta').toLowerCase();
 
-    final excludedAmanta =
-        (rules['excluded_months_amanta'] as List? ?? [])
-            .map((m) => _normalizeMonthName(m.toString()))
-            .toList();
+    final excludedAmanta = (rules['excluded_months_amanta'] as List? ?? [])
+        .map((m) => _normalizeMonthName(m.toString()))
+        .toList();
     final excludedPurnimanta =
         (rules['excluded_months_purnimanta'] as List? ?? [])
             .map((m) => _normalizeMonthName(m.toString()))
@@ -4467,8 +4474,8 @@ class FestivalRuleEngine {
     String statusCode,
     String reason,
     Map<String, dynamic>? metrics,
-  ) => _chandraDarshanaCandidate(
-        date, day, false, statusCode, reason, metrics);
+  ) =>
+      _chandraDarshanaCandidate(date, day, false, statusCode, reason, metrics);
 
   Map<String, dynamic> _chandraDarshanaAcceptedCandidate(
     DateTime date,
@@ -4476,8 +4483,8 @@ class FestivalRuleEngine {
     String statusCode,
     String reason,
     Map<String, dynamic> metrics,
-  ) => _chandraDarshanaCandidate(
-        date, day, true, statusCode, reason, metrics);
+  ) =>
+      _chandraDarshanaCandidate(date, day, true, statusCode, reason, metrics);
 
   Map<String, dynamic> _chandraDarshanaCandidate(
     DateTime date,
@@ -4516,8 +4523,7 @@ class FestivalRuleEngine {
     };
     final moonVisibilitySeconds = math.max(
         0,
-        ((visibilityWindow['end_jd']!) -
-                (visibilityWindow['start_jd']!)) *
+        ((visibilityWindow['end_jd']!) - (visibilityWindow['start_jd']!)) *
             86400.0);
     final targetWindowOverlapSeconds =
         _intervalOverlapSeconds(targetInterval, visibilityWindow);
@@ -4857,8 +4863,7 @@ class FestivalRuleEngine {
       'minimum_post_sunrise_purnima_minutes': thresholdSeconds / 60.0,
       'day_muhurta_seconds': dayMuhurtaSeconds,
       'day_muhurta_minutes': dayMuhurtaSeconds / 60.0,
-      'dinamana_seconds':
-          (day2['dinamana_seconds'] as num?)?.toDouble() ?? 0.0,
+      'dinamana_seconds': (day2['dinamana_seconds'] as num?)?.toDouble() ?? 0.0,
       'basis': 'dynamic_dinamana_day_muhurta',
       'tradition_profiles': ['STRICT_CURRENT_TITHI', 'ASSIGNED_FESTIVAL_DAY'],
       'instant_restrictions': [

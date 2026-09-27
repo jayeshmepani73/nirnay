@@ -6,7 +6,6 @@ import 'package:nirnay_flutter/src/engine/jme_extensions.dart';
 import 'package:nirnay_flutter/src/services/output_formatter.dart';
 
 class MuhurtaEngine {
-
   MuhurtaEngine(this.jme);
   final JmeEph jme;
 
@@ -108,8 +107,7 @@ class MuhurtaEngine {
     final dayDurationMs = sunset.difference(sunrise).inMilliseconds.toDouble();
     final dayDiv = dayDurationMs / 8.0;
     for (var i = 0; i < 8; i++) {
-      final start =
-          sunrise.add(Duration(milliseconds: (i * dayDiv).round()));
+      final start = sunrise.add(Duration(milliseconds: (i * dayDiv).round()));
       final end =
           sunrise.add(Duration(milliseconds: ((i + 1) * dayDiv).round()));
       final name = daySequences[weekday][i];
@@ -127,8 +125,7 @@ class MuhurtaEngine {
         nextSunrise.difference(sunset).inMilliseconds.toDouble();
     final nightDiv = nightDurationMs / 8.0;
     for (var i = 0; i < 8; i++) {
-      final start =
-          sunset.add(Duration(milliseconds: (i * nightDiv).round()));
+      final start = sunset.add(Duration(milliseconds: (i * nightDiv).round()));
       final end =
           sunset.add(Duration(milliseconds: ((i + 1) * nightDiv).round()));
       final name = nightSequences[weekday][i];
@@ -174,8 +171,7 @@ class MuhurtaEngine {
     final dayDurationMs = sunset.difference(sunrise).inMilliseconds.toDouble();
     final dayDiv = dayDurationMs / 12.0;
     for (var i = 0; i < 12; i++) {
-      final start =
-          sunrise.add(Duration(milliseconds: (i * dayDiv).round()));
+      final start = sunrise.add(Duration(milliseconds: (i * dayDiv).round()));
       final end =
           sunrise.add(Duration(milliseconds: ((i + 1) * dayDiv).round()));
       final name = baseOrder[(startIndex + i) % 7];
@@ -191,8 +187,7 @@ class MuhurtaEngine {
         nextSunrise.difference(sunset).inMilliseconds.toDouble();
     final nightDiv = nightDurationMs / 12.0;
     for (var i = 0; i < 12; i++) {
-      final start =
-          sunset.add(Duration(milliseconds: (i * nightDiv).round()));
+      final start = sunset.add(Duration(milliseconds: (i * nightDiv).round()));
       final end =
           sunset.add(Duration(milliseconds: ((i + 1) * nightDiv).round()));
       final name = baseOrder[(startIndex + 12 + i) % 7];
@@ -295,8 +290,7 @@ class MuhurtaEngine {
 
     final dayDiv = sunset.difference(sunrise).inMilliseconds.toDouble() / 15.0;
     for (var i = 0; i < 15; i++) {
-      final start =
-          sunrise.add(Duration(milliseconds: (i * dayDiv).round()));
+      final start = sunrise.add(Duration(milliseconds: (i * dayDiv).round()));
       final end =
           sunrise.add(Duration(milliseconds: ((i + 1) * dayDiv).round()));
       muhurtaList.add({
@@ -313,8 +307,7 @@ class MuhurtaEngine {
     final nightDiv =
         nextSunrise.difference(sunset).inMilliseconds.toDouble() / 15.0;
     for (var i = 0; i < 15; i++) {
-      final start =
-          sunset.add(Duration(milliseconds: (i * nightDiv).round()));
+      final start = sunset.add(Duration(milliseconds: (i * nightDiv).round()));
       final end =
           sunset.add(Duration(milliseconds: ((i + 1) * nightDiv).round()));
       muhurtaList.add({
@@ -333,16 +326,17 @@ class MuhurtaEngine {
 
   // Lagna
   double getAscendantSiderealAtJd(
-      double jd, double lat, double lon, double ayanamsa) => using((arena) {
-      final cusp = arena<Double>(13);
-      final ascmc = arena<Double>(10);
-      jme.bindings
-          .jme_houses(jd, lat, lon, 80, cusp, ascmc); // 'P' is 80 in ASCII
-      return AstroMath.normalize(ascmc[0] - ayanamsa);
-    });
+          double jd, double lat, double lon, double ayanamsa) =>
+      using((arena) {
+        final cusp = arena<Double>(13);
+        final ascmc = arena<Double>(10);
+        jme.bindings
+            .jme_houses(jd, lat, lon, 80, cusp, ascmc); // 'P' is 80 in ASCII
+        return AstroMath.normalize(ascmc[0] - ayanamsa);
+      });
 
-  int getSignIndexAtJd(double jd, double lat, double lon, double ayanamsa) => (getAscendantSiderealAtJd(jd, lat, lon, ayanamsa) / 30.0).floor() %
-        12;
+  int getSignIndexAtJd(double jd, double lat, double lon, double ayanamsa) =>
+      (getAscendantSiderealAtJd(jd, lat, lon, ayanamsa) / 30.0).floor() % 12;
 
   double refineLagnaBoundary(double low, double high, int targetSign,
       double lat, double lon, double ayanamsa) {

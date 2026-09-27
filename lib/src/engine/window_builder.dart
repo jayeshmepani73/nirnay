@@ -4,66 +4,74 @@ import 'package:nirnay_flutter/src/engine/transit_engine.dart';
 import 'package:nirnay_flutter/src/core/math.dart';
 
 class WindowBuilder {
-
   WindowBuilder(this.sunService);
   final SunService sunService;
 
   /// Find Tithi boundaries (Moon-Sun diff crosses multiples of 12)
-  List<Map<String, dynamic>> buildTithiWindows(double startJd, double endJd) => _buildWindows(
-        startJd,
-        endJd,
-        12,
-        (jd) => AstroMath.normalize(
-            sunService.getBodyLongitude(jd, JME_BODY_MOON) -
-                sunService.getBodyLongitude(jd, JME_BODY_SUN)),
-        (angle) => (angle / 12.0).floor() + 1);
+  List<Map<String, dynamic>> buildTithiWindows(double startJd, double endJd) =>
+      _buildWindows(
+          startJd,
+          endJd,
+          12,
+          (jd) => AstroMath.normalize(
+              sunService.getBodyLongitude(jd, JME_BODY_MOON) -
+                  sunService.getBodyLongitude(jd, JME_BODY_SUN)),
+          (angle) => (angle / 12.0).floor() + 1);
 
   /// Find Nakshatra boundaries (Moon crosses multiples of 13.333...)
   List<Map<String, dynamic>> buildNakshatraWindows(
-      double startJd, double endJd) => _buildWindows(
-        startJd,
-        endJd,
-        13.3333333333,
-        (jd) => sunService.getBodyLongitude(jd, JME_BODY_MOON),
-        (angle) => (angle / 13.3333333333).floor());
+          double startJd, double endJd) =>
+      _buildWindows(
+          startJd,
+          endJd,
+          13.3333333333,
+          (jd) => sunService.getBodyLongitude(jd, JME_BODY_MOON),
+          (angle) => (angle / 13.3333333333).floor());
 
   /// Find Yoga boundaries (Moon+Sun crosses multiples of 13.333...)
-  List<Map<String, dynamic>> buildYogaWindows(double startJd, double endJd) => _buildWindows(
-        startJd,
-        endJd,
-        13.3333333333,
-        (jd) => AstroMath.normalize(
-            sunService.getBodyLongitude(jd, JME_BODY_MOON) +
-                sunService.getBodyLongitude(jd, JME_BODY_SUN)),
-        (angle) => (angle / 13.3333333333).floor());
+  List<Map<String, dynamic>> buildYogaWindows(double startJd, double endJd) =>
+      _buildWindows(
+          startJd,
+          endJd,
+          13.3333333333,
+          (jd) => AstroMath.normalize(
+              sunService.getBodyLongitude(jd, JME_BODY_MOON) +
+                  sunService.getBodyLongitude(jd, JME_BODY_SUN)),
+          (angle) => (angle / 13.3333333333).floor());
 
   /// Find Karana boundaries (Moon-Sun diff crosses multiples of 6)
-  List<Map<String, dynamic>> buildKaranaWindows(double startJd, double endJd) => _buildWindows(
-        startJd,
-        endJd,
-        6,
-        (jd) => AstroMath.normalize(
-            sunService.getBodyLongitude(jd, JME_BODY_MOON) -
-                sunService.getBodyLongitude(jd, JME_BODY_SUN)),
-        (angle) => (angle / 6.0).floor() + 1);
+  List<Map<String, dynamic>> buildKaranaWindows(double startJd, double endJd) =>
+      _buildWindows(
+          startJd,
+          endJd,
+          6,
+          (jd) => AstroMath.normalize(
+              sunService.getBodyLongitude(jd, JME_BODY_MOON) -
+                  sunService.getBodyLongitude(jd, JME_BODY_SUN)),
+          (angle) => (angle / 6.0).floor() + 1);
 
   /// Find Nakshatra Pada boundaries (Moon crosses multiples of 3.333...).
   List<Map<String, dynamic>> buildNakshatraPadaWindows(
       double startJd, double endJd) {
     const padaStep = 13.3333333333 / 4.0;
-    return _buildWindows(startJd, endJd, padaStep,
-        (jd) => sunService.getBodyLongitude(jd, JME_BODY_MOON), (angle) => (angle / padaStep).floor());
+    return _buildWindows(
+        startJd,
+        endJd,
+        padaStep,
+        (jd) => sunService.getBodyLongitude(jd, JME_BODY_MOON),
+        (angle) => (angle / padaStep).floor());
   }
 
   /// Find Moon rashi (sign) boundaries (Moon crosses multiples of 30°).
   List<Map<String, dynamic>> buildMoonSignWindows(
-      double startJd, double endJd) => _buildWindows(
-      startJd,
-      endJd,
-      30,
-      (jd) => sunService.getBodyLongitude(jd, JME_BODY_MOON),
-      (angle) => (angle / 30.0).floor(),
-    );
+          double startJd, double endJd) =>
+      _buildWindows(
+        startJd,
+        endJd,
+        30,
+        (jd) => sunService.getBodyLongitude(jd, JME_BODY_MOON),
+        (angle) => (angle / 30.0).floor(),
+      );
 
   /// General boundary finder for cyclic angles.
   List<Map<String, dynamic>> _buildWindows(

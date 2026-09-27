@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 class KalaNirnayaEngine {
-
   KalaNirnayaEngine(this.latitude, this.longitude);
   static const double ghatiInMinutes = 24;
   static const double palaInSeconds = 24;
@@ -123,10 +122,8 @@ class KalaNirnayaEngine {
       restrictedWindows,
       daytimePreferenceRule['preferred_end_jd'] as double?,
     );
-    restrictedWindows =
-        resolvedWindows['restricted_windows']!;
-    final allowedWindows =
-        resolvedWindows['allowed_windows']!;
+    restrictedWindows = resolvedWindows['restricted_windows']!;
+    final allowedWindows = resolvedWindows['allowed_windows']!;
     final paranaBasis =
         classifyParanaBasis(activeRestrictions, restrictedWindows);
     final preferredParanaWindows = applyPreferredWindowCap(
@@ -206,13 +203,14 @@ class KalaNirnayaEngine {
   Map<String, dynamic> restrictedNakshatraScope(
     String? monthAmanta,
     String? paksha,
-  ) => {
-      'profile': monthAmanta == null || paksha == null
-          ? 'global_nirnay_fallback'
-          : 'gujarati_month_paksha_specific',
-      'month_amanta': monthAmanta,
-      'paksha': paksha,
-    };
+  ) =>
+      {
+        'profile': monthAmanta == null || paksha == null
+            ? 'global_nirnay_fallback'
+            : 'gujarati_month_paksha_specific',
+        'month_amanta': monthAmanta,
+        'paksha': paksha,
+      };
 
   Map<String, dynamic> classifyParanaBasis(
     Map<String, List<int>> activeRestrictions,
@@ -389,9 +387,9 @@ class KalaNirnayaEngine {
   }
 
   Map<String, dynamic> _buildParanaWindow(double startJd, double endJd) => {
-      'start_jd': startJd,
-      'end_jd': endJd,
-    };
+        'start_jd': startJd,
+        'end_jd': endJd,
+      };
 
   String _normalizeMonthName(String month) {
     var normalized = month.replaceAll(RegExp(r'\s*\(.*?\)\s*'), '').trim();

@@ -95,9 +95,10 @@ void main() async {
 }
 
 class NirnayApp extends StatelessWidget {
-
   const NirnayApp({
-    required this.panchangService, required this.settingsController, super.key,
+    required this.panchangService,
+    required this.settingsController,
+    super.key,
     this.jplKernelPath,
   });
   final PanchangService? panchangService;
@@ -124,24 +125,25 @@ class NirnayApp extends StatelessWidget {
     return AnimatedBuilder(
       animation: settingsController!,
       builder: (context, _) => MaterialApp(
-          title: 'Nirnay',
-          theme: AppTheme.lightTheme,
-          darkTheme: AppTheme.darkTheme,
-          themeMode: settingsController!.settings.themeMode,
-          home: MainDashboard(
-            panchangService: panchangService,
-            settingsController: settingsController,
-            jplKernelPath: jplKernelPath,
-          ),
+        title: 'Nirnay',
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        themeMode: settingsController!.settings.themeMode,
+        home: MainDashboard(
+          panchangService: panchangService,
+          settingsController: settingsController,
+          jplKernelPath: jplKernelPath,
         ),
+      ),
     );
   }
 }
 
 class MainDashboard extends StatefulWidget {
-
   const MainDashboard({
-    required this.panchangService, required this.settingsController, super.key,
+    required this.panchangService,
+    required this.settingsController,
+    super.key,
     this.jplKernelPath,
   });
   final PanchangService? panchangService;
@@ -268,8 +270,7 @@ class _MainDashboardState extends State<MainDashboard> {
       if (mounted) {
         setState(() {
           _isTodayLoading = false;
-          _todayLoadError =
-              'Unable to calculate today: $e. Pull to retry.';
+          _todayLoadError = 'Unable to calculate today: $e. Pull to retry.';
         });
       }
       FlutterNativeSplash.remove();

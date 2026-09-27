@@ -31,6 +31,12 @@ analyzer:
     - coverage/**
     - vendor/**
     - node_modules/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
 
 linter:
   rules:

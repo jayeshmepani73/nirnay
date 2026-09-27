@@ -4,7 +4,6 @@ import 'package:nirnay_flutter/src/engine/sun.dart';
 import 'package:nirnay_flutter/src/engine/transit_engine.dart';
 
 class HinduMonthService {
-
   HinduMonthService(this.sunService);
   final SunService sunService;
 
@@ -37,7 +36,8 @@ class HinduMonthService {
 
     final double sunAtStart =
         sunService.getBodyLongitude(startAmavasya, JME_BODY_SUN);
-    final double sunAtEnd = sunService.getBodyLongitude(endAmavasya, JME_BODY_SUN);
+    final double sunAtEnd =
+        sunService.getBodyLongitude(endAmavasya, JME_BODY_SUN);
 
     final signAtStart = (sunAtStart / 30.0).floor() % 12;
     final signAtEnd = (sunAtEnd / 30.0).floor() % 12;
@@ -65,7 +65,8 @@ class HinduMonthService {
     final moonSunAngle = getMoonSunAngle(jd);
     final paksha = (moonSunAngle < 180.0) ? 'Shukla' : 'Krishna';
 
-    final purnimantaIdx = (paksha == 'Shukla') ? amantaIdx : (amantaIdx + 1) % 12;
+    final purnimantaIdx =
+        (paksha == 'Shukla') ? amantaIdx : (amantaIdx + 1) % 12;
     var purnimantaName = amantaNames[purnimantaIdx];
 
     if (isAdhika && paksha == 'Shukla') {
