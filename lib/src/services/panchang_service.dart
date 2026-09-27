@@ -952,7 +952,13 @@ class PanchangService {
       nextSunrise,
     );
     if (lightweight) {
-      yogaWindows = const [];
+      // Vyatipata and Vaidhriti shraddha need the yoga timeline even on the
+      // yearly pass. Karana windows stay off in that mode.
+      yogaWindows = _filterWindowsToRange(
+        windowBuilder.buildYogaWindows(sunrise - 1.0, nextSunrise + 1.0),
+        sunrise,
+        nextSunrise,
+      );
       karanaWindows = const [];
     } else {
       yogaWindows = _filterWindowsToRange(
@@ -1523,6 +1529,25 @@ class PanchangService {
           }
         }
 
+        final requiredAyana = rules['require_ayana']?.toString() ?? '';
+        if (requiredAyana.isNotEmpty &&
+            !_calendarAyanaMatches(calendar, requiredAyana)) {
+          continue;
+        }
+        final requiredSayanaRitu =
+            rules['require_sayana_ritu']?.toString() ?? '';
+        if (requiredSayanaRitu.isNotEmpty &&
+            !_calendarSayanaRituMatches(calendar, requiredSayanaRitu)) {
+          continue;
+        }
+        if (rules['sun_sign'] is num &&
+            !_sunSignRuleMatches(
+              (rules['sun_sign'] as num).toInt(),
+              todayDetails,
+            )) {
+          continue;
+        }
+
         final isClassical = _usesClassicalResolver(rules);
         final isNakshatra = rules['nakshatra_only'] == true;
 
@@ -1548,27 +1573,40 @@ class PanchangService {
               )) {
             isMatched = false;
           }
+          if (!isMatched && resolved == null && yesterdayDetails != null) {
+            final resolvedYesterday = ruleEngine.resolveNakshatraBasedFestival(
+              name,
+              rules,
+              date.subtract(const Duration(days: 1)),
+              yesterdayDetails,
+              todayDetails,
+            );
+            if (resolvedYesterday != null &&
+                resolvedYesterday['observance_date'] == dateStr &&
+                !_shouldSuppressNakshatraForBetterSunSignCandidate(
+                  rules: rules,
+                  date: date,
+                  todayDetails: todayDetails,
+                  snapshots: snapshots,
+                  fetchSnapshot: fetchSnapshot,
+                )) {
+              resolved = resolvedYesterday;
+              observanceDateStr = dateStr;
+              isMatched = true;
+            }
+          }
         } else if (isClassical) {
           resolved = ruleEngine.resolveMajorFestival(
               name, rules, date, todayDetails, tomorrowDetails, fetchSnapshot);
           observanceDateStr = resolved?['observance_date'] as String? ?? '';
           final decisionMeta =
               (resolved?['decision'] as Map<String, dynamic>?) ?? const {};
-          final targetStart =
-              (resolved?['target_tithi_start_jd'] as num?)?.toDouble();
-          final targetEnd =
-              (resolved?['target_tithi_end_jd'] as num?)?.toDouble();
-          final hasValidTargetInterval = targetStart == null ||
-              targetEnd == null ||
-              targetEnd > targetStart;
-          isMatched = rules['chandra_darshana_visibility'] == true ||
+          // panchang-core emits a classical hit only when observance_date is
+          // the civil day being scanned. A visibility flag or an Ekadashi
+          // table result for a neighboring day is not an observance here.
+          isMatched = observanceDateStr == dateStr ||
               decisionMeta['winning_reason_key'] == 'kshaya_next_day' ||
-              decisionMeta['winning_reason'] == 'kshaya_next_day' ||
-              (rules['ekadashi_nirnay_table'] == true &&
-                  hasValidTargetInterval &&
-                  (decisionMeta['winning_reason_key']?.toString() ?? '')
-                      .startsWith('ekadashi_vaishnava_')) ||
-              observanceDateStr == dateStr;
+              decisionMeta['winning_reason'] == 'kshaya_next_day';
 
           // Suppress second-day Pradosh when previous civil day already won
           // the same tithi interval (panchang-core previousDayAlreadyWonSamePradoshInterval).
@@ -1599,7 +1637,6 @@ class PanchangService {
 
           if (!isMatched &&
               yesterdayDetails != null &&
-              rules['ekadashi_nirnay_table'] != true &&
               rules['prefer_higher_tithi_option'] != true &&
               rules['prefer_growth_before_score'] != true) {
             final resolvedYesterday = ruleEngine.resolveMajorFestival(
@@ -1639,6 +1676,19 @@ class PanchangService {
                 isMatched = false;
               }
             }
+          }
+        } else if (type == 'shannavati_membership') {
+          isMatched = _shannavatiMembershipMatches(
+            rules: rules,
+            date: date,
+            todayDetails: todayDetails,
+            tomorrowDetails: tomorrowDetails,
+            yesterdayDetails: yesterdayDetails,
+            snapshots: snapshots,
+            fetchSnapshot: fetchSnapshot,
+          );
+          if (isMatched) {
+            observanceDateStr = dateStr;
           }
         } else if (type == 'anvadhan') {
           isMatched = _matchesAnvadhanRule(
@@ -2023,10 +2073,7 @@ class PanchangService {
                     as Map<String, dynamic>?)?['ekadashi_vaishnava']
                 as Map<String, dynamic>? ??
             const {};
-        // Mirror panchang-core / astrology: do not emit ISKCON on "Today" when
-        // yesterday already deferred fasting to Tomorrow_Mahadvadashi.
-        if (todayVaishnava['fasting_day'] == 'Today' &&
-            yesterdayVaishnava['fasting_day'] != 'Tomorrow_Mahadvadashi') {
+        if (todayVaishnava['fasting_day'] == 'Today') {
           final uniqueKey = 'ISKCON Ekadashi_$dateStr';
           if (!seen.contains(uniqueKey)) {
             seen.add(uniqueKey);
@@ -2179,10 +2226,6 @@ class PanchangService {
         }
 
         // Named-ekadashi → ISKCON (panchang-core FestivalDerivedObservances).
-        // Skip pure "Tomorrow" Vriddhi entry days (fasting is next civil day),
-        // e.g. 2026-05-26, unless madhyahna-entry shifts to tomorrow.
-        final dayVaishnavaFast =
-            todayVaishnava['fasting_day']?.toString() ?? '';
         final iskconKey = 'ISKCON Ekadashi_$dateStr';
         if (!seen.contains(iskconKey)) {
           for (final item in items) {
@@ -2232,11 +2275,6 @@ class PanchangService {
                 '';
             final shiftsToNextDay =
                 winningReason == 'target_tithi_entry_before_madhyahna';
-            // Day-level "Tomorrow" means fasting is next civil day — do not
-            // pin ISKCON on this entry day unless the rule explicitly shifts.
-            if (dayVaishnavaFast == 'Tomorrow' && !shiftsToNextDay) {
-              continue;
-            }
             final derivedDate = shiftsToNextDay
                 ? date
                     .add(const Duration(days: 1))
@@ -2431,10 +2469,9 @@ class PanchangService {
               observanceDateStr = resolved?['observance_date'] as String? ?? '';
               final decisionMeta =
                   (resolved?['decision'] as Map<String, dynamic>?) ?? const {};
-              isMatched = parentRules['chandra_darshana_visibility'] == true ||
+              isMatched = observanceDateStr == dStr ||
                   decisionMeta['winning_reason_key'] == 'kshaya_next_day' ||
-                  decisionMeta['winning_reason'] == 'kshaya_next_day' ||
-                  observanceDateStr == dStr;
+                  decisionMeta['winning_reason'] == 'kshaya_next_day';
             } else if (parentRules['type']?.toString() == 'solar_sankranti') {
               final yKey = d
                   .subtract(const Duration(days: 1))
@@ -5327,6 +5364,166 @@ class PanchangService {
     return calendar['Is_Adhika'] == true;
   }
 
+  bool _shannavatiMembershipMatches({
+    required Map<String, dynamic> rules,
+    required DateTime date,
+    required Map<String, dynamic> todayDetails,
+    required Map<String, dynamic> tomorrowDetails,
+    required Map<String, dynamic>? yesterdayDetails,
+    required Map<String, Map<String, dynamic>> snapshots,
+    required Map<String, dynamic> Function(DateTime) fetchSnapshot,
+  }) {
+    final prefix = rules['shannavati_id_prefix']?.toString() ?? '';
+    if (prefix == 'shannavati.vyatipata.') {
+      return _nityaYogaAparahnaWins(
+        17,
+        todayDetails,
+        yesterdayDetails,
+        tomorrowDetails,
+      );
+    }
+    if (prefix == 'shannavati.vaidhriti.') {
+      return _nityaYogaAparahnaWins(
+        27,
+        todayDetails,
+        yesterdayDetails,
+        tomorrowDetails,
+      );
+    }
+
+    final id = rules['shannavati_id']?.toString() ?? '';
+    final parts = id.split('.');
+    if (parts.length != 3) return false;
+    final role = parts[1];
+    final monthKey = parts[2];
+    const months = {
+      'bhadrapada': ['Bhadrapada', 'Ashvina'],
+      'margashirsha': ['Margashirsha', 'Pausha'],
+      'pausha': ['Pausha', 'Magha'],
+      'magha': ['Magha', 'Phalguna'],
+      'phalguna': ['Phalguna', 'Chaitra'],
+    };
+    final pair = months[monthKey];
+    if (pair == null) return false;
+    final anchor = _ashtakaAnchorDate(
+      date,
+      pair[0],
+      pair[1],
+      snapshots,
+      fetchSnapshot,
+    );
+    if (anchor == null) return false;
+    final anchorKey = _dateKey(anchor);
+    if (role == 'purvedyu') {
+      return anchorKey == _dateKey(date.add(const Duration(days: 1)));
+    }
+    if (role == 'ashtaka') return anchorKey == _dateKey(date);
+    if (role == 'anvashtaka') {
+      return anchorKey == _dateKey(date.subtract(const Duration(days: 1)));
+    }
+    return false;
+  }
+
+  DateTime? _ashtakaAnchorDate(
+    DateTime date,
+    String monthAmanta,
+    String monthPurnimanta,
+    Map<String, Map<String, dynamic>> snapshots,
+    Map<String, dynamic> Function(DateTime) fetchSnapshot,
+  ) {
+    final rule = {
+      'type': 'tithi',
+      'resolver': 'classical',
+      'paksha': 'Krishna',
+      'tithi': 8,
+      'month_amanta': monthAmanta,
+      'month_purnimanta': monthPurnimanta,
+      'karmakala_type': 'aparahna',
+      'strict_karmakala': true,
+      'vriddhi_preference': 'first',
+      'kshaya_preference': 'merged_host_day',
+    };
+    for (final shift in const [-1, 0, 1]) {
+      final candidate = date.add(Duration(days: shift));
+      final today = snapshots[_dateKey(candidate)] ?? fetchSnapshot(candidate);
+      final tomorrow =
+          snapshots[_dateKey(candidate.add(const Duration(days: 1)))] ??
+              fetchSnapshot(candidate.add(const Duration(days: 1)));
+      if (!ruleEngine.monthRuleMatches(
+        rule,
+        today['Hindu_Calendar'] as Map<String, dynamic>? ?? const {},
+      )) {
+        continue;
+      }
+      final resolved = ruleEngine.resolveMajorFestival(
+        'Ashtaka Shraddha',
+        rule,
+        candidate,
+        today,
+        tomorrow,
+        fetchSnapshot,
+      );
+      if (resolved != null &&
+          resolved['observance_date']?.toString() == _dateKey(candidate)) {
+        return candidate;
+      }
+    }
+    return null;
+  }
+
+  bool _nityaYogaAparahnaWins(
+    int yogaIndex,
+    Map<String, dynamic> today,
+    Map<String, dynamic>? yesterday,
+    Map<String, dynamic> tomorrow,
+  ) {
+    final todayAparahna = _aparahnaWindow(today);
+    final yesterdayAparahna =
+        yesterday == null ? null : _aparahnaWindow(yesterday);
+    final tomorrowAparahna = _aparahnaWindow(tomorrow);
+    if (todayAparahna == null || tomorrowAparahna == null) return false;
+    for (final raw in (today['Yoga_Windows'] as List?) ?? const []) {
+      if (raw is! Map) continue;
+      if ((raw['index'] as num?)?.toInt() != yogaIndex) continue;
+      final start = (raw['start_jd'] as num?)?.toDouble() ?? 0;
+      final end = (raw['end_jd'] as num?)?.toDouble() ?? 0;
+      if (end <= start) continue;
+      final todayOverlap = _overlapSeconds(start, end, todayAparahna);
+      if (todayOverlap <= 0) continue;
+      final yesterdayOverlap = yesterdayAparahna == null
+          ? 0.0
+          : _overlapSeconds(start, end, yesterdayAparahna);
+      final tomorrowOverlap = _overlapSeconds(start, end, tomorrowAparahna);
+      if (yesterdayOverlap >= todayOverlap - 1e-6) continue;
+      if (tomorrowOverlap > todayOverlap + 1e-6) continue;
+      return true;
+    }
+    return false;
+  }
+
+  Map<String, double>? _aparahnaWindow(Map<String, dynamic> details) {
+    final ctx =
+        details['Resolution_Context'] as Map<String, dynamic>? ?? const {};
+    final sunrise = (ctx['sunrise_jd'] as num?)?.toDouble();
+    final sunset = (ctx['sunset_jd'] as num?)?.toDouble();
+    if (sunrise == null || sunset == null || sunset <= sunrise) return null;
+    final muhurta = (sunset - sunrise) / 15.0;
+    return {
+      'start_jd': sunrise + (9.0 * muhurta),
+      'end_jd': sunrise + (12.0 * muhurta),
+    };
+  }
+
+  double _overlapSeconds(
+    double start,
+    double end,
+    Map<String, double> window,
+  ) {
+    final overlap =
+        math.min(end, window['end_jd']!) - math.max(start, window['start_jd']!);
+    return overlap > 0 ? overlap * 86400.0 : 0.0;
+  }
+
   bool _sunSignRuleMatches(int expected, Map<String, dynamic> details) {
     final value = details['Sun_Sign_Index'];
     if (value is int) return value == expected;
@@ -5536,6 +5733,39 @@ class PanchangService {
     final window = _karmakalaWindowJdFromDetails(details, karmakalaType);
     if (window == null) return false;
     return startJd <= window['start_jd']! && endJd >= window['end_jd']!;
+  }
+
+  bool _calendarAyanaMatches(Map<String, dynamic> calendar, String required) {
+    final tokens = [
+      calendar['Ayana_Key'],
+      calendar['Nirayana_Ayana_Key'],
+      calendar['Ayana'],
+      calendar['Nirayana_Ayana'],
+    ].whereType<String>().where((value) => value.isNotEmpty);
+    final requiredNorm =
+        required.toLowerCase().replaceAll(RegExp('[^a-z]'), '');
+    for (final token in tokens) {
+      final norm = token.toLowerCase().replaceAll(RegExp('[^a-z]'), '');
+      if (norm == requiredNorm || norm.contains(requiredNorm)) return true;
+    }
+    return false;
+  }
+
+  bool _calendarSayanaRituMatches(
+    Map<String, dynamic> calendar,
+    String required,
+  ) {
+    final tokens = [
+      calendar['Sayana_Ritu_Key'],
+      calendar['Sayana_Ritu'],
+    ].whereType<String>().where((value) => value.isNotEmpty);
+    final requiredNorm =
+        required.toLowerCase().replaceAll(RegExp('[^a-z]'), '');
+    for (final token in tokens) {
+      final norm = token.toLowerCase().replaceAll(RegExp('[^a-z]'), '');
+      if (norm == requiredNorm || norm.startsWith(requiredNorm)) return true;
+    }
+    return false;
   }
 
   String _dateKey(DateTime date) => date.toIso8601String().split('T').first;

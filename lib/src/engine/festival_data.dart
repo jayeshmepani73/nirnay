@@ -6887,11 +6887,14 @@ class FestivalData {
       'resolver': 'classical',
       'paksha': 'Shukla',
       'tithi': 15,
-      'month_amanta': 'Ashadha',
-      'month_purnimanta': 'Ashadha',
-      'description': 'Commemoration of the beginning of Vaivaswata Manvantara',
+      'month_amanta': 'Jyeshtha',
+      'month_purnimanta': 'Jyeshtha',
+      'description': 'Jyeshtha Shukla Purnima Manvadi.',
       'deity': 'Brahma/Vishnu',
-      'karmakala_type': 'sunrise'
+      'karmakala_type': 'purvahna',
+      'strict_karmakala': true,
+      'allow_adhika': true,
+      'kshaya_preference': 'merged_host_day'
     },
     'Swayambhuva Manvadi': {
       'type': 'tithi',
@@ -6900,16 +6903,40 @@ class FestivalData {
       'tithi': 3,
       'month_amanta': 'Chaitra',
       'month_purnimanta': 'Chaitra',
-      'description': 'Commemoration of the beginning of Swayambhuva Manvantara',
+      'description': 'Chaitra Shukla Tritiya Manvadi.',
       'deity': 'Brahma/Vishnu',
-      'karmakala_type': 'sunrise'
+      'karmakala_type': 'purvahna',
+      'strict_karmakala': true,
+      'allow_adhika': true,
+      'kshaya_preference': 'merged_host_day'
+    },
+    'Dharma Savarni Manvadi': {
+      'type': 'tithi',
+      'resolver': 'classical',
+      'paksha': 'Shukla',
+      'tithi': 11,
+      'month_amanta': 'Pausha',
+      'month_purnimanta': 'Pausha',
+      'description': 'Pausha Shukla Ekadashi Manvadi.',
+      'deity': 'Brahma/Vishnu',
+      'karmakala_type': 'purvahna',
+      'strict_karmakala': true,
+      'allow_adhika': true,
+      'kshaya_preference': 'merged_host_day'
     },
     'Brahma Savarni Manvadi': {
-      'type': 'brahma_savarni_manvadi',
-      'description':
-          'Commemoration of the beginning of Brahma Savarni Manvantara',
+      'type': 'tithi',
+      'resolver': 'classical',
+      'paksha': 'Shukla',
+      'tithi': 7,
+      'month_amanta': 'Magha',
+      'month_purnimanta': 'Magha',
+      'description': 'Magha Shukla Saptami Manvadi.',
       'deity': 'Brahma/Vishnu',
-      'karmakala_type': 'sunrise'
+      'karmakala_type': 'purvahna',
+      'strict_karmakala': true,
+      'allow_adhika': true,
+      'kshaya_preference': 'merged_host_day'
     },
     'Daksha Savarni Manvadi': {
       'type': 'tithi',
@@ -6918,22 +6945,27 @@ class FestivalData {
       'tithi': 9,
       'month_amanta': 'Ashvina',
       'month_purnimanta': 'Ashvina',
-      'description':
-          'Commemoration of the beginning of Daksha Savarni Manvantara',
+      'description': 'Ashvina Shukla Navami Manvadi.',
       'deity': 'Brahma/Vishnu',
-      'karmakala_type': 'sunrise'
+      'karmakala_type': 'purvahna',
+      'strict_karmakala': true,
+      'allow_adhika': true,
+      'kshaya_preference': 'merged_host_day'
     },
     'Indra Savarni Manvadi': {
       'type': 'tithi',
       'resolver': 'classical',
-      'paksha': 'Shukla',
+      'paksha': 'Krishna',
       'tithi': 8,
-      'month_amanta': 'Bhadrapada',
+      'month_amanta': 'Shravana',
       'month_purnimanta': 'Bhadrapada',
       'description':
-          'Commemoration of the beginning of Indra Savarni Manvantara',
+          'Shravana Krishna / Purnimanta Bhadrapada Krishna Ashtami Manvadi.',
       'deity': 'Brahma/Vishnu',
-      'karmakala_type': 'sunrise'
+      'karmakala_type': 'aparahna',
+      'strict_karmakala': true,
+      'allow_adhika': true,
+      'kshaya_preference': 'merged_host_day'
     },
     'Tamasa Manvadi': {
       'type': 'tithi',
@@ -6942,9 +6974,12 @@ class FestivalData {
       'tithi': 12,
       'month_amanta': 'Kartika',
       'month_purnimanta': 'Kartika',
-      'description': 'Commemoration of the beginning of Tamasa Manvantara',
+      'description': 'Kartika Shukla Dwadashi Manvadi.',
       'deity': 'Brahma/Vishnu',
-      'karmakala_type': 'sunrise'
+      'karmakala_type': 'purvahna',
+      'strict_karmakala': true,
+      'allow_adhika': true,
+      'kshaya_preference': 'merged_host_day'
     },
     'Uttama Manvadi': {
       'type': 'tithi',
@@ -6953,9 +6988,12 @@ class FestivalData {
       'tithi': 15,
       'month_amanta': 'Kartika',
       'month_purnimanta': 'Kartika',
-      'description': 'Commemoration of the beginning of Uttama Manvantara',
+      'description': 'Kartika Shukla Purnima Manvadi.',
       'deity': 'Brahma/Vishnu',
-      'karmakala_type': 'sunrise'
+      'karmakala_type': 'purvahna',
+      'strict_karmakala': true,
+      'allow_adhika': true,
+      'kshaya_preference': 'merged_host_day'
     },
     'Raivata Manvadi': {
       'type': 'tithi',
@@ -6964,9 +7002,12 @@ class FestivalData {
       'tithi': 10,
       'month_amanta': 'Ashadha',
       'month_purnimanta': 'Ashadha',
-      'description': 'Commemoration of the beginning of Raivata Manvantara',
+      'description': 'Ashadha Shukla Dashami Manvadi.',
       'deity': 'Brahma/Vishnu',
-      'karmakala_type': 'sunrise'
+      'karmakala_type': 'purvahna',
+      'strict_karmakala': true,
+      'allow_adhika': true,
+      'kshaya_preference': 'merged_host_day'
     },
     'Chakshusha Manvadi': {
       'type': 'tithi',
@@ -6975,9 +7016,12 @@ class FestivalData {
       'tithi': 15,
       'month_amanta': 'Ashadha',
       'month_purnimanta': 'Ashadha',
-      'description': 'Commemoration of the beginning of Chakshusha Manvantara',
+      'description': 'Ashadha Shukla Purnima Manvadi.',
       'deity': 'Brahma/Vishnu',
-      'karmakala_type': 'sunrise'
+      'karmakala_type': 'purvahna',
+      'strict_karmakala': true,
+      'allow_adhika': true,
+      'kshaya_preference': 'merged_host_day'
     },
     'Swarochisha Manvadi': {
       'type': 'tithi',
@@ -6986,9 +7030,12 @@ class FestivalData {
       'tithi': 15,
       'month_amanta': 'Chaitra',
       'month_purnimanta': 'Chaitra',
-      'description': 'Commemoration of the beginning of Swarochisha Manvantara',
+      'description': 'Chaitra Shukla Purnima Manvadi.',
       'deity': 'Brahma/Vishnu',
-      'karmakala_type': 'sunrise'
+      'karmakala_type': 'purvahna',
+      'strict_karmakala': true,
+      'allow_adhika': true,
+      'kshaya_preference': 'merged_host_day'
     },
     'Savarni Manvadi': {
       'type': 'tithi',
@@ -6997,33 +7044,42 @@ class FestivalData {
       'tithi': 15,
       'month_amanta': 'Phalguna',
       'month_purnimanta': 'Phalguna',
-      'description': 'Commemoration of the beginning of Savarni Manvantara',
+      'description': 'Phalguna Shukla Purnima Manvadi.',
       'deity': 'Brahma/Vishnu',
-      'karmakala_type': 'sunrise'
+      'karmakala_type': 'purvahna',
+      'strict_karmakala': true,
+      'allow_adhika': true,
+      'kshaya_preference': 'merged_host_day'
     },
     'Rudra Savarni Manvadi': {
       'type': 'tithi',
       'resolver': 'classical',
       'paksha': 'Shukla',
-      'tithi': 2,
+      'tithi': 3,
       'month_amanta': 'Bhadrapada',
       'month_purnimanta': 'Bhadrapada',
-      'description':
-          'Commemoration of the beginning of Rudra Savarni Manvantara',
+      'description': 'Bhadrapada Shukla Tritiya Manvadi.',
       'deity': 'Brahma/Vishnu',
-      'karmakala_type': 'sunrise'
+      'karmakala_type': 'purvahna',
+      'strict_karmakala': true,
+      'allow_adhika': true,
+      'kshaya_preference': 'merged_host_day'
     },
     'Daiva Savarni Manvadi': {
       'type': 'tithi',
       'resolver': 'classical',
-      'paksha': 'Shukla',
+      'paksha': 'Krishna',
       'tithi': 15,
-      'month_amanta': 'Bhadrapada',
+      'month_amanta': 'Shravana',
       'month_purnimanta': 'Bhadrapada',
       'description':
-          'Commemoration of the beginning of Daiva Savarni Manvantara',
+          'Common modern named-Manvadi mapping for Shravana Amavasya / Purnimanta Bhadrapada Amavasya.',
       'deity': 'Brahma/Vishnu',
-      'karmakala_type': 'sunrise'
+      'karmakala_type': 'aparahna',
+      'darsha_amavasya_aparahna_table': true,
+      'allow_adhika': true,
+      'vriddhi_preference': 'first',
+      'kshaya_preference': 'merged_host_day'
     },
     'Bhishma Dwadashi': {
       'type': 'tithi',
@@ -7804,6 +7860,131 @@ class FestivalData {
       'regions': ['Tamil Nadu'],
       'sun_sign': 1,
       'karmakala_type': 'sunrise'
+    },
+    'Bhadrapada Purvedyu Shraddha': {
+      'type': 'shannavati_membership',
+      'shannavati_id': 'shannavati.purvedyu.bhadrapada',
+      'description': 'Purvedyu ancestral rite in the Bhadrapada Ashtaka cycle.',
+      'deity': 'Pitrus',
+      'karmakala_type': 'aparahna'
+    },
+    'Bhadrapada Ashtaka Shraddha': {
+      'type': 'shannavati_membership',
+      'shannavati_id': 'shannavati.ashtaka.bhadrapada',
+      'description': 'Ashtaka ancestral rite in the Bhadrapada Ashtaka cycle.',
+      'deity': 'Pitrus',
+      'karmakala_type': 'aparahna'
+    },
+    'Bhadrapada Anvashtaka Shraddha': {
+      'type': 'shannavati_membership',
+      'shannavati_id': 'shannavati.anvashtaka.bhadrapada',
+      'description':
+          'Anvashtaka ancestral rite in the Bhadrapada Ashtaka cycle.',
+      'deity': 'Pitrus',
+      'karmakala_type': 'aparahna'
+    },
+    'Margashirsha Purvedyu Shraddha': {
+      'type': 'shannavati_membership',
+      'shannavati_id': 'shannavati.purvedyu.margashirsha',
+      'description':
+          'Purvedyu ancestral rite in the Margashirsha Ashtaka cycle.',
+      'deity': 'Pitrus',
+      'karmakala_type': 'aparahna'
+    },
+    'Margashirsha Ashtaka Shraddha': {
+      'type': 'shannavati_membership',
+      'shannavati_id': 'shannavati.ashtaka.margashirsha',
+      'description':
+          'Ashtaka ancestral rite in the Margashirsha Ashtaka cycle.',
+      'deity': 'Pitrus',
+      'karmakala_type': 'aparahna'
+    },
+    'Margashirsha Anvashtaka Shraddha': {
+      'type': 'shannavati_membership',
+      'shannavati_id': 'shannavati.anvashtaka.margashirsha',
+      'description':
+          'Anvashtaka ancestral rite in the Margashirsha Ashtaka cycle.',
+      'deity': 'Pitrus',
+      'karmakala_type': 'aparahna'
+    },
+    'Pausha Purvedyu Shraddha': {
+      'type': 'shannavati_membership',
+      'shannavati_id': 'shannavati.purvedyu.pausha',
+      'description': 'Purvedyu ancestral rite in the Pausha Ashtaka cycle.',
+      'deity': 'Pitrus',
+      'karmakala_type': 'aparahna'
+    },
+    'Pausha Ashtaka Shraddha': {
+      'type': 'shannavati_membership',
+      'shannavati_id': 'shannavati.ashtaka.pausha',
+      'description': 'Ashtaka ancestral rite in the Pausha Ashtaka cycle.',
+      'deity': 'Pitrus',
+      'karmakala_type': 'aparahna'
+    },
+    'Pausha Anvashtaka Shraddha': {
+      'type': 'shannavati_membership',
+      'shannavati_id': 'shannavati.anvashtaka.pausha',
+      'description': 'Anvashtaka ancestral rite in the Pausha Ashtaka cycle.',
+      'deity': 'Pitrus',
+      'karmakala_type': 'aparahna'
+    },
+    'Magha Purvedyu Shraddha': {
+      'type': 'shannavati_membership',
+      'shannavati_id': 'shannavati.purvedyu.magha',
+      'description': 'Purvedyu ancestral rite in the Magha Ashtaka cycle.',
+      'deity': 'Pitrus',
+      'karmakala_type': 'aparahna'
+    },
+    'Magha Ashtaka Shraddha': {
+      'type': 'shannavati_membership',
+      'shannavati_id': 'shannavati.ashtaka.magha',
+      'description': 'Ashtaka ancestral rite in the Magha Ashtaka cycle.',
+      'deity': 'Pitrus',
+      'karmakala_type': 'aparahna'
+    },
+    'Magha Anvashtaka Shraddha': {
+      'type': 'shannavati_membership',
+      'shannavati_id': 'shannavati.anvashtaka.magha',
+      'description': 'Anvashtaka ancestral rite in the Magha Ashtaka cycle.',
+      'deity': 'Pitrus',
+      'karmakala_type': 'aparahna'
+    },
+    'Phalguna Purvedyu Shraddha': {
+      'type': 'shannavati_membership',
+      'shannavati_id': 'shannavati.purvedyu.phalguna',
+      'description': 'Purvedyu ancestral rite in the Phalguna Ashtaka cycle.',
+      'deity': 'Pitrus',
+      'karmakala_type': 'aparahna'
+    },
+    'Phalguna Ashtaka Shraddha': {
+      'type': 'shannavati_membership',
+      'shannavati_id': 'shannavati.ashtaka.phalguna',
+      'description': 'Ashtaka ancestral rite in the Phalguna Ashtaka cycle.',
+      'deity': 'Pitrus',
+      'karmakala_type': 'aparahna'
+    },
+    'Phalguna Anvashtaka Shraddha': {
+      'type': 'shannavati_membership',
+      'shannavati_id': 'shannavati.anvashtaka.phalguna',
+      'description': 'Anvashtaka ancestral rite in the Phalguna Ashtaka cycle.',
+      'deity': 'Pitrus',
+      'karmakala_type': 'aparahna'
+    },
+    'Vyatipata Shraddha': {
+      'type': 'shannavati_membership',
+      'shannavati_id_prefix': 'shannavati.vyatipata.',
+      'description':
+          'Shannavati Shraddha on a qualifying Vyatipata Nitya Yoga occurrence selected by Aparahna vyapti.',
+      'deity': 'Pitrus',
+      'karmakala_type': 'aparahna'
+    },
+    'Vaidhriti Shraddha': {
+      'type': 'shannavati_membership',
+      'shannavati_id_prefix': 'shannavati.vaidhriti.',
+      'description':
+          'Shannavati Shraddha on a qualifying Vaidhriti Nitya Yoga occurrence selected by Aparahna vyapti.',
+      'deity': 'Pitrus',
+      'karmakala_type': 'aparahna'
     },
   };
 }

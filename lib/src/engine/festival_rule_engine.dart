@@ -252,11 +252,15 @@ class FestivalRuleEngine {
       final specialWinner = _resolveSpecialFestivalCandidate(
           date, rule, candidates, today, targetInterval);
       final exclusiveTruthTable = _usesExclusiveTruthTable(rule);
-      if (specialWinner == null && exclusiveTruthTable) {
-        continue;
-      }
       final forceEkadashiKshayaNextDay =
           kshayaLocal && kshayaPreference == 'last';
+      // A null exclusive table still yields tomorrow when kshaya preference
+      // is last. panchang-core does not discard that override.
+      if (specialWinner == null &&
+          exclusiveTruthTable &&
+          !forceEkadashiKshayaNextDay) {
+        continue;
+      }
 
       Map<String, dynamic>? winner;
 
@@ -545,8 +549,14 @@ class FestivalRuleEngine {
           requiredNakshatra.toLowerCase() == tomorrowNakshatra.toLowerCase();
     }
 
-    todayMatch = todayMatch || todayWindowSeconds > 0.0;
-    tomorrowMatch = tomorrowMatch || tomorrowWindowSeconds > 0.0;
+    final requireNakshatraWindow = rule['require_nakshatra_window'] == true;
+    if (requireNakshatraWindow) {
+      todayMatch = todayWindowSeconds > 0.0;
+      tomorrowMatch = tomorrowWindowSeconds > 0.0;
+    } else {
+      todayMatch = todayMatch || todayWindowSeconds > 0.0;
+      tomorrowMatch = tomorrowMatch || tomorrowWindowSeconds > 0.0;
+    }
     todayMatch =
         todayMatch || todayStartMatch || todayEntryMatch || todayKshayaMatch;
     tomorrowMatch = tomorrowMatch ||
@@ -620,32 +630,6 @@ class FestivalRuleEngine {
       }
     }
 
-    if (observeStartCivilDay) {
-      if (todayMatch && todayStartMatch) {
-        return _buildNakshatraResult(
-          festivalName,
-          rule,
-          date,
-          karmakalaType,
-          requiredNakshatra,
-          'nakshatra_start_civil_day',
-          0,
-        );
-      }
-      if (tomorrowMatch && tomorrowStartMatch) {
-        return _buildNakshatraResult(
-          festivalName,
-          rule,
-          date.add(const Duration(days: 1)),
-          karmakalaType,
-          requiredNakshatra,
-          'nakshatra_start_civil_day',
-          0,
-        );
-      }
-      return null;
-    }
-
     if (observeEntryCivilDate) {
       final todayEntryDate =
           _nakshatraEntryCivilDate(today, requiredNakshatra, date, rule);
@@ -702,6 +686,47 @@ class FestivalRuleEngine {
           'kshaya_nakshatra_entry_day',
           0,
         );
+      }
+    }
+
+    if (observeStartCivilDay) {
+      if (todayMatch && todayStartMatch) {
+        return _buildNakshatraResult(
+          festivalName,
+          rule,
+          date,
+          karmakalaType,
+          requiredNakshatra,
+          'nakshatra_start_civil_day',
+          0,
+        );
+      }
+      if (tomorrowMatch && tomorrowStartMatch) {
+        return _buildNakshatraResult(
+          festivalName,
+          rule,
+          date.add(const Duration(days: 1)),
+          karmakalaType,
+          requiredNakshatra,
+          'nakshatra_start_civil_day',
+          0,
+        );
+      }
+      return null;
+    }
+
+    final requiredPakshas = _requiredPakshasForNakshatraRule(rule);
+    if (requiredPakshas.isNotEmpty) {
+      final todayPaksha = today['Tithi']?['paksha']?.toString() ?? '';
+      final tomorrowPaksha = tomorrow['Tithi']?['paksha']?.toString() ?? '';
+      if (todayMatch && !requiredPakshas.contains(todayPaksha)) {
+        todayMatch = false;
+      }
+      if (tomorrowMatch && !requiredPakshas.contains(tomorrowPaksha)) {
+        tomorrowMatch = false;
+      }
+      if (!todayMatch && !tomorrowMatch) {
+        return null;
       }
     }
 
@@ -833,9 +858,7 @@ class FestivalRuleEngine {
     if (sunrise == null || sunset == null) return null;
     final start = _nakshatraStartInFestivalDayJd(details, requiredNakshatra);
     if (start == null) {
-      return _hasSunriseNakshatra(details, requiredNakshatra)
-          ? festivalDay
-          : null;
+      return null;
     }
     final minBeforeSunsetMuhurtas =
         (rule['nakshatra_entry_min_before_sunset_muhurtas'] as num?)
@@ -1043,8 +1066,6 @@ class FestivalRuleEngine {
     }
 
     final bhadraDecision = _bhadraDecision(details, karmakalaWindow, rule);
-    print(
-        'Bhadra decision on ${date.toString().substring(0, 10)}: $bhadraDecision');
     if (bhadraDecision['rejected'] == true) {
       score -= 10000;
     } else if (bhadraDecision['preferred'] == true) {
@@ -1071,8 +1092,6 @@ class FestivalRuleEngine {
 
     final ruleRejectionReason = _ruleRejectionReason(date, details, rule) ??
         (bhadraDecision['rejected'] == true ? bhadraDecision['reason'] : null);
-    print(
-        'Rule Rejection on ${date.toString().substring(0, 10)}: $ruleRejectionReason');
     if (ruleRejectionReason != null) {
       score -= 10000;
     }
@@ -1628,8 +1647,7 @@ class FestivalRuleEngine {
       'previous_tithi_viddha_rejection',
       'tithi_boundary_rule',
     ]) {
-      if (rule[flag] == true ||
-          (flag == 'tithi_boundary_rule' && rule[flag] != null)) {
+      if (rule[flag] == true) {
         return true;
       }
     }
@@ -2201,8 +2219,12 @@ class FestivalRuleEngine {
   ) {
     final day1 = candidates[0];
     final day2 = candidates[1];
-    final day1Full = (day1['target_window_coverage_ratio'] as double) >= 0.999;
-    final day2Full = (day2['target_window_coverage_ratio'] as double) >= 0.999;
+    final day1Full =
+        ((day1['target_window_coverage_ratio'] as num?)?.toDouble() ?? 0) >=
+            0.999;
+    final day2Full =
+        ((day2['target_window_coverage_ratio'] as num?)?.toDouble() ?? 0) >=
+            0.999;
     if (day1Full && !day2Full) {
       return _markSpecialWinner(
           day1, 'mahashivaratri_day1_full_over_day2_partial');
@@ -2906,7 +2928,10 @@ class FestivalRuleEngine {
     return null;
   }
 
-  /// Gregorian civil date at 00:00 as Julian Day (algorithmic, timezone-agnostic).
+  /// Gregorian civil date at local midnight, Asia/Kolkata.
+  ///
+  /// panchang-core buckets tithi-boundary rules with the location timezone.
+  /// The reference location is IST (UTC+5:30), 5.5 hours before 00:00 UT.
   double _civilDateToJd(DateTime date) {
     var y = date.year;
     var m = date.month;
@@ -2917,11 +2942,31 @@ class FestivalRuleEngine {
     }
     final a = (y / 100).floor();
     final b = 2 - a + (a / 4).floor();
-    return (365.25 * (y + 4716)).floorToDouble() +
+    final utMidnight = (365.25 * (y + 4716)).floorToDouble() +
         (30.6001 * (m + 1)).floorToDouble() +
         d +
         b -
         1524.5;
+    return utMidnight - (5.5 / 24.0);
+  }
+
+  List<String> _requiredPakshasForNakshatraRule(Map<String, dynamic> rule) {
+    final pakshas = <String>[];
+    void add(dynamic raw) {
+      if (raw == null) return;
+      final values = raw is List ? raw : [raw];
+      for (final value in values) {
+        final text = value.toString();
+        if (text.isEmpty || text == 'Both') continue;
+        if (!pakshas.contains(text)) pakshas.add(text);
+      }
+    }
+
+    add(rule['paksha']);
+    add(rule['paksha_amanta']);
+    add(rule['paksha_purnimanta']);
+    add(rule['allowed_pakshas']);
+    return pakshas;
   }
 
   Map<String, dynamic>? _resolveGauriTritiyaTruthTable(
@@ -3369,7 +3414,7 @@ class FestivalRuleEngine {
       return false;
     }
     final pointJd = _karmakalaPointJd(pointType, ctx);
-    return (targetInterval['start_jd'] as double) > pointJd;
+    return ((targetInterval['start_jd'] as num?)?.toDouble() ?? 0) > pointJd;
   }
 
   double _karmakalaPointJd(String type, Map<String, dynamic> ctx) {
@@ -3388,52 +3433,6 @@ class FestivalRuleEngine {
     Map<String, dynamic> details,
     Map<String, dynamic> rule,
   ) {
-    final requiredSunSign = rule['sun_sign'];
-    if (requiredSunSign is int) {
-      final sunSign = details['Sun_Sign_Index'];
-      if (sunSign is! num || sunSign.toInt() != requiredSunSign) {
-        return 'rejected_by_sun_sign_constraint';
-      }
-    }
-
-    final requiredSayanaRitu = rule['require_sayana_ritu']?.toString() ?? '';
-    if (requiredSayanaRitu.isNotEmpty) {
-      final calendar =
-          details['Hindu_Calendar'] as Map<String, dynamic>? ?? const {};
-      final ritu = switch (calendar['Sayana_Ritu_Key']?.toString() ??
-          calendar['Sayana_Ritu']?.toString() ??
-          '') {
-        'Vasanta (Spring)' => 'Vasanta',
-        'Spring' => 'Vasanta',
-        'Vasant' => 'Vasanta',
-        'Grishma (Summer)' => 'Grishma',
-        'Summer' => 'Grishma',
-        'Varsha (Monsoon)' => 'Varsha',
-        'Monsoon' => 'Varsha',
-        'Sharad (Autumn)' => 'Sharad',
-        'Autumn' => 'Sharad',
-        'Hemanta (Pre-winter)' => 'Hemanta',
-        'Pre-winter' => 'Hemanta',
-        'Hemant' => 'Hemanta',
-        'Shishira (Winter)' => 'Shishira',
-        'Winter' => 'Shishira',
-        'Shishir' => 'Shishira',
-        final value => value,
-      };
-      if (ritu != requiredSayanaRitu) {
-        if (requiredSayanaRitu == 'Vasanta' &&
-            ritu == 'Shishira' &&
-            _normalizeMonthName(calendar['Month_Purnimanta_En']?.toString() ??
-                    calendar['Month_Purnimanta']?.toString() ??
-                    '') ==
-                'chaitra' &&
-            monthRuleMatches(rule, calendar)) {
-          return null;
-        }
-        return 'rejected_by_sayana_ritu_constraint';
-      }
-    }
-
     final rejectWeekdayNakshatra =
         rule['reject_weekday_nakshatra'] as Map<String, dynamic>?;
     if (rejectWeekdayNakshatra != null) {
