@@ -1,13 +1,6 @@
 import 'festival_data.dart';
 
 class FestivalRule {
-  final String name;
-  final int tithi;
-  final String paksha;
-  final String masa;
-  final String karmakalaType;
-  final String? description;
-
   const FestivalRule({
     required this.name,
     required this.tithi,
@@ -16,6 +9,12 @@ class FestivalRule {
     this.karmakalaType = 'sunrise',
     this.description,
   });
+  final String name;
+  final int tithi;
+  final String paksha;
+  final String masa;
+  final String karmakalaType;
+  final String? description;
 }
 
 class FestivalRules {

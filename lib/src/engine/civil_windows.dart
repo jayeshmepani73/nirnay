@@ -3,21 +3,21 @@ import 'package:nirnay_flutter/src/engine/civil_calendar.dart';
 class CivilWindowBuilder {
   List<Map<String, dynamic>> buildCivilCalendarWindows(DateTime start,
       DateTime endDay, dynamic Function(DateTime) valueResolver) {
-    DateTime windowStart = start;
+    var windowStart = start;
     dynamic activeValue = valueResolver(windowStart);
 
     while (true) {
-      DateTime previousDate = windowStart.subtract(const Duration(days: 1));
+      final previousDate = windowStart.subtract(const Duration(days: 1));
       if (valueResolver(previousDate) != activeValue) {
         break;
       }
       windowStart = previousDate;
     }
 
-    List<Map<String, dynamic>> windows = [];
-    for (DateTime date = windowStart;;) {
-      DateTime nextDate = date.add(const Duration(days: 1));
-      dynamic nextValue = valueResolver(nextDate);
+    final windows = <Map<String, dynamic>>[];
+    for (var date = windowStart;;) {
+      final nextDate = date.add(const Duration(days: 1));
+      final dynamic nextValue = valueResolver(nextDate);
 
       if (nextValue != activeValue) {
         windows.add({
@@ -55,58 +55,53 @@ class CivilWindowBuilder {
   /// era/Saṃvatsara windows from Amānta month starts (panchang-core 11.0.0).
   /// This helper remains for lightweight civil-only consumers and Brihaspati
   /// continuous (~21 Apr) name windows.
-  Map<String, dynamic> getAllCivilWindows(DateTime start, DateTime end) {
-    return {
-      'vikram_samvat_windows': buildCivilCalendarWindows(
-          start,
-          end,
-          (d) =>
-              CivilCalendarService.getSamvat(d.year, d.month)['Vikram_Samvat']),
-      'saka_samvat_windows': buildCivilCalendarWindows(
-          start,
-          end,
-          (d) =>
-              CivilCalendarService.getSamvat(d.year, d.month)['Saka_Samvat']),
-      'kali_samvat_windows': buildCivilCalendarWindows(
-          start,
-          end,
-          (d) => CivilCalendarService.getKaliSamvat(
-              CivilCalendarService.getSamvat(
-                  d.year, d.month)['Vikram_Samvat'])),
-      'samvatsara_windows': buildCivilCalendarWindows(
-          start,
-          end,
-          (d) => CivilCalendarService.getSamvatsaraSouth(
-              CivilCalendarService.getSamvat(
-                  d.year, d.month)['Vikram_Samvat'])),
-      'samvatsara_south_windows': buildCivilCalendarWindows(
-          start,
-          end,
-          (d) => CivilCalendarService.getSamvatsaraSouth(
-              CivilCalendarService.getSamvat(
-                  d.year, d.month)['Vikram_Samvat'])),
-      'samvatsara_north_windows': buildCivilCalendarWindows(
-          start,
-          end,
-          (d) => CivilCalendarService.getSamvatsaraNorth(
-              CivilCalendarService.getSamvat(
-                  d.year, d.month)['Vikram_Samvat'])),
-      'samvatsara_brihaspati_windows': buildCivilCalendarWindows(
-          start,
-          end,
-          (d) => CivilCalendarService.getSamvatsaraBrihaspati(d)),
-      // Gujarati name tracks Kartika year; civil-day windows use approximate
-      // April-based Vikram→Gujarati (VS−1). Full calendar-period API uses
-      // Amanta_Index for the exact Kartika boundary.
-      'samvatsara_gujarati_windows': buildCivilCalendarWindows(
-          start,
-          end,
-          (d) {
-            final vikram = CivilCalendarService.getSamvat(
-                d.year, d.month)['Vikram_Samvat'] as int;
-            final gujaratiApprox = vikram - 1;
-            return CivilCalendarService.getSamvatsaraGujarati(gujaratiApprox);
-          }),
-    };
-  }
+  Map<String, dynamic> getAllCivilWindows(DateTime start, DateTime end) => {
+        'vikram_samvat_windows': buildCivilCalendarWindows(
+            start,
+            end,
+            (d) => CivilCalendarService.getSamvat(
+                d.year, d.month)['Vikram_Samvat']),
+        'saka_samvat_windows': buildCivilCalendarWindows(
+            start,
+            end,
+            (d) =>
+                CivilCalendarService.getSamvat(d.year, d.month)['Saka_Samvat']),
+        'kali_samvat_windows': buildCivilCalendarWindows(
+            start,
+            end,
+            (d) => CivilCalendarService.getKaliSamvat(
+                CivilCalendarService.getSamvat(
+                    d.year, d.month)['Vikram_Samvat'])),
+        'samvatsara_windows': buildCivilCalendarWindows(
+            start,
+            end,
+            (d) => CivilCalendarService.getSamvatsaraSouth(
+                CivilCalendarService.getSamvat(
+                    d.year, d.month)['Vikram_Samvat'])),
+        'samvatsara_south_windows': buildCivilCalendarWindows(
+            start,
+            end,
+            (d) => CivilCalendarService.getSamvatsaraSouth(
+                CivilCalendarService.getSamvat(
+                    d.year, d.month)['Vikram_Samvat'])),
+        'samvatsara_north_windows': buildCivilCalendarWindows(
+            start,
+            end,
+            (d) => CivilCalendarService.getSamvatsaraNorth(
+                CivilCalendarService.getSamvat(
+                    d.year, d.month)['Vikram_Samvat'])),
+        'samvatsara_brihaspati_windows': buildCivilCalendarWindows(
+            start, end, CivilCalendarService.getSamvatsaraBrihaspati),
+        // Gujarati name tracks Kartika year; civil-day windows use approximate
+        // April-based Vikram→Gujarati (VS−1). Full calendar-period API uses
+        // Amanta_Index for the exact Kartika boundary.
+        'samvatsara_gujarati_windows':
+            buildCivilCalendarWindows(start, end, (d) {
+          final vikram =
+              CivilCalendarService.getSamvat(d.year, d.month)['Vikram_Samvat']
+                  as int;
+          final gujaratiApprox = vikram - 1;
+          return CivilCalendarService.getSamvatsaraGujarati(gujaratiApprox);
+        }),
+      };
 }

@@ -3,23 +3,23 @@ import 'package:intl/intl.dart';
 import 'package:nirnay_flutter/src/services/panchang_service.dart';
 
 class ClassicalKarmakalaScreen extends StatefulWidget {
+  const ClassicalKarmakalaScreen({
+    required this.karmakalaData,
+    super.key,
+    this.baseDate,
+    this.latitude,
+    this.longitude,
+    this.jplKernelPath,
+  });
   final dynamic karmakalaData; // accepts List or legacy Map
   final DateTime? baseDate;
   final double? latitude;
   final double? longitude;
   final String? jplKernelPath;
 
-  const ClassicalKarmakalaScreen({
-    super.key,
-    required this.karmakalaData,
-    this.baseDate,
-    this.latitude,
-    this.longitude,
-    this.jplKernelPath,
-  });
-
   @override
-  State<ClassicalKarmakalaScreen> createState() => _ClassicalKarmakalaScreenState();
+  State<ClassicalKarmakalaScreen> createState() =>
+      _ClassicalKarmakalaScreenState();
 }
 
 class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
@@ -41,7 +41,9 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
   Future<void> _loadDate(DateTime date) async {
     if (widget.latitude == null || widget.longitude == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Location data not available to compute other dates.')),
+        const SnackBar(
+            content:
+                Text('Location data not available to compute other dates.')),
       );
       return;
     }
@@ -243,7 +245,7 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
     final filteredItems = _currentItems.where((item) {
       final name = item['name']?.toString() ?? '';
       final isAusp = _isAuspiciousPeriod(name, item['is_auspicious']);
-      
+
       switch (_selectedFilter) {
         case 'auspicious':
           return isAusp;
@@ -289,7 +291,8 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
                       child: Text('No periods match the selected filter.'),
                     )
                   : ListView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 8),
                       itemCount: filteredItems.length + 1,
                       itemBuilder: (context, index) {
                         if (index == filteredItems.length) {
@@ -298,7 +301,8 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
                             child: _buildNote(context),
                           );
                         }
-                        return _buildWindowCard(context, filteredItems[index], scheme, _currentDate);
+                        return _buildWindowCard(context, filteredItems[index],
+                            scheme, _currentDate);
                       },
                     ),
             ),
@@ -308,8 +312,12 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
     );
   }
 
-  Widget _buildSummaryHeader(BuildContext context, List<Map<String, dynamic>> items, ColorScheme scheme, DateTime? baseDt) {
-    final auspCount = items.where((e) => _isAuspiciousPeriod(e['name']?.toString() ?? '', e['is_auspicious'])).length;
+  Widget _buildSummaryHeader(BuildContext context,
+      List<Map<String, dynamic>> items, ColorScheme scheme, DateTime? baseDt) {
+    final auspCount = items
+        .where((e) => _isAuspiciousPeriod(
+            e['name']?.toString() ?? '', e['is_auspicious']))
+        .length;
     final inauspCount = items.length - auspCount;
 
     return Container(
@@ -333,7 +341,8 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.hourglass_empty_rounded, color: scheme.primary, size: 22),
+              Icon(Icons.hourglass_empty_rounded,
+                  color: scheme.primary, size: 22),
               const SizedBox(width: 8),
               Text(
                 'Ahorātra Periods Summary',
@@ -384,21 +393,20 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
     required String label,
     required int count,
     required Color color,
-  }) {
-    return Row(
-      children: [
-        Icon(icon, color: color, size: 18),
-        const SizedBox(width: 6),
-        Text(
-          '$count $label',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: color,
-              ),
-        ),
-      ],
-    );
-  }
+  }) =>
+      Row(
+        children: [
+          Icon(icon, color: color, size: 18),
+          const SizedBox(width: 6),
+          Text(
+            '$count $label',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: color,
+                ),
+          ),
+        ],
+      );
 
   Widget _buildFilterChips(ColorScheme scheme) {
     final filters = [
@@ -434,7 +442,8 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
               selectedColor: scheme.primaryContainer,
               labelStyle: TextStyle(
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                color: isSelected ? scheme.onPrimaryContainer : scheme.onSurface,
+                color:
+                    isSelected ? scheme.onPrimaryContainer : scheme.onSurface,
               ),
             ),
           );
@@ -449,7 +458,7 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
       return data.cast<Map<String, dynamic>>();
     }
     if (data is Map) {
-      final List<Map<String, dynamic>> out = [];
+      final out = <Map<String, dynamic>>[];
       data.forEach((k, v) {
         if (v is List) {
           for (final p in v) {
@@ -472,7 +481,9 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
 
   bool _isDailyInauspicious(String name) {
     final n = name.toLowerCase();
-    return n.contains('rahu') || n.contains('gulika') || n.contains('yamaganda');
+    return n.contains('rahu') ||
+        n.contains('gulika') ||
+        n.contains('yamaganda');
   }
 
   bool _isMuhurta(String name) {
@@ -488,7 +499,9 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
 
   bool _isNakshatraPeriod(String name) {
     final n = name.toLowerCase();
-    return n.contains('varjyam') || n.contains('amrita') || n.contains('tyajya');
+    return n.contains('varjyam') ||
+        n.contains('amrita') ||
+        n.contains('tyajya');
   }
 
   IconData _getIcon(String name, bool isAuspicious) {
@@ -497,16 +510,22 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
     if (n.contains('gulika')) return Icons.hourglass_bottom_rounded;
     if (n.contains('yamaganda')) return Icons.dangerous_rounded;
     if (n.contains('dur muhurta')) return Icons.cancel_rounded;
-    if (n.contains('varjyam') || n.contains('tyajya')) return Icons.warning_amber_rounded;
+    if (n.contains('varjyam') || n.contains('tyajya')) {
+      return Icons.warning_amber_rounded;
+    }
     if (n.contains('amrita')) return Icons.spa_rounded;
     if (n.contains('brahma')) return Icons.wb_sunny_rounded;
     if (n.contains('abhijit')) return Icons.star_rounded;
     if (n.contains('vijaya')) return Icons.emoji_events_rounded;
     if (n.contains('godhuli')) return Icons.wb_twilight_rounded;
     if (n.contains('pradosha')) return Icons.nightlight_round;
-    if (n.contains('nishita') || n.contains('nishitha')) return Icons.nights_stay_rounded;
-    
-    return isAuspicious ? Icons.check_circle_outline : Icons.warning_amber_rounded;
+    if (n.contains('nishita') || n.contains('nishitha')) {
+      return Icons.nights_stay_rounded;
+    }
+
+    return isAuspicious
+        ? Icons.check_circle_outline
+        : Icons.warning_amber_rounded;
   }
 
   Color _getColor(String name, bool isAuspicious, ColorScheme scheme) {
@@ -514,7 +533,9 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
     if (n.contains('rahu')) return Colors.blueGrey;
     if (n.contains('gulika')) return Colors.brown;
     if (n.contains('yamaganda')) return Colors.deepOrange;
-    if (n.contains('dur muhurta') || n.contains('varjyam') || n.contains('tyajya')) {
+    if (n.contains('dur muhurta') ||
+        n.contains('varjyam') ||
+        n.contains('tyajya')) {
       return Colors.red.shade700;
     }
     if (n.contains('amrita')) return Colors.teal;
@@ -523,33 +544,57 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
     if (n.contains('vijaya')) return Colors.indigo;
     if (n.contains('godhuli')) return Colors.orange;
     if (n.contains('pradosha')) return Colors.purple;
-    if (n.contains('nishita') || n.contains('nishitha')) return Colors.blue.shade900;
-    
+    if (n.contains('nishita') || n.contains('nishitha')) {
+      return Colors.blue.shade900;
+    }
+
     return isAuspicious ? Colors.green : Colors.red;
   }
 
   String _getDescription(String name) {
     final n = name.toLowerCase();
     if (n.contains('rahu')) return 'Inauspicious daily window (ruled by Rahu)';
-    if (n.contains('gulika')) return 'Inauspicious daily window (ruled by Gulika)';
-    if (n.contains('yamaganda')) return 'Inauspicious daily window (ruled by Ketu)';
-    if (n.contains('varjyam') || n.contains('tyajya')) return 'Inauspicious portion of the Nakshatra';
-    if (n.contains('amrita')) return 'Highly auspicious portion of the Nakshatra';
-    if (n.contains('brahma')) return 'Highly auspicious early morning period for spiritual practices';
-    if (n.contains('abhijit')) return 'Auspicious midday window that removes obstacles';
-    if (n.contains('vijaya')) return 'Auspicious afternoon period for victory/undertakings';
+    if (n.contains('gulika')) {
+      return 'Inauspicious daily window (ruled by Gulika)';
+    }
+    if (n.contains('yamaganda')) {
+      return 'Inauspicious daily window (ruled by Ketu)';
+    }
+    if (n.contains('varjyam') || n.contains('tyajya')) {
+      return 'Inauspicious portion of the Nakshatra';
+    }
+    if (n.contains('amrita')) {
+      return 'Highly auspicious portion of the Nakshatra';
+    }
+    if (n.contains('brahma')) {
+      return 'Highly auspicious early morning period for spiritual practices';
+    }
+    if (n.contains('abhijit')) {
+      return 'Auspicious midday window that removes obstacles';
+    }
+    if (n.contains('vijaya')) {
+      return 'Auspicious afternoon period for victory/undertakings';
+    }
     if (n.contains('godhuli')) return 'Auspicious sunset twilight period';
-    if (n.contains('pradosha')) return 'Auspicious evening twilight period dedicated to Lord Shiva';
-    if (n.contains('nishita') || n.contains('nishitha')) return 'Midnight window for sadhana/deity worship';
-    if (n.contains('dur muhurta')) return 'Inauspicious window occurring on specific weekdays';
+    if (n.contains('pradosha')) {
+      return 'Auspicious evening twilight period dedicated to Lord Shiva';
+    }
+    if (n.contains('nishita') || n.contains('nishitha')) {
+      return 'Midnight window for sadhana/deity worship';
+    }
+    if (n.contains('dur muhurta')) {
+      return 'Inauspicious window occurring on specific weekdays';
+    }
     return '';
   }
 
-  Widget _buildWindowCard(BuildContext context, Map<String, dynamic> item, ColorScheme scheme, DateTime? baseDt) {
+  Widget _buildWindowCard(BuildContext context, Map<String, dynamic> item,
+      ColorScheme scheme, DateTime? baseDt) {
     final rawName = (item['name'] ?? 'Period').toString();
     final isVarjyam = rawName.contains('Varjyam');
     final isAmrita = rawName.contains('Amrita');
-    final displayName = isVarjyam ? 'Varjyam' : (isAmrita ? 'Amrita Kaal' : rawName);
+    final displayName =
+        isVarjyam ? 'Varjyam' : (isAmrita ? 'Amrita Kaal' : rawName);
 
     final start = _formatTime(item['start'], baseDt);
     final end = _formatTime(item['end'], baseDt);
@@ -566,7 +611,7 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
     final isPartialStart = item['is_partial_start'] == true;
     final isPartialEnd = item['is_partial_end'] == true;
 
-    final List<Widget> badgesList = [];
+    final badgesList = <Widget>[];
     if (nakshatraName != null) {
       badgesList.add(Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -623,11 +668,11 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
     }
 
     // Check if period starts or ends on the next calendar day
-    bool startsNextDay = false;
-    bool endsNextDay = false;
+    var startsNextDay = false;
+    var endsNextDay = false;
     if (baseDt != null) {
       final baseDateOnly = DateTime(baseDt.year, baseDt.month, baseDt.day);
-      
+
       DateTime? sDt;
       if (item['start'] is DateTime) {
         sDt = item['start'];
@@ -639,7 +684,7 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
           } catch (_) {}
         }
       }
-      
+
       DateTime? eDt;
       if (item['end'] is DateTime) {
         eDt = item['end'];
@@ -651,14 +696,14 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
           } catch (_) {}
         }
       }
-      
+
       if (sDt != null) {
         final sDateOnly = DateTime(sDt.year, sDt.month, sDt.day);
         if (sDateOnly.isAfter(baseDateOnly)) {
           startsNextDay = true;
         }
       }
-      
+
       if (eDt != null) {
         final eDateOnly = DateTime(eDt.year, eDt.month, eDt.day);
         if (eDateOnly.isAfter(baseDateOnly)) {
@@ -678,7 +723,8 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.next_plan_outlined, size: 12, color: Colors.blue.shade700),
+            Icon(Icons.next_plan_outlined,
+                size: 12, color: Colors.blue.shade700),
             const SizedBox(width: 4),
             Text(
               'Next Calendar Day (Before Sunrise)',
@@ -702,7 +748,8 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.next_plan_outlined, size: 12, color: Colors.blue.shade700),
+            Icon(Icons.next_plan_outlined,
+                size: 12, color: Colors.blue.shade700),
             const SizedBox(width: 4),
             Text(
               'Ends Next Calendar Day',
@@ -763,7 +810,10 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
                         Expanded(
                           child: Text(
                             displayName,
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(
                                   fontWeight: FontWeight.bold,
                                   color: scheme.onSurface,
                                 ),
@@ -817,23 +867,21 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
     );
   }
 
-  Widget _buildStatusBadge(bool isAuspicious, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        isAuspicious ? 'Auspicious' : 'Inauspicious',
-        style: TextStyle(
-          fontSize: 10,
-          fontWeight: FontWeight.bold,
-          color: color,
+  Widget _buildStatusBadge(bool isAuspicious, Color color) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.12),
+          borderRadius: BorderRadius.circular(8),
         ),
-      ),
-    );
-  }
+        child: Text(
+          isAuspicious ? 'Auspicious' : 'Inauspicious',
+          style: TextStyle(
+            fontSize: 10,
+            fontWeight: FontWeight.bold,
+            color: color,
+          ),
+        ),
+      );
 
   String _formatTime(dynamic val, DateTime? baseDt) {
     if (val == null) return 'N/A';
@@ -863,46 +911,45 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
     return timeStr;
   }
 
-  Widget _buildNote(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.4),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outlineVariant.withOpacity(0.5),
+  Widget _buildNote(BuildContext context) => Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.4),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color:
+                Theme.of(context).colorScheme.outlineVariant.withOpacity(0.5),
+          ),
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.info_outline_rounded,
-                color: Theme.of(context).colorScheme.primary,
-                size: 18,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'Calculation Details',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.info_outline_rounded,
                   color: Theme.of(context).colorScheme.primary,
+                  size: 18,
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Note: Rahu, Gulika, and Yamaganda are daily inauspicious periods. Abhijit, Brahma, Nishita, Vijaya, Godhuli, and Pradosha are classical auspicious/special windows. Varjyam is the inauspicious portion of a Nakshatra; Amrita Kaal is the highly auspicious portion. Most timings here are derived dynamically from local sunrise, sunset, and actual day/night spans. A few windows may still use traditional fixed-ghaṭī offsets where that specific classical rule is prescribed.',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  height: 1.4,
+                const SizedBox(width: 8),
+                Text(
+                  'Calculation Details',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                 ),
-          ),
-        ],
-      ),
-    );
-  }
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Note: Rahu, Gulika, and Yamaganda are daily inauspicious periods. Abhijit, Brahma, Nishita, Vijaya, Godhuli, and Pradosha are classical auspicious/special windows. Varjyam is the inauspicious portion of a Nakshatra; Amrita Kaal is the highly auspicious portion. Most timings here are derived dynamically from local sunrise, sunset, and actual day/night spans. A few windows may still use traditional fixed-ghaṭī offsets where that specific classical rule is prescribed.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    height: 1.4,
+                  ),
+            ),
+          ],
+        ),
+      );
 }

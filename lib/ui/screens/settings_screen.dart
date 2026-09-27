@@ -6,8 +6,8 @@ import 'package:nirnay_flutter/src/settings/app_settings_controller.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
-    super.key,
     required this.controller,
+    super.key,
   });
 
   final AppSettingsController controller;
@@ -96,7 +96,7 @@ class SettingsScreen extends StatelessWidget {
               'These settings control how month and year labels are interpreted.',
           child: Column(
             children: [
-              _SettingLabel(title: 'Month type'),
+              const _SettingLabel(title: 'Month type'),
               const SizedBox(height: 10),
               SegmentedButton<CalendarMonthType>(
                 showSelectedIcon: false,
@@ -114,7 +114,7 @@ class SettingsScreen extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 18),
-              _SettingLabel(title: 'Year type'),
+              const _SettingLabel(title: 'Year type'),
               const SizedBox(height: 10),
               DropdownMenu<CalendarYearType>(
                 initialSelection: settings.yearType,
@@ -181,19 +181,17 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  IconData _iconForThemeMode(ThemeMode mode) {
-    return switch (mode) {
-      ThemeMode.system => Icons.brightness_auto_rounded,
-      ThemeMode.light => Icons.light_mode_rounded,
-      ThemeMode.dark => Icons.dark_mode_rounded,
-    };
-  }
+  IconData _iconForThemeMode(ThemeMode mode) => switch (mode) {
+        ThemeMode.system => Icons.brightness_auto_rounded,
+        ThemeMode.light => Icons.light_mode_rounded,
+        ThemeMode.dark => Icons.dark_mode_rounded,
+      };
 }
 
 class LocationPickerScreen extends StatefulWidget {
   const LocationPickerScreen({
-    super.key,
     required this.initialLocation,
+    super.key,
   });
 
   final LatLng initialLocation;
@@ -343,13 +341,11 @@ class _SettingLabel extends StatelessWidget {
   final String title;
 
   @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Text(
-        title,
-        style: Theme.of(context).textTheme.titleMedium,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          title,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+      );
 }

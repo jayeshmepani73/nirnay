@@ -6,8 +6,8 @@ class CivilCalendarService {
   /// - [eraYearsFromHinduCalendar] when a day/month payload is available
   /// - [yearLabelFromEraYears] for UI year strings
   static Map<String, dynamic> getSamvat(int year, int month) {
-    int vikramSamvat = (month < 4) ? (year + 56) : (year + 57);
-    int sakaSamvat = (month < 4) ? (year - 79) : (year - 78);
+    final vikramSamvat = (month < 4) ? (year + 56) : (year + 57);
+    final sakaSamvat = (month < 4) ? (year - 79) : (year - 78);
     return {'Vikram_Samvat': vikramSamvat, 'Saka_Samvat': sakaSamvat};
   }
 
@@ -118,9 +118,7 @@ class CivilCalendarService {
     }
   }
 
-  static int getKaliSamvat(int vikramSamvat) {
-    return vikramSamvat + 3044;
-  }
+  static int getKaliSamvat(int vikramSamvat) => vikramSamvat + 3044;
 
   static int getGujaratiSamvat(int vikramSamvat, int amantaMonthIndex) {
     return amantaMonthIndex >= 7
@@ -141,6 +139,7 @@ class CivilCalendarService {
   static const String familyTraditionalMeanJupiter = 'traditional_mean_jupiter';
   static const String familyModernEphemeris = 'modern_ephemeris';
 
+  /// English names from panchang-core Localization `Samvatsara.en`.
   static const List<String> samvatsaraNames = [
     'Prabhava',
     'Vibhava',
@@ -148,37 +147,37 @@ class CivilCalendarService {
     'Pramoda',
     'Prajapati',
     'Angirasa',
-    'Shrimukha',
+    'Srimukha',
     'Bhava',
     'Yuva',
-    'Dhatri',
+    'Dhata',
     'Ishvara',
     'Bahudhanya',
     'Pramathi',
     'Vikrama',
-    'Vrusha',
+    'Vrisha',
     'Chitrabhanu',
-    'Subhanu',
+    'Svabhanu',
     'Tarana',
     'Parthiva',
     'Vyaya',
     'Sarvajit',
     'Sarvadhari',
-    'Virodhi',
-    'Vikruti',
+    'Virodi',
+    'Vikriti',
     'Khara',
     'Nandana',
     'Vijaya',
     'Jaya',
     'Manmatha',
-    'Durmukha',
+    'Durmukhi',
     'Hevilambi',
     'Vilambi',
     'Vikari',
     'Sharvari',
     'Plava',
-    'Shubhakrut',
-    'Shobhakrut',
+    'Shubhakritu',
+    'Shobhakritu',
     'Krodhi',
     'Vishvavasu',
     'Parabhava',
@@ -186,8 +185,8 @@ class CivilCalendarService {
     'Kilaka',
     'Saumya',
     'Sadharana',
-    'Virodhikrut',
-    'Paridhavi',
+    'Virodhikritu',
+    'Paritapi',
     'Pramadi',
     'Ananda',
     'Rakshasa',
@@ -199,16 +198,14 @@ class CivilCalendarService {
     'Durmati',
     'Dundubhi',
     'Rudhirodgari',
-    'Raktaksha',
+    'Raktakshi',
     'Krodhana',
-    'Akshaya'
+    'Akshaya',
   ];
 
   /// Southern continuous 60-name cycle (Shaka / Ugadi-linked).
   /// Bare name kept for festival rules; use [getSamvatsaraSouth] for clarity.
-  static String getSamvatsara(int vikramSamvat) {
-    return getSamvatsaraSouth(vikramSamvat);
-  }
+  static String getSamvatsara(int vikramSamvat) => getSamvatsaraSouth(vikramSamvat);
 
   static String getSamvatsaraSouth(int vikramSamvat) {
     // Equivalent to (Saka + 11) % 60 because Vikram − Saka = 135.
@@ -228,19 +225,121 @@ class CivilCalendarService {
     return samvatsaraNames[index];
   }
 
-  /// Mean-Bṛhaspati (mean-Jovian) name for a civil date.
-  /// Transition ≈ 21 April (md ≥ 421); epoch year 1973 → index 0 of cycle
-  /// such that 2026 after 21 Apr → Raudri, before → Siddharthi.
+  /// Mean-Bṛhaspati name for a civil date.
   ///
-  /// Optional [model] accepted for panchang-core 11.0.0 API parity; non-classical
-  /// projection engines live in PHP. Name spine currently shared.
+  /// `classical_ss` follows Sewell–Dīkṣit / Sūrya-Siddhānta Article 59
+  /// (panchang-core `BrihaspatiSamvatsaraService`). The name changes on that
+  /// mean-motion JD, not on a fixed 21 April.
+  ///
+  /// `grahalaghava`, `makaranda`, and `modern_ephemeris` keep this 60-name
+  /// phase in PHP and only move the boundary to a Jupiter ingress. That
+  /// ingress projection is not in this function yet, so those keys currently
+  /// return the classical name.
   static String getSamvatsaraBrihaspati(DateTime date, {String? model}) {
-    // ignore: unused_local_variable
+    // Non-classical keys still return this classical name until their
+    // Jupiter-ingress timing projection is ported.
     final resolved = (model ?? defaultBrihaspatiModel).toLowerCase();
-    final monthDay = date.month * 100 + date.day;
-    final effectiveYear = monthDay >= 421 ? date.year : date.year - 1;
-    final index = ((effectiveYear - 1973) % 60 + 60) % 60;
-    return samvatsaraNames[index];
+    assert(resolved.isNotEmpty);
+    return samvatsaraNames[
+        _classicalBrihaspatiIndex(_localDateTimeToJd(date))];
+  }
+
+  static const double _kaliEpochJd = 588465.5;
+  static const double _suryaSiddhantaSolarYearDays = 1577917828.0 / 4320000.0;
+  static const double _ruleJovianDays = 361;
+  static const int _bijaStartExpir361iYear = 4601;
+  static const double _jdEpsilon = 1.0e-10;
+
+  static double _localDateTimeToJd(DateTime date) {
+    return 2440587.5 + date.toUtc().mil=> 2440587.5 + date.toUtc().millisecondsSinceEpoch / 86400000.0;
+    var q = a ~/ b;
+    final r = a % b;
+    if (r != 0 && a < 0) q--;
+    return q;
+  }
+
+  static int _floorMod(int a, int b) {
+    final r = a % b;
+    return r < 0 ? r + b : r;
+  }
+
+  static int _expiredKaliYearAtJd(double jd) {
+    return (jd - _kaliEpochJd) / _sury=> ((jd - _kaliEpochJd) / _suryaSiddhantaSolarYearDays).floor();Map<String, num> eanMesha(int k) {
+    final useBija = k >= _bijaStartExpiredKaliYear;
+    final numerator = useBija ? 117 : 211;
+    final denominator = useBija ? 10000 : 18000;
+    final a = numerator * k;
+    final q = _floorDiv(a, denominator);
+    final r = _floorMod(a, denominator);
+    final classicalRemainder = _floorMod(q + k + 27, 60);
+    final index = classicalRemainder == 0 ? 59 : classicalRemainder - 1;
+    final meshaJd = _kaliEpochJd + (k * _suryaSiddhantaSolarYearDays);
+    final daysUntilEnd = ((denominator - r) * _ruleJovianDays) / denominator;
+    final jovianPeriodDays =
+        _suryaSiddhantaSolarYearDays * denominator / (denominator + numerator);
+    return {
+      'index': index,
+      'mesha_jd': meshaJd,
+      'first_boundary_jd': meshaJd + daysUntilEnd,
+      'jovian_period_days': jovianPeriodDays,
+    };
+  }
+
+  static int forwardIndexDistance(int from, int to) {
+    return ((to - from) % 60 + 60) % 60=> ((to - from) % 60 + 60) % 60;(jd) {
+    final approximateK = _expiredKaliYearAtJd(jd);
+    final boundaries = classicalBoundaries(approximateK - 3, approximateK + 3);
+    final startIndex = boundingNewIndex(jd, boundaries);
+    if (startIndex == null) {
+      startIndestartIndex ??= boundingNewIndex(
+        jd,
+        classicalBoundaries(approximateK - 10, approximateK + 10),
+      );ow StateError(
+        'Unable to determine a classical Barhaspatya window around JD $jd',
+      );
+    }
+    return startIndex;
+  }
+
+  static List<Map<String, double>> classicalBoundaries(int fromK, int toK) {
+    final boundaries = <Map<String, double>>[];
+    for (var k = fromK; k <= toK; k++) {
+      final state = _stateAtMeanMesha(k);
+      final nextState = _stateAtMeanMesha(k + 1);
+      final advance = forwardIndexDistance(
+        state['index'] as int,
+        nextState['index'] as in!t,
+      );
+      final firstBound!aryJd = state['first_boundary_jd'] as double;
+      final periodDays = state['jovian_period_days'] as double;
+      final meshaJd = nextState['mesha_jd'] as double;
+      for (var step = 0; step < advance; step++) {
+        final boundaryJd = firstBoundaryJd + (step * periodDays);
+        if (boundaryJd >= meshaJd + _jdEpsilon) break;
+        final newIndex = ((state['index'] as int) + step + 1) % 60;
+        bounda!ries.add({'jd': boundaryJd, 'new_index': newIndex.toDouble()});
+      }
+    }
+    boundaries.sort((a, b) => a['jd']!.compareTo(b['jd']!));
+    return boundaries;
+  }
+
+  static int? boundingNewIndex(
+    double jd,
+    List<Map<String, double>> boundaries,
+  ) {
+    double? startIndex;
+    var foundEnd = false;
+    for (final boundary in boundaries) {
+      if (boundary['jd']! <= jd + _jdEpsilon) {
+        startIndex = boundary['new_index'];
+        continue;
+      }
+      foundEnd = true;
+      break;
+    }
+    if (startIndex == null || !foundEnd) return null;
+    return startIndex.round();
   }
 
   /// Full regional Saṃvatsara block for Hindu_Calendar payloads (11.0.0 parity).

@@ -43,6 +43,34 @@ class AppSettings {
     required this.themeMode,
   });
 
+  factory AppSettings.fromJson(Map<String, Object?> json) {
+    CalendarMonthType parseMonthType(Object? raw) =>
+        CalendarMonthType.values.firstWhere(
+          (value) => value.name == raw,
+          orElse: () => CalendarMonthType.amanta,
+        );
+
+    CalendarYearType parseYearType(Object? raw) =>
+        CalendarYearType.values.firstWhere(
+          (value) => value.name == raw,
+          orElse: () => CalendarYearType.gujaratiSamvat,
+        );
+
+    ThemeMode parseThemeMode(Object? raw) => ThemeMode.values.firstWhere(
+          (value) => value.name == raw,
+          orElse: () => ThemeMode.system,
+        );
+
+    return AppSettings(
+      latitude: (json['latitude'] as num?)?.toDouble() ?? defaultLatitude,
+      longitude: (json['longitude'] as num?)?.toDouble() ?? defaultLongitude,
+      timezone: (json['timezone'] as String?) ?? 'Asia/Kolkata',
+      monthType: parseMonthType(json['monthType']),
+      yearType: parseYearType(json['yearType']),
+      themeMode: parseThemeMode(json['themeMode']),
+    );
+  }
+
   static const defaultLatitude = 23.2472446;
   static const defaultLongitude = 69.668339;
 
@@ -60,68 +88,31 @@ class AppSettings {
     CalendarMonthType? monthType,
     CalendarYearType? yearType,
     ThemeMode? themeMode,
-  }) {
-    return AppSettings(
-      latitude: latitude ?? this.latitude,
-      longitude: longitude ?? this.longitude,
-      timezone: timezone ?? this.timezone,
-      monthType: monthType ?? this.monthType,
-      yearType: yearType ?? this.yearType,
-      themeMode: themeMode ?? this.themeMode,
-    );
-  }
-
-  Map<String, Object> toJson() {
-    return {
-      'latitude': latitude,
-      'longitude': longitude,
-      'timezone': timezone,
-      'monthType': monthType.name,
-      'yearType': yearType.name,
-      'themeMode': themeMode.name,
-    };
-  }
-
-  factory AppSettings.fromJson(Map<String, Object?> json) {
-    CalendarMonthType parseMonthType(Object? raw) {
-      return CalendarMonthType.values.firstWhere(
-        (value) => value.name == raw,
-        orElse: () => CalendarMonthType.amanta,
+  }) =>
+      AppSettings(
+        latitude: latitude ?? this.latitude,
+        longitude: longitude ?? this.longitude,
+        timezone: timezone ?? this.timezone,
+        monthType: monthType ?? this.monthType,
+        yearType: yearType ?? this.yearType,
+        themeMode: themeMode ?? this.themeMode,
       );
-    }
 
-    CalendarYearType parseYearType(Object? raw) {
-      return CalendarYearType.values.firstWhere(
-        (value) => value.name == raw,
-        orElse: () => CalendarYearType.gujaratiSamvat,
+  Map<String, Object> toJson() => {
+        'latitude': latitude,
+        'longitude': longitude,
+        'timezone': timezone,
+        'monthType': monthType.name,
+        'yearType': yearType.name,
+        'themeMode': themeMode.name,
+      };
+
+  static AppSettings defaults({required String timezone}) => AppSettings(
+        latitude: defaultLatitude,
+        longitude: defaultLongitude,
+        timezone: timezone,
+        monthType: CalendarMonthType.amanta,
+        yearType: CalendarYearType.gujaratiSamvat,
+        themeMode: ThemeMode.system,
       );
-    }
-
-    ThemeMode parseThemeMode(Object? raw) {
-      return ThemeMode.values.firstWhere(
-        (value) => value.name == raw,
-        orElse: () => ThemeMode.system,
-      );
-    }
-
-    return AppSettings(
-      latitude: (json['latitude'] as num?)?.toDouble() ?? defaultLatitude,
-      longitude: (json['longitude'] as num?)?.toDouble() ?? defaultLongitude,
-      timezone: (json['timezone'] as String?) ?? 'Asia/Kolkata',
-      monthType: parseMonthType(json['monthType']),
-      yearType: parseYearType(json['yearType']),
-      themeMode: parseThemeMode(json['themeMode']),
-    );
-  }
-
-  static AppSettings defaults({required String timezone}) {
-    return AppSettings(
-      latitude: defaultLatitude,
-      longitude: defaultLongitude,
-      timezone: timezone,
-      monthType: CalendarMonthType.amanta,
-      yearType: CalendarYearType.gujaratiSamvat,
-      themeMode: ThemeMode.system,
-    );
-  }
 }

@@ -3,9 +3,8 @@ import 'package:nirnay_flutter/src/core/math.dart';
 import 'package:nirnay_flutter/src/engine/sun.dart';
 
 class TransitEngine {
-  static double getMoonLongitude(JmeEph jme, double jd) {
-    return SunService(jme).getBodyLongitude(jd, JME_BODY_MOON);
-  }
+  static double getMoonLongitude(JmeEph jme, double jd) =>
+      SunService(jme).getBodyLongitude(jd, JME_BODY_MOON);
 
   static double getMoonSunAngle(JmeEph jme, double jd) {
     final sunLongitude = SunService(jme).getBodyLongitude(jd, JME_BODY_SUN);
@@ -21,15 +20,15 @@ class TransitEngine {
     int direction,
     double Function(double) angleFn,
   ) {
-    double step = 0.25 * direction;
-    int maxSteps = 500;
+    final step = 0.25 * direction;
+    const maxSteps = 500;
 
-    double jd1 = jd0;
-    double f0 = _signedDiff(angleFn(jd1), targetAngle);
-    double jd2 = jd1;
-    double f1 = f0;
+    var jd1 = jd0;
+    var f0 = _signedDiff(angleFn(jd1), targetAngle);
+    var jd2 = jd1;
+    var f1 = f0;
 
-    for (int i = 0; i < maxSteps; i++) {
+    for (var i = 0; i < maxSteps; i++) {
       jd2 = jd1 + step;
       f1 = _signedDiff(angleFn(jd2), targetAngle);
 
@@ -47,13 +46,13 @@ class TransitEngine {
       f0 = f1;
     }
 
-    double low = (jd1 < jd2) ? jd1 : jd2;
-    double high = (jd1 > jd2) ? jd1 : jd2;
-    double fLow = _signedDiff(angleFn(low), targetAngle);
+    var low = (jd1 < jd2) ? jd1 : jd2;
+    var high = (jd1 > jd2) ? jd1 : jd2;
+    var fLow = _signedDiff(angleFn(low), targetAngle);
     // Bisection method
-    for (int i = 0; i < 40; i++) {
-      double mid = (low + high) / 2.0;
-      double fMid = _signedDiff(angleFn(mid), targetAngle);
+    for (var i = 0; i < 40; i++) {
+      final mid = (low + high) / 2.0;
+      final fMid = _signedDiff(angleFn(mid), targetAngle);
 
       if (fMid == 0.0) {
         return mid;

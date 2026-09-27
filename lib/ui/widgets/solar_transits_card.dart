@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
 class SolarTransitsCard extends StatelessWidget {
+  const SolarTransitsCard({required this.transitsData, super.key});
   final Map<String, dynamic> transitsData;
-
-  const SolarTransitsCard({super.key, required this.transitsData});
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +35,8 @@ class SolarTransitsCard extends StatelessWidget {
             const SizedBox(height: 16),
             _buildTransitRow(context, 'Noon (Meridian)', transitsData['noon']),
             const Divider(),
-            _buildTransitRow(context, 'Midnight (Nadir)', transitsData['midnight']),
+            _buildTransitRow(
+                context, 'Midnight (Nadir)', transitsData['midnight']),
           ],
         ),
       ),
@@ -45,7 +45,8 @@ class SolarTransitsCard extends StatelessWidget {
 
   Widget _buildTransitRow(BuildContext context, String name, dynamic time) {
     final scheme = Theme.of(context).colorScheme;
-    final timeStr = (time == null || time.toString().isEmpty) ? 'N/A' : time.toString();
+    final timeStr =
+        (time == null || time.toString().isEmpty) ? 'N/A' : time.toString();
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),

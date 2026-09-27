@@ -16,7 +16,7 @@ const double chandraYallopAuKm = 149597870.7;
 const double chandraYallopMoonRadiusFactor = 0.27245;
 
 /// Operational Danjon ARCL guard (degrees); not part of q polynomial.
-const double chandraYallopDanjonArclDeg = 7.0;
+const double chandraYallopDanjonArclDeg = 7;
 
 /// Yallop Indian-method cubic (TN 69 / adopted form), W′ in arcminutes.
 const double chandraYallopPolyC0 = 11.8371;
@@ -37,13 +37,10 @@ Map<String, dynamic> chandraYallopEquatorial(JmeEph jme, double jd, int body) {
   final results = calloc<Double>(6);
   final error = calloc<Char>(256);
   try {
-    final flags = chandraYallopBaseFlags() |
-        JME_CALC_EQUATORIAL |
-        JME_CALC_NO_NUTATION;
+    final flags =
+        chandraYallopBaseFlags() | JME_CALC_EQUATORIAL | JME_CALC_NO_NUTATION;
     final rc = jme.bindings.jme_calc_ut(jd, body, flags, results, error);
-    final ok = rc == JME_OK &&
-        results[0].isFinite &&
-        results[2].isFinite;
+    final ok = rc == JME_OK && results[0].isFinite && results[2].isFinite;
     return {
       'ra_deg': ok ? chandraYallopNormDeg(results[0]) : 0.0,
       'dec_deg': ok ? results[1] : 0.0,
@@ -87,7 +84,7 @@ double chandraYallopLstDeg(JmeEph jme, double jd, double lonEastDeg) {
 Map<String, double> chandraYallopWgs84Rho(double latDeg, double elevationM) {
   const a = chandraYallopWgs84AKm;
   const f = chandraYallopWgs84F;
-  final e2 = f * (2.0 - f);
+  const e2 = f * (2.0 - f);
   final phi = latDeg * math.pi / 180.0;
   final sinPhi = math.sin(phi);
   final cosPhi = math.cos(phi);
@@ -107,9 +104,9 @@ Map<String, double> chandraYallopTopocentricMoon(
   double latDeg,
   double elevationM,
 ) {
-  final distKm = math.max(distAu * chandraYallopAuKm, 1.0);
+  final distKm = math.max(distAu * chandraYallopAuKm, 1);
   const a = chandraYallopWgs84AKm;
-  final sinPi = math.min(1.0, a / distKm);
+  final sinPi = math.min(1, a / distKm);
   final pi = math.asin(sinPi);
   final rho = chandraYallopWgs84Rho(latDeg, elevationM);
   final rhoCos = rho['rho_cos_phi_p']!;
@@ -155,8 +152,8 @@ Map<String, double> chandraYallopAltAz(
   final phi = latDeg * math.pi / 180.0;
   final dec = decDeg * math.pi / 180.0;
 
-  var sinAlt =
-      math.sin(phi) * math.sin(dec) + math.cos(phi) * math.cos(dec) * math.cos(ha);
+  var sinAlt = math.sin(phi) * math.sin(dec) +
+      math.cos(phi) * math.cos(dec) * math.cos(ha);
   if (sinAlt > 1.0) {
     sinAlt = 1.0;
   } else if (sinAlt < -1.0) {
@@ -165,8 +162,8 @@ Map<String, double> chandraYallopAltAz(
 
   final alt = math.asin(sinAlt);
   final y = -math.cos(dec) * math.sin(ha);
-  final x =
-      math.sin(dec) * math.cos(phi) - math.cos(dec) * math.sin(phi) * math.cos(ha);
+  final x = math.sin(dec) * math.cos(phi) -
+      math.cos(dec) * math.sin(phi) * math.cos(ha);
   var az = math.atan2(y, x);
   if (az < 0.0) az += 2.0 * math.pi;
 
@@ -229,8 +226,7 @@ Map<String, double> chandraYallopWidthPrimeArcmin(
   double geocentricMoonAltDeg,
   double arclGeoDeg,
 ) {
-  final sinPi =
-      math.min(1.0, chandraYallopWgs84AKm / math.max(moonDistKm, 1.0));
+  final sinPi = math.min(1, chandraYallopWgs84AKm / math.max(moonDistKm, 1.0));
   final piRad = math.asin(sinPi);
   final piArcmin = (piRad * 180.0 / math.pi) * 60.0;
   final piDeg = piRad * 180.0 / math.pi;
@@ -327,7 +323,7 @@ Map<String, dynamic> chandraYallopEvaluateEvening(
 
   final lst = chandraYallopLstDeg(jme, bestJd, lon);
   final moonDistKm =
-      math.max(1.0, (moonGeo['dist_au'] as double) * chandraYallopAuKm);
+      math.max(1, (moonGeo['dist_au'] as double) * chandraYallopAuKm);
 
   final arcl = chandraYallopAngularSepDeg(
     sunGeo['ra_deg'] as double,

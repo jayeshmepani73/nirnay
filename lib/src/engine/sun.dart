@@ -4,9 +4,8 @@ import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
 import 'package:nirnay_flutter/src/core/math.dart';
 
 class SunService {
-  final JmeEph jme;
-
   SunService(this.jme);
+  final JmeEph jme;
 
   /// Sets the Ayanamsa to Lahiri (which is the standard for authentic Hindu Panchanga).
   void setAyanamsa(double jd) {
@@ -36,11 +35,11 @@ class SunService {
     // Flags from PHP: JME_CALC_TRUE_POSITION (flags) | JME_RISE_RISE (event)
     // PANCHANGA_VISIBLE_UPPER_LIMB_FLAGS = 0 (default)
     const int riseTransFlags = JME_CALC_TRUE_POSITION;
-    const int panchangaVisibleUpperLimbFlags = 0;
+    const panchangaVisibleUpperLimbFlags = 0;
 
-    // Search from civil-day floor so callers may pass an arbitrary JD on that day
-    // (e.g. a previous sunrise + N days).
-    final searchJd = jd.floorToDouble();
+    // Callers pass local civil midnight (or midnight ± N days). Do not floor
+    // to 12:00 UT: that searches the previous local day west of UTC.
+    final searchJd = jd;
 
     // Sunrise
     int rc = jme.bindings.jme_rise_trans(
@@ -62,7 +61,7 @@ class SunService {
       calloc.free(serr);
       throw Exception('Sunrise failed: $msg');
     }
-    double sunriseJd = tret[0];
+    final double sunriseJd = tret[0];
 
     // Sunset — search from just after sunrise on the same civil day.
     rc = jme.bindings.jme_rise_trans(
@@ -84,7 +83,7 @@ class SunService {
       calloc.free(serr);
       throw Exception('Sunset failed: $msg');
     }
-    double sunsetJd = tret[0];
+    final double sunsetJd = tret[0];
 
     calloc.free(geopos);
     calloc.free(tret);
@@ -120,7 +119,8 @@ class SunService {
       int twilightFlag,
       double fallbackDepressionDegrees,
     ) {
-      double? riseJd, setJd;
+      double? riseJd;
+      double? setJd;
 
       int rc = jme.bindings.jme_rise_trans(
           searchJd,
@@ -157,10 +157,9 @@ class SunService {
       };
     }
 
-    final civil = getRiseSetWithFlag(JME_RISE_CIVIL_TWILIGHT, 6.0);
-    final nautical = getRiseSetWithFlag(JME_RISE_NAUTICAL_TWILIGHT, 12.0);
-    final astronomical =
-        getRiseSetWithFlag(JME_RISE_ASTRONOMICAL_TWILIGHT, 18.0);
+    final civil = getRiseSetWithFlag(JME_RISE_CIVIL_TWILIGHT, 6);
+    final nautical = getRiseSetWithFlag(JME_RISE_NAUTICAL_TWILIGHT, 12);
+    final astronomical = getRiseSetWithFlag(JME_RISE_ASTRONOMICAL_TWILIGHT, 18);
 
     calloc.free(geopos);
     calloc.free(tret);
@@ -198,7 +197,8 @@ class SunService {
 
     const int riseTransFlags = JME_CALC_TRUE_POSITION;
 
-    double? solarNoon, solarMidnight;
+    double? solarNoon;
+    double? solarMidnight;
 
     int rc = jme.bindings.jme_rise_trans(
         searchJd,
@@ -251,14 +251,14 @@ class SunService {
 
     final dayEndJd = jd + 1.0;
 
-    int rcRise = jme.bindings.jme_rise_trans(jd, JME_BODY_MOON, nullptr,
+    final int rcRise = jme.bindings.jme_rise_trans(jd, JME_BODY_MOON, nullptr,
         riseTransFlags, JME_RISE_RISE, geopos, 1013.25, 15.0, tret, serr);
     double? moonriseJd = (rcRise == JME_OK) ? tret[0] : null;
-    if (moonriseJd != null && moonriseJd >= dayEndJd) moonriseJd = null;
+    if (moonriseJd >= dayEndJd) moonriseJd = null;
 
     double? moonsetJd;
     if (moonriseJd != null) {
-      int rcSet = jme.bindings.jme_rise_trans(
+      final int rcSet = jme.bindings.jme_rise_trans(
           moonriseJd + (1.0 / 86400.0),
           JME_BODY_MOON,
           nullptr,
@@ -271,7 +271,7 @@ class SunService {
           serr);
       if (rcSet == JME_OK) moonsetJd = tret[0];
     } else {
-      int rcSet = jme.bindings.jme_rise_trans(jd, JME_BODY_MOON, nullptr,
+      final int rcSet = jme.bindings.jme_rise_trans(jd, JME_BODY_MOON, nullptr,
           riseTransFlags, JME_RISE_SET, geopos, 1013.25, 15.0, tret, serr);
       if (rcSet == JME_OK) moonsetJd = tret[0];
       if (moonsetJd != null && moonsetJd >= dayEndJd) moonsetJd = null;
@@ -294,7 +294,7 @@ class SunService {
     final results = calloc<Double>(6);
     final error = calloc<Char>(256);
 
-    int rc = jme.bindings.jme_calc_ut(jd, planet, flags, results, error);
+    final int rc = jme.bindings.jme_calc_ut(jd, planet, flags, results, error);
 
     if (rc != JME_OK) {
       calloc.free(results);
@@ -302,7 +302,7 @@ class SunService {
       throw Exception('Body calc failed: ${error.cast<Utf8>().toDartString()}');
     }
 
-    double lon = AstroMath.normalize(results[0]); // Normalize as per PHP
+    final double lon = AstroMath.normalize(results[0]); // Normalize as per PHP
     calloc.free(results);
     calloc.free(error);
 

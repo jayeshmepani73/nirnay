@@ -25,16 +25,28 @@ import 'package:nirnay_flutter/src/engine/jme_extensions.dart';
 import 'package:nirnay_flutter/src/services/output_formatter.dart';
 
 class _QueuedPanchangTask {
-  final Future<dynamic> Function() run;
-  final Completer<dynamic> completer;
 
   const _QueuedPanchangTask({
     required this.run,
     required this.completer,
   });
+  final Future<dynamic> Function() run;
+  final Completer<dynamic> completer;
 }
 
 class PanchangService {
+
+  PanchangService(this.jme)
+      : sunService = SunService(jme),
+        panchanga = PanchangaEngine(),
+        nirnaya = KalaNirnayaEngine(0.0, 0.0),
+        eclipseService = EclipseService(jme),
+        hinduMonthService = HinduMonthService(SunService(jme)),
+        solarWindows = SolarWindowBuilder(SunService(jme)),
+        windowBuilder = WindowBuilder(SunService(jme)),
+        civilWindows = CivilWindowBuilder(),
+        ruleEngine = FestivalRuleEngine(jme: jme),
+        classicalPeriods = ClassicalPeriodsEngine(jme);
   static const List<String> _varaNames = [
     'Sunday',
     'Monday',
@@ -92,7 +104,7 @@ class PanchangService {
         if (!task.completer.isCompleted) {
           task.completer.complete(value);
         }
-      }).catchError((Object error, StackTrace stackTrace) {
+      }).catchError((error, stackTrace) {
         if (!task.completer.isCompleted) {
           task.completer.completeError(error, stackTrace);
         }
@@ -116,29 +128,15 @@ class PanchangService {
     return Isolate.run(() => _panchangWorker(payload));
   }
 
-  PanchangService(this.jme)
-      : sunService = SunService(jme),
-        panchanga = PanchangaEngine(),
-        nirnaya = KalaNirnayaEngine(0.0, 0.0),
-        eclipseService = EclipseService(jme),
-        hinduMonthService = HinduMonthService(SunService(jme)),
-        solarWindows = SolarWindowBuilder(SunService(jme)),
-        windowBuilder = WindowBuilder(SunService(jme)),
-        civilWindows = CivilWindowBuilder(),
-        ruleEngine = FestivalRuleEngine(jme: jme),
-        classicalPeriods = ClassicalPeriodsEngine(jme);
-
   List<Map<String, dynamic>> _filterWindowsToRange(
     List<Map<String, dynamic>> source,
     double rangeStartJd,
     double rangeEndJd,
-  ) {
-    return source
+  ) => source
         .where((window) =>
             (window['start_jd'] as double) < rangeEndJd &&
             (window['end_jd'] as double) > rangeStartJd)
         .toList(growable: false);
-  }
 
   Map<String, dynamic> _activeWindowAtJd(
     List<Map<String, dynamic>> windows,
@@ -166,8 +164,7 @@ class PanchangService {
     int Function(int index)? indexTransform,
     int Function(int index)? phaseIndexTransform,
     String Function(int index)? aliasBuilder,
-  }) {
-    return windows.map((window) {
+  }) => windows.map((window) {
       final rawIndex = window['index'] as int;
       final formattedIndex = indexTransform?.call(rawIndex) ?? rawIndex;
       final formatted = <String, dynamic>{
@@ -193,7 +190,6 @@ class PanchangService {
       }
       return formatted;
     }).toList(growable: false);
-  }
 
   /// Moon rashi segments from [sunriseJd, nextSunriseJd), clipped to the
   /// panchang day. Usually 1 segment; 2 when the Moon changes sign mid-day.
@@ -210,8 +206,7 @@ class PanchangService {
       nextSunriseJd,
     );
     if (rawWindows.isEmpty) {
-      final moonLon =
-          sunService.getBodyLongitude(sunriseJd, JME_BODY_MOON);
+      final moonLon = sunService.getBodyLongitude(sunriseJd, JME_BODY_MOON);
       final sign = (moonLon / 30.0).floor() % 12;
       return [
         {
@@ -502,7 +497,7 @@ class PanchangService {
 
   Map<String, dynamic> _buildFastingGuidance(
       int phaseTithi, String? monthAmanta, String? paksha) {
-    List<String> guidanceKeys = [
+    final guidanceKeys = <String>[
       'satsangi_ekadashi_standard_fast_guidance',
       'satsangi_ekadashi_unable_allowance_guidance',
     ];
@@ -517,7 +512,7 @@ class PanchangService {
         .replaceAll('Ṣ', 'Sh')
         .replaceAll('ṣ', 'sh');
     normalizedMonth =
-        normalizedMonth.replaceAll(RegExp(r'[^A-Za-z]'), '').toLowerCase();
+        normalizedMonth.replaceAll(RegExp('[^A-Za-z]'), '').toLowerCase();
 
     if (phaseTithi == 11 &&
         paksha == 'Shukla' &&
@@ -528,7 +523,7 @@ class PanchangService {
     return {
       'profile': 'satsangi_jeevan_ekadashi',
       'guidance_keys': guidanceKeys,
-      'guidance': guidanceKeys.map((k) => _nirnayaLabel(k)).toList(),
+      'guidance': guidanceKeys.map(_nirnayaLabel).toList(),
       'source_refs': [
         'Satsangi Jeevan 3.32.84-87',
         'Satsangi Jeevan 3.32.160-175'
@@ -609,7 +604,7 @@ class PanchangService {
 
   Map<String, Map<String, String>> _formatTwilights(
       Map<String, Map<String, double>> raw) {
-    Map<String, Map<String, String>> formatted = {};
+    final formatted = <String, Map<String, String>>{};
     raw.forEach((key, value) {
       formatted[key] = {
         'dawn': OutputFormatter.formatJdTime(jme, value['dawn'] ?? 0.0),
@@ -619,13 +614,11 @@ class PanchangService {
     return formatted;
   }
 
-  Map<String, String> _formatSolarTransits(Map<String, double> raw) {
-    return {
+  Map<String, String> _formatSolarTransits(Map<String, double> raw) => {
       'noon': OutputFormatter.formatJdTime(jme, raw['solar_noon'] ?? 0.0),
       'midnight':
           OutputFormatter.formatJdTime(jme, raw['solar_midnight'] ?? 0.0),
     };
-  }
 
   Map<String, dynamic> _buildEkadashiParanaPayload({
     required double dvadashiStartJd,
@@ -713,13 +706,11 @@ class PanchangService {
     return blocked;
   }
 
-  Map<String, dynamic> _localizeViddhaAnalysis(Map<String, dynamic> analysis) {
-    return {
+  Map<String, dynamic> _localizeViddhaAnalysis(Map<String, dynamic> analysis) => {
       ...analysis,
       'status_label': _nirnayaLabel(analysis['status']?.toString()),
       'tithi_name_label': analysis['tithi_name']?.toString(),
     };
-  }
 
   Map<String, dynamic>? _localizeEkadashiNirnaya(
     Map<String, dynamic>? report,
@@ -905,7 +896,7 @@ class PanchangService {
     if (moonSunAngleAtSunset < 0) moonSunAngleAtSunset += 360.0;
     final moonIlluminationAtSunset =
         (1.0 - math.cos(moonSunAngleAtSunset * math.pi / 180.0)) / 2.0;
-    final previousSunset = previousRiseSet['sunset']!;
+    final previousSunset = previousRiseSet['sunset'];
     final prevSunLonAtSunset =
         sunService.getBodyLongitude(previousSunset, JME_BODY_SUN);
     final prevMoonLonAtSunset =
@@ -956,8 +947,7 @@ class PanchangService {
     // Nakshatra padas are required for Vaishnava Ekadashi even in lightweight
     // yearly mode (ISKCON / Mahadwadashi derivation).
     nakshatraPadaWindows = _filterWindowsToRange(
-      windowBuilder.buildNakshatraPadaWindows(
-          sunrise - 0.5, nextSunrise + 0.5),
+      windowBuilder.buildNakshatraPadaWindows(sunrise - 0.5, nextSunrise + 0.5),
       sunrise,
       nextSunrise,
     );
@@ -986,8 +976,8 @@ class PanchangService {
     // Find the nakshatra window active at sunrise for Varjyam/Amrita calculations
     Map<String, dynamic>? activeNakshatraWindow;
     for (final w in nakshatraWindows) {
-      final wStart = (w['start_jd'] as double);
-      final wEnd = (w['end_jd'] as double);
+      final wStart = w['start_jd'] as double;
+      final wEnd = w['end_jd'] as double;
       if (sunrise >= wStart && sunrise < wEnd) {
         activeNakshatraWindow = w;
         break;
@@ -1035,13 +1025,13 @@ class PanchangService {
         : null;
 
     // Era years from Amānta month start (Chaitradi / Kartika) — panchang-core 11.0.0.
-    final amantaStartJd = (hinduMonth['Start_Amavasya_JD'] as num?)?.toDouble() ??
-        (hinduMonth['Amanta_Start_JD'] as num?)?.toDouble();
+    final amantaStartJd =
+        (hinduMonth['Start_Amavasya_JD'] as num?)?.toDouble() ??
+            (hinduMonth['Amanta_Start_JD'] as num?)?.toDouble();
     final amantaIndex = (hinduMonth['Amanta_Index'] as num?)?.toInt() ?? 0;
     late final Map<String, int> eraYears;
     if (amantaStartJd != null) {
-      final amantaStartLocal =
-          jme.jdToUtcDateTime(amantaStartJd).toLocal();
+      final amantaStartLocal = jme.jdToUtcDateTime(amantaStartJd).toLocal();
       eraYears = CivilCalendarService.resolveEraYearsFromAmantaContext(
         amantaStartLocal,
         amantaIndex,
@@ -1218,7 +1208,7 @@ class PanchangService {
         'previous_sunset_jd': previousSunset,
         'sunset_jd': sunset,
         'next_sunrise_jd': nextSunrise,
-        'next_sunset_jd': nextRiseSet['sunset']!,
+        'next_sunset_jd': nextRiseSet['sunset'],
         'third_sunrise_jd': thirdSunrise,
         'prev_sunset_jd': previousSunset,
         'prev_moonset_jd': previousMoonRiseSet['moonset'],
@@ -1247,29 +1237,29 @@ class PanchangService {
       'Nakshatra_Windows_Raw': nakshatraWindows,
       'Tithi_Windows': _formatNamedWindows(
         tithiWindows,
-        (index) => OutputFormatter.tithiNameEn(index),
+        OutputFormatter.tithiNameEn,
         indexTransform: (index) => index,
         phaseIndexTransform: (index) => index > 15 ? index - 15 : index,
-        aliasBuilder: (index) => OutputFormatter.tithiAlias(index),
+        aliasBuilder: OutputFormatter.tithiAlias,
       ),
       'Nakshatra_Windows': _formatNamedWindows(
         nakshatraWindows,
-        (index) => OutputFormatter.nakshatraName(index),
+        OutputFormatter.nakshatraName,
         indexTransform: (index) => index + 1,
-        aliasBuilder: (index) => OutputFormatter.nakshatraAlias(index),
+        aliasBuilder: OutputFormatter.nakshatraAlias,
       ),
       'Nakshatra_Padas': _formatNamedWindows(
         nakshatraPadaWindows,
-        (index) => OutputFormatter.nakshatraPadaName(index),
+        OutputFormatter.nakshatraPadaName,
       ),
       'Yoga_Windows': _formatNamedWindows(
         yogaWindows,
-        (index) => OutputFormatter.yogaName(index),
+        OutputFormatter.yogaName,
         indexTransform: (index) => index + 1,
       ),
       'Karana_Windows': _formatNamedWindows(
         karanaWindows,
-        (index) => OutputFormatter.karanaName(index),
+        OutputFormatter.karanaName,
       ),
     };
 
@@ -1282,10 +1272,8 @@ class PanchangService {
     double lat,
     double lon, {
     String calendarType = 'amanta',
-  }) {
-    return _resolveYearlyRules(year, lat, lon,
+  }) => _resolveYearlyRules(year, lat, lon,
         isVratOnly: false, calendarType: calendarType);
-  }
 
   /// 4. Yearly Vrats (The fourth API)
   Map<String, dynamic> getYearlyVrats(
@@ -1293,10 +1281,8 @@ class PanchangService {
     double lat,
     double lon, {
     String calendarType = 'amanta',
-  }) {
-    return _resolveYearlyRules(year, lat, lon,
+  }) => _resolveYearlyRules(year, lat, lon,
         isVratOnly: true, calendarType: calendarType);
-  }
 
   /// 5. High-Precision Daily Panchang (For Details)
   Map<String, dynamic> getDailyPanchang({
@@ -1331,9 +1317,9 @@ class PanchangService {
           )
         : sunriseMoonSign;
 
-    final moonSignSegments =
-        (snapshot['Moon_Sign_Segments'] as List?)?.cast<Map<String, dynamic>>() ??
-            const <Map<String, dynamic>>[];
+    final moonSignSegments = (snapshot['Moon_Sign_Segments'] as List?)
+            ?.cast<Map<String, dynamic>>() ??
+        const <Map<String, dynamic>>[];
     final moonSignDisplay = _formatMoonSignDisplay(
       moonSignSegments,
       fallbackName: sunriseMoonSign,
@@ -1426,23 +1412,23 @@ class PanchangService {
       {required bool isVratOnly, int? month, String calendarType = 'amanta'}) {
     final normalizedCalendarType =
         calendarType.toLowerCase() == 'purnimanta' ? 'purnimanta' : 'amanta';
-    final List<Map<String, dynamic>> items = [];
-    final Set<String> seen = {};
+    final items = <Map<String, dynamic>>[];
+    final seen = <String>{};
 
-    DateTime startReq =
+    final startReq =
         month != null ? DateTime(year, month, 1) : DateTime(year, 1, 1);
-    DateTime endReq =
+    final endReq =
         month != null ? DateTime(year, month + 1, 0) : DateTime(year, 12, 31);
 
     // Expand the resolution range by 3 days to resolve boundary-crossing relative day/parent rules
-    DateTime startRes = startReq.subtract(const Duration(days: 3));
-    DateTime endRes = endReq.add(const Duration(days: 3));
+    final startRes = startReq.subtract(const Duration(days: 3));
+    final endRes = endReq.add(const Duration(days: 3));
 
     // 1. Pre-calculate snapshots for expanded range.
     // lightweight omits yoga/karana windows but still builds nakshatra-pada
     // windows needed for Vaishnava Ekadashi / ISKCON derivation.
-    final Map<String, Map<String, dynamic>> snapshots = {};
-    for (DateTime d = startRes.subtract(const Duration(days: 2));
+    final snapshots = <String, Map<String, dynamic>>{};
+    for (var d = startRes.subtract(const Duration(days: 2));
         d.isBefore(endRes.add(const Duration(days: 2)));
         d = d.add(const Duration(days: 1))) {
       final dateStr = d.toIso8601String().split('T').first;
@@ -1462,21 +1448,21 @@ class PanchangService {
 
     // 2. Resolve Major Rules (Festivals/Major Vrats) for expanded range
     _expandFestivalRules().forEach((name, rules) {
-      final bool isFastingRule = rules['fasting'] == true;
-      final String ruleType = rules['type']?.toString() ?? 'tithi';
+      final isFastingRule = rules['fasting'] == true;
+      final ruleType = rules['type']?.toString() ?? 'tithi';
 
       if (rules['resolution_alias_of'] != null) return;
       if (!isVratOnly && isFastingRule) return;
       if (isVratOnly && !isFastingRule) return;
       if (isVratOnly && ruleType == 'weekday') return;
 
-      for (DateTime date = startRes;
+      for (var date = startRes;
           date.isBefore(endRes.add(const Duration(days: 1)));
           date = date.add(const Duration(days: 1))) {
-        final String dateStr = date.toIso8601String().split('T')[0];
-        final String tomorrowStr =
+        final dateStr = date.toIso8601String().split('T')[0];
+        final tomorrowStr =
             date.add(const Duration(days: 1)).toIso8601String().split('T')[0];
-        final String yesterdayStr = date
+        final yesterdayStr = date
             .subtract(const Duration(days: 1))
             .toIso8601String()
             .split('T')[0];
@@ -1488,13 +1474,13 @@ class PanchangService {
             todayDetails['Hindu_Calendar']['Month_Amanta']?.toString();
 
         // Adhika Maas Filtering
-        final String type = ruleType;
+        final type = ruleType;
         final calendar =
             todayDetails['Hindu_Calendar'] as Map<String, dynamic>? ?? const {};
-        final bool isAdhika = calendar['Is_Adhika'] == true;
-        final bool adhikaAllowed =
+        final isAdhika = calendar['Is_Adhika'] == true;
+        final adhikaAllowed =
             rules['allow_adhika'] == true || rules['allows_adhika'] == true;
-        final bool adhikaOnly = rules['adhika_only'] == true;
+        final adhikaOnly = rules['adhika_only'] == true;
 
         if (type == 'tithi') {
           if (isAdhika && !adhikaAllowed && !adhikaOnly) {
@@ -1534,127 +1520,123 @@ class PanchangService {
           }
         }
 
-        final bool isClassical = _usesClassicalResolver(rules);
-        final bool isNakshatra = rules['nakshatra_only'] == true;
+        final isClassical = _usesClassicalResolver(rules);
+        final isNakshatra = rules['nakshatra_only'] == true;
 
-        bool isMatched = false;
-        String observanceDateStr = '';
+        var isMatched = false;
+        var observanceDateStr = '';
         Map<String, dynamic>? resolved;
-        bool isShiftedVaishnavaEkadashiName = false;
+        var isShiftedVaishnavaEkadashiName = false;
 
         if (isNakshatra) {
           resolved = ruleEngine.resolveNakshatraBasedFestival(
               name, rules, date, todayDetails, tomorrowDetails);
-          if (resolved != null) {
-            observanceDateStr = resolved['observance_date'] as String;
-            isMatched = observanceDateStr == dateStr;
-            // Tamil Arudra: one winner per continuous Dhanu window (flowchart /
-            // drik: prefer Purnima affinity, collapse vriddhi to last day).
-            if (isMatched &&
-                _shouldSuppressNakshatraForBetterSunSignCandidate(
-                  rules: rules,
-                  date: date,
-                  todayDetails: todayDetails,
-                  snapshots: snapshots,
-                  fetchSnapshot: fetchSnapshot,
-                )) {
-              isMatched = false;
-            }
+          observanceDateStr = resolved['observance_date'] as String;
+          isMatched = observanceDateStr == dateStr;
+          // Tamil Arudra: one winner per continuous Dhanu window (flowchart /
+          // drik: prefer Purnima affinity, collapse vriddhi to last day).
+          if (isMatched &&
+              _shouldSuppressNakshatraForBetterSunSignCandidate(
+                rules: rules,
+                date: date,
+                todayDetails: todayDetails,
+                snapshots: snapshots,
+                fetchSnapshot: fetchSnapshot,
+              )) {
+            isMatched = false;
           }
-        } else if (isClassical) {
+                } else if (isClassical) {
           resolved = ruleEngine.resolveMajorFestival(
               name, rules, date, todayDetails, tomorrowDetails, fetchSnapshot);
-          if (resolved != null) {
-            observanceDateStr = resolved['observance_date'] as String;
-            final decisionMeta =
-                (resolved['decision'] as Map<String, dynamic>?) ?? const {};
-            final targetStart =
-                (resolved['target_tithi_start_jd'] as num?)?.toDouble();
-            final targetEnd =
-                (resolved['target_tithi_end_jd'] as num?)?.toDouble();
-            final hasValidTargetInterval = targetStart == null ||
-                targetEnd == null ||
-                targetEnd > targetStart;
-            isMatched = rules['chandra_darshana_visibility'] == true ||
-                decisionMeta['winning_reason_key'] == 'kshaya_next_day' ||
-                decisionMeta['winning_reason'] == 'kshaya_next_day' ||
-                (rules['ekadashi_nirnay_table'] == true &&
-                    hasValidTargetInterval &&
-                    (decisionMeta['winning_reason_key']?.toString() ?? '')
-                        .startsWith('ekadashi_vaishnava_')) ||
-                observanceDateStr == dateStr;
+          observanceDateStr = resolved['observance_date'] as String;
+          final decisionMeta =
+              (resolved['decision'] as Map<String, dynamic>?) ?? const {};
+          final targetStart =
+              (resolved['target_tithi_start_jd'] as num?)?.toDouble();
+          final targetEnd =
+              (resolved['target_tithi_end_jd'] as num?)?.toDouble();
+          final hasValidTargetInterval = targetStart == null ||
+              targetEnd == null ||
+              targetEnd > targetStart;
+          isMatched = rules['chandra_darshana_visibility'] == true ||
+              decisionMeta['winning_reason_key'] == 'kshaya_next_day' ||
+              decisionMeta['winning_reason'] == 'kshaya_next_day' ||
+              (rules['ekadashi_nirnay_table'] == true &&
+                  hasValidTargetInterval &&
+                  (decisionMeta['winning_reason_key']?.toString() ?? '')
+                      .startsWith('ekadashi_vaishnava_')) ||
+              observanceDateStr == dateStr;
 
-            // Suppress second-day Pradosh when previous civil day already won
-            // the same tithi interval (panchang-core previousDayAlreadyWonSamePradoshInterval).
-            if (isMatched &&
-                observanceDateStr == dateStr &&
-                _previousDayAlreadyWonSamePradoshInterval(
-                  name: name,
-                  rules: rules,
-                  date: date,
-                  todayDetails: todayDetails,
-                  snapshots: snapshots,
-                  resolved: resolved,
-                )) {
-              isMatched = false;
-            }
+          // Suppress second-day Pradosh when previous civil day already won
+          // the same tithi interval (panchang-core previousDayAlreadyWonSamePradoshInterval).
+          if (isMatched &&
+              observanceDateStr == dateStr &&
+              _previousDayAlreadyWonSamePradoshInterval(
+                name: name,
+                rules: rules,
+                date: date,
+                todayDetails: todayDetails,
+                snapshots: snapshots,
+                resolved: resolved,
+              )) {
+            isMatched = false;
+          }
 
-            // Govardhan/Bali: reject Kartika Pratipada without nearby Deepavali.
-            if (isMatched &&
-                _rejectDeepotsavGovardhanWithoutPrecedingDiwali(
+          // Govardhan/Bali: reject Kartika Pratipada without nearby Deepavali.
+          if (isMatched &&
+              _rejectDeepotsavGovardhanWithoutPrecedingDiwali(
+                rules: rules,
+                date: date,
+                snapshots: snapshots,
+                fetchSnapshot: fetchSnapshot,
+              )) {
+            isMatched = false;
+          }
+
+          if (!isMatched &&
+              yesterdayDetails != null &&
+              rules['ekadashi_nirnay_table'] != true &&
+              rules['prefer_higher_tithi_option'] != true &&
+              rules['prefer_growth_before_score'] != true) {
+            final resolvedYesterday = ruleEngine.resolveMajorFestival(
+                name,
+                rules,
+                date.subtract(const Duration(days: 1)),
+                yesterdayDetails,
+                todayDetails,
+                fetchSnapshot);
+            if (resolvedYesterday != null &&
+                resolvedYesterday['observance_date'] == dateStr &&
+                !_rejectDeepotsavGovardhanWithoutPrecedingDiwali(
                   rules: rules,
                   date: date,
                   snapshots: snapshots,
                   fetchSnapshot: fetchSnapshot,
                 )) {
-              isMatched = false;
+              resolved = resolvedYesterday;
+              observanceDateStr = dateStr;
+              isMatched = true;
             }
+          }
 
-            if (!isMatched &&
-                yesterdayDetails != null &&
-                rules['ekadashi_nirnay_table'] != true &&
-                rules['prefer_higher_tithi_option'] != true &&
-                rules['prefer_growth_before_score'] != true) {
-              final resolvedYesterday = ruleEngine.resolveMajorFestival(
-                  name,
-                  rules,
-                  date.subtract(const Duration(days: 1)),
-                  yesterdayDetails,
-                  todayDetails,
-                  fetchSnapshot);
-              if (resolvedYesterday != null &&
-                  resolvedYesterday['observance_date'] == dateStr &&
-                  !_rejectDeepotsavGovardhanWithoutPrecedingDiwali(
-                    rules: rules,
-                    date: date,
-                    snapshots: snapshots,
-                    fetchSnapshot: fetchSnapshot,
-                  )) {
-                resolved = resolvedYesterday;
-                observanceDateStr = dateStr;
-                isMatched = true;
+          // Validate that if target date is different and the rule type is tithi,
+          // the target date's Is_Adhika status matches what the rule expects.
+          if (isMatched && observanceDateStr != dateStr && type == 'tithi') {
+            final targetDetails = snapshots[observanceDateStr];
+            if (targetDetails != null) {
+              final targetCalendar =
+                  targetDetails['Hindu_Calendar'] as Map<String, dynamic>? ??
+                      const {};
+              final targetIsAdhika = targetCalendar['Is_Adhika'] == true;
+              if (targetIsAdhika && !adhikaAllowed && !adhikaOnly) {
+                isMatched = false;
               }
-            }
-
-            // Validate that if target date is different and the rule type is tithi,
-            // the target date's Is_Adhika status matches what the rule expects.
-            if (isMatched && observanceDateStr != dateStr && type == 'tithi') {
-              final targetDetails = snapshots[observanceDateStr];
-              if (targetDetails != null) {
-                final targetCalendar =
-                    targetDetails['Hindu_Calendar'] as Map<String, dynamic>? ??
-                        const {};
-                final bool targetIsAdhika = targetCalendar['Is_Adhika'] == true;
-                if (targetIsAdhika && !adhikaAllowed && !adhikaOnly) {
-                  isMatched = false;
-                }
-                if (!targetIsAdhika && adhikaOnly) {
-                  isMatched = false;
-                }
+              if (!targetIsAdhika && adhikaOnly) {
+                isMatched = false;
               }
             }
           }
-        } else if (type == 'anvadhan') {
+                } else if (type == 'anvadhan') {
           isMatched = _matchesAnvadhanRule(
             date,
             todayDetails,
@@ -1796,10 +1778,10 @@ class PanchangService {
             continue;
           }
 
-          String displayName = name;
+          var displayName = name;
           String displayDesc = rules['description'] ?? '';
           String displayDeity = rules['deity'] ?? '';
-          List aliases = List.from((rules['aliases'] as List?) ?? const []);
+          var aliases = List.from((rules['aliases'] as List?) ?? const []);
 
           // Canonical identity vs public display label (mirrors FestivalPayloadPresentation).
           var identityKey = name;
@@ -1854,8 +1836,7 @@ class PanchangService {
                 displayName = _localizedFestivalName(identityKey);
                 displayDesc =
                     weekdayInfo['description'] as String? ?? displayDesc;
-                displayDeity =
-                    weekdayInfo['deity'] as String? ?? displayDeity;
+                displayDeity = weekdayInfo['deity'] as String? ?? displayDeity;
                 aliasSet.addAll(['Amavasya', 'Amas']);
                 for (final extra
                     in (weekdayInfo['extra_aliases'] as List?) ?? const []) {
@@ -1902,7 +1883,7 @@ class PanchangService {
 
           final itemDateStr =
               observanceDateStr.isNotEmpty ? observanceDateStr : dateStr;
-          final String uniqueKey = "${identityKey}_$itemDateStr";
+          final uniqueKey = '${identityKey}_$itemDateStr';
           if (!seen.contains(uniqueKey)) {
             seen.add(uniqueKey);
 
@@ -1953,7 +1934,7 @@ class PanchangService {
     // Port of panchang-core FestivalService::appendDerivedVaishnavaObservances
     // for non-vrat Adhika/Purushottam month boundary observances.
     if (!isVratOnly) {
-      for (DateTime date = startRes;
+      for (var date = startRes;
           date.isBefore(endRes.add(const Duration(days: 1)));
           date = date.add(const Duration(days: 1))) {
         final dateStr = date.toIso8601String().split('T').first;
@@ -2014,7 +1995,7 @@ class PanchangService {
     // daily tithi fillers are intentionally not mixed into the parity API.
 
     if (isVratOnly) {
-      for (DateTime date = startRes;
+      for (var date = startRes;
           date.isBefore(endRes.add(const Duration(days: 1)));
           date = date.add(const Duration(days: 1))) {
         final dateStr = date.toIso8601String().split('T').first;
@@ -2289,10 +2270,10 @@ class PanchangService {
     }
 
     // 4. Post-process: Append relative day-after / day-before festivals
-    final List<Map<String, dynamic>> relativeItems = [];
+    final relativeItems = <Map<String, dynamic>>[];
     _expandFestivalRules().forEach((festName, rules) {
       if (rules['type'] == 'day_after') {
-        final bool isFastingRule = rules['fasting'] == true;
+        final isFastingRule = rules['fasting'] == true;
         if (!isVratOnly && isFastingRule) return;
         if (isVratOnly && !isFastingRule) return;
 
@@ -2300,7 +2281,7 @@ class PanchangService {
         final int daysAfter = rules['days_after'] ?? 1;
         if (parentName.isEmpty) return;
 
-        final List<Map<String, dynamic>> parentCandidates = [];
+        final parentCandidates = <Map<String, dynamic>>[];
         final parentRulesLookup = _expandFestivalRules()[parentName];
         final parentAliases = (parentRulesLookup?['aliases'] as List?)
                 ?.map((e) => e.toString())
@@ -2364,30 +2345,31 @@ class PanchangService {
         if (parentCandidates.isEmpty &&
             _expandFestivalRules().containsKey(parentName)) {
           final parentRules = _expandFestivalRules()[parentName]!;
-          final String parentRuleType =
+          final parentRuleType =
               parentRules['type']?.toString() ?? 'tithi';
-          final bool isParentClassical = _usesClassicalResolver(parentRules);
-          final bool isParentNakshatra = parentRules['nakshatra_only'] == true;
+          final isParentClassical = _usesClassicalResolver(parentRules);
+          final isParentNakshatra = parentRules['nakshatra_only'] == true;
 
-          for (DateTime d = startRes;
+          for (var d = startRes;
               d.isBefore(endRes.add(const Duration(days: 1)));
               d = d.add(const Duration(days: 1))) {
-            final String dStr = d.toIso8601String().split('T')[0];
-            final String tomStr =
+            final dStr = d.toIso8601String().split('T')[0];
+            final tomStr =
                 d.add(const Duration(days: 1)).toIso8601String().split('T')[0];
-            if (!snapshots.containsKey(dStr) || !snapshots.containsKey(tomStr))
+            if (!snapshots.containsKey(dStr) || !snapshots.containsKey(tomStr)) {
               continue;
+            }
 
             final todayDet = snapshots[dStr]!;
             final tomorrowDet = snapshots[tomStr]!;
             final calendar =
                 todayDet['Hindu_Calendar'] as Map<String, dynamic>? ?? const {};
 
-            final String parentType = parentRuleType;
-            final bool pIsAdhika = calendar['Is_Adhika'] == true;
-            final bool pAdhikaAllowed = parentRules['allow_adhika'] == true ||
+            final parentType = parentRuleType;
+            final pIsAdhika = calendar['Is_Adhika'] == true;
+            final pAdhikaAllowed = parentRules['allow_adhika'] == true ||
                 parentRules['allows_adhika'] == true;
-            final bool pAdhikaOnly = parentRules['adhika_only'] == true;
+            final pAdhikaOnly = parentRules['adhika_only'] == true;
 
             if (parentType == 'tithi') {
               if (pIsAdhika && !pAdhikaAllowed && !pAdhikaOnly) continue;
@@ -2419,17 +2401,15 @@ class PanchangService {
             }
 
             Map<String, dynamic>? resolved;
-            String observanceDateStr = '';
-            bool isMatched = false;
+            var observanceDateStr = '';
+            var isMatched = false;
 
             if (isParentNakshatra) {
               resolved = ruleEngine.resolveNakshatraBasedFestival(
                   parentName, parentRules, d, todayDet, tomorrowDet);
-              if (resolved != null) {
-                observanceDateStr = resolved['observance_date'] as String;
-                isMatched = observanceDateStr == dStr;
-              }
-            } else if (isParentClassical) {
+              observanceDateStr = resolved['observance_date'] as String;
+              isMatched = observanceDateStr == dStr;
+                        } else if (isParentClassical) {
               resolved = ruleEngine.resolveMajorFestival(
                 parentName,
                 parentRules,
@@ -2440,17 +2420,15 @@ class PanchangService {
                     snapshots[lookupDate.toIso8601String().split('T').first] ??
                     const <String, dynamic>{},
               );
-              if (resolved != null) {
-                observanceDateStr = resolved['observance_date'] as String;
-                final decisionMeta =
-                    (resolved['decision'] as Map<String, dynamic>?) ?? const {};
-                isMatched = parentRules['chandra_darshana_visibility'] ==
-                        true ||
-                    decisionMeta['winning_reason_key'] == 'kshaya_next_day' ||
-                    decisionMeta['winning_reason'] == 'kshaya_next_day' ||
-                    observanceDateStr == dStr;
-              }
-            } else if (parentRules['type']?.toString() == 'solar_sankranti') {
+              observanceDateStr = resolved['observance_date'] as String;
+              final decisionMeta =
+                  (resolved['decision'] as Map<String, dynamic>?) ?? const {};
+              isMatched = parentRules['chandra_darshana_visibility'] ==
+                      true ||
+                  decisionMeta['winning_reason_key'] == 'kshaya_next_day' ||
+                  decisionMeta['winning_reason'] == 'kshaya_next_day' ||
+                  observanceDateStr == dStr;
+                        } else if (parentRules['type']?.toString() == 'solar_sankranti') {
               final yKey = d
                   .subtract(const Duration(days: 1))
                   .toIso8601String()
@@ -2505,7 +2483,7 @@ class PanchangService {
             continue;
           }
 
-          final String note = daysAfter == 0
+          final note = daysAfter == 0
               ? 'Linked to $parentName on the same observance day.'
               : 'Observed $daysAfter day(s) after $parentName';
 
@@ -2535,7 +2513,7 @@ class PanchangService {
               'Month_Amanta': parentItem['detail']?['Month_Amanta'],
             },
           };
-          final uniqueKey = "${festName}_$childDateStr";
+          final uniqueKey = '${festName}_$childDateStr';
           if (!seen.contains(uniqueKey)) {
             relativeItems.add(_withFestivalTimingWindow(itemObj));
             seen.add(uniqueKey);
@@ -2554,10 +2532,10 @@ class PanchangService {
     consolidated = _deduplicateByAliasPerDate(consolidated);
 
     // Filter items to only keep those within the requested range (excluding the padding days)
-    final String startReqStr = startReq.toIso8601String().split('T').first;
-    final String endReqStr = endReq.toIso8601String().split('T').first;
+    final startReqStr = startReq.toIso8601String().split('T').first;
+    final endReqStr = endReq.toIso8601String().split('T').first;
     consolidated = consolidated.where((item) {
-      final String dateStr = item['date'] as String;
+      final dateStr = item['date'] as String;
       return dateStr.compareTo(startReqStr) >= 0 &&
           dateStr.compareTo(endReqStr) <= 0;
     }).toList();
@@ -2569,10 +2547,12 @@ class PanchangService {
         isVratOnly ? _buildRecurringWeekdayVrats() : <Map<String, dynamic>>[];
     final compacted =
         isVratOnly ? _extractRecurringWeekdayVrats(consolidated) : null;
-    final outputItems =
-        isVratOnly ? compacted!['items'] as List<Map<String, dynamic>> : consolidated;
+    final outputItems = isVratOnly
+        ? compacted!['items'] as List<Map<String, dynamic>>
+        : consolidated;
 
-    final finalDates = outputItems.map((item) => item['date'] as String).toSet();
+    final finalDates =
+        outputItems.map((item) => item['date'] as String).toSet();
     final dayCount = finalDates.length;
     final entryCount = outputItems.length;
     final catalogFestivalCount = _catalogFestivalCount();
@@ -2669,7 +2649,8 @@ class PanchangService {
                 as Map<String, dynamic>?)?['ekadashi_vaishnava']
             as Map<String, dynamic>? ??
         const {};
-    final yesterdayFasting = yesterdayVaishnava['fasting_day']?.toString() ?? '';
+    final yesterdayFasting =
+        yesterdayVaishnava['fasting_day']?.toString() ?? '';
     // Mahadvadashi / "Tomorrow" shifts place the named fast on the next civil day.
     if (yesterdayFasting != 'Tomorrow_Mahadvadashi' &&
         yesterdayFasting != 'Tomorrow') {
@@ -2809,8 +2790,7 @@ class PanchangService {
     return 'Uttarayana';
   }
 
-  String _rituKey(String value) {
-    return switch (value) {
+  String _rituKey(String value) => switch (value) {
       'Vasanta' || 'Vasant' || 'Spring' || 'Vasanta (Spring)' => 'Vasanta',
       'Grishma' || 'Summer' || 'Grishma (Summer)' => 'Grishma',
       'Varsha' || 'Monsoon' || 'Varsha (Monsoon)' => 'Varsha',
@@ -2823,17 +2803,13 @@ class PanchangService {
       'Shishira' || 'Shishir' || 'Winter' || 'Shishira (Winter)' => 'Shishira',
       _ => value,
     };
-  }
 
-  String _ayanaLabel(String key) {
-    return switch (key) {
+  String _ayanaLabel(String key) => switch (key) {
       'Dakshinayana' => 'Dakshinayana (Southward Course)',
       _ => 'Uttarayana (Northward Course)',
     };
-  }
 
-  String _rituLabel(String key) {
-    return switch (key) {
+  String _rituLabel(String key) => switch (key) {
       'Vasanta' => 'Vasanta (Spring)',
       'Grishma' => 'Grishma (Summer)',
       'Varsha' => 'Varsha (Monsoon)',
@@ -2842,7 +2818,6 @@ class PanchangService {
       'Shishira' => 'Shishira (Winter)',
       _ => key,
     };
-  }
 
   List<Map<String, dynamic>> _suppressRegularEkadashiOnAdhikaEkadashiDays(
       List<Map<String, dynamic>> items) {
@@ -2903,8 +2878,7 @@ class PanchangService {
           'weekday': {
             'number': weekday,
             'name': _varaNames[weekday % 7],
-            if (_currentLocale == 'en')
-              'english_name': _varaNames[weekday % 7],
+            if (_currentLocale == 'en') 'english_name': _varaNames[weekday % 7],
           },
         },
       });
@@ -2970,26 +2944,58 @@ class PanchangService {
   }
 
   /// 1. Today's Complete Details (The first API)
+  /// Civil date whose sunrise anchors this instant.
+  ///
+  /// Midnight (00:00:00) is a civil-date lookup: panchang-core defaults
+  /// `calculationAt` to that date's sunrise. Any other clock time before
+  /// that sunrise still belongs to the previous sunrise-to-sunrise day.
+  DateTime panchangAnchorDate(
+      DateTime time, double latitude, double longitude) {
+    final isCivilMidnight = time.hour == 0 &&
+        time.minute == 0 &&
+        time.second == 0 &&
+        time.millisecond == 0 &&
+        time.microsecond == 0;
+    if (isCivilMidnight) {
+      return DateTime(time.year, time.month, time.day);
+    }
+
+    final civil = DateTime(time.year, time.month, time.day);
+    final sunrise = sunService.getSunriseSunsetJd(
+      _toJdStartOfDay(civil),
+      latitude,
+      longitude,
+    )['sunrise'];
+    if (sunrise != null && _toJd(time) < sunrise) {
+      return civil.subtract(const Duration(days: 1));
+    }
+    return civil;
+  }
+
   Map<String, dynamic> getTodayPanchang({
     required double latitude,
     required double longitude,
     required DateTime time,
     double elevation = 0.0,
   }) {
-    final snapshot = _getDailySnapshot(time, latitude, longitude);
+    final anchor = panchangAnchorDate(time, latitude, longitude);
+    final snapshot = _getDailySnapshot(anchor, latitude, longitude);
 
-    final isoDate = time.toIso8601String().split('T').first;
+    final isoDate = DateTime(anchor.year, anchor.month, anchor.day)
+        .toIso8601String()
+        .split('T')
+        .first;
     var festivals = <Map<String, dynamic>>[];
     var vrats = <Map<String, dynamic>>[];
     var eclipses = <String, dynamic>{};
-    Map<String, Map<String, String>> twilightPhases =
+    var twilightPhases =
         const <String, Map<String, String>>{};
-    Map<String, String> solarTransits = const <String, String>{};
+    var solarTransits = const <String, String>{};
     final sidePayloadErrors = <String>[];
 
     try {
-      final festivalData = _resolveYearlyRules(time.year, latitude, longitude,
-          isVratOnly: false, month: time.month);
+      final festivalData = _resolveYearlyRules(anchor.year, latitude, longitude,
+          isVratOnly: false, month: anchor.month);
       festivals = (festivalData['items'] as List)
           .cast<Map<String, dynamic>>()
           .where((f) => f['date'] == isoDate)
@@ -3000,8 +3006,8 @@ class PanchangService {
     }
 
     try {
-      final vratData = _resolveYearlyRules(time.year, latitude, longitude,
-          isVratOnly: true, month: time.month);
+      final vratData = _resolveYearlyRules(anchor.year, latitude, longitude,
+          isVratOnly: true, month: anchor.month);
       vrats = (vratData['items'] as List)
           .cast<Map<String, dynamic>>()
           .where((v) => v['date'] == isoDate)
@@ -3013,14 +3019,14 @@ class PanchangService {
 
     try {
       eclipses = getEclipses(
-        startYear: time.year,
-        endYear: time.year,
+        startYear: anchor.year,
+        endYear: anchor.year,
         latitude: latitude,
         longitude: longitude,
-        fromYear: time.year,
-        fromMonth: time.month,
-        toYear: time.year,
-        toMonth: time.month,
+        fromYear: anchor.year,
+        fromMonth: anchor.month,
+        toYear: anchor.year,
+        toMonth: anchor.month,
       );
     } catch (e) {
       sidePayloadErrors.add('eclipses: $e');
@@ -3053,7 +3059,7 @@ class PanchangService {
       print('Today solar transits failed: $e');
     }
 
-    bool isEclipse = false;
+    var isEclipse = false;
     for (final entry in eclipses.entries) {
       if (_ddMmYyyyToIso(entry.key) == isoDate) {
         isEclipse = true;
@@ -3066,11 +3072,14 @@ class PanchangService {
         snapshot['Hindu_Calendar'] as Map<String, dynamic>? ?? const {};
     final paksha = snapshot['Tithi']['paksha'] as String? ?? 'Shukla';
     final tithiDayNumber = tithiIdx > 15 ? tithiIdx - 15 : tithiIdx;
+    final varaIndex =
+        (snapshot['Vara']['index'] as num?)?.toInt() ?? (anchor.weekday % 7);
 
     return {
       'title': 'Today\'s Panchang',
       'metadata': {
         'time': time.toIso8601String(),
+        'panchang_date': isoDate,
         'lat': latitude,
         'lon': longitude,
         if (sidePayloadErrors.isNotEmpty)
@@ -3119,7 +3128,7 @@ class PanchangService {
         snapshot['Resolution_Context']['sunrise_jd'],
         snapshot['Resolution_Context']['sunset_jd'],
         snapshot['Resolution_Context']['next_sunrise_jd'],
-        time.weekday % 7,
+        varaIndex,
         snapshot['Tithi']['index'],
         nakshatraWindows: (snapshot['Nakshatra_Windows_Raw'] as List?)
                 ?.cast<Map<String, dynamic>>() ??
@@ -3132,7 +3141,7 @@ class PanchangService {
         sunriseJd: snapshot['Resolution_Context']['sunrise_jd'],
         sunsetJd: snapshot['Resolution_Context']['sunset_jd'],
         nextSunriseJd: snapshot['Resolution_Context']['next_sunrise_jd'],
-        weekday: time.weekday % 7,
+        weekday: varaIndex,
         tithiIndex: snapshot['Tithi']['index'],
         nakshatraWindows: (snapshot['Nakshatra_Windows_Raw'] as List?)
                 ?.cast<Map<String, dynamic>>() ??
@@ -3151,8 +3160,9 @@ class PanchangService {
     required DateTime time,
     required Object error,
   }) {
+    final anchor = panchangAnchorDate(time, latitude, longitude);
     final snapshot = _getDailySnapshot(
-      time,
+      anchor,
       latitude,
       longitude,
       lightweight: true,
@@ -3162,9 +3172,9 @@ class PanchangService {
         snapshot['Hindu_Calendar'] as Map<String, dynamic>? ?? const {};
     final paksha = snapshot['Tithi']['paksha'] as String? ?? 'Shukla';
     final tithiDayNumber = tithiIdx > 15 ? tithiIdx - 15 : tithiIdx;
-    Map<String, Map<String, String>> twilightPhases =
+    var twilightPhases =
         const <String, Map<String, String>>{};
-    Map<String, String> solarTransits = const <String, String>{};
+    var solarTransits = const <String, String>{};
     final fallbackPayloadErrors = <String>[];
 
     try {
@@ -3258,9 +3268,9 @@ class PanchangService {
     required double longitude,
     String calendarType = 'amanta',
   }) {
-    Map<String, dynamic> monthData = {};
-    int daysInMonth = DateTime(year, month + 1, 0).day;
-    String monthKey =
+    final monthData = <String, dynamic>{};
+    final daysInMonth = DateTime(year, month + 1, 0).day;
+    final monthKey =
         '${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}';
 
     // OPTIMIZATION: Instead of re-calculating the full year, just resolve rules
@@ -3270,9 +3280,9 @@ class PanchangService {
     final vratData = _resolveYearlyRules(year, latitude, longitude,
         isVratOnly: true, month: month, calendarType: calendarType);
 
-    final List<Map<String, dynamic>> festivals =
+    final festivals =
         (festivalData['items'] as List).cast<Map<String, dynamic>>();
-    final List<Map<String, dynamic>> vrats =
+    final vrats =
         (vratData['items'] as List).cast<Map<String, dynamic>>();
 
     final eclipses = getEclipses(
@@ -3296,9 +3306,9 @@ class PanchangService {
       });
     }
 
-    for (int d = 1; d <= daysInMonth; d++) {
+    for (var d = 1; d <= daysInMonth; d++) {
       final date = DateTime(year, month, d, 6, 0); // Sunrise proxy
-      String dayKey =
+      final dayKey =
           '${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}-${d.toString().padLeft(2, '0')}';
       monthData[dayKey] = _buildDailyCalendarPayload(
         date,
@@ -3402,8 +3412,7 @@ class PanchangService {
   }
 
   List<Map<String, dynamic>> _formatWindows(
-      List<Map<String, dynamic>> windows) {
-    return windows.map((w) {
+      List<Map<String, dynamic>> windows) => windows.map((w) {
       final res = <String, dynamic>{
         'name': w['name'],
         'start_iso': w.containsKey('start_jd')
@@ -3438,7 +3447,6 @@ class PanchangService {
       }
       return res;
     }).toList();
-  }
 
   /// Helper API: Get Calendar Period Windows Range
   ///
@@ -3451,17 +3459,17 @@ class PanchangService {
     required int toYear,
     required int toMonth,
   }) {
-    DateTime start = DateTime(fromYear, fromMonth, 1);
-    DateTime end = DateTime(toYear, toMonth + 1, 0); // end of month
-    double startJd = _toJd(start);
-    double endJd = _toJd(end.add(const Duration(days: 1)));
+    final start = DateTime(fromYear, fromMonth, 1);
+    final end = DateTime(toYear, toMonth + 1, 0); // end of month
+    final startJd = _toJd(start);
+    final endJd = _toJd(end.add(const Duration(days: 1)));
 
     final amantaWindows = hinduMonthService.buildLunarMonthPeriodWindows(
         startJd, endJd, 0.0, 'Month_Amanta');
     final purnimantaWindows = hinduMonthService.buildLunarMonthPeriodWindows(
         startJd, endJd, 180.0, 'Month_Purnimanta');
 
-    Map<String, dynamic> base = {
+    final base = <String, dynamic>{
       'ayana_windows':
           _formatWindows(solarWindows.buildAyanaWindows(startJd, endJd)),
       'ritu_windows':
@@ -3471,12 +3479,10 @@ class PanchangService {
     };
 
     // Amānta-based era years / Saṃvatsara names (11.0.0 parity).
-    final vikramWindows =
-        _buildChaitradiVikramSamvatWindows(amantaWindows);
+    final vikramWindows = _buildChaitradiVikramSamvatWindows(amantaWindows);
     final sakaWindows = _buildSakaSamvatWindows(amantaWindows);
     final kaliWindows = _buildKaliSamvatWindows(amantaWindows);
-    final gujaratiYearWindows =
-        _buildGujaratiSamvatWindows(amantaWindows);
+    final gujaratiYearWindows = _buildGujaratiSamvatWindows(amantaWindows);
     final southNameWindows =
         _buildSamvatsaraNameWindows(amantaWindows, north: false);
     final northNameWindows =
@@ -3498,7 +3504,7 @@ class PanchangService {
     final brihaspati = civilWindows.buildCivilCalendarWindows(
       start,
       end.add(const Duration(days: 1)),
-      (d) => CivilCalendarService.getSamvatsaraBrihaspati(d),
+      CivilCalendarService.getSamvatsaraBrihaspati,
     );
     base['samvatsara_brihaspati_windows'] = _formatWindows(brihaspati);
 
@@ -3517,7 +3523,9 @@ class PanchangService {
     List<Map<String, dynamic>> windows,
   ) {
     if (windows.isEmpty) return windows;
-    final merged = <Map<String, dynamic>>[Map<String, dynamic>.from(windows.first)];
+    final merged = <Map<String, dynamic>>[
+      Map<String, dynamic>.from(windows.first)
+    ];
     for (var i = 1; i < windows.length; i++) {
       final prev = merged.last;
       final cur = windows[i];
@@ -3597,8 +3605,7 @@ class PanchangService {
     final windows = amantaWindows.map((window) {
       final vikram = _resolveChaitradiVikramFromAmantaWindow(window);
       final index = (window['index'] as num?)?.toInt() ?? 0;
-      final gujarati =
-          CivilCalendarService.getGujaratiSamvat(vikram, index);
+      final gujarati = CivilCalendarService.getGujaratiSamvat(vikram, index);
       return {
         'name': gujarati.toString(),
         'value': gujarati,
@@ -3767,7 +3774,7 @@ class PanchangService {
       final ritualStartJd = (resolvedRitualSparsha['jd'] as num?)?.toDouble();
       final ritualEndJd = (resolvedRitualMoksha['jd'] as num?)?.toDouble();
       final ritualDurationSeconds = ritualStartJd != null && ritualEndJd != null
-          ? math.max(0.0, (ritualEndJd - ritualStartJd) * 86400.0)
+          ? math.max(0, (ritualEndJd - ritualStartJd) * 86400.0)
           : null;
 
       result[event['date'] as String] = {
@@ -3944,7 +3951,7 @@ class PanchangService {
       t.toUtc().hour + t.toUtc().minute / 60.0 + t.toUtc().second / 3600.0,
       JME_CALENDAR_GREGORIAN);
   double _toJdStartOfDay(DateTime t) {
-    DateTime localStart = DateTime(t.year, t.month, t.day);
+    final localStart = DateTime(t.year, t.month, t.day);
     return _toJd(localStart);
   }
 
@@ -3952,7 +3959,7 @@ class PanchangService {
       List<Map<String, dynamic>> items) {
     final grouped = <String, List<Map<String, dynamic>>>{};
     for (final entry in items) {
-      final name = (entry["original_name"] ?? entry["name"]) as String;
+      final name = (entry['original_name'] ?? entry['name']) as String;
       grouped.putIfAbsent(name, () => []).add(entry);
     }
 
@@ -4269,13 +4276,13 @@ class PanchangService {
 
     final grouped = <String, List<Map<String, dynamic>>>{};
     for (final entry in items) {
-      final name = (entry["original_name"] ?? entry["name"]) as String;
+      final name = (entry['original_name'] ?? entry['name']) as String;
       if (!yearlySingleObservanceFestivals.contains(name)) {
         continue;
       }
 
       final yearStr = entry['date'].toString().substring(0, 4);
-      final groupKey = "$name|$yearStr";
+      final groupKey = '$name|$yearStr';
       grouped.putIfAbsent(groupKey, () => []).add(entry);
     }
 
@@ -4367,10 +4374,9 @@ class PanchangService {
         final fest = dayItems[index];
         final name = fest['name']?.toString() ?? '';
         final key = fest['name_key']?.toString() ?? name;
-        final aliases = (fest['aliases'] as List?)
-                ?.map((e) => e.toString())
-                .toList() ??
-            const <String>[];
+        final aliases =
+            (fest['aliases'] as List?)?.map((e) => e.toString()).toList() ??
+                const <String>[];
         final fasting = fest['fasting'] == true;
 
         for (var otherIndex = 0; otherIndex < dayItems.length; otherIndex++) {
@@ -4378,10 +4384,9 @@ class PanchangService {
           final other = dayItems[otherIndex];
           final otherName = other['name']?.toString() ?? '';
           final otherKey = other['name_key']?.toString() ?? otherName;
-          final otherAliases = (other['aliases'] as List?)
-                  ?.map((e) => e.toString())
-                  .toList() ??
-              const <String>[];
+          final otherAliases =
+              (other['aliases'] as List?)?.map((e) => e.toString()).toList() ??
+                  const <String>[];
           final otherFasting = other['fasting'] == true;
 
           // Never collapse festival vs vrat.
@@ -4484,7 +4489,8 @@ class PanchangService {
 
   /// Genuine weekday Amavasya names — Monday / Tuesday / Saturday only.
   /// Dart [DateTime.weekday]: Mon=1 … Sun=7 → map to Carbon Sunday=0.
-  static Map<String, dynamic>? _amavasyaWeekdayClassifier(String observanceDate) {
+  static Map<String, dynamic>? _amavasyaWeekdayClassifier(
+      String observanceDate) {
     final iso = observanceDate.length >= 10
         ? observanceDate.substring(0, 10)
         : observanceDate;
@@ -4534,8 +4540,7 @@ class PanchangService {
     final todayCtx =
         todayDetails['Resolution_Context'] as Map<String, dynamic>? ?? const {};
     final todayRashi = todayCtx['sankranti_rashi'];
-    final todayMatches =
-        todayRashi is num && todayRashi.toInt() == targetRashi;
+    final todayMatches = todayRashi is num && todayRashi.toInt() == targetRashi;
 
     if (!afterSunsetRule) {
       return todayMatches;
@@ -4546,9 +4551,9 @@ class PanchangService {
     }
 
     if (yesterdayDetails != null) {
-      final yCtx = yesterdayDetails['Resolution_Context']
-              as Map<String, dynamic>? ??
-          const {};
+      final yCtx =
+          yesterdayDetails['Resolution_Context'] as Map<String, dynamic>? ??
+              const {};
       final yRashi = yCtx['sankranti_rashi'];
       if (yRashi is num &&
           yRashi.toInt() == targetRashi &&
@@ -4577,7 +4582,8 @@ class PanchangService {
 
   /// Phase tithi 1..15 (handles Krishna absolute 16..30).
   int _phaseTithiNumberFromDetails(Map<String, dynamic> details) {
-    final obs = details['Ekadashi_Observance'] as Map<String, dynamic>? ?? const {};
+    final obs =
+        details['Ekadashi_Observance'] as Map<String, dynamic>? ?? const {};
     final phase = obs['phase_tithi_number'] as int? ?? 0;
     if (phase >= 1 && phase <= 15) return phase;
     final abs = details['Tithi']?['index'] as int? ?? 0;
@@ -4612,12 +4618,11 @@ class PanchangService {
     }
 
     if ((rules['require_vaishnava_ekadashi_today'] ?? false) == true) {
-      final observance = todayDetails['Ekadashi_Observance']
-              as Map<String, dynamic>? ??
-          const {};
-      final vaishnava =
-          observance['ekadashi_vaishnava'] as Map<String, dynamic>? ??
+      final observance =
+          todayDetails['Ekadashi_Observance'] as Map<String, dynamic>? ??
               const {};
+      final vaishnava =
+          observance['ekadashi_vaishnava'] as Map<String, dynamic>? ?? const {};
       if (vaishnava['fasting_day']?.toString() == 'Today') {
         return false;
       }
@@ -4634,7 +4639,8 @@ class PanchangService {
   }
 
   /// Port of FestivalPayloadPresentation::stripEnglishCompanionFields.
-  Map<String, dynamic> _stripEnglishCompanionFields(Map<String, dynamic> payload) {
+  Map<String, dynamic> _stripEnglishCompanionFields(
+      Map<String, dynamic> payload) {
     final out = <String, dynamic>{};
     payload.forEach((key, value) {
       if (value is Map<String, dynamic>) {
@@ -4652,7 +4658,8 @@ class PanchangService {
             return _stripEnglishCompanionFields(item);
           }
           if (item is Map) {
-            return _stripEnglishCompanionFields(Map<String, dynamic>.from(item));
+            return _stripEnglishCompanionFields(
+                Map<String, dynamic>.from(item));
           }
           return item;
         }).toList();
@@ -4701,12 +4708,13 @@ class PanchangService {
         if (diwaliRules['lock_deepavali_civil_day'] != true) continue;
         if (ruleEngine.monthRuleExcluded(diwaliRules, priorCalendar)) continue;
 
-        final monthOk = ruleEngine.monthRuleMatches(diwaliRules, priorCalendar) ||
-            _canResolveAcrossMonthBoundary(
-              diwaliRules,
-              priorTomorrowCalendar,
-              _usesClassicalResolver(diwaliRules),
-            );
+        final monthOk =
+            ruleEngine.monthRuleMatches(diwaliRules, priorCalendar) ||
+                _canResolveAcrossMonthBoundary(
+                  diwaliRules,
+                  priorTomorrowCalendar,
+                  _usesClassicalResolver(diwaliRules),
+                );
         if (!monthOk) continue;
 
         final resolved = ruleEngine.resolveMajorFestival(
@@ -5393,8 +5401,7 @@ class PanchangService {
 
     void flushRun() {
       if (run.isEmpty) return;
-      final pick =
-          vriddhiPreference == 'last' ? run.last : run.first;
+      final pick = vriddhiPreference == 'last' ? run.last : run.first;
       collapsed[pick] = candidates[pick]!;
       run.clear();
     }
@@ -5403,8 +5410,11 @@ class PanchangService {
     for (final ymd in dates) {
       if (prev != null) {
         final prevDt = DateTime.parse(prev);
-        final nextOfPrev =
-            prevDt.add(const Duration(days: 1)).toIso8601String().split('T').first;
+        final nextOfPrev = prevDt
+            .add(const Duration(days: 1))
+            .toIso8601String()
+            .split('T')
+            .first;
         if (nextOfPrev != ymd) {
           flushRun();
         }
@@ -5467,7 +5477,7 @@ class PanchangService {
     for (final entry in replacements.entries) {
       normalized = normalized.replaceAll(entry.key, entry.value);
     }
-    normalized = normalized.replaceAll(RegExp(r'[^A-Za-z]'), '').toLowerCase();
+    normalized = normalized.replaceAll(RegExp('[^A-Za-z]'), '').toLowerCase();
     return switch (normalized) {
       'ashwin' => 'ashvina',
       'ashwina' => 'ashvina',
@@ -5514,7 +5524,7 @@ class PanchangService {
   String _dateKey(DateTime date) => date.toIso8601String().split('T').first;
 
   Map<String, Map<String, dynamic>> _expandFestivalRules() {
-    final Map<String, Map<String, dynamic>> expanded = {};
+    final expanded = <String, Map<String, dynamic>>{};
 
     FestivalData.festivals.forEach((name, rules) {
       final traditions = rules['traditions'];

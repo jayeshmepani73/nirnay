@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
 class TwilightPhasesCard extends StatelessWidget {
+  const TwilightPhasesCard({required this.twilightData, super.key});
   final Map<String, dynamic> twilightData;
-
-  const TwilightPhasesCard({super.key, required this.twilightData});
 
   @override
   Widget build(BuildContext context) {
@@ -34,11 +33,14 @@ class TwilightPhasesCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
-            _buildPhaseRow(context, 'Civil Twilight (Dawn & Dusk)', twilightData['civil']),
+            _buildPhaseRow(
+                context, 'Civil Twilight (Dawn & Dusk)', twilightData['civil']),
             const Divider(),
-            _buildPhaseRow(context, 'Nautical Twilight (Dawn & Dusk)', twilightData['nautical']),
+            _buildPhaseRow(context, 'Nautical Twilight (Dawn & Dusk)',
+                twilightData['nautical']),
             const Divider(),
-            _buildPhaseRow(context, 'Astronomical Twilight (Dawn & Dusk)', twilightData['astronomical']),
+            _buildPhaseRow(context, 'Astronomical Twilight (Dawn & Dusk)',
+                twilightData['astronomical']),
           ],
         ),
       ),
@@ -49,8 +51,12 @@ class TwilightPhasesCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final rawDawn = data is Map ? data['dawn'] : null;
     final rawDusk = data is Map ? data['dusk'] : null;
-    final String dawn = (rawDawn == null || rawDawn.toString().isEmpty) ? 'N/A' : rawDawn.toString();
-    final String dusk = (rawDusk == null || rawDusk.toString().isEmpty) ? 'N/A' : rawDusk.toString();
+    final dawn = (rawDawn == null || rawDawn.toString().isEmpty)
+        ? 'N/A'
+        : rawDawn.toString();
+    final dusk = (rawDusk == null || rawDusk.toString().isEmpty)
+        ? 'N/A'
+        : rawDusk.toString();
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -67,9 +73,13 @@ class TwilightPhasesCard extends StatelessWidget {
           const SizedBox(height: 4),
           Row(
             children: [
-              Expanded(child: Text('☀️ Dawn: $dawn', style: Theme.of(context).textTheme.bodySmall)),
+              Expanded(
+                  child: Text('☀️ Dawn: $dawn',
+                      style: Theme.of(context).textTheme.bodySmall)),
               const SizedBox(width: 12),
-              Expanded(child: Text('🌙 Dusk: $dusk', style: Theme.of(context).textTheme.bodySmall)),
+              Expanded(
+                  child: Text('🌙 Dusk: $dusk',
+                      style: Theme.of(context).textTheme.bodySmall)),
             ],
           ),
         ],

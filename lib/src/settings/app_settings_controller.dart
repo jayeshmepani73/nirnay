@@ -46,9 +46,7 @@ class AppSettingsController extends ChangeNotifier {
     }
   }
 
-  static Object _decode(String raw) {
-    return const JsonDecoder().convert(raw);
-  }
+  static Object _decode(String raw) => const JsonDecoder().convert(raw);
 
   static Future<String> _resolveTimezone() async {
     try {

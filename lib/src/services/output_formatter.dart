@@ -66,13 +66,13 @@ class OutputFormatter {
     if (index > 15) index -= 15;
     if (index == 0) return 'Amavasya';
 
-    String base = names[index - 1];
+    final base = names[index - 1];
     return index == 15 ? base : '$base Lunar Day';
   }
 
   static String tithiNameEn(int index) {
-    int idx = index > 15 ? index - 15 : index;
-    String paksha = index <= 15 ? 'Shukla' : 'Krishna';
+    final idx = index > 15 ? index - 15 : index;
+    final paksha = index <= 15 ? 'Shukla' : 'Krishna';
 
     const names = [
       'Pratipada',
@@ -94,7 +94,7 @@ class OutputFormatter {
     if (index == 15) return 'Purnima';
     if (index == 30 || index == 0) return 'Amavasya';
 
-    return '${names[idx - 1]} ($paksha ${idx})';
+    return '${names[idx - 1]} ($paksha $idx)';
   }
 
   static String tithiAlias(int index) {
@@ -265,9 +265,8 @@ class OutputFormatter {
     return rawTithiName.replaceAll(' Lunar Day', '');
   }
 
-  static String pakshaNameEn(String paksha) {
-    return paksha == 'Shukla' ? 'Bright Half (waxing)' : 'Dark Half (waning)';
-  }
+  static String pakshaNameEn(String paksha) =>
+      paksha == 'Shukla' ? 'Bright Half (waxing)' : 'Dark Half (waning)';
 
   static String nakshatraPadaName(int zeroBasedPadaIndex) {
     final nakshatraIndex = zeroBasedPadaIndex ~/ 4;

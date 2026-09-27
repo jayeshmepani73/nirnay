@@ -3,12 +3,12 @@ import 'package:nirnay_flutter/src/engine/jme_extensions.dart';
 import 'package:nirnay_flutter/src/services/output_formatter.dart';
 
 class ClassicalPeriodsEngine {
-  final JmeEph jme;
 
   ClassicalPeriodsEngine(this.jme);
+  final JmeEph jme;
 
-  static const double ghatiInMinutes = 24.0;
-  static const double pradoshaGhatikas = 6.0;
+  static const double ghatiInMinutes = 24;
+  static const double pradoshaGhatikas = 6;
 
   static const List<String> _dayMuhurtaNames = [
     'Rudra',
@@ -89,9 +89,7 @@ class ClassicalPeriodsEngine {
     [1, 15],
   ];
 
-  DateTime _jdToLocal(double jd) {
-    return jme.jdToUtcDateTime(jd).toLocal();
-  }
+  DateTime _jdToLocal(double jd) => jme.jdToUtcDateTime(jd).toLocal();
 
   String _time(double jd) => OutputFormatter.formatJdTime(jme, jd);
 
@@ -103,12 +101,12 @@ class ClassicalPeriodsEngine {
 
   Map<String, dynamic> calculateAbhijitMuhurta(
       double sunriseJd, double sunsetJd) {
-    double dayDuration = sunsetJd - sunriseJd;
-    double muhurtaDuration = dayDuration / 15.0;
+    final dayDuration = sunsetJd - sunriseJd;
+    final muhurtaDuration = dayDuration / 15.0;
 
-    double startJd = sunriseJd + (7 * muhurtaDuration);
-    double endJd = startJd + muhurtaDuration;
-    double midpointJd = sunriseJd + (dayDuration / 2.0);
+    final startJd = sunriseJd + (7 * muhurtaDuration);
+    final endJd = startJd + muhurtaDuration;
+    final midpointJd = sunriseJd + (dayDuration / 2.0);
 
     return {
       'name': 'Abhijit Muhurta',
@@ -123,18 +121,23 @@ class ClassicalPeriodsEngine {
       'daylight_midpoint': _time(midpointJd),
       'daylight_midpoint_iso': _iso(midpointJd),
       'muhurta_number': '8th of 15 (Abhijit)',
-      'muhurta_duration_minutes': (muhurtaDuration * 1440.0),
+      'muhurta_duration_minutes': muhurtaDuration * 1440.0,
       'midpoint_jd': midpointJd,
     };
   }
 
   Map<String, dynamic> calculateBrahmaMuhurta(
       double previousSunsetJd, double sunriseJd) {
-    double nightDuration = sunriseJd - previousSunsetJd;
-    double muhurtaDuration = nightDuration / 15.0;
+    final nightDuration = sunriseJd - previousSunsetJd;
+    final muhurtaDuration = nightDuration / 15.0;
 
-    double startJd = sunriseJd - (2.0 * muhurtaDuration);
-    double endJd = sunriseJd - (1.0 * muhurtaDuration);
+    final startJd = sunriseJd - (2.0 * muhurtaDuration);
+    final endJd = sunriseJd - (1.0 * muhurtaDuration);
+    // Same integer-second fixed convention as panchang-core:
+    // two 48-minute muhurtas, then one, counted back from sunrise.
+    const fixedMuhurtaSeconds = 48.0 * 60.0;
+    final fixedStartJd = sunriseJd - (fixedMuhurtaSeconds * 2.0) / 86400.0;
+    final fixedEndJd = sunriseJd - fixedMuhurtaSeconds / 86400.0;
 
     return {
       'name': 'Brahma Muhurta',
@@ -147,18 +150,30 @@ class ClassicalPeriodsEngine {
       'brahma_muhurta_start_iso': _iso(startJd),
       'brahma_muhurta_end_iso': _iso(endJd),
       'duration_minutes': muhurtaDuration * 1440.0,
-      'duration_seconds': _seconds(startJd, endJd),
+      'duration_seconds': muhurtaDuration * 86400.0,
+      'night_duration_seconds': nightDuration * 86400.0,
       'calculation_convention': 'dynamic_night_muhurta',
+      'fixed_48_minute_convention': {
+        'calculation_convention': 'fixed_48_minute_muhurta',
+        'brahma_muhurta_start': _time(fixedStartJd),
+        'brahma_muhurta_end': _time(fixedEndJd),
+        'brahma_muhurta_start_iso': _iso(fixedStartJd),
+        'brahma_muhurta_end_iso': _iso(fixedEndJd),
+        'start_jd': fixedStartJd,
+        'end_jd': fixedEndJd,
+        'duration_minutes': 48,
+        'duration_seconds': fixedMuhurtaSeconds,
+      },
     };
   }
 
   Map<String, dynamic> calculateNishitaMuhurta(
       double sunsetJd, double nextSunriseJd) {
-    double nightDuration = nextSunriseJd - sunsetJd;
-    double muhurtaDuration = nightDuration / 15.0;
+    final nightDuration = nextSunriseJd - sunsetJd;
+    final muhurtaDuration = nightDuration / 15.0;
 
-    double startJd = sunsetJd + (7 * muhurtaDuration);
-    double endJd = startJd + muhurtaDuration;
+    final startJd = sunsetJd + (7 * muhurtaDuration);
+    final endJd = startJd + muhurtaDuration;
 
     return {
       'name': 'Nishita Muhurta',
@@ -177,11 +192,11 @@ class ClassicalPeriodsEngine {
 
   Map<String, dynamic> calculateVijayaMuhurta(
       double sunriseJd, double sunsetJd) {
-    double dayDuration = sunsetJd - sunriseJd;
-    double muhurtaDuration = dayDuration / 15.0;
+    final dayDuration = sunsetJd - sunriseJd;
+    final muhurtaDuration = dayDuration / 15.0;
 
-    double startJd = sunriseJd + (10 * muhurtaDuration);
-    double endJd = startJd + muhurtaDuration;
+    final startJd = sunriseJd + (10 * muhurtaDuration);
+    final endJd = startJd + muhurtaDuration;
 
     return {
       'name': 'Vijaya Muhurta',
@@ -200,11 +215,11 @@ class ClassicalPeriodsEngine {
 
   Map<String, dynamic> calculateGodhuliMuhurta(
       double sunsetJd, double nextSunriseJd) {
-    double nightDuration = nextSunriseJd - sunsetJd;
-    double duration = nightDuration / 30.0;
+    final nightDuration = nextSunriseJd - sunsetJd;
+    final duration = nightDuration / 30.0;
 
-    double startJd = sunsetJd;
-    double endJd = startJd + duration;
+    final startJd = sunsetJd;
+    final endJd = startJd + duration;
 
     return {
       'name': 'Godhuli Muhurta',
@@ -222,13 +237,15 @@ class ClassicalPeriodsEngine {
 
   Map<String, dynamic> calculatePradoshaKaal(
       double sunsetJd, double nextSunriseJd, int tithiIndex) {
-    bool isTrayodashi = (tithiIndex == 13 || tithiIndex == 28);
+    // panchang-core marks the window auspicious only for absolute tithi 13
+    // (Shukla Trayodashi). Krishna Trayodashi is 28 and stays inauspicious.
+    final isTrayodashi = tithiIndex == 13;
     final nightDurationJd = nextSunriseJd - sunsetJd;
     final nightMuhurtaJd = nightDurationJd > 0 ? nightDurationJd / 15.0 : 0.0;
     final durationJd = 3.0 * nightMuhurtaJd;
 
-    double startJd = sunsetJd;
-    double endJd = startJd + durationJd;
+    final startJd = sunsetJd;
+    final endJd = startJd + durationJd;
 
     return {
       'name': 'Pradosha Kaal',
@@ -254,17 +271,17 @@ class ClassicalPeriodsEngine {
 
   List<Map<String, dynamic>> calculateBadTimes(
       double sunriseJd, double sunsetJd, int weekday) {
-    double dayDuration = sunsetJd - sunriseJd;
-    double partJd = dayDuration / 8.0;
+    final dayDuration = sunsetJd - sunriseJd;
+    final partJd = dayDuration / 8.0;
 
     // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
-    List<int> rahuParts = [8, 2, 7, 5, 6, 4, 3];
-    List<int> gulikaParts = [7, 6, 5, 4, 3, 2, 1];
-    List<int> yamaParts = [5, 4, 3, 2, 1, 7, 6];
+    final rahuParts = <int>[8, 2, 7, 5, 6, 4, 3];
+    final gulikaParts = <int>[7, 6, 5, 4, 3, 2, 1];
+    final yamaParts = <int>[5, 4, 3, 2, 1, 7, 6];
 
     Map<String, dynamic> getTime(String name, int pIdx) {
-      double startJd = sunriseJd + ((pIdx - 1) * partJd);
-      double endJd = startJd + partJd;
+      final startJd = sunriseJd + ((pIdx - 1) * partJd);
+      final endJd = startJd + partJd;
       return {
         'name': name,
         'start_jd': startJd,
@@ -430,7 +447,7 @@ class ClassicalPeriodsEngine {
     required double scopeStartJd,
     required double scopeEndJd,
   }) {
-    final List<Map<String, dynamic>> res = [];
+    final res = <Map<String, dynamic>>[];
 
     void addWindow(
       String type,
@@ -728,7 +745,7 @@ class ClassicalPeriodsEngine {
     int tithiIndex, {
     List<Map<String, dynamic>> nakshatraWindows = const [],
   }) {
-    final List<Map<String, dynamic>> windows = [];
+    final windows = <Map<String, dynamic>>[];
 
     windows.addAll(calculateBadTimes(sunriseJd, sunsetJd, weekday));
     windows.addAll(

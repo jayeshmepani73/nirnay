@@ -2,15 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 class MuhurtaTableTab extends StatelessWidget {
+  const MuhurtaTableTab({required this.items, required this.title, Key? key})
+      : super(key: key);
   final List<Map<String, dynamic>> items;
   final String title;
 
-  const MuhurtaTableTab({Key? key, required this.items, required this.title})
-      : super(key: key);
-
   @override
   Widget build(BuildContext context) {
-    if (items.isEmpty) return const Center(child: Text("Data not available"));
+    if (items.isEmpty) return const Center(child: Text('Data not available'));
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(18, 0, 18, 28),
       itemCount: items.length,
@@ -23,7 +22,7 @@ class MuhurtaTableTab extends StatelessWidget {
             .toString()
             .toLowerCase();
 
-        String startTime = '--:--';
+        var startTime = '--:--';
         if (item['start'] is DateTime) {
           startTime =
               DateFormat('dd MMM, hh:mm a').format(item['start'] as DateTime);
@@ -34,7 +33,7 @@ class MuhurtaTableTab extends StatelessWidget {
           startTime = item['start_time'] ?? item['start_iso'] ?? '--:--';
         }
 
-        String endTime = '--:--';
+        var endTime = '--:--';
         if (item['end'] is DateTime) {
           endTime =
               DateFormat('dd MMM, hh:mm a').format(item['end'] as DateTime);
@@ -45,8 +44,8 @@ class MuhurtaTableTab extends StatelessWidget {
           endTime = item['end_time'] ?? item['end_iso'] ?? '--:--';
         }
 
-        Color cardColor = Theme.of(context).colorScheme.surfaceContainerHighest;
-        Color textColor = Theme.of(context).colorScheme.onSurface;
+        var cardColor = Theme.of(context).colorScheme.surfaceContainerHighest;
+        var textColor = Theme.of(context).colorScheme.onSurface;
 
         if (type == 'auspicious' || type == 'very auspicious') {
           cardColor = Colors.green.withValues(alpha: 0.1);

@@ -1,15 +1,17 @@
 import 'dart:math' as math;
 
 class KalaNirnayaEngine {
-  static const double ghatiInMinutes = 24.0;
-  static const double palaInSeconds = 24.0;
-  static const double ghatikaPerDay = 60.0;
-  static const double arunodayaGhatikas = 4.0;
-  static const double arunodayaMinutes = 96.0;
-  static const double arunodayaMinGhatikas = 4.0;
-  static const double arunodayaMaxGhatikas = 5.0;
-  static const double dashamiVedhaThresholdGhatikasFromPreviousSunrise = 55.0;
-  static const double dashamiVedhaThresholdMinutesFromPreviousSunrise = 1320.0;
+
+  KalaNirnayaEngine(this.latitude, this.longitude);
+  static const double ghatiInMinutes = 24;
+  static const double palaInSeconds = 24;
+  static const double ghatikaPerDay = 60;
+  static const double arunodayaGhatikas = 4;
+  static const double arunodayaMinutes = 96;
+  static const double arunodayaMinGhatikas = 4;
+  static const double arunodayaMaxGhatikas = 5;
+  static const double dashamiVedhaThresholdGhatikasFromPreviousSunrise = 55;
+  static const double dashamiVedhaThresholdMinutesFromPreviousSunrise = 1320;
   static const Map<String, List<int>> nirnayParanaRestrictedNakshatraPadas = {
     'Anuradha': [1],
     'Shravana': [2, 3],
@@ -37,8 +39,6 @@ class KalaNirnayaEngine {
   final double latitude;
   final double longitude;
 
-  KalaNirnayaEngine(this.latitude, this.longitude);
-
   Map<String, dynamic> determineViddhaTithi(
     int tithiNumber,
     double tithiStartJd,
@@ -47,7 +47,7 @@ class KalaNirnayaEngine {
     double sunriseDay2Jd,
     double prevTithiEndJd,
   ) {
-    Map<String, dynamic> result = {
+    final result = <String, dynamic>{
       'tithi_number': tithiNumber,
       'tithi_name': tithiNames[(tithiNumber - 1) % 15],
       'tithi_start_jd': tithiStartJd,
@@ -56,11 +56,11 @@ class KalaNirnayaEngine {
       'observance_day_jd': 0.0,
     };
 
-    bool tithiAtSunriseDay1 =
+    final tithiAtSunriseDay1 =
         (tithiStartJd <= sunriseDay1Jd) && (tithiEndJd > sunriseDay1Jd);
-    bool tithiAtSunriseDay2 =
+    final tithiAtSunriseDay2 =
         (tithiStartJd <= sunriseDay2Jd) && (tithiEndJd > sunriseDay2Jd);
-    bool prevTithiPiercesDay1 = prevTithiEndJd > sunriseDay1Jd;
+    final prevTithiPiercesDay1 = prevTithiEndJd > sunriseDay1Jd;
 
     if (tithiAtSunriseDay1 && !prevTithiPiercesDay1) {
       result['status'] = 'Shuddha';
@@ -97,8 +97,12 @@ class KalaNirnayaEngine {
         (paranaDaySunsetJd != null && paranaDaySunsetJd > sunriseJd)
             ? paranaDaySunsetJd - sunriseJd
             : 0.5;
+    // Dynamic day-ghati: one thirtieth of the parana-day dinamana.
+    // A 12-hour day makes this 24 minutes, which matches the fixed ghati.
+    final dynamicGhatiMinutes =
+        dayDurationJd > 0 ? (dayDurationJd * 1440.0) / 30.0 : ghatiInMinutes;
     final dvadashiDurationGhatikas =
-        ((dvadashiEndJd - dvadashiStartJd) * 1440.0) / ghatiInMinutes;
+        ((dvadashiEndJd - dvadashiStartJd) * 1440.0) / dynamicGhatiMinutes;
     final shortDvadashi = shortDvadashiRule(
       dvadashiDurationGhatikas,
       sunriseJd,
@@ -120,9 +124,9 @@ class KalaNirnayaEngine {
       daytimePreferenceRule['preferred_end_jd'] as double?,
     );
     restrictedWindows =
-        resolvedWindows['restricted_windows'] as List<Map<String, dynamic>>;
+        resolvedWindows['restricted_windows']!;
     final allowedWindows =
-        resolvedWindows['allowed_windows'] as List<Map<String, dynamic>>;
+        resolvedWindows['allowed_windows']!;
     final paranaBasis =
         classifyParanaBasis(activeRestrictions, restrictedWindows);
     final preferredParanaWindows = applyPreferredWindowCap(
@@ -146,8 +150,8 @@ class KalaNirnayaEngine {
       'raw_parana_start_jd': paranaStartJd,
       'raw_parana_end_jd': dvadashiEndJd,
       'dvadashi_duration_ghatikas': dvadashiDurationGhatikas,
-      'fixed_ghati_minutes': ghatiInMinutes,
-      'ghati_basis': 'fixed_elapsed_time_unit',
+      'dynamic_ghati_minutes': dynamicGhatiMinutes,
+      'ghati_basis': 'dynamic_dinamana_30_ghati_day',
       'parana_day_dinamana_minutes': dayDurationJd * 1440.0,
       'short_dvadashi_rule': shortDvadashi,
       'symbolic_water_parana_allowed':
@@ -202,15 +206,13 @@ class KalaNirnayaEngine {
   Map<String, dynamic> restrictedNakshatraScope(
     String? monthAmanta,
     String? paksha,
-  ) {
-    return {
+  ) => {
       'profile': monthAmanta == null || paksha == null
           ? 'global_nirnay_fallback'
           : 'gujarati_month_paksha_specific',
       'month_amanta': monthAmanta,
       'paksha': paksha,
     };
-  }
 
   Map<String, dynamic> classifyParanaBasis(
     Map<String, List<int>> activeRestrictions,
@@ -386,12 +388,10 @@ class KalaNirnayaEngine {
     return preferred;
   }
 
-  Map<String, dynamic> _buildParanaWindow(double startJd, double endJd) {
-    return {
+  Map<String, dynamic> _buildParanaWindow(double startJd, double endJd) => {
       'start_jd': startJd,
       'end_jd': endJd,
     };
-  }
 
   String _normalizeMonthName(String month) {
     var normalized = month.replaceAll(RegExp(r'\s*\(.*?\)\s*'), '').trim();
@@ -402,7 +402,7 @@ class KalaNirnayaEngine {
         .replaceAll('ś', 'sh')
         .replaceAll('Ṣ', 'Sh')
         .replaceAll('ṣ', 'sh');
-    normalized = normalized.replaceAll(RegExp(r'[^A-Za-z]'), '').toLowerCase();
+    normalized = normalized.replaceAll(RegExp('[^A-Za-z]'), '').toLowerCase();
     if (normalized == 'ashwin' || normalized == 'ashwina') {
       return 'ashvina';
     }
@@ -427,20 +427,20 @@ class KalaNirnayaEngine {
     String? monthAmanta,
     String? paksha,
   }) {
-    double actualArunodayaGhatikas = math.max(arunodayaMinGhatikas,
+    final double actualArunodayaGhatikas = math.max(arunodayaMinGhatikas,
         math.min(arunodayaMaxGhatikas, arunodayaGhatikasParam));
     final nightDurationJd = sunsetJd != null && nextSunriseJd > sunsetJd
         ? nextSunriseJd - sunsetJd
-        : math.max(0.0, nextSunriseJd - sunriseJd);
+        : math.max(0, nextSunriseJd - sunriseJd);
     final nightGhatiJd = nightDurationJd / 30.0;
     final arunodayaJd = sunriseJd - (actualArunodayaGhatikas * nightGhatiJd);
     final actualArunodayaMinutes = (sunriseJd - arunodayaJd) * 1440.0;
 
-    double dashamiVedhaThresholdJd = sunriseJd -
+    final dashamiVedhaThresholdJd = sunriseJd -
         ((ghatikaPerDay - dashamiVedhaThresholdGhatikasFromPreviousSunrise) *
             nightGhatiJd);
 
-    Map<String, dynamic> result = {
+    final result = <String, dynamic>{
       'tradition': tradition,
       'ekadashi_start_jd': ekadashiStartJd,
       'ekadashi_end_jd': ekadashiEndJd,
@@ -457,34 +457,38 @@ class KalaNirnayaEngine {
       'fasting_day': '',
     };
 
-    bool ekadashiAtSunrise =
+    final ekadashiAtSunrise =
         (ekadashiStartJd <= sunriseJd) && (ekadashiEndJd > sunriseJd);
-    bool ekadashiAtNextSunrise =
+    final ekadashiAtNextSunrise =
         (ekadashiStartJd <= nextSunriseJd) && (ekadashiEndJd > nextSunriseJd);
-    bool ekadashiAtPreviousSunrise = previousSunriseJd != null &&
+    final ekadashiAtPreviousSunrise = previousSunriseJd != null &&
         (ekadashiStartJd <= previousSunriseJd) &&
         (ekadashiEndJd > previousSunriseJd);
-    bool dashamiAtSunrise = dashamiEndJd > sunriseJd;
-    bool dashamiAtArunodaya = dashamiEndJd > arunodayaJd;
-    bool dashamiAtPreviousSunrise = dashamiStartJd != null &&
+    final dashamiAtSunrise = dashamiEndJd > sunriseJd;
+    final dashamiAtArunodaya = dashamiEndJd > arunodayaJd;
+    final dashamiAtPreviousSunrise = dashamiStartJd != null &&
         previousSunriseJd != null &&
         dashamiStartJd <= previousSunriseJd &&
         dashamiEndJd > previousSunriseJd;
-    bool dashamiKshaya = dashamiStartJd != null &&
+    final dashamiKshaya = dashamiStartJd != null &&
         previousSunriseJd != null &&
         !dashamiAtPreviousSunrise &&
         !dashamiAtSunrise;
-    bool ekadashiVriddhi = ekadashiAtSunrise && ekadashiAtNextSunrise;
-    bool ekadashiKshaya = !ekadashiAtSunrise && !ekadashiAtNextSunrise;
+    final ekadashiVriddhi = ekadashiAtSunrise && ekadashiAtNextSunrise;
+    final ekadashiKshaya = !ekadashiAtSunrise && !ekadashiAtNextSunrise;
     thirdSunriseJd ??= nextSunriseJd + math.max(0.0, nextSunriseJd - sunriseJd);
-    bool dvadashiAtNextSunrise = dvadashiEndJd != null &&
+    // A missing Dvadashi end is stored as 0. That is not a real end, so it
+    // must not be treated as kshaya (panchang-core requires end > 0).
+    final dvadashiEnd =
+        (dvadashiEndJd != null && dvadashiEndJd > 0) ? dvadashiEndJd : null;
+    final dvadashiAtNextSunrise = dvadashiEnd != null &&
         dvadashiStartJd <= nextSunriseJd &&
-        dvadashiEndJd > nextSunriseJd;
-    bool dvadashiAtThirdSunrise = dvadashiEndJd != null &&
+        dvadashiEnd > nextSunriseJd;
+    final dvadashiAtThirdSunrise = dvadashiEnd != null &&
         dvadashiStartJd <= thirdSunriseJd &&
-        dvadashiEndJd > thirdSunriseJd;
-    bool dvadashiVriddhi = dvadashiAtNextSunrise && dvadashiAtThirdSunrise;
-    bool dvadashiKshaya = dvadashiEndJd != null &&
+        dvadashiEnd > thirdSunriseJd;
+    final dvadashiVriddhi = dvadashiAtNextSunrise && dvadashiAtThirdSunrise;
+    final dvadashiKshaya = dvadashiEnd != null &&
         !dvadashiAtNextSunrise &&
         !dvadashiAtThirdSunrise;
 
@@ -498,7 +502,7 @@ class KalaNirnayaEngine {
     result['is_dashami_kshaya'] = dashamiKshaya;
     result['is_ekadashi_vriddhi'] = ekadashiVriddhi;
     result['is_ekadashi_kshaya'] = ekadashiKshaya;
-    result['dvadashi_end_jd'] = dvadashiEndJd;
+    result['dvadashi_end_jd'] = dvadashiEnd;
     result['third_sunrise_jd'] = thirdSunriseJd;
     result['dvadashi_at_next_sunrise'] = dvadashiAtNextSunrise;
     result['dvadashi_at_third_sunrise'] = dvadashiAtThirdSunrise;
@@ -508,7 +512,7 @@ class KalaNirnayaEngine {
         followingPakshaEndVriddhi == true;
 
     if (tradition == 'Vaishnava') {
-      bool dashamiPiercesNirnayVedha = dashamiEndJd > dashamiVedhaThresholdJd;
+      final dashamiPiercesNirnayVedha = dashamiEndJd > dashamiVedhaThresholdJd;
       result['dashami_pierces_nirnay_vedha'] = dashamiPiercesNirnayVedha;
       if (ekadashiAtPreviousSunrise && ekadashiAtSunrise) {
         result['status'] = 'Vriddhi_Ekadashi';
@@ -627,12 +631,12 @@ class KalaNirnayaEngine {
     double nextSunriseJd,
     Map<String, dynamic> rules,
   ) {
-    double dayDuration = sunsetJd - sunriseJd;
-    double nightDuration = nextSunriseJd - sunsetJd;
-    double dayMuhurta = dayDuration / 15.0;
-    double nightGhati = nightDuration / 30.0;
-    double nightMuhurta = nightDuration / 15.0;
-    String karmakalaType = rules['karmakala_type'] ?? 'sunrise';
+    final dayDuration = sunsetJd - sunriseJd;
+    final nightDuration = nextSunriseJd - sunsetJd;
+    final dayMuhurta = dayDuration / 15.0;
+    final nightGhati = nightDuration / 30.0;
+    final nightMuhurta = nightDuration / 15.0;
+    final String karmakalaType = rules['karmakala_type'] ?? 'sunrise';
     double karmakalaJd;
 
     switch (karmakalaType) {
@@ -678,12 +682,12 @@ class KalaNirnayaEngine {
         karmakalaJd = sunsetJd + (1.5 * nightMuhurta);
     }
 
-    bool tithiAtKarmakala =
+    final tithiAtKarmakala =
         (tithiStartJd <= karmakalaJd) && (tithiEndJd > karmakalaJd);
-    bool tithiAtSunrise =
+    final tithiAtSunrise =
         (tithiStartJd <= sunriseJd) && (tithiEndJd > sunriseJd);
 
-    Map<String, dynamic> result = {
+    final result = <String, dynamic>{
       'festival_name': festivalName,
       'required_tithi': rules['tithi'],
       'karmakala_type': karmakalaType,

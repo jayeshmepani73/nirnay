@@ -6,20 +6,20 @@ import 'package:nirnay_flutter/src/engine/jme_extensions.dart';
 import 'package:nirnay_flutter/src/services/output_formatter.dart';
 
 class MuhurtaEngine {
-  final JmeEph jme;
 
   MuhurtaEngine(this.jme);
+  final JmeEph jme;
 
   // Choghadiya
   List<Map<String, dynamic>> calculateChoghadiyaTable(
       DateTime sunrise, DateTime sunset, DateTime nextSunrise, int weekday) {
-    List<Map<String, dynamic>> choghadiya = [];
+    final choghadiya = <Map<String, dynamic>>[];
 
     // Day sequences
-    List<List<String>> daySequences = [
+    final daySequences = <List<String>>[
       [
         'Udveg',
-        'Char',
+        'Chal',
         'Labh',
         'Amrit',
         'Kaal',
@@ -33,44 +33,44 @@ class MuhurtaEngine {
         'Shubh',
         'Rog',
         'Udveg',
-        'Char',
+        'Chal',
         'Labh',
         'Amrit'
       ], // Mon
-      ['Rog', 'Udveg', 'Char', 'Labh', 'Amrit', 'Kaal', 'Shubh', 'Rog'], // Tue
-      ['Labh', 'Amrit', 'Kaal', 'Shubh', 'Rog', 'Udveg', 'Char', 'Labh'], // Wed
+      ['Rog', 'Udveg', 'Chal', 'Labh', 'Amrit', 'Kaal', 'Shubh', 'Rog'], // Tue
+      ['Labh', 'Amrit', 'Kaal', 'Shubh', 'Rog', 'Udveg', 'Chal', 'Labh'], // Wed
       [
         'Shubh',
         'Rog',
         'Udveg',
-        'Char',
+        'Chal',
         'Labh',
         'Amrit',
         'Kaal',
         'Shubh'
       ], // Thu
-      ['Char', 'Labh', 'Amrit', 'Kaal', 'Shubh', 'Rog', 'Udveg', 'Char'], // Fri
-      ['Kaal', 'Shubh', 'Rog', 'Udveg', 'Char', 'Labh', 'Amrit', 'Kaal'], // Sat
+      ['Chal', 'Labh', 'Amrit', 'Kaal', 'Shubh', 'Rog', 'Udveg', 'Chal'], // Fri
+      ['Kaal', 'Shubh', 'Rog', 'Udveg', 'Chal', 'Labh', 'Amrit', 'Kaal'], // Sat
     ];
 
-    List<List<String>> nightSequences = [
+    final nightSequences = <List<String>>[
       [
         'Shubh',
         'Amrit',
-        'Char',
+        'Chal',
         'Rog',
         'Kaal',
         'Labh',
         'Udveg',
         'Shubh'
       ], // Sun
-      ['Char', 'Rog', 'Kaal', 'Labh', 'Udveg', 'Shubh', 'Amrit', 'Char'], // Mon
-      ['Kaal', 'Labh', 'Udveg', 'Shubh', 'Amrit', 'Char', 'Rog', 'Kaal'], // Tue
+      ['Chal', 'Rog', 'Kaal', 'Labh', 'Udveg', 'Shubh', 'Amrit', 'Chal'], // Mon
+      ['Kaal', 'Labh', 'Udveg', 'Shubh', 'Amrit', 'Chal', 'Rog', 'Kaal'], // Tue
       [
         'Udveg',
         'Shubh',
         'Amrit',
-        'Char',
+        'Chal',
         'Rog',
         'Kaal',
         'Labh',
@@ -78,7 +78,7 @@ class MuhurtaEngine {
       ], // Wed
       [
         'Amrit',
-        'Char',
+        'Chal',
         'Rog',
         'Kaal',
         'Labh',
@@ -86,8 +86,8 @@ class MuhurtaEngine {
         'Shubh',
         'Amrit'
       ], // Thu
-      ['Rog', 'Kaal', 'Labh', 'Udveg', 'Shubh', 'Amrit', 'Char', 'Rog'], // Fri
-      ['Labh', 'Udveg', 'Shubh', 'Amrit', 'Char', 'Rog', 'Kaal', 'Labh'], // Sat
+      ['Rog', 'Kaal', 'Labh', 'Udveg', 'Shubh', 'Amrit', 'Chal', 'Rog'], // Fri
+      ['Labh', 'Udveg', 'Shubh', 'Amrit', 'Chal', 'Rog', 'Kaal', 'Labh'], // Sat
     ];
 
     String getNature(String name) {
@@ -97,7 +97,7 @@ class MuhurtaEngine {
           return 'Auspicious';
         case 'Amrit':
           return 'Very Auspicious';
-        case 'Char':
+        case 'Chal':
           return 'Neutral';
         default:
           return 'Inauspicious';
@@ -105,14 +105,14 @@ class MuhurtaEngine {
     }
 
     // Day
-    double dayDurationMs = sunset.difference(sunrise).inMilliseconds.toDouble();
-    double dayDiv = dayDurationMs / 8.0;
-    for (int i = 0; i < 8; i++) {
-      DateTime start =
+    final dayDurationMs = sunset.difference(sunrise).inMilliseconds.toDouble();
+    final dayDiv = dayDurationMs / 8.0;
+    for (var i = 0; i < 8; i++) {
+      final start =
           sunrise.add(Duration(milliseconds: (i * dayDiv).round()));
-      DateTime end =
+      final end =
           sunrise.add(Duration(milliseconds: ((i + 1) * dayDiv).round()));
-      String name = daySequences[weekday][i];
+      final name = daySequences[weekday][i];
       choghadiya.add({
         'name': name,
         'nature': getNature(name),
@@ -123,15 +123,15 @@ class MuhurtaEngine {
     }
 
     // Night
-    double nightDurationMs =
+    final nightDurationMs =
         nextSunrise.difference(sunset).inMilliseconds.toDouble();
-    double nightDiv = nightDurationMs / 8.0;
-    for (int i = 0; i < 8; i++) {
-      DateTime start =
+    final nightDiv = nightDurationMs / 8.0;
+    for (var i = 0; i < 8; i++) {
+      final start =
           sunset.add(Duration(milliseconds: (i * nightDiv).round()));
-      DateTime end =
+      final end =
           sunset.add(Duration(milliseconds: ((i + 1) * nightDiv).round()));
-      String name = nightSequences[weekday][i];
+      final name = nightSequences[weekday][i];
       choghadiya.add({
         'name': name,
         'nature': getNature(name),
@@ -147,9 +147,9 @@ class MuhurtaEngine {
   // Hora
   List<Map<String, dynamic>> calculateHoraTable(
       DateTime sunrise, DateTime sunset, DateTime nextSunrise, int weekday) {
-    List<Map<String, dynamic>> horaList = [];
+    final horaList = <Map<String, dynamic>>[];
 
-    List<String> baseOrder = [
+    final baseOrder = <String>[
       'Saturn',
       'Jupiter',
       'Mars',
@@ -158,7 +158,7 @@ class MuhurtaEngine {
       'Mercury',
       'Moon'
     ];
-    List<String> startLords = [
+    final startLords = <String>[
       'Sun',
       'Moon',
       'Mars',
@@ -168,17 +168,17 @@ class MuhurtaEngine {
       'Saturn'
     ];
 
-    String firstHora = startLords[weekday];
-    int startIndex = baseOrder.indexOf(firstHora);
+    final firstHora = startLords[weekday];
+    final startIndex = baseOrder.indexOf(firstHora);
 
-    double dayDurationMs = sunset.difference(sunrise).inMilliseconds.toDouble();
-    double dayDiv = dayDurationMs / 12.0;
-    for (int i = 0; i < 12; i++) {
-      DateTime start =
+    final dayDurationMs = sunset.difference(sunrise).inMilliseconds.toDouble();
+    final dayDiv = dayDurationMs / 12.0;
+    for (var i = 0; i < 12; i++) {
+      final start =
           sunrise.add(Duration(milliseconds: (i * dayDiv).round()));
-      DateTime end =
+      final end =
           sunrise.add(Duration(milliseconds: ((i + 1) * dayDiv).round()));
-      String name = baseOrder[(startIndex + i) % 7];
+      final name = baseOrder[(startIndex + i) % 7];
       horaList.add({
         'name': name,
         'period': 'Day',
@@ -187,15 +187,15 @@ class MuhurtaEngine {
       });
     }
 
-    double nightDurationMs =
+    final nightDurationMs =
         nextSunrise.difference(sunset).inMilliseconds.toDouble();
-    double nightDiv = nightDurationMs / 12.0;
-    for (int i = 0; i < 12; i++) {
-      DateTime start =
+    final nightDiv = nightDurationMs / 12.0;
+    for (var i = 0; i < 12; i++) {
+      final start =
           sunset.add(Duration(milliseconds: (i * nightDiv).round()));
-      DateTime end =
+      final end =
           sunset.add(Duration(milliseconds: ((i + 1) * nightDiv).round()));
-      String name = baseOrder[(startIndex + 12 + i) % 7];
+      final name = baseOrder[(startIndex + 12 + i) % 7];
       horaList.add({
         'name': name,
         'period': 'Night',
@@ -210,9 +210,9 @@ class MuhurtaEngine {
   // Muhurta (30 parts)
   List<Map<String, dynamic>> calculateMuhurtaTable(
       DateTime sunrise, DateTime sunset, DateTime nextSunrise, int weekday) {
-    List<Map<String, dynamic>> muhurtaList = [];
+    final muhurtaList = <Map<String, dynamic>>[];
 
-    List<String> dayNames = [
+    final dayNames = <String>[
       'Rudra',
       'Ahi',
       'Mitra',
@@ -229,7 +229,7 @@ class MuhurtaEngine {
       'Aryaman',
       'Bhaga'
     ];
-    List<String> nightNames = [
+    final nightNames = <String>[
       'Isha',
       'Ajapada',
       'Ahirbudhnya',
@@ -247,33 +247,57 @@ class MuhurtaEngine {
       'Vayu'
     ];
 
-    final List<String> dayQualities = [
-      'Inauspicious', 'Inauspicious', 'Auspicious', 'Inauspicious', 'Auspicious',
-      'Auspicious', 'Auspicious', 'Auspicious', 'Auspicious', 'Auspicious',
-      'Inauspicious', 'Inauspicious', 'Auspicious', 'Auspicious', 'Inauspicious'
+    final dayQualities = <String>[
+      'Inauspicious',
+      'Inauspicious',
+      'Auspicious',
+      'Inauspicious',
+      'Auspicious',
+      'Auspicious',
+      'Auspicious',
+      'Auspicious',
+      'Auspicious',
+      'Auspicious',
+      'Inauspicious',
+      'Inauspicious',
+      'Auspicious',
+      'Auspicious',
+      'Inauspicious'
     ];
-    final List<String> nightQualities = [
-      'Inauspicious', 'Inauspicious', 'Auspicious', 'Auspicious', 'Auspicious',
-      'Inauspicious', 'Inauspicious', 'Auspicious', 'Auspicious', 'Auspicious',
-      'Auspicious', 'Auspicious', 'Auspicious', 'Auspicious', 'Auspicious'
+    final nightQualities = <String>[
+      'Inauspicious',
+      'Inauspicious',
+      'Auspicious',
+      'Auspicious',
+      'Auspicious',
+      'Inauspicious',
+      'Inauspicious',
+      'Auspicious',
+      'Auspicious',
+      'Auspicious',
+      'Auspicious',
+      'Auspicious',
+      'Auspicious',
+      'Auspicious',
+      'Auspicious'
     ];
 
-    List<List<int>> durMuhurtaIndexes = [
-      [13],          // Sunday
-      [11, 8],       // Monday
-      [3, 21],       // Tuesday
-      [7],           // Wednesday
-      [11, 5],       // Thursday
-      [8, 3],        // Friday
-      [1, 15],       // Saturday
+    final durMuhurtaIndexes = <List<int>>[
+      [13], // Sunday
+      [11, 8], // Monday
+      [3, 21], // Tuesday
+      [7], // Wednesday
+      [11, 5], // Thursday
+      [8, 3], // Friday
+      [1, 15], // Saturday
     ];
-    List<int> currentDurMuhurtas = durMuhurtaIndexes[weekday];
+    final currentDurMuhurtas = durMuhurtaIndexes[weekday];
 
-    double dayDiv = sunset.difference(sunrise).inMilliseconds.toDouble() / 15.0;
-    for (int i = 0; i < 15; i++) {
-      DateTime start =
+    final dayDiv = sunset.difference(sunrise).inMilliseconds.toDouble() / 15.0;
+    for (var i = 0; i < 15; i++) {
+      final start =
           sunrise.add(Duration(milliseconds: (i * dayDiv).round()));
-      DateTime end =
+      final end =
           sunrise.add(Duration(milliseconds: ((i + 1) * dayDiv).round()));
       muhurtaList.add({
         'name': dayNames[i],
@@ -286,12 +310,12 @@ class MuhurtaEngine {
       });
     }
 
-    double nightDiv =
+    final nightDiv =
         nextSunrise.difference(sunset).inMilliseconds.toDouble() / 15.0;
-    for (int i = 0; i < 15; i++) {
-      DateTime start =
+    for (var i = 0; i < 15; i++) {
+      final start =
           sunset.add(Duration(milliseconds: (i * nightDiv).round()));
-      DateTime end =
+      final end =
           sunset.add(Duration(milliseconds: ((i + 1) * nightDiv).round()));
       muhurtaList.add({
         'name': nightNames[i],
@@ -309,28 +333,24 @@ class MuhurtaEngine {
 
   // Lagna
   double getAscendantSiderealAtJd(
-      double jd, double lat, double lon, double ayanamsa) {
-    return using((Arena arena) {
+      double jd, double lat, double lon, double ayanamsa) => using((arena) {
       final cusp = arena<Double>(13);
       final ascmc = arena<Double>(10);
       jme.bindings
           .jme_houses(jd, lat, lon, 80, cusp, ascmc); // 'P' is 80 in ASCII
       return AstroMath.normalize(ascmc[0] - ayanamsa);
     });
-  }
 
-  int getSignIndexAtJd(double jd, double lat, double lon, double ayanamsa) {
-    return (getAscendantSiderealAtJd(jd, lat, lon, ayanamsa) / 30.0).floor() %
+  int getSignIndexAtJd(double jd, double lat, double lon, double ayanamsa) => (getAscendantSiderealAtJd(jd, lat, lon, ayanamsa) / 30.0).floor() %
         12;
-  }
 
   double refineLagnaBoundary(double low, double high, int targetSign,
       double lat, double lon, double ayanamsa) {
-    double targetAngle = targetSign * 30.0;
-    for (int iter = 0; iter < 70; iter++) {
-      double mid = (low + high) / 2.0;
-      double midAsc = getAscendantSiderealAtJd(mid, lat, lon, ayanamsa);
-      double diff = AstroMath.normalize(midAsc - targetAngle);
+    final targetAngle = targetSign * 30.0;
+    for (var iter = 0; iter < 70; iter++) {
+      final mid = (low + high) / 2.0;
+      final midAsc = getAscendantSiderealAtJd(mid, lat, lon, ayanamsa);
+      final double diff = AstroMath.normalize(midAsc - targetAngle);
       if (diff < 180.0) {
         high = mid;
       } else {
@@ -341,19 +361,17 @@ class MuhurtaEngine {
   }
 
   double _utcDateTimeToJd(DateTime dt) {
-    double ut = dt.hour +
+    final ut = dt.hour +
         dt.minute / 60.0 +
         dt.second / 3600.0 +
         dt.millisecond / 3600000.0;
-    return using((Arena arena) {
+    return using((arena) {
       return jme.bindings
           .jme_julian_day(dt.year, dt.month, dt.day, ut, 1); // 1 = Gregorian
     });
   }
 
-  DateTime _jdToUtcDateTime(double jd) {
-    return jme.jdToUtcDateTime(jd);
-  }
+  DateTime _jdToUtcDateTime(double jd) => jme.jdToUtcDateTime(jd);
 
   List<Map<String, dynamic>> calculateLagnaTable(
       DateTime sunrise,
@@ -362,20 +380,20 @@ class MuhurtaEngine {
       double ayanamsa,
       double lat,
       double lon) {
-    double jdStart = _utcDateTimeToJd(sunrise.toUtc());
-    double jdSunset = _utcDateTimeToJd(sunset.toUtc());
-    double jdEnd = _utcDateTimeToJd(nextSunrise.toUtc());
+    final jdStart = _utcDateTimeToJd(sunrise.toUtc());
+    final jdSunset = _utcDateTimeToJd(sunset.toUtc());
+    final jdEnd = _utcDateTimeToJd(nextSunrise.toUtc());
 
     if (jdEnd <= jdStart) return [];
 
-    double epsilon = 1.0 / 86400.0;
-    int activeSign = getSignIndexAtJd(jdStart, lat, lon, ayanamsa);
+    const epsilon = 1.0 / 86400.0;
+    var activeSign = getSignIndexAtJd(jdStart, lat, lon, ayanamsa);
 
-    double intervalStartJd = jdStart;
-    double step = 120.0 / 86400.0;
-    double high = jdStart;
-    double low = jdStart - step;
-    for (int guard = 0; guard < 720; guard++) {
+    var intervalStartJd = jdStart;
+    const step = 120.0 / 86400.0;
+    var high = jdStart;
+    var low = jdStart - step;
+    for (var guard = 0; guard < 720; guard++) {
       if (getSignIndexAtJd(low, lat, lon, ayanamsa) != activeSign) {
         intervalStartJd =
             refineLagnaBoundary(low, high, activeSign, lat, lon, ayanamsa);
@@ -385,14 +403,14 @@ class MuhurtaEngine {
       low -= step;
     }
 
-    List<Map<String, dynamic>> lagnas = [];
+    final lagnas = <Map<String, dynamic>>[];
 
-    for (int guard = 0; guard < 16 && intervalStartJd < jdEnd; guard++) {
-      double intervalEndJd = intervalStartJd;
-      int nextSign = activeSign;
+    for (var guard = 0; guard < 16 && intervalStartJd < jdEnd; guard++) {
+      var intervalEndJd = intervalStartJd;
+      var nextSign = activeSign;
       low = intervalStartJd + epsilon;
       high = intervalStartJd + epsilon + step;
-      for (int g2 = 0; g2 < 720; g2++) {
+      for (var g2 = 0; g2 < 720; g2++) {
         nextSign = getSignIndexAtJd(high, lat, lon, ayanamsa);
         if (nextSign != activeSign) {
           intervalEndJd =
@@ -404,12 +422,12 @@ class MuhurtaEngine {
       }
 
       if (intervalEndJd > jdStart && intervalStartJd < jdEnd) {
-        double visibleStartJd =
+        final visibleStartJd =
             intervalStartJd > jdStart ? intervalStartJd : jdStart;
-        double visibleEndJd = intervalEndJd < jdEnd ? intervalEndJd : jdEnd;
+        final visibleEndJd = intervalEndJd < jdEnd ? intervalEndJd : jdEnd;
 
-        DateTime visibleStartTime = _jdToUtcDateTime(visibleStartJd).toLocal();
-        DateTime visibleEndTime = _jdToUtcDateTime(visibleEndJd).toLocal();
+        final visibleStartTime = _jdToUtcDateTime(visibleStartJd).toLocal();
+        final visibleEndTime = _jdToUtcDateTime(visibleEndJd).toLocal();
 
         lagnas.add({
           'lagna_number': activeSign + 1,

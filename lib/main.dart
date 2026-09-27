@@ -28,15 +28,15 @@ Future<String> _extractJplKernel() async {
   final path = '${directory.path}/de440s.bsp';
   final file = File(path);
 
-  const int expectedSize = 32726016; // de440s.bsp actual byte size
+  const expectedSize = 32726016; // de440s.bsp actual byte size
 
-  bool needsExtraction = true;
+  var needsExtraction = true;
   if (await file.exists()) {
     final size = await file.length();
     if (size >= expectedSize) {
       needsExtraction = false;
     } else {
-      print('Main: Corrupt kernel detected (${size} bytes), re-extracting...');
+      print('Main: Corrupt kernel detected ($size bytes), re-extracting...');
       await file.delete();
     }
   }
@@ -46,7 +46,7 @@ Future<String> _extractJplKernel() async {
     final byteData = await rootBundle.load('assets/kernels/de440s.bsp');
     final buffer = byteData.buffer.asUint8List();
     // Use a temp file for atomic swap
-    final tempFile = File('${path}.tmp');
+    final tempFile = File('$path.tmp');
     await tempFile.writeAsBytes(buffer, flush: true);
     await tempFile.rename(path);
     print('Main: Extraction complete.');
@@ -56,7 +56,7 @@ Future<String> _extractJplKernel() async {
 }
 
 void main() async {
-  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
   PanchangService? service;
@@ -95,16 +95,14 @@ void main() async {
 }
 
 class NirnayApp extends StatelessWidget {
+
+  const NirnayApp({
+    required this.panchangService, required this.settingsController, super.key,
+    this.jplKernelPath,
+  });
   final PanchangService? panchangService;
   final AppSettingsController? settingsController;
   final String? jplKernelPath;
-
-  const NirnayApp({
-    super.key,
-    required this.panchangService,
-    required this.settingsController,
-    this.jplKernelPath,
-  });
 
   @override
   Widget build(BuildContext context) {
@@ -125,34 +123,30 @@ class NirnayApp extends StatelessWidget {
 
     return AnimatedBuilder(
       animation: settingsController!,
-      builder: (context, _) {
-        return MaterialApp(
+      builder: (context, _) => MaterialApp(
           title: 'Nirnay',
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
           themeMode: settingsController!.settings.themeMode,
           home: MainDashboard(
             panchangService: panchangService,
-            settingsController: settingsController!,
+            settingsController: settingsController,
             jplKernelPath: jplKernelPath,
           ),
-        );
-      },
+        ),
     );
   }
 }
 
 class MainDashboard extends StatefulWidget {
+
+  const MainDashboard({
+    required this.panchangService, required this.settingsController, super.key,
+    this.jplKernelPath,
+  });
   final PanchangService? panchangService;
   final AppSettingsController settingsController;
   final String? jplKernelPath;
-
-  const MainDashboard({
-    super.key,
-    required this.panchangService,
-    required this.settingsController,
-    this.jplKernelPath,
-  });
 
   @override
   State<MainDashboard> createState() => _MainDashboardState();
@@ -174,7 +168,13 @@ class _MainDashboardState extends State<MainDashboard> {
   bool _isTodayLoading = false;
 
   String _todayCacheKey(AppSettings settings, DateTime time) {
-    final date = DateFormat('yyyy-MM-dd').format(time);
+    final anchor = widget.panchangService?.panchangAnchorDate(
+          time,
+          settings.latitude,
+          settings.longitude,
+        ) ??
+        time;
+    final date = DateFormat('yyyy-MM-dd').format(anchor);
     final lat = settings.latitude.toStringAsFixed(4);
     final lon = settings.longitude.toStringAsFixed(4);
     return [
@@ -269,7 +269,7 @@ class _MainDashboardState extends State<MainDashboard> {
         setState(() {
           _isTodayLoading = false;
           _todayLoadError =
-              'Unable to calculate today: ${e.toString()}. Pull to retry.';
+              'Unable to calculate today: $e. Pull to retry.';
         });
       }
       FlutterNativeSplash.remove();
@@ -382,8 +382,8 @@ class _MainDashboardState extends State<MainDashboard> {
     return {
       ...todayData,
       'hindu_calendar': {
-        ...(todayData['hindu_calendar'] as Map<String, dynamic>? ?? const {}),
-        ...(todayEntry['hindu_calendar'] as Map<String, dynamic>? ?? const {}),
+        ...todayData['hindu_calendar'] as Map<String, dynamic>? ?? const {},
+        ...todayEntry['hindu_calendar'] as Map<String, dynamic>? ?? const {},
       },
       'sunrise_panchang': {
         ...sunrisePanchang,

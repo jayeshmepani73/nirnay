@@ -236,11 +236,7 @@ class AppTheme {
     );
   }
 
-  static ThemeData get lightTheme {
-    return _theme(Brightness.light);
-  }
+  static ThemeData get lightTheme => _theme(Brightness.light);
 
-  static ThemeData get darkTheme {
-    return _theme(Brightness.dark);
-  }
+  static ThemeData get darkTheme => _theme(Brightness.dark);
 }

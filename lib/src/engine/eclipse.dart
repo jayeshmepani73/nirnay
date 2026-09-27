@@ -31,22 +31,21 @@ class EclipseService {
     required double latitude,
     required double longitude,
     String timezone = 'Asia/Kolkata',
-  }) {
-    return _findEclipses(
-      startYear: startYear,
-      endYear: endYear,
-      finder: (cursor, tret, error) => jme.bindings.jme_sol_eclipse_when_glob(
-        cursor,
-        JME_CALC_HIGH_PRECISION,
-        0,
-        tret,
-        0,
-        error,
-      ),
-      builder: (tret, retFlag) =>
-          _buildSolarEvent(tret, retFlag, latitude, longitude, timezone),
-    );
-  }
+  }) =>
+      _findEclipses(
+        startYear: startYear,
+        endYear: endYear,
+        finder: (cursor, tret, error) => jme.bindings.jme_sol_eclipse_when_glob(
+          cursor,
+          JME_CALC_HIGH_PRECISION,
+          0,
+          tret,
+          0,
+          error,
+        ),
+        builder: (tret, retFlag) =>
+            _buildSolarEvent(tret, retFlag, latitude, longitude, timezone),
+      );
 
   List<Map<String, dynamic>> findLunarEclipses(
     int startYear,
@@ -54,22 +53,21 @@ class EclipseService {
     required double latitude,
     required double longitude,
     String timezone = 'Asia/Kolkata',
-  }) {
-    return _findEclipses(
-      startYear: startYear,
-      endYear: endYear,
-      finder: (cursor, tret, error) => jme.bindings.jme_lun_eclipse_when(
-        cursor,
-        JME_CALC_HIGH_PRECISION,
-        0,
-        tret,
-        0,
-        error,
-      ),
-      builder: (tret, retFlag) =>
-          _buildLunarEvent(tret, retFlag, latitude, longitude, timezone),
-    );
-  }
+  }) =>
+      _findEclipses(
+        startYear: startYear,
+        endYear: endYear,
+        finder: (cursor, tret, error) => jme.bindings.jme_lun_eclipse_when(
+          cursor,
+          JME_CALC_HIGH_PRECISION,
+          0,
+          tret,
+          0,
+          error,
+        ),
+        builder: (tret, retFlag) =>
+            _buildLunarEvent(tret, retFlag, latitude, longitude, timezone),
+      );
 
   List<Map<String, dynamic>> _findEclipses({
     required int startYear,
@@ -287,9 +285,8 @@ class EclipseService {
       final meetsDurationThreshold =
           visibleDuration >= _minimumRitualVisibleDurationJd;
 
-      final isPenumbralOnly = (retHow & _lunarPenumbralFlag()) != 0 &&
-          (retHow & JME_ECLIPSE_LUNAR_PARTIAL) == 0 &&
-          (retHow & JME_ECLIPSE_LUNAR_TOTAL) == 0;
+      // JME lunar eclipse codes are sequential values, not bit flags.
+      final isPenumbralOnly = retHow == _lunarPenumbralFlag();
 
       final isVisible = contactsFromSameEvent &&
           astroVisible &&
@@ -524,7 +521,7 @@ class EclipseService {
       final localSunriseJd = daySun['sunrise'];
       final localSunsetJd = daySun['sunset'];
 
-      final astroVisible = localAttr[8].round() == JME_ECLIPSE_VISIBLE;
+      final jmeVisibilityFlag = localAttr[8].round() == JME_ECLIPSE_VISIBLE;
       // Ritual magnitude uses local disk magnitude only (not max of global/local).
       final localDiskMagnitude = localAttr[0];
       final hasVisibleDiskMagnitude = localDiskMagnitude > 0.0;
@@ -539,11 +536,14 @@ class EclipseService {
           visibilityWindowEndJd != null &&
           visibilityWindowEndJd > visibilityWindowStartJd;
 
+      final astroVisible = contactsFromSameEvent &&
+          (jmeVisibilityFlag || (hasVisibleDiskMagnitude && hasVisibleWindow));
+
       final visibleDuration = hasVisibleWindow
           ? visibilityWindowEndJd - visibilityWindowStartJd
           : 0.0;
       final meetsDurationThreshold =
-          visibleDuration > _minimumRitualVisibleDurationJd;
+          visibleDuration >= _minimumRitualVisibleDurationJd;
 
       final isVisible = contactsFromSameEvent &&
           astroVisible &&
@@ -701,18 +701,17 @@ class EclipseService {
     double? startJd,
     double? endJd,
     String timezone,
-  ) {
-    return {
-      'start_jd': startJd,
-      'start': startJd != null
-          ? _dateTimeFormat.format(_jdToLocalDateTime(startJd, timezone))
-          : null,
-      'end_jd': endJd,
-      'end': endJd != null
-          ? _dateTimeFormat.format(_jdToLocalDateTime(endJd, timezone))
-          : null,
-    };
-  }
+  ) =>
+      {
+        'start_jd': startJd,
+        'start': startJd != null
+            ? _dateTimeFormat.format(_jdToLocalDateTime(startJd, timezone))
+            : null,
+        'end_jd': endJd,
+        'end': endJd != null
+            ? _dateTimeFormat.format(_jdToLocalDateTime(endJd, timezone))
+            : null,
+      };
 
   Map<String, dynamic> _formatContactTimes(
     Map<String, double?> contacts,
@@ -735,7 +734,7 @@ class EclipseService {
 
   double _durationSeconds(double? fromJd, double? toJd) {
     if (fromJd == null || toJd == null || toJd < fromJd) {
-      return 0.0;
+      return 0;
     }
     return (toJd - fromJd) * 86400.0;
   }
@@ -1558,15 +1557,13 @@ class EclipseService {
     return List<double>.generate(parts, (i) => startJd + (i * step));
   }
 
-  String _ritualBoundaryTypeName(String type) {
-    return switch (type) {
-      'grast_uday' => 'Grast Uday',
-      'grast_ast' => 'Grast Ast',
-      'grast_uday_and_grast_ast' => 'Grast Uday and Grast Ast',
-      'ordinary_visible_eclipse' => 'Ordinary Visible Eclipse',
-      _ => 'Not Applicable',
-    };
-  }
+  String _ritualBoundaryTypeName(String type) => switch (type) {
+        'grast_uday' => 'Grast Uday',
+        'grast_ast' => 'Grast Ast',
+        'grast_uday_and_grast_ast' => 'Grast Uday and Grast Ast',
+        'ordinary_visible_eclipse' => 'Ordinary Visible Eclipse',
+        _ => 'Not Applicable',
+      };
 
   Pointer<Double> _newGeoPos(double latitude, double longitude,
       [double elevation = 0.0]) {
@@ -1661,16 +1658,16 @@ class EclipseService {
 
   double _calculateSolarObscuration(double sep, double sunR, double moonR) {
     if (sunR <= 0.0 || moonR <= 0.0) {
-      return 0.0;
+      return 0;
     }
     if (sep >= (sunR + moonR)) {
-      return 0.0;
+      return 0;
     }
     if (sep <= (sunR - moonR).abs()) {
       if (moonR >= sunR) {
-        return 1.0;
+        return 1;
       }
-      return math.min(1.0, (moonR * moonR) / (sunR * sunR));
+      return math.min(1, (moonR * moonR) / (sunR * sunR));
     }
 
     var x1 =

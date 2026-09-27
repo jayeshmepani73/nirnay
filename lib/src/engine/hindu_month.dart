@@ -4,6 +4,8 @@ import 'package:nirnay_flutter/src/engine/sun.dart';
 import 'package:nirnay_flutter/src/engine/transit_engine.dart';
 
 class HinduMonthService {
+
+  HinduMonthService(this.sunService);
   final SunService sunService;
 
   static const List<String> amantaNames = [
@@ -21,33 +23,31 @@ class HinduMonthService {
     'Phalguna'
   ];
 
-  HinduMonthService(this.sunService);
-
   double getMoonSunAngle(double jd) {
-    double sun = sunService.getBodyLongitude(jd, JME_BODY_SUN);
-    double moon = sunService.getBodyLongitude(jd, JME_BODY_MOON);
+    final double sun = sunService.getBodyLongitude(jd, JME_BODY_SUN);
+    final double moon = sunService.getBodyLongitude(jd, JME_BODY_MOON);
     return AstroMath.normalize(moon - sun);
   }
 
   Map<String, dynamic> _computeMonthCore(double jd) {
-    double startAmavasya =
+    final double startAmavasya =
         TransitEngine.findAngleCrossing(jd, 0.0, -1, getMoonSunAngle);
-    double endAmavasya = TransitEngine.findAngleCrossing(
+    final double endAmavasya = TransitEngine.findAngleCrossing(
         startAmavasya + 1.0, 0.0, 1, getMoonSunAngle);
 
-    double sunAtStart =
+    final double sunAtStart =
         sunService.getBodyLongitude(startAmavasya, JME_BODY_SUN);
-    double sunAtEnd = sunService.getBodyLongitude(endAmavasya, JME_BODY_SUN);
+    final double sunAtEnd = sunService.getBodyLongitude(endAmavasya, JME_BODY_SUN);
 
-    int signAtStart = (sunAtStart / 30.0).floor() % 12;
-    int signAtEnd = (sunAtEnd / 30.0).floor() % 12;
+    final signAtStart = (sunAtStart / 30.0).floor() % 12;
+    final signAtEnd = (sunAtEnd / 30.0).floor() % 12;
 
-    int signCrossings = (signAtEnd - signAtStart + 12) % 12;
+    final signCrossings = (signAtEnd - signAtStart + 12) % 12;
 
-    bool isAdhika = (signCrossings == 0);
-    bool isKshaya = (signCrossings >= 2);
+    final isAdhika = (signCrossings == 0);
+    final isKshaya = signCrossings >= 2;
 
-    int amantaIdx = signAtEnd;
+    var amantaIdx = signAtEnd;
 
     if (isAdhika) {
       amantaIdx = (signAtStart + 1) % 12;
@@ -55,18 +55,18 @@ class HinduMonthService {
       amantaIdx = (signAtStart + 1) % 12;
     }
 
-    String adhikaStr = ' (Intercalary)';
+    const adhikaStr = ' (Intercalary)';
 
-    String amantaName = amantaNames[amantaIdx];
+    var amantaName = amantaNames[amantaIdx];
     if (isAdhika) {
       amantaName += adhikaStr;
     }
 
-    double moonSunAngle = getMoonSunAngle(jd);
-    String paksha = (moonSunAngle < 180.0) ? 'Shukla' : 'Krishna';
+    final moonSunAngle = getMoonSunAngle(jd);
+    final paksha = (moonSunAngle < 180.0) ? 'Shukla' : 'Krishna';
 
-    int purnimantaIdx = (paksha == 'Shukla') ? amantaIdx : (amantaIdx + 1) % 12;
-    String purnimantaName = amantaNames[purnimantaIdx];
+    final purnimantaIdx = (paksha == 'Shukla') ? amantaIdx : (amantaIdx + 1) % 12;
+    var purnimantaName = amantaNames[purnimantaIdx];
 
     if (isAdhika && paksha == 'Shukla') {
       purnimantaName += adhikaStr;
@@ -107,21 +107,21 @@ class HinduMonthService {
       double startJd, double endJd, double boundaryAngle, String monthKey) {
     double periodStart = TransitEngine.findAngleCrossing(
         startJd, boundaryAngle, -1, getMoonSunAngle);
-    List<Map<String, dynamic>> windows = [];
+    final windows = <Map<String, dynamic>>[];
 
     while (periodStart < endJd) {
-      double periodEnd = TransitEngine.findAngleCrossing(
+      final double periodEnd = TransitEngine.findAngleCrossing(
           periodStart + 1.0, boundaryAngle, 1, getMoonSunAngle);
       if (periodEnd <= startJd) {
         periodStart = periodEnd;
         continue;
       }
 
-      double sampleJd = monthKey == 'Month_Purnimanta'
+      final sampleJd = monthKey == 'Month_Purnimanta'
           ? periodEnd - 0.00001
           : (periodStart + periodEnd) / 2.0;
 
-      var month = getTrueHinduMonth(sampleJd);
+      final month = getTrueHinduMonth(sampleJd);
 
       windows.add({
         'name': month[monthKey],

@@ -42,9 +42,10 @@ class ViewCacheStore {
   ) async {
     final decoded = await _readJson(namespace, key);
     if (decoded is List) {
-      return decoded.whereType<Map>().map((item) {
-        return item.cast<String, dynamic>();
-      }).toList(growable: false);
+      return decoded
+          .whereType<Map>()
+          .map((item) => item.cast<String, dynamic>())
+          .toList(growable: false);
     }
     return null;
   }
@@ -73,8 +74,8 @@ class ViewCacheStore {
 
   Future<File> _fileFor(String namespace, String key) async {
     final base = await _directory();
-    final safeNamespace = namespace.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
-    final safeKey = key.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+    final safeNamespace = namespace.replaceAll(RegExp('[^a-zA-Z0-9_-]'), '_');
+    final safeKey = key.replaceAll(RegExp('[^a-zA-Z0-9_-]'), '_');
     return File('${base.path}/$safeNamespace/$safeKey.json');
   }
 }

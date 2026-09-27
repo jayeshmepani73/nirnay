@@ -7,18 +7,17 @@ import 'package:nirnay_flutter/ui/theme/app_theme.dart';
 import 'package:nirnay_flutter/ui/screens/classical_karmakala_screen.dart';
 
 class MoreMenuScreen extends StatelessWidget {
+  const MoreMenuScreen({
+    required this.panchangService,
+    required this.settingsController,
+    super.key,
+    this.jplKernelPath,
+    this.todayData,
+  });
   final PanchangService panchangService;
   final AppSettingsController settingsController;
   final String? jplKernelPath;
   final Map<String, dynamic>? todayData;
-
-  const MoreMenuScreen({
-    super.key,
-    required this.panchangService,
-    required this.settingsController,
-    this.jplKernelPath,
-    this.todayData,
-  });
 
   @override
   Widget build(BuildContext context) {
@@ -118,20 +117,27 @@ class MoreMenuScreen extends StatelessWidget {
           title: 'Classical Karmakala & Special Windows',
           color: Colors.indigo,
           onTap: () async {
-            dynamic data = (todayData != null) ? todayData!['classical_karmakala'] : null;
+            dynamic data =
+                (todayData != null) ? todayData!['classical_karmakala'] : null;
             DateTime? baseDate;
-            if (todayData != null && todayData!['metadata'] != null && todayData!['metadata']['time'] != null) {
+            if (todayData != null &&
+                todayData!['metadata'] != null &&
+                todayData!['metadata']['time'] != null) {
               try {
-                baseDate = DateTime.parse(todayData!['metadata']['time'] as String);
+                baseDate =
+                    DateTime.parse(todayData!['metadata']['time'] as String);
               } catch (_) {}
             }
 
-            if (data == null && panchangService != null && jplKernelPath != null) {
+            if (data == null &&
+                panchangService != null &&
+                jplKernelPath != null) {
               // Try to compute a fresh snapshot for "today" to get classical periods
               try {
                 final now = DateTime.now();
                 baseDate = now;
-                final computed = await PanchangService.computeTask<Map<String, dynamic>>(
+                final computed =
+                    await PanchangService.computeTask<Map<String, dynamic>>(
                   'today',
                   {
                     'latitude': settings.latitude,
@@ -147,7 +153,9 @@ class MoreMenuScreen extends StatelessWidget {
             if (data == null) {
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Karmakala data not available yet. Open Today tab first to load.')),
+                  const SnackBar(
+                      content: Text(
+                          'Karmakala data not available yet. Open Today tab first to load.')),
                 );
               }
               return;
@@ -213,7 +221,8 @@ class MoreMenuScreen extends StatelessWidget {
               color: scheme.onSurface,
             ),
       ),
-      trailing: Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
+      trailing:
+          Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
       onTap: onTap,
     );
   }
