@@ -221,10 +221,6 @@ class EclipseService {
       final localMaximum = _jdToLocalDateTime(jdMax, timezone);
 
       final hasRitualPhase = hasLocalPartialWindow || hasLocalTotalWindow;
-      final hasNativeVisibilityWindow = visibilityStartJd != null &&
-          visibilityEndJd != null &&
-          visibilityEndJd > visibilityStartJd;
-      final hasLocalContacts = hasNativeVisibilityWindow || hasRitualPhase;
       final astroVisible =
           localAttr[8].round() == JME_ECLIPSE_VISIBLE || hasRitualPhase;
       final meetsRitualMagnitude = attr[0] >= _nirnayLunarMinimumMagnitude;
@@ -252,17 +248,27 @@ class EclipseService {
               timezone,
             )
           : const <String, double?>{'moonrise_jd': null, 'moonset_jd': null};
+      final lunarHorizonWide = astronomicalPartialBeginJd != null &&
+              astronomicalPartialEndJd != null
+          ? _resolveLunarHorizonEventsNear(
+              astronomicalPartialBeginJd - 0.5,
+              astronomicalPartialEndJd + 0.5,
+              latitude,
+              longitude,
+              timezone,
+            )
+          : const <String, double?>{'moonrise_jd': null, 'moonset_jd': null};
       final ritualMoonriseJd = _resolveRitualLunarHorizonJd(
         astronomicalPartialBeginJd,
         astronomicalPartialEndJd,
         visibilityStartJd,
-        lunarHorizon['moonrise_jd'],
+        lunarHorizon['moonrise_jd'] ?? lunarHorizonWide['moonrise_jd'],
       );
       final ritualMoonsetJd = _resolveRitualLunarHorizonJd(
         astronomicalPartialBeginJd,
         astronomicalPartialEndJd,
         visibilityEndJd,
-        lunarHorizon['moonset_jd'],
+        lunarHorizon['moonset_jd'] ?? lunarHorizonWide['moonset_jd'],
       );
       ritualVisibleStartJd = _maxJd(
         astronomicalPartialBeginJd,
@@ -288,13 +294,42 @@ class EclipseService {
       // JME lunar eclipse codes are sequential values, not bit flags.
       final isPenumbralOnly = retHow == _lunarPenumbralFlag();
 
+      final hasValidRitualIntersection = ritualVisibleStartJd != null &&
+          ritualVisibleEndJd != null &&
+          ritualVisibleEndJd > ritualVisibleStartJd;
       final isVisible = contactsFromSameEvent &&
           astroVisible &&
           hasRitualPhase &&
-          hasLocalContacts &&
+          hasValidRitualIntersection &&
           meetsRitualMagnitude &&
           meetsDurationThreshold &&
           !isPenumbralOnly;
+      final penumbralSearchStart = globalContacts['penumbral_begin_jd'] ??
+          astronomicalPartialBeginJd ??
+          jdMax;
+      final penumbralSearchEnd = globalContacts['penumbral_end_jd'] ??
+          astronomicalPartialEndJd ??
+          jdMax;
+      final penumbralHorizon = _resolveLunarHorizonEventsNear(
+        penumbralSearchStart,
+        penumbralSearchEnd,
+        latitude,
+        longitude,
+        timezone,
+      );
+      final localPenumbralStartJd = _maxJd(
+        globalContacts['penumbral_begin_jd'],
+        penumbralHorizon['moonrise_jd'] ?? ritualMoonriseJd,
+      );
+      final localPenumbralEndJd = _minJd(
+        globalContacts['penumbral_end_jd'],
+        penumbralHorizon['moonset_jd'] ?? ritualMoonsetJd,
+      );
+      final hasLocalPenumbralWindow = localPenumbralStartJd != null &&
+          localPenumbralEndJd != null &&
+          localPenumbralEndJd > localPenumbralStartJd;
+      final showPenumbralWindow =
+          (isVisible || astroVisible) && hasLocalPenumbralWindow;
 
       final ritualBoundary = _buildRitualBoundaryPayload(
         'Lunar',
@@ -407,8 +442,8 @@ class EclipseService {
             timezone,
           ),
           'penumbral_window': _formatVisibilityWindow(
-            isVisible ? visibilityStartJd : null,
-            isVisible ? visibilityEndJd : null,
+            showPenumbralWindow ? localPenumbralStartJd : null,
+            showPenumbralWindow ? localPenumbralEndJd : null,
             timezone,
           ),
         },

@@ -413,11 +413,16 @@ class MuhurtaEngine {
         high += step;
       }
 
+      if (intervalEndJd <= intervalStartJd) {
+        break;
+      }
+
       if (intervalEndJd > jdStart && intervalStartJd < jdEnd) {
         final visibleStartJd =
             intervalStartJd > jdStart ? intervalStartJd : jdStart;
         final visibleEndJd = intervalEndJd < jdEnd ? intervalEndJd : jdEnd;
-
+        final startTime = _jdToUtcDateTime(intervalStartJd).toLocal();
+        final endTime = _jdToUtcDateTime(intervalEndJd).toLocal();
         final visibleStartTime = _jdToUtcDateTime(visibleStartJd).toLocal();
         final visibleEndTime = _jdToUtcDateTime(visibleEndJd).toLocal();
 
@@ -425,8 +430,19 @@ class MuhurtaEngine {
           'lagna_number': activeSign + 1,
           'sign_index': activeSign,
           'sign_name': OutputFormatter.signName(activeSign),
-          'start': visibleStartTime,
-          'end': visibleEndTime,
+          'start': startTime,
+          'end': endTime,
+          'start_jd': intervalStartJd,
+          'end_jd': intervalEndJd,
+          'visible_start': visibleStartTime,
+          'visible_end': visibleEndTime,
+          'visible_start_jd': visibleStartJd,
+          'visible_end_jd': visibleEndJd,
+          'is_partial_start': intervalStartJd < jdStart,
+          'is_partial_end': intervalEndJd > jdEnd,
+          'duration_minutes': (intervalEndJd - intervalStartJd) * 1440.0,
+          'visible_duration_minutes': (visibleEndJd - visibleStartJd) * 1440.0,
+          'is_day_lagna': visibleStartJd < jdSunset,
           'period': visibleStartJd < jdSunset ? 'Day' : 'Night',
         });
       }

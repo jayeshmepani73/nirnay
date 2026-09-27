@@ -254,6 +254,8 @@ class SunService {
     final rcRise = jme.bindings.jme_rise_trans(jd, JME_BODY_MOON, nullptr,
         riseTransFlags, JME_RISE_RISE, geopos, 1013.25, 15, tret, serr);
     var moonriseJd = (rcRise == JME_OK) ? tret[0] : null;
+    // panchang-core: no moonrise, or a rise on/after the next local midnight,
+    // yields neither moonrise nor moonset. Do not search moonset alone.
     if (moonriseJd != null && moonriseJd >= dayEndJd) moonriseJd = null;
 
     double? moonsetJd;
@@ -270,11 +272,6 @@ class SunService {
           tret,
           serr);
       if (rcSet == JME_OK) moonsetJd = tret[0];
-    } else {
-      final rcSet = jme.bindings.jme_rise_trans(jd, JME_BODY_MOON, nullptr,
-          riseTransFlags, JME_RISE_SET, geopos, 1013.25, 15, tret, serr);
-      if (rcSet == JME_OK) moonsetJd = tret[0];
-      if (moonsetJd != null && moonsetJd >= dayEndJd) moonsetJd = null;
     }
 
     calloc.free(geopos);

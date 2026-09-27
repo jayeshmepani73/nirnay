@@ -363,9 +363,6 @@ class PanchangService {
     final windows =
         (snapshot['Tithi_Windows'] as List?)?.cast<Map<String, dynamic>>() ??
             const [];
-    final nakshatraPadas =
-        (snapshot['Nakshatra_Padas'] as List?)?.cast<Map<String, dynamic>>() ??
-            const [];
     final hinduCalendar =
         snapshot['Hindu_Calendar'] as Map<String, dynamic>? ?? const {};
 
@@ -464,7 +461,6 @@ class PanchangService {
           startsTomorrow: true,
           monthAmanta: hinduCalendar['Month_Amanta']?.toString(),
           paksha: tithi['paksha']?.toString(),
-          nakshatraPadas: nakshatraPadas,
           paranaDaySunsetJd: (ctx['next_sunset_jd'] as num?)?.toDouble(),
         );
       }
@@ -476,7 +472,6 @@ class PanchangService {
         startsTomorrow: false,
         monthAmanta: hinduCalendar['Month_Amanta']?.toString(),
         paksha: tithi['paksha']?.toString(),
-        nakshatraPadas: nakshatraPadas,
         paranaDaySunsetJd: (ctx['sunset_jd'] as num?)?.toDouble(),
       );
     }
@@ -626,7 +621,6 @@ class PanchangService {
     required double dvadashiEndJd,
     required double sunriseJd,
     required bool startsTomorrow,
-    required List<Map<String, dynamic>> nakshatraPadas,
     String? monthAmanta,
     String? paksha,
     double? paranaDaySunsetJd,
@@ -635,9 +629,25 @@ class PanchangService {
         nirnaya.activeRestrictedNakshatraPadas(monthAmanta, paksha);
     final hariVasaraEndJd =
         dvadashiStartJd + ((dvadashiEndJd - dvadashiStartJd) / 4.0);
+    final paranaStartJd = math.max(sunriseJd, hariVasaraEndJd);
+    // Restricted padas are collected over the whole parana span, including
+    // a pada that begins after the next sunrise (panchang-core
+    // collectNakshatraPadaIntervals(paranaStart, dvadashiEnd)).
+    final padaWindows = windowBuilder.buildNakshatraPadaWindows(
+      paranaStartJd - 0.02,
+      dvadashiEndJd + 0.02,
+    );
+    final nakshatraPadas = <Map<String, dynamic>>[
+      for (final window in padaWindows)
+        {
+          'name': OutputFormatter.nakshatraPadaName(window['index'] as int),
+          'start_jd': window['start_jd'],
+          'end_jd': window['end_jd'],
+        },
+    ];
     final restrictedWindows = _collectEkadashiRestrictedWindows(
       nakshatraPadas,
-      math.max(sunriseJd, hariVasaraEndJd),
+      paranaStartJd,
       dvadashiEndJd,
       activeRestrictions,
     );
@@ -1066,6 +1076,10 @@ class PanchangService {
       sakaSamvat: sakaSamvat,
       gujaratiSamvat: gujaratiSamvat,
       date: civilDate,
+      jupiterSiderealLongitude: (jd) => sunService.getBodyLongitude(
+        jd,
+        JME_BODY_JUPITER_BARYCENTER,
+      ),
     );
     // Existing fields only: nirayana Ayana/Ritu from sidereal sunrise sun.
     final ayana = CivilCalendarService.getAyana(sunLonAtSunrise);
