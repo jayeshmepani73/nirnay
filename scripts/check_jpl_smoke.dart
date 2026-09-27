@@ -11,6 +11,8 @@ void main() {
     longitude: 69.668339,
   );
   final details = (snap['details'] as Map?) ?? snap;
-  final v = ((details['Ekadashi_Observance'] as Map?)?['ekadashi_vaishnava'] as Map?) ?? {};
+  final v = ((details['Ekadashi_Observance'] as Map?)?['ekadashi_vaishnava']
+          as Map?) ??
+      {};
   print('smoke ok fasting=${v['fasting_day']} status=${v['status']}');
 }

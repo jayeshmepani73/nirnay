@@ -160,9 +160,8 @@ extension IastToPlainEnglish on String {
   /// ```
   String toPlainEnglishFromIast({
     IastPlainEnglishOptions options = const IastPlainEnglishOptions(),
-  }) {
-    return _IastPlainEnglish.convert(this, options);
-  }
+  }) =>
+      _IastPlainEnglish.convert(this, options);
 }
 
 /// Implementation details. Kept private to avoid polluting the global
@@ -176,7 +175,7 @@ class _IastPlainEnglish {
   // marks (U+0300-U+036F). Everything else (spaces, punctuation,
   // digits) is left untouched.
   // Apostrophe / avagraha characters that are simply dropped.
-  static final RegExp _avagrahaChars = RegExp(r"[ऽ’‘ʼʹ]");
+  static final RegExp _avagrahaChars = RegExp('[ऽ’‘ʼʹ]');
 
   // A plain ASCII apostrophe sitting *between two IAST letters* is an
   // avagraha too (so'ham → soham); a leading/trailing one is left alone
@@ -352,17 +351,17 @@ class _IastPlainEnglish {
     word = word
         // Default practical policy: x is treated as the kh sound in
         // plain-English output. q is preserved as q.
-        .replaceAllMapped(RegExp(r'x'), (_) => 'kh')
-        .replaceAllMapped(RegExp(r'X'), (_) => 'Kh');
+        .replaceAllMapped(RegExp('x'), (_) => 'kh')
+        .replaceAllMapped(RegExp('X'), (_) => 'Kh');
 
     if (profile == RomanizationProfile.strictIast) return word;
 
     return word
         // Extended flap notation for ड़ / ढ़ in broader Indic romanization.
-        .replaceAllMapped(RegExp(r'ṛh(?=[aāiīuūeêĕoôŏy])'), (_) => 'rh')
-        .replaceAllMapped(RegExp(r'Ṛh(?=[aāiīuūeêĕoôŏy])'), (_) => 'Rh')
-        .replaceAllMapped(RegExp(r'ṛ(?=[aāiīuūeêĕoôŏy])'), (_) => 'r')
-        .replaceAllMapped(RegExp(r'Ṛ(?=[aāiīuūeêĕoôŏy])'), (_) => 'R');
+        .replaceAllMapped(RegExp('ṛh(?=[aāiīuūeêĕoôŏy])'), (_) => 'rh')
+        .replaceAllMapped(RegExp('Ṛh(?=[aāiīuūeêĕoôŏy])'), (_) => 'Rh')
+        .replaceAllMapped(RegExp('ṛ(?=[aāiīuūeêĕoôŏy])'), (_) => 'r')
+        .replaceAllMapped(RegExp('Ṛ(?=[aāiīuūeêĕoôŏy])'), (_) => 'R');
   }
 
   // ---------------------------------------------------------------------
@@ -424,21 +423,20 @@ class _IastPlainEnglish {
     r'([mM](?:\u0307|\u0323|\u0310)|[ṃṁṂṀ])(.)?',
   );
 
-  static String _resolveAnusvara(String word) {
-    return word.replaceAllMapped(_anusvaraPattern, (m) {
-      final marker = m.group(1)!;
-      final next = m.group(2);
-      final isUpper =
-          marker == marker.toUpperCase() && marker != marker.toLowerCase();
-      if (m.start == 0 && marker.contains('\u0310')) {
-        return (isUpper ? 'M' : 'm') + (next ?? '');
-      }
-      final nasal = isUpper
-          ? _anusvaraNasal(next).toUpperCase()
-          : _anusvaraNasal(next).toLowerCase();
-      return nasal + (next ?? '');
-    });
-  }
+  static String _resolveAnusvara(String word) =>
+      word.replaceAllMapped(_anusvaraPattern, (m) {
+        final marker = m.group(1)!;
+        final next = m.group(2);
+        final isUpper =
+            marker == marker.toUpperCase() && marker != marker.toLowerCase();
+        if (m.start == 0 && marker.contains('\u0310')) {
+          return (isUpper ? 'M' : 'm') + (next ?? '');
+        }
+        final nasal = isUpper
+            ? _anusvaraNasal(next).toUpperCase()
+            : _anusvaraNasal(next).toLowerCase();
+        return nasal + (next ?? '');
+      });
 
   /// Returns 'n' or 'N'/'m' or 'M' depending on the consonant class of
   /// [next] (case of the returned letter mirrors [next] when possible,
@@ -602,11 +600,10 @@ class _IastPlainEnglish {
     return !{'m', 'n'}.contains(next[0]);
   }
 
-  static bool _isLongA(String base, Set<int> markSet) {
-    return base == 'ā' ||
-        base == 'Ā' ||
-        (base.toLowerCase() == 'a' && markSet.contains(0x0304));
-  }
+  static bool _isLongA(String base, Set<int> markSet) =>
+      base == 'ā' ||
+      base == 'Ā' ||
+      (base.toLowerCase() == 'a' && markSet.contains(0x0304));
 
   static bool _isVowelBase(String? base) {
     if (base == null) return false;
@@ -619,13 +616,11 @@ class _IastPlainEnglish {
     return folded.isNotEmpty && _vowels.contains(folded[0]);
   }
 
-  static String _foldNya(NyaPolicy policy) {
-    return switch (policy) {
-      NyaPolicy.na => 'n',
-      NyaPolicy.nya => 'ny',
-      NyaPolicy.gna => 'gn',
-    };
-  }
+  static String _foldNya(NyaPolicy policy) => switch (policy) {
+        NyaPolicy.na => 'n',
+        NyaPolicy.nya => 'ny',
+        NyaPolicy.gna => 'gn',
+      };
 
   static String _matchCase(bool isUpper, String lower) {
     if (!isUpper || lower.isEmpty) return lower;
@@ -947,7 +942,7 @@ class _IastPlainEnglish {
 
   static bool _leavesAwkwardFinalCluster(String word) {
     final normalized = _normalizeFinalCluster(word.toLowerCase());
-    final lastVowel = normalized.lastIndexOf(RegExp(r'[aeiou]'));
+    final lastVowel = normalized.lastIndexOf(RegExp('[aeiou]'));
     final suffix =
         lastVowel >= 0 ? normalized.substring(lastVowel + 1) : normalized;
 
@@ -993,17 +988,15 @@ class _IastPlainEnglish {
     return false;
   }
 
-  static String _normalizeFinalCluster(String word) {
-    return word
-        .replaceAll('ksh', 'K')
-        .replaceAll('chh', 'H')
-        .replaceAll('ch', 'C')
-        .replaceAll('sh', 'S')
-        .replaceAll('gh', 'G')
-        .replaceAll('dh', 'D')
-        .replaceAll('th', 'T')
-        .replaceAll('ph', 'P')
-        .replaceAll('bh', 'B')
-        .replaceAll('kh', 'X');
-  }
+  static String _normalizeFinalCluster(String word) => word
+      .replaceAll('ksh', 'K')
+      .replaceAll('chh', 'H')
+      .replaceAll('ch', 'C')
+      .replaceAll('sh', 'S')
+      .replaceAll('gh', 'G')
+      .replaceAll('dh', 'D')
+      .replaceAll('th', 'T')
+      .replaceAll('ph', 'P')
+      .replaceAll('bh', 'B')
+      .replaceAll('kh', 'X');
 }

@@ -90,68 +90,81 @@ void main() {
       'Shuddha_Ekadashi',
     );
     expect(
-      ((observance['parana'] as Map<String, dynamic>)['parana_available']),
+      (observance['parana'] as Map<String, dynamic>)['parana_available'],
       isTrue,
     );
     expect(
-      ((observance['parana']
-          as Map<String, dynamic>)['hari_vasara_classification_label']),
+      (observance['parana']
+          as Map<String, dynamic>)['hari_vasara_classification_label'],
       isNotEmpty,
     );
   });
 
-  test('KalaNirnayaEngine enforces first six ghatis for actual parana window', () {
+  test('KalaNirnayaEngine enforces first six ghatis for actual parana window',
+      () {
     final engine = KalaNirnayaEngine(23.2472446, 69.668339);
 
-    final resolved = engine.resolveParanaWindows(100.025, 100.7, const [], 100.1);
-    final allowed =
-        resolved['allowed_windows'] as List<Map<String, dynamic>>;
+    final resolved =
+        engine.resolveParanaWindows(100.025, 100.7, const [], 100.1);
+    final allowed = resolved['allowed_windows'] as List<Map<String, dynamic>>;
 
     expect(resolved['restricted_windows'], isEmpty);
     expect(allowed, hasLength(1));
-    expect((allowed.first['start_jd'] as num).toDouble(), closeTo(100.025, 1e-12));
+    expect(
+        (allowed.first['start_jd'] as num).toDouble(), closeTo(100.025, 1e-12));
     expect((allowed.first['end_jd'] as num).toDouble(), closeTo(100.1, 1e-12));
   });
 
-  test('KalaNirnayaEngine ignores a restricted nakshatra that starts later', () {
+  test('KalaNirnayaEngine ignores a restricted nakshatra that starts later',
+      () {
     final engine = KalaNirnayaEngine(23.2472446, 69.668339);
 
-    final resolved = engine.resolveParanaWindows(100.025, 100.2, [
-      {
-        'nakshatra': 'Revati',
-        'pada': 4,
-        'start_jd': 100.15,
-        'end_jd': 100.18,
-      }
-    ], null);
-    final allowed =
-        resolved['allowed_windows'] as List<Map<String, dynamic>>;
+    final resolved = engine.resolveParanaWindows(
+        100.025,
+        100.2,
+        [
+          {
+            'nakshatra': 'Revati',
+            'pada': 4,
+            'start_jd': 100.15,
+            'end_jd': 100.18,
+          }
+        ],
+        null);
+    final allowed = resolved['allowed_windows'] as List<Map<String, dynamic>>;
 
     expect(resolved['restricted_windows'], isEmpty);
     expect(allowed, hasLength(1));
-    expect((allowed.first['start_jd'] as num).toDouble(), closeTo(100.025, 1e-12));
+    expect(
+        (allowed.first['start_jd'] as num).toDouble(), closeTo(100.025, 1e-12));
     expect((allowed.first['end_jd'] as num).toDouble(), closeTo(100.2, 1e-12));
   });
 
-  test('KalaNirnayaEngine reopens Dvadashi when active block consumes morning cap', () {
+  test(
+      'KalaNirnayaEngine reopens Dvadashi when active block consumes morning cap',
+      () {
     final engine = KalaNirnayaEngine(23.2472446, 69.668339);
 
-    final resolved = engine.resolveParanaWindows(100.025, 100.3, [
-      {
-        'nakshatra': 'Revati',
-        'pada': 4,
-        'start_jd': 100.0,
-        'end_jd': 100.2,
-      }
-    ], 100.1);
+    final resolved = engine.resolveParanaWindows(
+        100.025,
+        100.3,
+        [
+          {
+            'nakshatra': 'Revati',
+            'pada': 4,
+            'start_jd': 100.0,
+            'end_jd': 100.2,
+          }
+        ],
+        100.1);
     final restricted =
         resolved['restricted_windows'] as List<Map<String, dynamic>>;
-    final allowed =
-        resolved['allowed_windows'] as List<Map<String, dynamic>>;
+    final allowed = resolved['allowed_windows'] as List<Map<String, dynamic>>;
 
     expect(restricted, hasLength(1));
     expect(allowed, hasLength(1));
-    expect((allowed.first['start_jd'] as num).toDouble(), closeTo(100.2, 1e-12));
+    expect(
+        (allowed.first['start_jd'] as num).toDouble(), closeTo(100.2, 1e-12));
     expect((allowed.first['end_jd'] as num).toDouble(), closeTo(100.3, 1e-12));
   });
 
@@ -351,7 +364,7 @@ void main() {
     jme.configureEngine('MOSHIER');
     final service = PanchangService(jme);
 
-    for (int monthIdx = 1; monthIdx <= 12; monthIdx++) {
+    for (var monthIdx = 1; monthIdx <= 12; monthIdx++) {
       final monthStr = monthIdx.toString().padLeft(2, '0');
       final fileName = 'month_2026_$monthStr.json';
       final refFile = _referenceFile(fileName);
@@ -434,12 +447,12 @@ void main() {
             reason: '$dateKey: Is_Adhika mismatch');
 
         // 7. Festivals, Vrats (verify list of names matches)
-        final List<Map<String, dynamic>> refFestsRaw =
+        final refFestsRaw =
             (refDay['festivals'] as List).cast<Map<String, dynamic>>();
-        final List<Map<String, dynamic>> refFests = refDay['vrats'] != null
+        final refFests = refDay['vrats'] != null
             ? refFestsRaw
             : refFestsRaw.where((f) => f['fasting'] != true).toList();
-        final List<Map<String, dynamic>> refVrats = [];
+        final refVrats = <Map<String, dynamic>>[];
         if (refDay['vrats'] != null) {
           refVrats
               .addAll((refDay['vrats'] as List).cast<Map<String, dynamic>>());
@@ -725,10 +738,10 @@ void main() {
         as Map<String, dynamic>;
     final vratJson =
         jsonDecode(vratReference.readAsStringSync()) as Map<String, dynamic>;
-    final festivalByDate = ((festivalJson['festivals']
-        as Map<String, dynamic>)['by_date'] as Map<String, dynamic>);
-    final vratByDate = ((vratJson['vrats'] as Map<String, dynamic>)['by_date']
-        as Map<String, dynamic>);
+    final festivalByDate = (festivalJson['festivals']
+        as Map<String, dynamic>)['by_date'] as Map<String, dynamic>;
+    final vratByDate = (vratJson['vrats'] as Map<String, dynamic>)['by_date']
+        as Map<String, dynamic>;
 
     final jme = JmeEph();
     jme.configureEngine('MOSHIER');
@@ -801,10 +814,10 @@ void main() {
         as Map<String, dynamic>;
     final vratJson =
         jsonDecode(vratReference.readAsStringSync()) as Map<String, dynamic>;
-    final festivalByDate = ((festivalJson['festivals']
-        as Map<String, dynamic>)['by_date'] as Map<String, dynamic>);
-    final vratByDate = ((vratJson['vrats'] as Map<String, dynamic>)['by_date']
-        as Map<String, dynamic>);
+    final festivalByDate = (festivalJson['festivals']
+        as Map<String, dynamic>)['by_date'] as Map<String, dynamic>;
+    final vratByDate = (vratJson['vrats'] as Map<String, dynamic>)['by_date']
+        as Map<String, dynamic>;
 
     final jme = JmeEph();
     jme.configureEngine('MOSHIER');
@@ -910,9 +923,8 @@ void main() {
     Map<String, dynamic> findByName(
       List<Map<String, dynamic>> rows,
       String name,
-    ) {
-      return rows.firstWhere((row) => row['name'] == name);
-    }
+    ) =>
+        rows.firstWhere((row) => row['name'] == name);
 
     void expectFestivalRow(int month, String date, String name) {
       final referenceDay = monthReference(month)[date] as Map<String, dynamic>;
@@ -967,10 +979,10 @@ void main() {
         as Map<String, dynamic>;
     final vratJson =
         jsonDecode(vratReference.readAsStringSync()) as Map<String, dynamic>;
-    final festivalByDate = ((festivalJson['festivals']
-        as Map<String, dynamic>)['by_date'] as Map<String, dynamic>);
-    final vratByDate = ((vratJson['vrats'] as Map<String, dynamic>)['by_date']
-        as Map<String, dynamic>);
+    final festivalByDate = (festivalJson['festivals']
+        as Map<String, dynamic>)['by_date'] as Map<String, dynamic>;
+    final vratByDate = (vratJson['vrats'] as Map<String, dynamic>)['by_date']
+        as Map<String, dynamic>;
 
     final jme = JmeEph();
     jme.configureEngine('MOSHIER');

@@ -29,6 +29,22 @@ void main() {
       expect(CivilCalendarService.getGujaratiSamvat(vikram, 11), 2083);
     });
 
+    test('classical Brihaspati name does not flip on 21 April UTC', () {
+      // Sewell–Dīkṣit 2026 boundary is 22 April, not the old fixed 21 April rule.
+      expect(
+        CivilCalendarService.getSamvatsaraBrihaspati(
+          DateTime.utc(2026, 4, 21, 12),
+        ),
+        'Siddharthi',
+      );
+      expect(
+        CivilCalendarService.getSamvatsaraBrihaspati(
+          DateTime.utc(2026, 4, 23, 12),
+        ),
+        'Raudri',
+      );
+    });
+
     test('getGujaratiSamvat logic for early Gregorian months', () {
       // Jan 2026 -> Vikram 2082 (Chaitradi)
       const vikram = 2082;

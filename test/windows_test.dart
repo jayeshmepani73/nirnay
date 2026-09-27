@@ -29,7 +29,8 @@ void main() {
     }
 
     // Wrap the windows with exact ISO formatting requested
-    Map<String, dynamic> rawWindows = service.getCalendarPeriodWindowsRange(
+    final Map<String, dynamic> rawWindows =
+        service.getCalendarPeriodWindowsRange(
       fromYear: 2026,
       fromMonth: 1,
       toYear: 2027,

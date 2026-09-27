@@ -222,12 +222,11 @@ class _ActualPayload {
   final List<_ObservanceEntry> entries;
 }
 
-_ObservanceEntry _entryFromMapWithoutDate(Map<String, dynamic> row) {
-  return _ObservanceEntry(
-    date: '',
-    name: (row['name_key'] ?? row['name']).toString().trim(),
-  );
-}
+_ObservanceEntry _entryFromMapWithoutDate(Map<String, dynamic> row) =>
+    _ObservanceEntry(
+      date: '',
+      name: (row['name_key'] ?? row['name']).toString().trim(),
+    );
 
 List<_ObservanceEntry> _flattenByDate(Map<String, dynamic> byDate) {
   final entries = <_ObservanceEntry>[];

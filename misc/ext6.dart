@@ -8,7 +8,7 @@ extension IastToPlainEnglish on String {
   /// Set to `false` to strictly retain all trailing 'a's.
   String toPlainEnglishFromIast({bool enableSchwaDeletion = true}) {
     final originalText = this;
-    final Map<String, String> iastMap = {};
+    final iastMap = <String, String>{};
 
     // Helper to capitalize the first letter while keeping the rest lowercase
     String capitalize(String s) {
@@ -69,19 +69,18 @@ extension IastToPlainEnglish on String {
     final regex = RegExp(pattern);
 
     // Perform the transliteration replacement
-    String translatedText = originalText.replaceAllMapped(regex, (match) {
-      return iastMap[match.group(0)] ?? match.group(0)!;
-    });
+    var translatedText = originalText.replaceAllMapped(
+        regex, (match) => iastMap[match.group(0)] ?? match.group(0)!);
 
     // Handle Schwa Deletion (Trailing short 'a' logic)
     if (enableSchwaDeletion) {
       final trimmedOriginal = originalText.trimRight();
       if (trimmedOriginal.isNotEmpty) {
-        int idx = trimmedOriginal.length - 1;
+        var idx = trimmedOriginal.length - 1;
 
         // Regex to detect valid IAST characters to ignore trailing punctuation/numbers
         final iastLetterRegex =
-            RegExp(r'[a-zA-ZāĀīĪūŪṛṚṝṜḷḶḹḸeEoOṃṂṁṀḥḤṅṄñÑṇṆṭṬḍḌśŚṣṢ]');
+            RegExp('[a-zA-ZāĀīĪūŪṛṚṝṜḷḶḹḸeEoOṃṂṁṀḥḤṅṄñÑṇṆṭṬḍḌśŚṣṢ]');
 
         while (idx >= 0 && !iastLetterRegex.hasMatch(trimmedOriginal[idx])) {
           idx--;
@@ -89,7 +88,7 @@ extension IastToPlainEnglish on String {
 
         if (idx >= 0) {
           final lastChar = trimmedOriginal[idx];
-          final endsInShortA = (lastChar == 'a' || lastChar == 'A');
+          final endsInShortA = lastChar == 'a' || lastChar == 'A';
 
           if (endsInShortA) {
             // Built-in exceptions for Sanskrit/Hindi words where 'a' is preserved in English
@@ -257,14 +256,14 @@ extension IastToPlainEnglish on String {
 
             if (!exceptions.contains(translatedText.toLowerCase())) {
               // Find the last 'a' (ignoring punctuation) and drop it
-              for (int i = translatedText.length - 1; i >= 0; i--) {
+              for (var i = translatedText.length - 1; i >= 0; i--) {
                 final char = translatedText[i].toLowerCase();
                 if (char == 'a') {
                   translatedText = translatedText.substring(0, i) +
                       translatedText.substring(i + 1);
                   break;
                 }
-                if (RegExp(r'[a-z]').hasMatch(char)) {
+                if (RegExp('[a-z]').hasMatch(char)) {
                   break; // Stop if we hit another alphabetical character
                 }
               }

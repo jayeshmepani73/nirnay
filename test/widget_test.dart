@@ -8,7 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets('shows fallback screen when service is unavailable',
-      (WidgetTester tester) async {
+      (tester) async {
     GoogleFonts.config.allowRuntimeFetching = false;
     SharedPreferences.setMockInitialValues({});
     const timezoneChannel = MethodChannel('flutter_timezone');

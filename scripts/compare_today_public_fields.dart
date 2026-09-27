@@ -13,8 +13,8 @@ void main(List<String> args) {
   final coreRoot = Platform.environment['PANCHANG_CORE_ROOT'] ??
       (args.isNotEmpty ? args.first : _defaultCoreRoot);
   final corePath = '$coreRoot/scripts/output/amanta/en/today.json';
-  final core = jsonDecode(File(corePath).readAsStringSync())
-      as Map<String, dynamic>;
+  final core =
+      jsonDecode(File(corePath).readAsStringSync()) as Map<String, dynamic>;
   final today = core['today'] as Map<String, dynamic>;
   final expected = today['details'] as Map<String, dynamic>;
   final date = DateTime.parse(today['date'] as String);
@@ -32,8 +32,7 @@ void main(List<String> args) {
     longitude: _lon,
   )['${date.year.toString().padLeft(4, '0')}-'
       '${date.month.toString().padLeft(2, '0')}'] as Map<String, dynamic>;
-  final dayKey =
-      '${date.year.toString().padLeft(4, '0')}-'
+  final dayKey = '${date.year.toString().padLeft(4, '0')}-'
       '${date.month.toString().padLeft(2, '0')}-'
       '${date.day.toString().padLeft(2, '0')}';
   final actualDay = actualMonth[dayKey] as Map<String, dynamic>;
@@ -66,8 +65,7 @@ void main(List<String> args) {
     ],
   );
 
-  final details =
-      actual['classical_karmakala_details'] as Map<String, dynamic>;
+  final details = actual['classical_karmakala_details'] as Map<String, dynamic>;
   failures += _compareDivision(
     'Daylight_Fivefold_Division',
     expected['Daylight_Fivefold_Division'] as List,
@@ -85,7 +83,8 @@ void main(List<String> args) {
   );
 
   if (failures > 0) {
-    stderr.writeln('today public field comparison failed: $failures mismatch(es)');
+    stderr.writeln(
+        'today public field comparison failed: $failures mismatch(es)');
     exitCode = 1;
     return;
   }
@@ -114,7 +113,8 @@ int _compareMapFields(
 int _compareDivision(String label, List expected, List actual) {
   var failures = 0;
   if (expected.length != actual.length) {
-    stderr.writeln('$label length expected=${expected.length} actual=${actual.length}');
+    stderr.writeln(
+        '$label length expected=${expected.length} actual=${actual.length}');
     return 1;
   }
   for (var i = 0; i < expected.length; i++) {

@@ -6,7 +6,7 @@ void main() {
   final jme = JmeEph()..configureEngine('MOSHIER');
   final panchangService = PanchangService(jme);
   final vrats = panchangService.getYearlyVrats(2026, 28.6139, 77.2090);
-  
+
   final targetDates = ['2026-01-30', '2026-01-31'];
   for (final d in targetDates) {
     print('--- $d ---');

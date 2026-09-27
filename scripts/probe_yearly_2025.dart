@@ -16,8 +16,10 @@ void main() {
     print('year=$year festivals=$fi vrats=$vi ms=${sw.elapsedMilliseconds}');
     if (fi > 0) {
       final items = f['items'] as List;
-      print('  first=${(items.first as Map)['date']} name=${(items.first as Map)['name']}');
-      print('  last=${(items.last as Map)['date']} name=${(items.last as Map)['name']}');
+      print(
+          '  first=${(items.first as Map)['date']} name=${(items.first as Map)['name']}');
+      print(
+          '  last=${(items.last as Map)['date']} name=${(items.last as Map)['name']}');
     } else {
       print('  EMPTY festivals metadata=${f['metadata']}');
     }

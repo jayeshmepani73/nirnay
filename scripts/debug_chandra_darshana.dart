@@ -18,7 +18,7 @@ void main() {
     final p =
         service.getDailyPanchang(date: date, latitude: lat, longitude: lon);
     final ctx = p['Resolution_Context'] as Map<String, dynamic>;
-    print('${date.toIso8601String().split('T').first}');
+    print(date.toIso8601String().split('T').first);
     print('  tithi=${p['Tithi']}');
     print(
         '  sunset_jd=${ctx['sunset_jd']} next_sunrise_jd=${ctx['next_sunrise_jd']} moonset_jd=${p['Moonset_JD']}');
@@ -30,8 +30,8 @@ void main() {
       date: DateTime(2026, 1, 20), latitude: lat, longitude: lon);
   final jan21 = service.getDailyPanchang(
       date: DateTime(2026, 1, 21), latitude: lat, longitude: lon);
-  Map<String, dynamic> fetchSnapshot(DateTime d) => service.getDailyPanchang(
-      date: d, latitude: lat, longitude: lon);
+  Map<String, dynamic> fetchSnapshot(DateTime d) =>
+      service.getDailyPanchang(date: d, latitude: lat, longitude: lon);
   final resolved = ruleEngine.resolveMajorFestival(
     'Chandra Darshana',
     FestivalData.festivals['Chandra Darshana']!,

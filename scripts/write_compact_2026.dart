@@ -8,7 +8,8 @@ void main(List<String> args) {
   final cal = args.isNotEmpty ? args[0] : 'amanta';
   final jme = createJplEngine();
   final svc = PanchangService(jme);
-  final lat = 23.2472446, lon = 69.668339;
+  const lat = 23.2472446;
+  const lon = 69.668339;
   final fest = svc.getYearlyFestivals(2026, lat, lon, calendarType: cal);
   final vrat = svc.getYearlyVrats(2026, lat, lon, calendarType: cal);
   Map<String, Map<String, dynamic>> fold(List items) {
@@ -65,18 +66,16 @@ void main(List<String> args) {
   final festItems = toList(fold((fest['items'] as List?) ?? const []));
   final vratItems = toList(fold((vrat['items'] as List?) ?? const []));
   final outDir = Directory('output/parity/$cal')..createSync(recursive: true);
-  File('${outDir.path}/compact_festivals_2026.json').writeAsStringSync(
-      const JsonEncoder.withIndent('  ').convert({
-            'meta': {...meta, 'type': 'compact_festivals'},
-            'festivals': festItems,
-          }) +
-          '\n');
-  File('${outDir.path}/compact_vrats_2026.json').writeAsStringSync(
-      const JsonEncoder.withIndent('  ').convert({
-            'meta': {...meta, 'type': 'compact_vrats'},
-            'vrats': vratItems,
-          }) +
-          '\n');
+  File('${outDir.path}/compact_festivals_2026.json')
+      .writeAsStringSync('${const JsonEncoder.withIndent('  ').convert({
+        'meta': {...meta, 'type': 'compact_festivals'},
+        'festivals': festItems,
+      })}\n');
+  File('${outDir.path}/compact_vrats_2026.json')
+      .writeAsStringSync('${const JsonEncoder.withIndent('  ').convert({
+        'meta': {...meta, 'type': 'compact_vrats'},
+        'vrats': vratItems,
+      })}\n');
   final fm = fest['metadata'] as Map? ?? {};
   final vm = vrat['metadata'] as Map? ?? {};
   print(

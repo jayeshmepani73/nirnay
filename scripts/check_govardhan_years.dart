@@ -22,9 +22,13 @@ void main() {
             (e) => e['name'] == name,
             orElse: () => {},
           );
-      final dates = (row['dates'] as List? ?? const []).map((e) => e.toString()).toList()..sort();
+      final dates = (row['dates'] as List? ?? const [])
+          .map((e) => e.toString())
+          .toList()
+        ..sort();
       final ok = dates.length == 1 && dates.first == expected[year];
-      print('$year $name -> $dates ${ok ? "OK" : "FAIL want ${expected[year]}"}');
+      print(
+          '$year $name -> $dates ${ok ? "OK" : "FAIL want ${expected[year]}"}');
       if (!ok) failed = true;
     }
   }

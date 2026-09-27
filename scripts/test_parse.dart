@@ -1,7 +1,7 @@
 import 'package:intl/intl.dart';
 
 void main() {
-  String rawValue = "2026-06-10T18:55:30Z";
+  const rawValue = '2026-06-10T18:55:30Z';
   DateTime? parsed;
   try {
     parsed = DateTime.parse(rawValue).toLocal();
@@ -9,9 +9,9 @@ void main() {
 
   if (parsed != null) {
     print(DateFormat('hh:mm:ss a').format(parsed) +
-        "\n" +
+        '\n' +
         DateFormat('d MMM').format(parsed));
   } else {
-    print("FAILED");
+    print('FAILED');
   }
 }

@@ -21,8 +21,8 @@ void main(List<String> args) {
   final rangeEnd = DateTime(to.$1, to.$2 + 1, 0); // last day of end month
   final calendarType = opts['calendar_type']!;
 
-  final lat = 23.2472446;
-  final lon = 69.668339;
+  const lat = 23.2472446;
+  const lon = 69.668339;
 
   stdout.writeln(
       'Generating compact $calendarType festivals/vrats ${opts['from']} → ${opts['to']} (Bhuj JPL)…');
@@ -35,12 +35,15 @@ void main(List<String> args) {
 
   for (var year = rangeStart.year; year <= rangeEnd.year; year++) {
     stdout.writeln('  year $year festivals…');
-    final fest = svc.getYearlyFestivals(year, lat, lon, calendarType: calendarType);
-    _foldItems((fest['items'] as List?) ?? const [], festByKey, rangeStart, rangeEnd);
+    final fest =
+        svc.getYearlyFestivals(year, lat, lon, calendarType: calendarType);
+    _foldItems(
+        (fest['items'] as List?) ?? const [], festByKey, rangeStart, rangeEnd);
 
     stdout.writeln('  year $year vrats…');
     final vrat = svc.getYearlyVrats(year, lat, lon, calendarType: calendarType);
-    _foldItems((vrat['items'] as List?) ?? const [], vratByKey, rangeStart, rangeEnd);
+    _foldItems(
+        (vrat['items'] as List?) ?? const [], vratByKey, rangeStart, rangeEnd);
   }
 
   final meta = {
@@ -60,20 +63,21 @@ void main(List<String> args) {
 
   final rangeSlug =
       '${rangeStart.year}_${rangeStart.month.toString().padLeft(2, '0')}_to_${rangeEnd.year}_${rangeEnd.month.toString().padLeft(2, '0')}';
-  final outDir = Directory('output/parity/$calendarType')..createSync(recursive: true);
+  final outDir = Directory('output/parity/$calendarType')
+    ..createSync(recursive: true);
   final festPath = '${outDir.path}/compact_festivals_$rangeSlug.json';
   final vratPath = '${outDir.path}/compact_vrats_$rangeSlug.json';
 
-  File(festPath).writeAsStringSync(
-      '${const JsonEncoder.withIndent('  ').convert({
-            'meta': {...meta, 'type': 'compact_festivals'},
-            'festivals': _toList(festByKey),
-          })}\n');
-  File(vratPath).writeAsStringSync(
-      '${const JsonEncoder.withIndent('  ').convert({
-            'meta': {...meta, 'type': 'compact_vrats'},
-            'vrats': _toList(vratByKey),
-          })}\n');
+  File(festPath)
+      .writeAsStringSync('${const JsonEncoder.withIndent('  ').convert({
+        'meta': {...meta, 'type': 'compact_festivals'},
+        'festivals': _toList(festByKey),
+      })}\n');
+  File(vratPath)
+      .writeAsStringSync('${const JsonEncoder.withIndent('  ').convert({
+        'meta': {...meta, 'type': 'compact_vrats'},
+        'vrats': _toList(vratByKey),
+      })}\n');
 
   stdout.writeln('Written:');
   stdout.writeln('  $festPath (${festByKey.length} festivals)');

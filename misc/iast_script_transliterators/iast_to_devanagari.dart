@@ -102,9 +102,8 @@ extension IastToDevanagariString on String {
   /// Converts IAST/ISO Latin text to Devanagari script.
   String toDevanagariFromIast({
     IastToDevanagariOptions options = const IastToDevanagariOptions(),
-  }) {
-    return _IastToDevanagariConverter.convert(this, options);
-  }
+  }) =>
+      _IastToDevanagariConverter.convert(this, options);
 }
 
 class _IastToDevanagariConverter {
@@ -304,9 +303,8 @@ class _IastToDevanagariConverter {
   static final List<String> _consonantKeys = _sortKeys(consonants.keys);
   static final List<String> _signKeys = _sortKeys(signs.keys);
 
-  static List<String> _sortKeys(Iterable<String> keys) {
-    return keys.toList()..sort((a, b) => b.length.compareTo(a.length));
-  }
+  static List<String> _sortKeys(Iterable<String> keys) =>
+      keys.toList()..sort((a, b) => b.length.compareTo(a.length));
 
   // --- CORE CONVERSION ---
 
@@ -387,7 +385,7 @@ class _IastToDevanagariConverter {
 
   static String _convertLatinWord(
       String word, IastToDevanagariOptions options) {
-    var text = _normalizeAndLowercase(word, options);
+    final text = _normalizeAndLowercase(word, options);
 
     final out = StringBuffer();
     var i = 0;
@@ -629,14 +627,13 @@ class _IastToDevanagariConverter {
         _isAlphabeticLatinRune(text.codeUnitAt(next));
   }
 
-  static bool _isAlphabeticLatinRune(int rune) {
-    return (rune >= 0x41 && rune <= 0x5A) ||
-        (rune >= 0x61 && rune <= 0x7A) ||
-        (rune >= 0x00C0 && rune <= 0x00FF) ||
-        (rune >= 0x0100 && rune <= 0x024F) ||
-        (rune >= 0x0250 && rune <= 0x02FF) ||
-        (rune >= 0x1E00 && rune <= 0x1EFF);
-  }
+  static bool _isAlphabeticLatinRune(int rune) =>
+      (rune >= 0x41 && rune <= 0x5A) ||
+      (rune >= 0x61 && rune <= 0x7A) ||
+      (rune >= 0x00C0 && rune <= 0x00FF) ||
+      (rune >= 0x0100 && rune <= 0x024F) ||
+      (rune >= 0x0250 && rune <= 0x02FF) ||
+      (rune >= 0x1E00 && rune <= 0x1EFF);
 
   static String? _matchKey(String text, int i, List<String> keys) {
     for (final key in keys) {
@@ -682,7 +679,7 @@ class _IastToDevanagariConverter {
   }
 
   static String _foldMarkedBase(String base, List<int> marks) {
-    var foldedBase = _foldPrecomposed(base);
+    final foldedBase = _foldPrecomposed(base);
     final lower = foldedBase.toLowerCase();
 
     if (marks.isEmpty) return foldedBase;
@@ -911,14 +908,13 @@ class _IastToDevanagariConverter {
   // (audit: qwen).
 
   static String _handleUnknownLatin(
-      String ch, IastToDevanagariOptions options) {
-    return switch (options.unknownLatinPolicy) {
-      IastToDevanagariUnknownLatinPolicy.passThrough => ch,
-      IastToDevanagariUnknownLatinPolicy.bracket => '[$ch]',
-      IastToDevanagariUnknownLatinPolicy.throwError =>
-        throw FormatException('Unknown Latin token: $ch'),
-    };
-  }
+          String ch, IastToDevanagariOptions options) =>
+      switch (options.unknownLatinPolicy) {
+        IastToDevanagariUnknownLatinPolicy.passThrough => ch,
+        IastToDevanagariUnknownLatinPolicy.bracket => '[$ch]',
+        IastToDevanagariUnknownLatinPolicy.throwError =>
+          throw FormatException('Unknown Latin token: $ch'),
+      };
 
   // --- OM PROTECTION ---
 
@@ -928,7 +924,7 @@ class _IastToDevanagariConverter {
   static String _protectOmWords(String input) {
     final re = RegExp(
       r'(?<![A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0300-\u036F])'
-      r'(oṃ|oṁ|oṁ|aum)'
+      '(oṃ|oṁ|oṁ|aum)'
       r'(?![A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0300-\u036F])',
       caseSensitive: false,
     );

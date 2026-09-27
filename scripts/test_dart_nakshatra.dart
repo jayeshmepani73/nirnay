@@ -19,11 +19,11 @@ void main() async {
     longitude: 69.668339,
   );
 
-  print("April 19 Nakshatra:");
+  print('April 19 Nakshatra:');
   print("  Name: ${snap19['Nakshatra']}");
   print("  Nakshatra Windows: ${snap19['Nakshatra_Windows']}");
 
-  print("\nApril 20 Nakshatra:");
+  print('\nApril 20 Nakshatra:');
   print("  Name: ${snap20['Nakshatra']}");
   print("  Nakshatra Windows: ${snap20['Nakshatra_Windows']}");
 
@@ -40,5 +40,5 @@ void main() async {
     snap19,
     snap20,
   );
-  print("\nResolution: $resolved");
+  print('\nResolution: $resolved');
 }

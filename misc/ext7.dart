@@ -9,7 +9,7 @@ extension IastToPlainEnglish on String {
     var text = this;
 
     // 1. remove avagraha and other noise
-    text = text.replaceAll(RegExp(r"[’‘ʼ'॒॑]"), '');
+    text = text.replaceAll(RegExp("[’‘ʼ'॒॑]"), '');
 
     // 2. longest keys first – prevents 'ṣ' from eating 'kṣ'
     final map = <String, String>{
@@ -62,7 +62,7 @@ extension IastToPlainEnglish on String {
     // 3. schwa deletion (Hindi style)
     if (stripSchwa) {
       text = text.splitMapJoin(
-        RegExp(r'[A-Za-z]+'),
+        RegExp('[A-Za-z]+'),
         onMatch: (m) {
           var w = m[0]!;
 
@@ -77,7 +77,7 @@ extension IastToPlainEnglish on String {
           // dharma → dharm, karma → karm, vrata → vrat
           w = w.replaceAllMapped(
             RegExp(
-                r'([bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ])a(?=[bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ])'),
+                '([bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ])a(?=[bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ])'),
             (mm) => mm[1]!,
           );
           return w;

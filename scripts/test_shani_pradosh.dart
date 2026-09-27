@@ -7,8 +7,8 @@ void main() {
   final panchangService = PanchangService(jme);
   final vrats = panchangService.getYearlyVrats(2026, 28.6139, 77.2090);
   final target = [
-    ...(vrats['2026-01-30'] ?? []),
-    ...(vrats['2026-01-31'] ?? []),
+    ...vrats['2026-01-30'] ?? [],
+    ...vrats['2026-01-31'] ?? [],
   ];
   for (final item in target) {
     if (item['name'].toString().contains('Pradosh')) {

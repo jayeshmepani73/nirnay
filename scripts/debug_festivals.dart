@@ -6,7 +6,7 @@ void main() async {
   print('Testing JPL Engine Festival Loading...');
 
   // Use the local bsp file
-  final kernelPath = 'assets/kernels/de440s.bsp';
+  const kernelPath = 'assets/kernels/de440s.bsp';
   if (!File(kernelPath).existsSync()) {
     print('Kernel file not found at $kernelPath');
     return;
@@ -16,9 +16,9 @@ void main() async {
   jme.configureEngine('JPL', jplFile: kernelPath);
 
   final service = PanchangService(jme);
-  final year = 2026;
-  final lat = 23.2472446;
-  final lon = 69.668339;
+  const year = 2026;
+  const lat = 23.2472446;
+  const lon = 69.668339;
 
   print('Calculating festivals for $year...');
   final stopwatch = Stopwatch()..start();

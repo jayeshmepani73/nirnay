@@ -102,9 +102,8 @@ extension IastToGujaratiString on String {
   /// Converts IAST/ISO Latin text to Gujarati script.
   String toGujaratiFromIast({
     IastToGujaratiOptions options = const IastToGujaratiOptions(),
-  }) {
-    return _IastToGujaratiConverter.convert(this, options);
-  }
+  }) =>
+      _IastToGujaratiConverter.convert(this, options);
 }
 
 class _IastToGujaratiConverter {
@@ -305,9 +304,8 @@ class _IastToGujaratiConverter {
   static final List<String> _consonantKeys = _sortKeys(consonants.keys);
   static final List<String> _signKeys = _sortKeys(signs.keys);
 
-  static List<String> _sortKeys(Iterable<String> keys) {
-    return keys.toList()..sort((a, b) => b.length.compareTo(a.length));
-  }
+  static List<String> _sortKeys(Iterable<String> keys) =>
+      keys.toList()..sort((a, b) => b.length.compareTo(a.length));
 
   // --- CORE CONVERSION ---
 
@@ -386,7 +384,7 @@ class _IastToGujaratiConverter {
       rune == 0x02BC;
 
   static String _convertLatinWord(String word, IastToGujaratiOptions options) {
-    var text = _normalizeAndLowercase(word, options);
+    final text = _normalizeAndLowercase(word, options);
 
     final out = StringBuffer();
     var i = 0;
@@ -411,7 +409,10 @@ class _IastToGujaratiConverter {
 
         final sign = _matchKey(text, i, _signKeys);
         if (sign != null) {
-          if (sign == "'" || sign == '\u2018' || sign == '\u2019' || sign == '\u02BC') {
+          if (sign == "'" ||
+              sign == '\u2018' ||
+              sign == '\u2019' ||
+              sign == '\u02BC') {
             if (!_isAvagrahaContext(text, i)) {
               out.write(sign);
               i += sign.length;
@@ -429,7 +430,8 @@ class _IastToGujaratiConverter {
                 break;
               }
             }
-            final nextVowel = _matchContextualVowel(text, nextIdx, options, true);
+            final nextVowel =
+                _matchContextualVowel(text, nextIdx, options, true);
             if (nextVowel != null) {
               deferredAccents.add(_getScriptSign(sign, options));
               i += sign.length;
@@ -466,7 +468,10 @@ class _IastToGujaratiConverter {
 
       final sign = _matchKey(text, i, _signKeys);
       if (sign != null) {
-        if (sign == "'" || sign == '\u2018' || sign == '\u2019' || sign == '\u02BC') {
+        if (sign == "'" ||
+            sign == '\u2018' ||
+            sign == '\u2019' ||
+            sign == '\u02BC') {
           if (!_isAvagrahaContext(text, i)) {
             out.write(sign);
             i += sign.length;
@@ -607,14 +612,13 @@ class _IastToGujaratiConverter {
         _isAlphabeticLatinRune(text.codeUnitAt(next));
   }
 
-  static bool _isAlphabeticLatinRune(int rune) {
-    return (rune >= 0x41 && rune <= 0x5A) ||
-        (rune >= 0x61 && rune <= 0x7A) ||
-        (rune >= 0x00C0 && rune <= 0x00FF) ||
-        (rune >= 0x0100 && rune <= 0x024F) ||
-        (rune >= 0x0250 && rune <= 0x02FF) ||
-        (rune >= 0x1E00 && rune <= 0x1EFF);
-  }
+  static bool _isAlphabeticLatinRune(int rune) =>
+      (rune >= 0x41 && rune <= 0x5A) ||
+      (rune >= 0x61 && rune <= 0x7A) ||
+      (rune >= 0x00C0 && rune <= 0x00FF) ||
+      (rune >= 0x0100 && rune <= 0x024F) ||
+      (rune >= 0x0250 && rune <= 0x02FF) ||
+      (rune >= 0x1E00 && rune <= 0x1EFF);
 
   static String? _matchKey(String text, int i, List<String> keys) {
     for (final key in keys) {
@@ -660,7 +664,7 @@ class _IastToGujaratiConverter {
   }
 
   static String _foldMarkedBase(String base, List<int> marks) {
-    var foldedBase = _foldPrecomposed(base);
+    final foldedBase = _foldPrecomposed(base);
     final lower = foldedBase.toLowerCase();
 
     if (marks.isEmpty) return foldedBase;
@@ -770,7 +774,16 @@ class _IastToGujaratiConverter {
       if (m == 0x0307 && (out == 'ṅ' || out == 'ṃ' || out == 'ẏ' || out == 'ġ'))
         continue;
       if (m == 0x0303 && out == 'ñ') continue;
-      if (m == 0x0331 && (out == 'ṉ' || out == 'ḵ' || out == 'ṟ' || out == 'ṯ' || out == 'ḏ' || out == 'ẖ' || out == 's̱' || out == 'ẕ' || out == 'g̱')) continue;
+      if (m == 0x0331 &&
+          (out == 'ṉ' ||
+              out == 'ḵ' ||
+              out == 'ṟ' ||
+              out == 'ṯ' ||
+              out == 'ḏ' ||
+              out == 'ẖ' ||
+              out == 's̱' ||
+              out == 'ẕ' ||
+              out == 'g̱')) continue;
       if (m == 0x035F && (out == 'ḵ' || out == 'g̱')) continue;
       if (m == 0x0324 && out == 'ḻ') continue;
       if (m == 0x0306 && (out == 'ă' || out == 'ĕ' || out == 'ŏ')) continue;
@@ -878,14 +891,13 @@ class _IastToGujaratiConverter {
       sign == '\u0320';
   // U+0331 / U+0329 excluded: ISO letter builders for ṉ/ḻ (audit: qwen).
 
-  static String _handleUnknownLatin(String ch, IastToGujaratiOptions options) {
-    return switch (options.unknownLatinPolicy) {
-      IastToGujaratiUnknownLatinPolicy.passThrough => ch,
-      IastToGujaratiUnknownLatinPolicy.bracket => '[$ch]',
-      IastToGujaratiUnknownLatinPolicy.throwError =>
-        throw FormatException('Unknown Latin token: $ch'),
-    };
-  }
+  static String _handleUnknownLatin(String ch, IastToGujaratiOptions options) =>
+      switch (options.unknownLatinPolicy) {
+        IastToGujaratiUnknownLatinPolicy.passThrough => ch,
+        IastToGujaratiUnknownLatinPolicy.bracket => '[$ch]',
+        IastToGujaratiUnknownLatinPolicy.throwError =>
+          throw FormatException('Unknown Latin token: $ch'),
+      };
 
   // --- OM PROTECTION ---
 
@@ -895,7 +907,7 @@ class _IastToGujaratiConverter {
   static String _protectOmWords(String input) {
     final re = RegExp(
       r'(?<![A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0300-\u036F])'
-      r'(oṃ|oṁ|oṁ|aum)'
+      '(oṃ|oṁ|oṁ|aum)'
       r'(?![A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0300-\u036F])',
       caseSensitive: false,
     );

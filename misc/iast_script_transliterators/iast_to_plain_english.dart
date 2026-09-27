@@ -1,6 +1,5 @@
 // ignore_for_file: avoid_print
 
-
 // iast_to_plain_english.dart
 import 'example.dart' as ex;
 //
@@ -184,9 +183,8 @@ extension IastToPlainEnglish on String {
   /// ```
   String toPlainEnglishFromIast({
     IastPlainEnglishOptions options = const IastPlainEnglishOptions(),
-  }) {
-    return _IastPlainEnglish.convert(this, options);
-  }
+  }) =>
+      _IastPlainEnglish.convert(this, options);
 }
 
 /// Implementation details. Kept private to avoid polluting the global
@@ -200,7 +198,7 @@ class _IastPlainEnglish {
   // marks (U+0300-U+036F). Everything else (spaces, punctuation,
   // digits) is left untouched.
   // Apostrophe / avagraha characters that are simply dropped.
-  static final RegExp _avagrahaChars = RegExp(r"[ऽ’‘ʼʹ]");
+  static final RegExp _avagrahaChars = RegExp('[ऽ’‘ʼʹ]');
 
   // A plain ASCII apostrophe sitting *between two IAST letters* is an
   // avagraha too (so'ham → soham); a leading/trailing one is left alone
@@ -312,7 +310,8 @@ class _IastPlainEnglish {
 
     // 5. Fold all remaining IAST letters (precomposed + decomposed) to
     //    their plain-English equivalents.
-    w = _foldLetters(w, options.glottalStop, options.nya, options.preserveVedicAccentMarks);
+    w = _foldLetters(
+        w, options.glottalStop, options.nya, options.preserveVedicAccentMarks);
 
     // 6. Hunterian v -> w substitution after consonants (Sarasvati -> Saraswati)
     // Auto-on for hunterian profile; opt-in otherwise (audit: chatgpt).
@@ -395,28 +394,26 @@ class _IastPlainEnglish {
     word = word
         // Default practical policy: x is treated as the kh sound in
         // plain-English output. q is preserved as q.
-        .replaceAllMapped(RegExp(r'x'), (_) => 'kh')
-        .replaceAllMapped(RegExp(r'X'), (_) => 'Kh');
+        .replaceAllMapped(RegExp('x'), (_) => 'kh')
+        .replaceAllMapped(RegExp('X'), (_) => 'Kh');
 
     // Profiles are separated (audit: chatgpt) — strictIast stops here.
     if (profile == RomanizationProfile.strictIast) return word;
 
     // extendedIndic + hunterian: Hindi flap ड़/ढ़ before a vowel → r/rh.
     word = word
-        .replaceAllMapped(RegExp(r'ṛh(?=[aāiīuūeêĕoôŏy])'), (_) => 'rh')
-        .replaceAllMapped(RegExp(r'Ṛh(?=[aāiīuūeêĕoôŏy])'), (_) => 'Rh')
-        .replaceAllMapped(RegExp(r'ṛ(?=[aāiīuūeêĕoôŏy])'), (_) => 'r')
-        .replaceAllMapped(RegExp(r'Ṛ(?=[aāiīuūeêĕoôŏy])'), (_) => 'R');
+        .replaceAllMapped(RegExp('ṛh(?=[aāiīuūeêĕoôŏy])'), (_) => 'rh')
+        .replaceAllMapped(RegExp('Ṛh(?=[aāiīuūeêĕoôŏy])'), (_) => 'Rh')
+        .replaceAllMapped(RegExp('ṛ(?=[aāiīuūeêĕoôŏy])'), (_) => 'r')
+        .replaceAllMapped(RegExp('Ṛ(?=[aāiīuūeêĕoôŏy])'), (_) => 'R');
 
     // Hunterian-only: absorb visarga into following consonant (duḥkha → dukh…).
     if (profile == RomanizationProfile.hunterian) {
       word = word
-          .replaceAllMapped(RegExp(r'ḥ([kKgGcCjJtTdDpPbBsSśŚṣṢhH])'), (m) {
-            return m.group(1)!;
-          })
-          .replaceAllMapped(RegExp(r'Ḥ([kKgGcCjJtTdDpPbBsSśŚṣṢhH])'), (m) {
-            return m.group(1)!;
-          });
+          .replaceAllMapped(
+              RegExp('ḥ([kKgGcCjJtTdDpPbBsSśŚṣṢhH])'), (m) => m.group(1)!)
+          .replaceAllMapped(
+              RegExp('Ḥ([kKgGcCjJtTdDpPbBsSśŚṣṢhH])'), (m) => m.group(1)!);
     }
 
     return word;
@@ -506,7 +503,20 @@ class _IastPlainEnglish {
   static bool _isIastVowelChar(int rune) {
     final ch = String.fromCharCode(rune).toLowerCase();
     return const {
-      'a', 'ā', 'i', 'ī', 'u', 'ū', 'e', 'o', 'ṛ', 'ṝ', 'ḷ', 'ḹ', 'æ', 'œ'
+      'a',
+      'ā',
+      'i',
+      'ī',
+      'u',
+      'ū',
+      'e',
+      'o',
+      'ṛ',
+      'ṝ',
+      'ḷ',
+      'ḹ',
+      'æ',
+      'œ'
     }.contains(ch);
   }
 
@@ -590,21 +600,20 @@ class _IastPlainEnglish {
     r'([mM](?:\u0307|\u0323|\u0310)|[ṃṁṂṀ])(.)?',
   );
 
-  static String _resolveAnusvara(String word) {
-    return word.replaceAllMapped(_anusvaraPattern, (m) {
-      final marker = m.group(1)!;
-      final next = m.group(2);
-      final isUpper =
-          marker == marker.toUpperCase() && marker != marker.toLowerCase();
-      if (m.start == 0 && marker.contains('\u0310')) {
-        return (isUpper ? 'M' : 'm') + (next ?? '');
-      }
-      final nasal = isUpper
-          ? _anusvaraNasal(next).toUpperCase()
-          : _anusvaraNasal(next).toLowerCase();
-      return nasal + (next ?? '');
-    });
-  }
+  static String _resolveAnusvara(String word) =>
+      word.replaceAllMapped(_anusvaraPattern, (m) {
+        final marker = m.group(1)!;
+        final next = m.group(2);
+        final isUpper =
+            marker == marker.toUpperCase() && marker != marker.toLowerCase();
+        if (m.start == 0 && marker.contains('\u0310')) {
+          return (isUpper ? 'M' : 'm') + (next ?? '');
+        }
+        final nasal = isUpper
+            ? _anusvaraNasal(next).toUpperCase()
+            : _anusvaraNasal(next).toLowerCase();
+        return nasal + (next ?? '');
+      });
 
   /// Returns 'n' or 'N'/'m' or 'M' depending on the consonant class of
   /// [next] (case of the returned letter mirrors [next] when possible,
@@ -667,7 +676,11 @@ class _IastPlainEnglish {
   static bool _isEnglishVowel(String? ch) {
     if (ch == null) return false;
     final lower = ch.toLowerCase();
-    return lower == 'a' || lower == 'e' || lower == 'i' || lower == 'o' || lower == 'u';
+    return lower == 'a' ||
+        lower == 'e' ||
+        lower == 'i' ||
+        lower == 'o' ||
+        lower == 'u';
   }
 
   static bool _isVedicAccentRune(int rune) =>
@@ -701,7 +714,8 @@ class _IastPlainEnglish {
       }
 
       final nextBase = i < runes.length ? String.fromCharCode(runes[i]) : null;
-      var folded = _foldMarkedBase(base, marks, glottalStop, nya, nextBase, prevChar);
+      var folded =
+          _foldMarkedBase(base, marks, glottalStop, nya, nextBase, prevChar);
 
       if (preserveVedic && _isVowelOutput(folded)) {
         for (final m in marks) {
@@ -739,7 +753,8 @@ class _IastPlainEnglish {
       return _foldPrecomposed(base, glottalStop, nya, nextBase, prevChar);
     }
 
-    final foldedBase = _foldPrecomposed(base, glottalStop, nya, nextBase, prevChar);
+    final foldedBase =
+        _foldPrecomposed(base, glottalStop, nya, nextBase, prevChar);
     final lower = foldedBase.toLowerCase();
     final isUpper = foldedBase == foldedBase.toUpperCase() &&
         foldedBase != foldedBase.toLowerCase();
@@ -756,7 +771,9 @@ class _IastPlainEnglish {
     if (_vowels.contains(lower)) {
       out = lower;
       if (hasNasal && nextBase == null && _isLongA(base, markSet)) out = 'aa';
-      if (hasNasal && _nasalizedVowelNeedsN(nextBase, prevChar)) out = '$out' 'n';
+      if (hasNasal && _nasalizedVowelNeedsN(nextBase, prevChar)) {
+        out = '$out' 'n';
+      }
     } else {
       switch (lower) {
         case 'r':
@@ -812,11 +829,10 @@ class _IastPlainEnglish {
     return !{'m', 'n'}.contains(next[0]);
   }
 
-  static bool _isLongA(String base, List<int> markSet) {
-    return base == 'ā' ||
-        base == 'Ā' ||
-        (base.toLowerCase() == 'a' && markSet.contains(0x0304));
-  }
+  static bool _isLongA(String base, List<int> markSet) =>
+      base == 'ā' ||
+      base == 'Ā' ||
+      (base.toLowerCase() == 'a' && markSet.contains(0x0304));
 
   static bool _isVowelBase(String? base, String? prevChar) {
     if (base == null) return false;
@@ -830,13 +846,11 @@ class _IastPlainEnglish {
     return folded.isNotEmpty && _vowels.contains(folded[0]);
   }
 
-  static String _foldNya(NyaPolicy policy) {
-    return switch (policy) {
-      NyaPolicy.na => 'n',
-      NyaPolicy.nya => 'ny',
-      NyaPolicy.gna => 'gn',
-    };
-  }
+  static String _foldNya(NyaPolicy policy) => switch (policy) {
+        NyaPolicy.na => 'n',
+        NyaPolicy.nya => 'ny',
+        NyaPolicy.gna => 'gn',
+      };
 
   static String _matchCase(bool isUpper, String lower) {
     if (!isUpper || lower.isEmpty) return lower;
@@ -1168,7 +1182,7 @@ class _IastPlainEnglish {
 
   static bool _leavesAwkwardFinalCluster(String word) {
     final normalized = _normalizeFinalCluster(word.toLowerCase());
-    final lastVowel = normalized.lastIndexOf(RegExp(r'[aeiou]'));
+    final lastVowel = normalized.lastIndexOf(RegExp('[aeiou]'));
     final suffix =
         lastVowel >= 0 ? normalized.substring(lastVowel + 1) : normalized;
 
@@ -1215,25 +1229,23 @@ class _IastPlainEnglish {
     return false;
   }
 
-  static String _normalizeFinalCluster(String word) {
-    return word
-        .replaceAll('ksh', 'K')
-        .replaceAll('chh', 'H')
-        .replaceAll('ch', 'C')
-        .replaceAll('sh', 'S')
-        .replaceAll('gh', 'G')
-        .replaceAll('dh', 'D')
-        .replaceAll('th', 'T')
-        .replaceAll('ph', 'P')
-        .replaceAll('bh', 'B')
-        .replaceAll('kh', 'X');
-  }
+  static String _normalizeFinalCluster(String word) => word
+      .replaceAll('ksh', 'K')
+      .replaceAll('chh', 'H')
+      .replaceAll('ch', 'C')
+      .replaceAll('sh', 'S')
+      .replaceAll('gh', 'G')
+      .replaceAll('dh', 'D')
+      .replaceAll('th', 'T')
+      .replaceAll('ph', 'P')
+      .replaceAll('bh', 'B')
+      .replaceAll('kh', 'X');
 }
 
 class _Seg {
+  _Seg(this.text, this.isVowel);
   String text;
   final bool isVowel;
-  _Seg(this.text, this.isVowel);
 }
 
 void main() {

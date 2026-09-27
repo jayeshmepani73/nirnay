@@ -75,7 +75,7 @@ void main() {
         failures++;
         continue;
       }
-      final minutes = ((a - e).abs() * 1440.0);
+      final minutes = (a - e).abs() * 1440.0;
       if (minutes > maxDeltaMinutes) {
         maxDeltaMinutes = minutes;
         maxDeltaLabel = '$date ${ev['type']} ritual.$field';
@@ -247,7 +247,7 @@ int _compareJd(String date, String field, double? expected, double? actual) {
     print('$date $field missing expected=$expected');
     return 1;
   }
-  final minutes = ((actual - expected).abs() * 1440.0);
+  final minutes = (actual - expected).abs() * 1440.0;
   if (minutes <= 5.0) return 0;
   print(
       '$date $field delta=${minutes.toStringAsFixed(2)}m expected=$expected actual=$actual');

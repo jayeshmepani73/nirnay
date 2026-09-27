@@ -7,26 +7,25 @@ extension IastToPlainEnglish on String {
   /// E.g., if true: 'vrata' -> 'vrat', 'Śiva' -> 'Shiv'.
   /// Conjunct endings naturally retain the 'a': 'Kṛṣṇa' -> 'Krishna'.
   String toPlainEnglishFromIast({bool dropSchwa = true}) {
-    if (this.isEmpty) return this;
+    if (isEmpty) return this;
 
     // Matches strictly alphabetic words including all IAST special characters.
     // This allows us to process word-by-word while perfectly preserving
     // spaces, punctuation, and newlines.
-    final wordRegex = RegExp(r'[a-zA-ZāĀīĪūŪṛṚṝṜḷḶḹḸṅṄñÑṇṆṃṂṁṀḥḤṭṬḍḌśŚṣṢ]+');
+    final wordRegex = RegExp('[a-zA-ZāĀīĪūŪṛṚṝṜḷḶḹḸṅṄñÑṇṆṃṂṁṀḥḤṭṬḍḌśŚṣṢ]+');
 
-    return this.splitMapJoin(
+    return splitMapJoin(
       wordRegex,
-      onMatch: (Match match) {
-        String word = match.group(0)!;
+      onMatch: (match) {
+        final word = match.group(0)!;
         return _processIastWord(word, dropSchwa);
       },
-      onNonMatch: (String nonMatch) =>
-          nonMatch, // Keep punctuation/spaces intact
+      onNonMatch: (nonMatch) => nonMatch, // Keep punctuation/spaces intact
     );
   }
 
   String _processIastWord(String word, bool dropSchwa) {
-    String processed = word;
+    var processed = word;
 
     // 1. SCHWA DELETION: Drop the trailing 'a' based on phonetic rules
     if (dropSchwa && processed.length > 2) {
@@ -59,49 +58,49 @@ extension IastToPlainEnglish on String {
 /// (e.g. mapping 'ch' before 'c', or changing nasals before replacing their anchors).
 final List<MapEntry<RegExp, String>> _iastToEnglishRules = [
   // --- 1. Complex Conjuncts & Modern Nasal Assimilations ---
-  MapEntry(RegExp(r'jñ'), 'gy'), MapEntry(RegExp(r'Jñ'), 'Gy'),
-  MapEntry(RegExp(r'JÑ'), 'GY'),
-  MapEntry(RegExp(r'kṣ'), 'ksh'), MapEntry(RegExp(r'Kṣ'), 'Ksh'),
-  MapEntry(RegExp(r'KṢ'), 'KSH'),
+  MapEntry(RegExp('jñ'), 'gy'), MapEntry(RegExp('Jñ'), 'Gy'),
+  MapEntry(RegExp('JÑ'), 'GY'),
+  MapEntry(RegExp('kṣ'), 'ksh'), MapEntry(RegExp('Kṣ'), 'Ksh'),
+  MapEntry(RegExp('KṢ'), 'KSH'),
 
   // ṅ before k/g sounds better as 'n' (e.g. aṅga -> anga, not angga)
-  MapEntry(RegExp(r'ṅ(?=[kKgG])'), 'n'), MapEntry(RegExp(r'Ṅ(?=[kKgG])'), 'N'),
+  MapEntry(RegExp('ṅ(?=[kKgG])'), 'n'), MapEntry(RegExp('Ṅ(?=[kKgG])'), 'N'),
   // ñ before palatals sounds better as 'n' (e.g. pañca -> pancha, not panycha)
-  MapEntry(RegExp(r'ñ(?=[cCjJ])'), 'n'), MapEntry(RegExp(r'Ñ(?=[cCjJ])'), 'N'),
+  MapEntry(RegExp('ñ(?=[cCjJ])'), 'n'), MapEntry(RegExp('Ñ(?=[cCjJ])'), 'N'),
   // ṃ (anusvara) before velars/palatals/dentals usually read as 'n'
-  MapEntry(RegExp(r'[ṃṁ](?=[kKgGcCjJṭṬḍḌtTdD])'), 'n'),
-  MapEntry(RegExp(r'[ṂṀ](?=[kKgGcCjJṭṬḍḌtTdD])'), 'N'),
+  MapEntry(RegExp('[ṃṁ](?=[kKgGcCjJṭṬḍḌtTdD])'), 'n'),
+  MapEntry(RegExp('[ṂṀ](?=[kKgGcCjJṭṬḍḌtTdD])'), 'N'),
 
   // --- 2. The C / CH Overlap ---
   // We MUST replace 'ch' to 'chh' BEFORE 'c' to 'ch' to avoid infinite overlap.
-  MapEntry(RegExp(r'ch'), 'chh'), MapEntry(RegExp(r'Ch'), 'Chh'),
-  MapEntry(RegExp(r'CH'), 'CHH'),
-  MapEntry(RegExp(r'c'), 'ch'), MapEntry(RegExp(r'C'), 'Ch'),
+  MapEntry(RegExp('ch'), 'chh'), MapEntry(RegExp('Ch'), 'Chh'),
+  MapEntry(RegExp('CH'), 'CHH'),
+  MapEntry(RegExp('c'), 'ch'), MapEntry(RegExp('C'), 'Ch'),
 
   // --- 3. Vowels ---
-  MapEntry(RegExp(r'ā'), 'a'), MapEntry(RegExp(r'Ā'), 'A'),
-  MapEntry(RegExp(r'ī'), 'i'), MapEntry(RegExp(r'Ī'), 'I'),
-  MapEntry(RegExp(r'ū'), 'u'), MapEntry(RegExp(r'Ū'), 'U'),
-  MapEntry(RegExp(r'ṛ'), 'ri'), MapEntry(RegExp(r'Ṛ'), 'Ri'),
-  MapEntry(RegExp(r'ṝ'), 'ri'), MapEntry(RegExp(r'Ṝ'), 'Ri'),
-  MapEntry(RegExp(r'ḷ'), 'li'), MapEntry(RegExp(r'Ḷ'), 'Li'),
-  MapEntry(RegExp(r'ḹ'), 'li'), MapEntry(RegExp(r'Ḹ'), 'Li'),
+  MapEntry(RegExp('ā'), 'a'), MapEntry(RegExp('Ā'), 'A'),
+  MapEntry(RegExp('ī'), 'i'), MapEntry(RegExp('Ī'), 'I'),
+  MapEntry(RegExp('ū'), 'u'), MapEntry(RegExp('Ū'), 'U'),
+  MapEntry(RegExp('ṛ'), 'ri'), MapEntry(RegExp('Ṛ'), 'Ri'),
+  MapEntry(RegExp('ṝ'), 'ri'), MapEntry(RegExp('Ṝ'), 'Ri'),
+  MapEntry(RegExp('ḷ'), 'li'), MapEntry(RegExp('Ḷ'), 'Li'),
+  MapEntry(RegExp('ḹ'), 'li'), MapEntry(RegExp('Ḹ'), 'Li'),
 
   // --- 4. Remaining Nasals ---
-  MapEntry(RegExp(r'ṅ'), 'ng'), MapEntry(RegExp(r'Ṅ'), 'Ng'),
-  MapEntry(RegExp(r'ñ'), 'ny'), MapEntry(RegExp(r'Ñ'), 'Ny'),
-  MapEntry(RegExp(r'ṇ'), 'n'), MapEntry(RegExp(r'Ṇ'), 'N'),
-  MapEntry(RegExp(r'ṃ'), 'm'), MapEntry(RegExp(r'Ṃ'), 'M'),
-  MapEntry(RegExp(r'ṁ'), 'm'), MapEntry(RegExp(r'Ṁ'), 'M'),
+  MapEntry(RegExp('ṅ'), 'ng'), MapEntry(RegExp('Ṅ'), 'Ng'),
+  MapEntry(RegExp('ñ'), 'ny'), MapEntry(RegExp('Ñ'), 'Ny'),
+  MapEntry(RegExp('ṇ'), 'n'), MapEntry(RegExp('Ṇ'), 'N'),
+  MapEntry(RegExp('ṃ'), 'm'), MapEntry(RegExp('Ṃ'), 'M'),
+  MapEntry(RegExp('ṁ'), 'm'), MapEntry(RegExp('Ṁ'), 'M'),
 
   // --- 5. Retroflex Consonants ---
-  MapEntry(RegExp(r'ṭ'), 't'), MapEntry(RegExp(r'Ṭ'), 'T'),
-  MapEntry(RegExp(r'ḍ'), 'd'), MapEntry(RegExp(r'Ḍ'), 'D'),
+  MapEntry(RegExp('ṭ'), 't'), MapEntry(RegExp('Ṭ'), 'T'),
+  MapEntry(RegExp('ḍ'), 'd'), MapEntry(RegExp('Ḍ'), 'D'),
 
   // --- 6. Sibilants & Visarga ---
-  MapEntry(RegExp(r'ś'), 'sh'), MapEntry(RegExp(r'Ś'), 'Sh'),
-  MapEntry(RegExp(r'ṣ'), 'sh'), MapEntry(RegExp(r'Ṣ'), 'Sh'),
-  MapEntry(RegExp(r'ḥ'), 'h'), MapEntry(RegExp(r'Ḥ'), 'H'),
+  MapEntry(RegExp('ś'), 'sh'), MapEntry(RegExp('Ś'), 'Sh'),
+  MapEntry(RegExp('ṣ'), 'sh'), MapEntry(RegExp('Ṣ'), 'Sh'),
+  MapEntry(RegExp('ḥ'), 'h'), MapEntry(RegExp('Ḥ'), 'H'),
 ];
 
 // ==========================================

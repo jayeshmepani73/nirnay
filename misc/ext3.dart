@@ -55,7 +55,7 @@ extension IastToPlainEnglish on String {
     // ---------- 3. Drop final inherent 'a' (if requested) ----------
     if (dropFinalA && text.length > 1) {
       // Original input (before any changes) is `this`.
-      final originalLastChar = this[this.length - 1];
+      final originalLastChar = this[length - 1];
       if (originalLastChar == 'a' && text.endsWith('a')) {
         text = text.substring(0, text.length - 1);
       } else if (originalLastChar == 'A' && text.endsWith('A')) {

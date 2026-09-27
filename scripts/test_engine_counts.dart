@@ -8,17 +8,17 @@ void main() async {
   final service = PanchangService(jme);
 
   // Bhuj
-  final lat = 23.2472446;
-  final lon = 69.668339;
+  const lat = 23.2472446;
+  const lon = 69.668339;
 
   final festivals = service.getYearlyFestivals(2026, lat, lon);
   final vrats = service.getYearlyVrats(2026, lat, lon);
 
-  print("Festivals:");
-  print("  Entry Count: \${festivals['metadata']['entry_count']}");
-  print("  Unique Count: \${festivals['metadata']['total_festivals']}");
+  print('Festivals:');
+  print(r"  Entry Count: ${festivals['metadata']['entry_count']}");
+  print(r"  Unique Count: ${festivals['metadata']['total_festivals']}");
 
-  print("Vrats:");
-  print("  Entry Count: \${vrats['metadata']['entry_count']}");
-  print("  Unique Count: \${vrats['metadata']['total_vrats']}");
+  print('Vrats:');
+  print(r"  Entry Count: ${vrats['metadata']['entry_count']}");
+  print(r"  Unique Count: ${vrats['metadata']['total_vrats']}");
 }

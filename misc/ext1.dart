@@ -92,9 +92,8 @@ class IastPlainEnglishOptions {
 extension IastToPlainEnglish on String {
   String toPlainEnglishFromIast({
     IastPlainEnglishOptions options = const IastPlainEnglishOptions(),
-  }) {
-    return IastPlainEnglish.convert(this, options: options);
-  }
+  }) =>
+      IastPlainEnglish.convert(this, options: options);
 }
 
 class IastPlainEnglish {
@@ -171,7 +170,7 @@ class IastPlainEnglish {
 
       // Remove normal apostrophe only when between letters.
       text = text.replaceAllMapped(
-        RegExp(r"([A-Za-z])'([A-Za-z])", unicode: true),
+        RegExp("([A-Za-z])'([A-Za-z])", unicode: true),
         (m) => '${m.group(1)}${m.group(2)}',
       );
     }
@@ -184,7 +183,7 @@ class IastPlainEnglish {
       // IAST c = English ch.
       // Avoid changing existing ch.
       text = text.replaceAllMapped(
-        RegExp(r'[cC](?![hH])', unicode: true),
+        RegExp('[cC](?![hH])', unicode: true),
         (m) => m.group(0) == 'C' ? 'Ch' : 'ch',
       );
     }
@@ -233,9 +232,7 @@ class IastPlainEnglish {
     return buffer.toString();
   }
 
-  static bool _isCombiningMark(int rune) {
-    return rune >= 0x0300 && rune <= 0x036F;
-  }
+  static bool _isCombiningMark(int rune) => rune >= 0x0300 && rune <= 0x036F;
 
   static String _mapBaseWithCombiningMarks(String base, List<int> marks) {
     final lower = base.toLowerCase();
@@ -291,7 +288,7 @@ class IastPlainEnglish {
         case 'u':
         case 'e':
         case 'o':
-          return _matchSimpleCase(base, lower) + 'n';
+          return '${_matchSimpleCase(base, lower)}n';
       }
     }
 
@@ -543,7 +540,7 @@ class IastPlainEnglish {
   static String? _nextAsciiLetter(List<int> runes, int start) {
     for (var i = start; i < runes.length; i++) {
       final ch = String.fromCharCode(runes[i]);
-      if (RegExp(r'[A-Za-z]', unicode: true).hasMatch(ch)) {
+      if (RegExp('[A-Za-z]', unicode: true).hasMatch(ch)) {
         return ch;
       }
 
@@ -558,15 +555,14 @@ class IastPlainEnglish {
   static String _applyFinalARule(
     String text,
     IastPlainEnglishOptions options,
-  ) {
-    return text.replaceAllMapped(
-      RegExp(r"[A-Za-z]+(?:[-][A-Za-z]+)*", unicode: true),
-      (match) {
-        final word = match.group(0)!;
-        return _dropFinalAFromWord(word, options);
-      },
-    );
-  }
+  ) =>
+      text.replaceAllMapped(
+        RegExp('[A-Za-z]+(?:[-][A-Za-z]+)*', unicode: true),
+        (match) {
+          final word = match.group(0)!;
+          return _dropFinalAFromWord(word, options);
+        },
+      );
 
   static String _dropFinalAFromWord(
     String word,
@@ -603,9 +599,8 @@ class IastPlainEnglish {
     return word.substring(0, word.length - 1);
   }
 
-  static bool _isVowel(String ch) {
-    return const {'a', 'e', 'i', 'o', 'u'}.contains(ch.toLowerCase());
-  }
+  static bool _isVowel(String ch) =>
+      const {'a', 'e', 'i', 'o', 'u'}.contains(ch.toLowerCase());
 
   static String _matchSimpleCase(String source, String replacementLower) {
     if (source.isEmpty) return replacementLower;
