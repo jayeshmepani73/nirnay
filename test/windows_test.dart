@@ -29,8 +29,7 @@ void main() {
     }
 
     // Wrap the windows with exact ISO formatting requested
-    final Map<String, dynamic> rawWindows =
-        service.getCalendarPeriodWindowsRange(
+    final rawWindows = service.getCalendarPeriodWindowsRange(
       fromYear: 2026,
       fromMonth: 1,
       toYear: 2027,
@@ -42,10 +41,10 @@ void main() {
           (rawWindows[key] as List?)?.cast<Map<String, dynamic>>() ??
               const <Map<String, dynamic>>[];
       return windows.map((w) {
-        final String startIso = w.containsKey('start_jd')
+        final startIso = w.containsKey('start_jd')
             ? formatJd((w['start_jd'] as num).toDouble())
             : (w['start_iso'] as String? ?? '');
-        final String endIso = w.containsKey('end_jd')
+        final endIso = w.containsKey('end_jd')
             ? formatJd((w['end_jd'] as num).toDouble())
             : (w['end_iso'] as String? ?? '');
 

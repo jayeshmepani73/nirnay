@@ -38,7 +38,7 @@ class AppSettingsController extends ChangeNotifier {
           timezone: map['timezone'] as String? ?? rawTimezone,
         ),
       );
-    } catch (_) {
+    } on Object catch (_) {
       return AppSettingsController._(
         prefs,
         AppSettings.defaults(timezone: rawTimezone),
@@ -46,13 +46,14 @@ class AppSettingsController extends ChangeNotifier {
     }
   }
 
-  static Object _decode(String raw) => const JsonDecoder().convert(raw);
+  static Object _decode(String raw) =>
+      const JsonDecoder().convert(raw) as Object;
 
   static Future<String> _resolveTimezone() async {
     try {
       final info = await FlutterTimezone.getLocalTimezone();
       return info.identifier;
-    } catch (_) {
+    } on Object catch (_) {
       return 'Asia/Kolkata';
     }
   }

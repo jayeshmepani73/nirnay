@@ -15,13 +15,13 @@ class SolarTransitsCard extends StatelessWidget {
         side: BorderSide(color: scheme.outlineVariant),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(24.0),
+        padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(Icons.light_mode_rounded, color: Colors.orange),
+                const Icon(Icons.light_mode_rounded, color: Colors.orange),
                 const SizedBox(width: 8),
                 Text(
                   'Solar Transits',
@@ -49,7 +49,7 @@ class SolarTransitsCard extends StatelessWidget {
         (time == null || time.toString().isEmpty) ? 'N/A' : time.toString();
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

@@ -9,14 +9,14 @@ class SunService {
 
   /// Sets the Ayanamsa to Lahiri (which is the standard for authentic Hindu Panchanga).
   void setAyanamsa(double jd) {
-    jme.bindings.jme_set_sidereal_mode(JME_SIDEREAL_LAHIRI, 0.0, 0.0);
+    jme.bindings.jme_set_sidereal_mode(JME_SIDEREAL_LAHIRI, 0, 0);
   }
 
   /// Safe decode of C serr buffers (may be empty or non-UTF8 on some failures).
   static String _serrMessage(Pointer<Char> serr) {
     try {
       return serr.cast<Utf8>().toDartString();
-    } catch (_) {
+    } on Object catch (_) {
       return 'jme_rise_trans failed (non-utf8 serr)';
     }
   }
@@ -34,7 +34,7 @@ class SunService {
 
     // Flags from PHP: JME_CALC_TRUE_POSITION (flags) | JME_RISE_RISE (event)
     // PANCHANGA_VISIBLE_UPPER_LIMB_FLAGS = 0 (default)
-    const int riseTransFlags = JME_CALC_TRUE_POSITION;
+    const riseTransFlags = JME_CALC_TRUE_POSITION;
     const panchangaVisibleUpperLimbFlags = 0;
 
     // Callers pass local civil midnight (or midnight ± N days). Do not floor
@@ -42,7 +42,7 @@ class SunService {
     final searchJd = jd;
 
     // Sunrise
-    int rc = jme.bindings.jme_rise_trans(
+    var rc = jme.bindings.jme_rise_trans(
         searchJd,
         JME_BODY_SUN,
         nullptr, // null object name
@@ -50,7 +50,7 @@ class SunService {
         JME_RISE_RISE | panchangaVisibleUpperLimbFlags,
         geopos,
         1013.25, // pressure
-        15.0, // temp
+        15, // temp
         tret,
         serr);
 
@@ -61,7 +61,7 @@ class SunService {
       calloc.free(serr);
       throw Exception('Sunrise failed: $msg');
     }
-    final double sunriseJd = tret[0];
+    final sunriseJd = tret[0];
 
     // Sunset — search from just after sunrise on the same civil day.
     rc = jme.bindings.jme_rise_trans(
@@ -72,7 +72,7 @@ class SunService {
         JME_RISE_SET | panchangaVisibleUpperLimbFlags,
         geopos,
         1013.25,
-        15.0,
+        15,
         tret,
         serr);
 
@@ -83,7 +83,7 @@ class SunService {
       calloc.free(serr);
       throw Exception('Sunset failed: $msg');
     }
-    final double sunsetJd = tret[0];
+    final sunsetJd = tret[0];
 
     calloc.free(geopos);
     calloc.free(tret);
@@ -113,7 +113,7 @@ class SunService {
     final tret = calloc<Double>(1);
     final serr = calloc<Char>(256);
 
-    const int riseTransFlags = JME_CALC_TRUE_POSITION;
+    const riseTransFlags = JME_CALC_TRUE_POSITION;
 
     Map<String, double> getRiseSetWithFlag(
       int twilightFlag,
@@ -122,7 +122,7 @@ class SunService {
       double? riseJd;
       double? setJd;
 
-      int rc = jme.bindings.jme_rise_trans(
+      var rc = jme.bindings.jme_rise_trans(
           searchJd,
           JME_BODY_SUN,
           nullptr,
@@ -130,7 +130,7 @@ class SunService {
           JME_RISE_RISE | twilightFlag,
           geopos,
           1013.25,
-          15.0,
+          15,
           tret,
           serr);
       if (rc == JME_OK) riseJd = tret[0];
@@ -143,7 +143,7 @@ class SunService {
           JME_RISE_SET | twilightFlag,
           geopos,
           1013.25,
-          15.0,
+          15,
           tret,
           serr);
       if (rc == JME_OK) setJd = tret[0];
@@ -195,12 +195,12 @@ class SunService {
     final tret = calloc<Double>(1);
     final serr = calloc<Char>(256);
 
-    const int riseTransFlags = JME_CALC_TRUE_POSITION;
+    const riseTransFlags = JME_CALC_TRUE_POSITION;
 
     double? solarNoon;
     double? solarMidnight;
 
-    int rc = jme.bindings.jme_rise_trans(
+    var rc = jme.bindings.jme_rise_trans(
         searchJd,
         JME_BODY_SUN,
         nullptr,
@@ -208,7 +208,7 @@ class SunService {
         JME_RISE_MERIDIAN_TRANSIT,
         geopos,
         1013.25,
-        15.0,
+        15,
         tret,
         serr);
     if (rc == JME_OK) solarNoon = tret[0];
@@ -221,7 +221,7 @@ class SunService {
         JME_RISE_ANTI_MERIDIAN_TRANSIT,
         geopos,
         1013.25,
-        15.0,
+        15,
         tret,
         serr);
     if (rc == JME_OK) solarMidnight = tret[0];
@@ -247,18 +247,18 @@ class SunService {
     final tret = calloc<Double>(1);
     final serr = calloc<Char>(256);
 
-    const int riseTransFlags = JME_CALC_TRUE_POSITION;
+    const riseTransFlags = JME_CALC_TRUE_POSITION;
 
     final dayEndJd = jd + 1.0;
 
-    final int rcRise = jme.bindings.jme_rise_trans(jd, JME_BODY_MOON, nullptr,
-        riseTransFlags, JME_RISE_RISE, geopos, 1013.25, 15.0, tret, serr);
-    double? moonriseJd = (rcRise == JME_OK) ? tret[0] : null;
-    if (moonriseJd >= dayEndJd) moonriseJd = null;
+    final rcRise = jme.bindings.jme_rise_trans(jd, JME_BODY_MOON, nullptr,
+        riseTransFlags, JME_RISE_RISE, geopos, 1013.25, 15, tret, serr);
+    var moonriseJd = (rcRise == JME_OK) ? tret[0] : null;
+    if (moonriseJd != null && moonriseJd >= dayEndJd) moonriseJd = null;
 
     double? moonsetJd;
     if (moonriseJd != null) {
-      final int rcSet = jme.bindings.jme_rise_trans(
+      final rcSet = jme.bindings.jme_rise_trans(
           moonriseJd + (1.0 / 86400.0),
           JME_BODY_MOON,
           nullptr,
@@ -266,13 +266,13 @@ class SunService {
           JME_RISE_SET,
           geopos,
           1013.25,
-          15.0,
+          15,
           tret,
           serr);
       if (rcSet == JME_OK) moonsetJd = tret[0];
     } else {
-      final int rcSet = jme.bindings.jme_rise_trans(jd, JME_BODY_MOON, nullptr,
-          riseTransFlags, JME_RISE_SET, geopos, 1013.25, 15.0, tret, serr);
+      final rcSet = jme.bindings.jme_rise_trans(jd, JME_BODY_MOON, nullptr,
+          riseTransFlags, JME_RISE_SET, geopos, 1013.25, 15, tret, serr);
       if (rcSet == JME_OK) moonsetJd = tret[0];
       if (moonsetJd != null && moonsetJd >= dayEndJd) moonsetJd = null;
     }
@@ -294,7 +294,7 @@ class SunService {
     final results = calloc<Double>(6);
     final error = calloc<Char>(256);
 
-    final int rc = jme.bindings.jme_calc_ut(jd, planet, flags, results, error);
+    final rc = jme.bindings.jme_calc_ut(jd, planet, flags, results, error);
 
     if (rc != JME_OK) {
       calloc.free(results);
@@ -302,7 +302,7 @@ class SunService {
       throw Exception('Body calc failed: ${error.cast<Utf8>().toDartString()}');
     }
 
-    final double lon = AstroMath.normalize(results[0]); // Normalize as per PHP
+    final lon = AstroMath.normalize(results[0]); // Normalize as per PHP
     calloc.free(results);
     calloc.free(error);
 

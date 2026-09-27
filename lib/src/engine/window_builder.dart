@@ -93,7 +93,7 @@ class WindowBuilder {
         isOneBased ? (currentIndex - 1) * stepAngle : currentIndex * stepAngle;
     if (targetAngle >= 360.0) targetAngle -= 360.0;
 
-    double windowStart =
+    var windowStart =
         TransitEngine.findAngleCrossing(startJd, targetAngle, -1, angleFn);
 
     while (windowStart < endJd) {
@@ -102,7 +102,7 @@ class WindowBuilder {
           : (currentIndex + 1) * stepAngle;
       if (windowEndAngle >= 360.0) windowEndAngle -= 360.0;
 
-      final double windowEnd = TransitEngine.findAngleCrossing(
+      final windowEnd = TransitEngine.findAngleCrossing(
           windowStart + 0.01, windowEndAngle, 1, angleFn);
 
       if (windowEnd > startJd) {

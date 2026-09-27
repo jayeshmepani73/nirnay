@@ -86,7 +86,7 @@ void main(List<String> args) {
 }
 
 String? _envOrArg(String envName, List<String> args, int index) {
-  if (Platform.environment[envName]?.isNotEmpty == true) {
+  if (Platform.environment[envName]?.isNotEmpty ?? false) {
     return Platform.environment[envName];
   }
   return args.length > index ? args[index] : null;

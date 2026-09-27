@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 class MuhurtaTableTab extends StatelessWidget {
-  const MuhurtaTableTab({required this.items, required this.title, Key? key})
-      : super(key: key);
+  const MuhurtaTableTab({required this.items, required this.title, super.key});
   final List<Map<String, dynamic>> items;
   final String title;
 
@@ -28,9 +27,10 @@ class MuhurtaTableTab extends StatelessWidget {
               DateFormat('dd MMM, hh:mm a').format(item['start'] as DateTime);
         } else if (item['start'] is String) {
           startTime = DateFormat('dd MMM, hh:mm a')
-              .format(DateTime.parse(item['start']));
+              .format(DateTime.parse(item['start'] as String));
         } else {
-          startTime = item['start_time'] ?? item['start_iso'] ?? '--:--';
+          startTime =
+              (item['start_time'] ?? item['start_iso'] ?? '--:--').toString();
         }
 
         var endTime = '--:--';
@@ -38,10 +38,10 @@ class MuhurtaTableTab extends StatelessWidget {
           endTime =
               DateFormat('dd MMM, hh:mm a').format(item['end'] as DateTime);
         } else if (item['end'] is String) {
-          endTime =
-              DateFormat('dd MMM, hh:mm a').format(DateTime.parse(item['end']));
+          endTime = DateFormat('dd MMM, hh:mm a')
+              .format(DateTime.parse(item['end'] as String));
         } else {
-          endTime = item['end_time'] ?? item['end_iso'] ?? '--:--';
+          endTime = (item['end_time'] ?? item['end_iso'] ?? '--:--').toString();
         }
 
         var cardColor = Theme.of(context).colorScheme.surfaceContainerHighest;

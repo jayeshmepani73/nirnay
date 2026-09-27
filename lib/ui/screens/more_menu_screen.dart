@@ -37,7 +37,7 @@ class MoreMenuScreen extends StatelessWidget {
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(
+              MaterialPageRoute<void>(
                 builder: (context) => Scaffold(
                   appBar: AppBar(title: const Text('Eclipses')),
                   body: YearEclipseView(
@@ -61,7 +61,7 @@ class MoreMenuScreen extends StatelessWidget {
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(
+              MaterialPageRoute<void>(
                 builder: (context) => Scaffold(
                   appBar: AppBar(title: const Text('Festivals')),
                   body: YearObservanceView(
@@ -90,7 +90,7 @@ class MoreMenuScreen extends StatelessWidget {
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(
+              MaterialPageRoute<void>(
                 builder: (context) => Scaffold(
                   appBar: AppBar(title: const Text('Vrats')),
                   body: YearObservanceView(
@@ -126,12 +126,10 @@ class MoreMenuScreen extends StatelessWidget {
               try {
                 baseDate =
                     DateTime.parse(todayData!['metadata']['time'] as String);
-              } catch (_) {}
+              } on Object catch (_) {}
             }
 
-            if (data == null &&
-                panchangService != null &&
-                jplKernelPath != null) {
+            if (data == null && jplKernelPath != null) {
               // Try to compute a fresh snapshot for "today" to get classical periods
               try {
                 final now = DateTime.now();
@@ -147,7 +145,7 @@ class MoreMenuScreen extends StatelessWidget {
                   jplKernelPath,
                 );
                 data = computed['classical_karmakala'];
-              } catch (_) {}
+              } on Object catch (_) {}
             }
 
             if (data == null) {
@@ -163,7 +161,7 @@ class MoreMenuScreen extends StatelessWidget {
             if (context.mounted) {
               Navigator.push(
                 context,
-                MaterialPageRoute(
+                MaterialPageRoute<void>(
                   builder: (context) => ClassicalKarmakalaScreen(
                     karmakalaData: data,
                     baseDate: baseDate,
@@ -184,7 +182,7 @@ class MoreMenuScreen extends StatelessWidget {
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(
+              MaterialPageRoute<void>(
                 builder: (context) => Scaffold(
                   appBar: AppBar(title: const Text('Settings')),
                   body: SettingsScreen(controller: settingsController),
@@ -209,7 +207,7 @@ class MoreMenuScreen extends StatelessWidget {
       leading: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
+          color: color.withValues(alpha: 0.1),
           shape: BoxShape.circle,
         ),
         child: Icon(icon, color: color, size: 24),

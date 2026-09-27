@@ -13,9 +13,9 @@ extension JmeEphExtensions on JmeEph {
 
         bindings.jme_jd_to_utc(jd, JME_CALENDAR_GREGORIAN, y, m, d, h, min, s);
 
-        final int sec = s.value.floor();
-        final int ms = ((s.value - sec) * 1000).round();
-        final int micro = ((s.value - sec) * 1000000).round() % 1000;
+        final sec = s.value.floor();
+        final ms = ((s.value - sec) * 1000).round();
+        final micro = ((s.value - sec) * 1000000).round() % 1000;
 
         return DateTime.utc(
             y.value, m.value, d.value, h.value, min.value, sec, ms, micro);

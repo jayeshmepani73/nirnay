@@ -106,7 +106,7 @@ void main() {
 
     final resolved =
         engine.resolveParanaWindows(100.025, 100.7, const [], 100.1);
-    final allowed = resolved['allowed_windows'] as List<Map<String, dynamic>>;
+    final allowed = resolved['allowed_windows']!;
 
     expect(resolved['restricted_windows'], isEmpty);
     expect(allowed, hasLength(1));
@@ -131,7 +131,7 @@ void main() {
           }
         ],
         null);
-    final allowed = resolved['allowed_windows'] as List<Map<String, dynamic>>;
+    final allowed = resolved['allowed_windows']!;
 
     expect(resolved['restricted_windows'], isEmpty);
     expect(allowed, hasLength(1));
@@ -157,9 +157,8 @@ void main() {
           }
         ],
         100.1);
-    final restricted =
-        resolved['restricted_windows'] as List<Map<String, dynamic>>;
-    final allowed = resolved['allowed_windows'] as List<Map<String, dynamic>>;
+    final restricted = resolved['restricted_windows']!;
+    final allowed = resolved['allowed_windows']!;
 
     expect(restricted, hasLength(1));
     expect(allowed, hasLength(1));

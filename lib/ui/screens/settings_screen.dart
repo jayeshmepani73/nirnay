@@ -272,7 +272,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                   BoxShadow(
                     color: theme.colorScheme.shadow.withValues(alpha: 0.09),
                     blurRadius: 18,
-                    offset: Offset(0, 8),
+                    offset: const Offset(0, 8),
                   ),
                 ],
               ),

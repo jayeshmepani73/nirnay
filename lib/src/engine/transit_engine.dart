@@ -70,7 +70,7 @@ class TransitEngine {
   }
 
   static double _signedDiff(double angle, double target) {
-    double diff = AstroMath.normalize(angle - target);
+    var diff = AstroMath.normalize(angle - target);
     if (diff > 180.0) {
       diff -= 360.0;
     }

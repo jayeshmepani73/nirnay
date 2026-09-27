@@ -82,10 +82,10 @@ class EclipseService {
       int retFlag,
     ) builder,
   }) {
-    final startJd = jme.bindings
-        .jme_julian_day(startYear, 1, 1, 0.0, JME_CALENDAR_GREGORIAN);
+    final startJd =
+        jme.bindings.jme_julian_day(startYear, 1, 1, 0, JME_CALENDAR_GREGORIAN);
     final endJd = jme.bindings
-        .jme_julian_day(endYear + 1, 1, 1, 0.0, JME_CALENDAR_GREGORIAN);
+        .jme_julian_day(endYear + 1, 1, 1, 0, JME_CALENDAR_GREGORIAN);
 
     final events = <Map<String, dynamic>>[];
     final seen = <String>{};
@@ -764,7 +764,8 @@ class EclipseService {
     };
 
     if (horizonEvents?['has_rise_or_set_through_eclipse'] == true) {
-      payload['bounded_by_horizon_events'] = horizonEvents?['events'] ?? [];
+      payload['bounded_by_horizon_events'] =
+          horizonEvents?['events'] ?? <dynamic>[];
     }
 
     return payload;
@@ -1588,7 +1589,7 @@ class EclipseService {
   tz.Location _resolveLocation(String timezone) {
     try {
       return tz.getLocation(timezone);
-    } catch (_) {
+    } on Object catch (_) {
       return tz.UTC;
     }
   }

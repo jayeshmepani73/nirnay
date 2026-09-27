@@ -1,7 +1,7 @@
 import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
-import '../lib/src/services/panchang_service.dart';
-import '../lib/src/engine/festival_data.dart';
-import '../lib/src/engine/festival_rule_engine.dart';
+import 'package:nirnay_flutter/src/services/panchang_service.dart';
+import 'package:nirnay_flutter/src/engine/festival_data.dart';
+import 'package:nirnay_flutter/src/engine/festival_rule_engine.dart';
 
 void main() async {
   final jme = JmeEph()..configureEngine('MOSHIER');

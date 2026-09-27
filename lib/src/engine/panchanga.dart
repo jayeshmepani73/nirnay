@@ -3,7 +3,7 @@ import 'package:nirnay_flutter/src/core/math.dart';
 class PanchangaEngine {
   /// Calculate Tithi (1-30).
   int calculateTithi(double sunLon, double moonLon) {
-    final double angle = AstroMath.normalize(moonLon - sunLon);
+    final angle = AstroMath.normalize(moonLon - sunLon);
     return (angle / 12.0).floor() + 1;
   }
 
@@ -12,7 +12,7 @@ class PanchangaEngine {
 
   /// Calculate Nakshatra Pada (1-4).
   int calculateNakshatraPada(double moonLon) {
-    final double normalized = AstroMath.normalize(moonLon);
+    final normalized = AstroMath.normalize(moonLon);
     final nakshatraIndex = (normalized / 13.3333333333).floor();
     final nakshatraStart = nakshatraIndex * 13.3333333333;
     final progress = normalized - nakshatraStart;
@@ -21,13 +21,13 @@ class PanchangaEngine {
 
   /// Calculate Yoga (0-26).
   int calculateYoga(double sunLon, double moonLon) {
-    final double angle = AstroMath.normalize(sunLon + moonLon);
+    final angle = AstroMath.normalize(sunLon + moonLon);
     return (angle / 13.3333333333).floor();
   }
 
   /// Calculate Karana (1-60).
   int calculateKarana(double sunLon, double moonLon) {
-    final double angle = AstroMath.normalize(moonLon - sunLon);
+    final angle = AstroMath.normalize(moonLon - sunLon);
     return (angle / 6.0).floor() + 1;
   }
 

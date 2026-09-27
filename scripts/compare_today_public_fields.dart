@@ -110,7 +110,8 @@ int _compareMapFields(
   return failures;
 }
 
-int _compareDivision(String label, List<dynamic> expected, List<dynamic> actual) {
+int _compareDivision(
+    String label, List<dynamic> expected, List<dynamic> actual) {
   var failures = 0;
   if (expected.length != actual.length) {
     stderr.writeln(

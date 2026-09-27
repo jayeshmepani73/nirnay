@@ -507,7 +507,7 @@ class KalaNirnayaEngine {
     result['is_dvadashi_vriddhi'] = dvadashiVriddhi;
     result['is_dvadashi_kshaya'] = dvadashiKshaya;
     result['is_following_paksha_end_vriddhi'] =
-        followingPakshaEndVriddhi == true;
+        followingPakshaEndVriddhi ?? false;
 
     if (tradition == 'Vaishnava') {
       final dashamiPiercesNirnayVedha = dashamiEndJd > dashamiVedhaThresholdJd;
@@ -527,7 +527,7 @@ class KalaNirnayaEngine {
         result['case_key'] =
             'vaishnava_satsangijivan_ekadashi_vriddhi_second_day';
         result['fasting_day'] = 'Tomorrow';
-      } else if (followingPakshaEndVriddhi == true) {
+      } else if (followingPakshaEndVriddhi ?? false) {
         result['status'] = 'Pakshavarddhini_Mahadvadashi';
         result['case_key'] = 'vaishnava_pakshavarddhini_mahadvadashi';
         result['fasting_day'] = 'Tomorrow_Mahadvadashi';
@@ -634,7 +634,7 @@ class KalaNirnayaEngine {
     final dayMuhurta = dayDuration / 15.0;
     final nightGhati = nightDuration / 30.0;
     final nightMuhurta = nightDuration / 15.0;
-    final String karmakalaType = rules['karmakala_type'] ?? 'sunrise';
+    final karmakalaType = (rules['karmakala_type'] as String?) ?? 'sunrise';
     double karmakalaJd;
 
     switch (karmakalaType) {

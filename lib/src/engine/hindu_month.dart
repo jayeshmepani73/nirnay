@@ -23,21 +23,19 @@ class HinduMonthService {
   ];
 
   double getMoonSunAngle(double jd) {
-    final double sun = sunService.getBodyLongitude(jd, JME_BODY_SUN);
-    final double moon = sunService.getBodyLongitude(jd, JME_BODY_MOON);
+    final sun = sunService.getBodyLongitude(jd, JME_BODY_SUN);
+    final moon = sunService.getBodyLongitude(jd, JME_BODY_MOON);
     return AstroMath.normalize(moon - sun);
   }
 
   Map<String, dynamic> _computeMonthCore(double jd) {
-    final double startAmavasya =
-        TransitEngine.findAngleCrossing(jd, 0.0, -1, getMoonSunAngle);
-    final double endAmavasya = TransitEngine.findAngleCrossing(
-        startAmavasya + 1.0, 0.0, 1, getMoonSunAngle);
+    final startAmavasya =
+        TransitEngine.findAngleCrossing(jd, 0, -1, getMoonSunAngle);
+    final endAmavasya = TransitEngine.findAngleCrossing(
+        startAmavasya + 1, 0, 1, getMoonSunAngle);
 
-    final double sunAtStart =
-        sunService.getBodyLongitude(startAmavasya, JME_BODY_SUN);
-    final double sunAtEnd =
-        sunService.getBodyLongitude(endAmavasya, JME_BODY_SUN);
+    final sunAtStart = sunService.getBodyLongitude(startAmavasya, JME_BODY_SUN);
+    final sunAtEnd = sunService.getBodyLongitude(endAmavasya, JME_BODY_SUN);
 
     final signAtStart = (sunAtStart / 30.0).floor() % 12;
     final signAtEnd = (sunAtEnd / 30.0).floor() % 12;
@@ -106,12 +104,12 @@ class HinduMonthService {
 
   List<Map<String, dynamic>> buildLunarMonthPeriodWindows(
       double startJd, double endJd, double boundaryAngle, String monthKey) {
-    double periodStart = TransitEngine.findAngleCrossing(
+    var periodStart = TransitEngine.findAngleCrossing(
         startJd, boundaryAngle, -1, getMoonSunAngle);
     final windows = <Map<String, dynamic>>[];
 
     while (periodStart < endJd) {
-      final double periodEnd = TransitEngine.findAngleCrossing(
+      final periodEnd = TransitEngine.findAngleCrossing(
           periodStart + 1.0, boundaryAngle, 1, getMoonSunAngle);
       if (periodEnd <= startJd) {
         periodStart = periodEnd;

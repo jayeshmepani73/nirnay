@@ -165,14 +165,15 @@ class FestivalRuleEngine {
     if (rulePaksha == 'Both') {
       paksha = currentPaksha;
     } else if (rulePaksha is List) {
-      paksha = rulePaksha.contains(currentPaksha)
+      final options = rulePaksha.map((e) => e.toString()).toList();
+      paksha = options.contains(currentPaksha)
           ? currentPaksha
-          : (rulePaksha.isNotEmpty ? rulePaksha[0] : 'Shukla');
+          : (options.isNotEmpty ? options[0] : 'Shukla');
     } else {
       paksha = rulePaksha.toString();
     }
 
-    final int configuredTithi = rule['tithi'] ?? 0;
+    final configuredTithi = (rule['tithi'] as int?) ?? 0;
     final ruleTithiOptions = (rule['tithi_options'] as List?)
             ?.map((v) => int.tryParse(v.toString()) ?? 0)
             .where((v) => v > 0)
@@ -195,8 +196,8 @@ class FestivalRuleEngine {
 
     var requiredTithi =
         configuredTithi > 0 ? configuredTithi : requiredTithis[0];
-    final int todayAbs = ctxToday['tithi_index_abs'] ?? 0;
-    final int tomorrowAbs = ctxTomorrow['tithi_index_abs'] ?? 0;
+    final todayAbs = (ctxToday['tithi_index_abs'] as int?) ?? 0;
+    final tomorrowAbs = (ctxTomorrow['tithi_index_abs'] as int?) ?? 0;
 
     final targetIntervals = _deriveTargetIntervals(
         requiredTithis, paksha, todayAbs, tomorrowAbs, ctxToday, ctxTomorrow);
@@ -207,18 +208,19 @@ class FestivalRuleEngine {
           ((b['tithi'] as int?) ?? 0).compareTo((a['tithi'] as int?) ?? 0));
     }
 
-    final karmakalaType =
-        _normalizeKarmakalaType(rule['karmakala_type'] ?? 'sunrise');
-    final String vriddhiPreference = rule['vriddhi_preference'] ??
+    final karmakalaType = _normalizeKarmakalaType(
+        (rule['karmakala_type'] as String?) ?? 'sunrise');
+    final vriddhiPreference = (rule['vriddhi_preference'] as String?) ??
         (karmakalaType == 'sunrise' ? 'first' : 'last');
-    final String kshayaPreference = rule['kshaya_preference'] ?? 'first';
-    final bool strictKarmakala =
-        rule['strict_karmakala'] ?? (karmakalaType != 'sunrise');
-    final bool preferFirstKarmakala = rule['prefer_first_karmakala'] ?? false;
-    final bool preferGrowthBeforeScore =
-        rule['prefer_growth_before_score'] ?? false;
-    final bool preferNakshatra = rule['prefer_nakshatra'] ?? false;
-    final int? requiredWeekday = rule['weekday'];
+    final kshayaPreference = (rule['kshaya_preference'] as String?) ?? 'first';
+    final strictKarmakala =
+        (rule['strict_karmakala'] as bool?) ?? (karmakalaType != 'sunrise');
+    final preferFirstKarmakala =
+        (rule['prefer_first_karmakala'] as bool?) ?? false;
+    final preferGrowthBeforeScore =
+        (rule['prefer_growth_before_score'] as bool?) ?? false;
+    final preferNakshatra = (rule['prefer_nakshatra'] as bool?) ?? false;
+    final requiredWeekday = rule['weekday'] as int?;
 
     Map<String, dynamic>? bestResolution;
 
@@ -231,10 +233,11 @@ class FestivalRuleEngine {
       final targetInterval = intervalSpec['interval'] as Map<String, dynamic>;
       final candidateRequiredTithi = intervalSpec['tithi'] as int;
 
-      final tithiAtSunriseTodayLocal =
-          _isTargetAtPoint(ctxToday['sunrise_jd'] ?? 0.0, targetInterval);
-      final tithiAtSunriseTomorrowLocal =
-          _isTargetAtPoint(ctxTomorrow['sunrise_jd'] ?? 0.0, targetInterval);
+      final tithiAtSunriseTodayLocal = _isTargetAtPoint(
+          ((ctxToday['sunrise_jd'] as num?) ?? 0.0).toDouble(), targetInterval);
+      final tithiAtSunriseTomorrowLocal = _isTargetAtPoint(
+          ((ctxTomorrow['sunrise_jd'] as num?) ?? 0.0).toDouble(),
+          targetInterval);
       final vriddhiLocal =
           tithiAtSunriseTodayLocal && tithiAtSunriseTomorrowLocal;
       final kshayaLocal =
@@ -284,8 +287,8 @@ class FestivalRuleEngine {
           }
         }
 
-        if (rule['forbid_previous_tithi_at'] is String &&
-            rule['forbid_previous_tithi_at'].isNotEmpty) {
+        final forbidPrevious = rule['forbid_previous_tithi_at'];
+        if (forbidPrevious is String && forbidPrevious.isNotEmpty) {
           final withoutForbidden = filtered
               .where((c) => c['prev_tithi_at_forbidden_karmakala'] == false)
               .toList();
@@ -294,8 +297,8 @@ class FestivalRuleEngine {
           }
         }
 
-        if (rule['require_previous_tithi_at'] is String &&
-            rule['require_previous_tithi_at'].isNotEmpty) {
+        final requirePrevious = rule['require_previous_tithi_at'];
+        if (requirePrevious is String && requirePrevious.isNotEmpty) {
           final withRequiredCarry = filtered
               .where((c) => c['prev_tithi_at_required_point'] == true)
               .toList();
@@ -377,7 +380,7 @@ class FestivalRuleEngine {
     final resolvedTargetInterval =
         bestResolution['target_interval'] as Map<String, dynamic>? ?? const {};
 
-    String standardDate = winner['date'];
+    var standardDate = winner['date'] as String;
     if (winner['day_offset'] == 0 &&
         !tithiAtSunriseToday &&
         tithiAtSunriseTomorrow) {
@@ -960,12 +963,13 @@ class FestivalRuleEngine {
     final karmakalaWindow = karmakalaAvailable
         ? _karmakalaWindowJd(karmakalaType, ctx)
         : <String, double>{'start_jd': -1.0, 'end_jd': -1.0};
-    final double sunriseJd = ctx['sunrise_jd'] ?? 0.0;
-    final double nextSunriseJd = ctx['next_sunrise_jd'] ?? 0.0;
-    final double prevTithiEndJd = ctx['prev_tithi_end_jd'] ?? 0.0;
-    final String nakshatraName = details['Nakshatra']?['name'] ?? '';
-    final String requiredNakshatra = rule['nakshatra'] ?? '';
-    final int? requiredWeekday = rule['weekday'];
+    final sunriseJd = ((ctx['sunrise_jd'] as num?) ?? 0.0).toDouble();
+    final nextSunriseJd = ((ctx['next_sunrise_jd'] as num?) ?? 0.0).toDouble();
+    final prevTithiEndJd =
+        ((ctx['prev_tithi_end_jd'] as num?) ?? 0.0).toDouble();
+    final nakshatraName = (details['Nakshatra']?['name'] as String?) ?? '';
+    final requiredNakshatra = (rule['nakshatra'] as String?) ?? '';
+    final requiredWeekday = rule['weekday'] as int?;
 
     final targetWindowOverlapSeconds =
         _intervalOverlapSeconds(targetInterval, karmakalaWindow);
@@ -979,8 +983,8 @@ class FestivalRuleEngine {
             targetWindowOverlapSeconds > 0.0 &&
             rule['require_sunrise_vyapini'] != true);
     final targetDuringObservance = karmakalaAvailable &&
-        targetInterval['start_jd'] < nextSunriseJd &&
-        targetInterval['end_jd'] > sunriseJd;
+        (targetInterval['start_jd'] as num).toDouble() < nextSunriseJd &&
+        (targetInterval['end_jd'] as num).toDouble() > sunriseJd;
 
     final forbiddenPrevTithiAt = rule['forbid_previous_tithi_at'];
     final forbiddenPrevTithiJd =
@@ -1109,15 +1113,17 @@ class FestivalRuleEngine {
           (ctx['previous_sunset_jd'] as num?)?.toDouble() ?? 0.0,
       'previous_sunrise_jd': (ctx['previous_sunrise_jd'] as num?)?.toDouble() ??
           (sunriseJd - math.max(0.0, nextSunriseJd - sunriseJd)),
-      'day_muhurta_seconds': ((ctx['sunset_jd'] ?? 0.0) > sunriseJd
-              ? (ctx['sunset_jd'] ?? 0.0) - sunriseJd
-              : 0.5) /
-          15.0 *
-          86400.0,
-      'dinamana_seconds': ((ctx['sunset_jd'] ?? 0.0) > sunriseJd
-              ? (ctx['sunset_jd'] ?? 0.0) - sunriseJd
-              : 0.5) *
-          86400.0,
+      'day_muhurta_seconds':
+          ((((ctx['sunset_jd'] as num?) ?? 0.0).toDouble() > sunriseJd)
+                  ? ((ctx['sunset_jd'] as num?) ?? 0.0).toDouble() - sunriseJd
+                  : 0.5) /
+              15.0 *
+              86400.0,
+      'dinamana_seconds':
+          ((((ctx['sunset_jd'] as num?) ?? 0.0).toDouble() > sunriseJd)
+                  ? ((ctx['sunset_jd'] as num?) ?? 0.0).toDouble() - sunriseJd
+                  : 0.5) *
+              86400.0,
       'score': score,
       'reason': reason,
     };
@@ -1132,6 +1138,14 @@ class FestivalRuleEngine {
       String kshayaPreference,
       bool preferFirstKarmakala,
       bool preferGrowthBeforeScore) {
+    final leftDay = (left['day_offset'] as num).toInt();
+    final rightDay = (right['day_offset'] as num).toInt();
+    final leftScore = (left['score'] as num).toInt();
+    final rightScore = (right['score'] as num).toInt();
+    final leftKarma = (left['target_at_karmakala'] as bool?) ?? false;
+    final rightKarma = (right['target_at_karmakala'] as bool?) ?? false;
+    final leftSun = (left['target_at_sunrise'] as bool?) ?? false;
+    final rightSun = (right['target_at_sunrise'] as bool?) ?? false;
     if (preferGrowthBeforeScore) {
       final growthDecision = _compareGrowthPreference(
           left, right, vriddhi, kshaya, vriddhiPreference, kshayaPreference);
@@ -1140,35 +1154,33 @@ class FestivalRuleEngine {
       }
     }
 
-    if (preferFirstKarmakala &&
-        left['target_at_karmakala'] &&
-        right['target_at_karmakala']) {
-      return left['day_offset'].compareTo(right['day_offset']);
+    if (preferFirstKarmakala && leftKarma && rightKarma) {
+      return leftDay.compareTo(rightDay);
     }
 
-    if (left['score'] != right['score']) {
-      return right['score'].compareTo(left['score']);
+    if (leftScore != rightScore) {
+      return rightScore.compareTo(leftScore);
     }
 
     if (vriddhi) {
       return vriddhiPreference == 'last'
-          ? right['day_offset'].compareTo(left['day_offset'])
-          : left['day_offset'].compareTo(right['day_offset']);
+          ? rightDay.compareTo(leftDay)
+          : leftDay.compareTo(rightDay);
     }
 
     if (kshaya) {
       return _compareKshayaPreference(left, right, kshayaPreference);
     }
 
-    if (left['target_at_karmakala'] != right['target_at_karmakala']) {
-      return right['target_at_karmakala'] ? 1 : -1;
+    if (leftKarma != rightKarma) {
+      return rightKarma ? 1 : -1;
     }
 
-    if (left['target_at_sunrise'] != right['target_at_sunrise']) {
-      return right['target_at_sunrise'] ? 1 : -1;
+    if (leftSun != rightSun) {
+      return rightSun ? 1 : -1;
     }
 
-    return left['day_offset'].compareTo(right['day_offset']);
+    return leftDay.compareTo(rightDay);
   }
 
   /// Kshaya tithi touches neither sunrise. Prefer:
@@ -1181,6 +1193,8 @@ class FestivalRuleEngine {
     String kshayaPreference,
   ) {
     final preference = kshayaPreference.trim().toLowerCase();
+    final leftDay = (left['day_offset'] as num).toInt();
+    final rightDay = (right['day_offset'] as num).toInt();
 
     if (preference == 'merged_host_day' ||
         preference == 'merged_day' ||
@@ -1206,14 +1220,14 @@ class FestivalRuleEngine {
       }
 
       // Stable fallback: earlier civil day of the host pair.
-      return left['day_offset'].compareTo(right['day_offset']);
+      return leftDay.compareTo(rightDay);
     }
 
     if (preference == 'last') {
-      return right['day_offset'].compareTo(left['day_offset']);
+      return rightDay.compareTo(leftDay);
     }
 
-    return left['day_offset'].compareTo(right['day_offset']);
+    return leftDay.compareTo(rightDay);
   }
 
   int _compareGrowthPreference(
@@ -1223,10 +1237,12 @@ class FestivalRuleEngine {
       bool kshaya,
       String vriddhiPreference,
       String kshayaPreference) {
+    final leftDay = (left['day_offset'] as num).toInt();
+    final rightDay = (right['day_offset'] as num).toInt();
     if (vriddhi) {
       return vriddhiPreference == 'last'
-          ? right['day_offset'].compareTo(left['day_offset'])
-          : left['day_offset'].compareTo(right['day_offset']);
+          ? rightDay.compareTo(leftDay)
+          : leftDay.compareTo(rightDay);
     }
     if (kshaya) {
       return _compareKshayaPreference(left, right, kshayaPreference);
@@ -1283,19 +1299,22 @@ class FestivalRuleEngine {
   }
 
   bool _isTargetAtPoint(double jd, Map<String, dynamic> targetInterval) =>
-      targetInterval['start_jd'] <= jd && targetInterval['end_jd'] > jd;
+      (targetInterval['start_jd'] as num).toDouble() <= jd &&
+      (targetInterval['end_jd'] as num).toDouble() > jd;
 
   double _karmakalaJd(String type, Map<String, dynamic> ctx) {
     final window = _karmakalaWindowJd(type, ctx);
-    return (window['start_jd'] + window['end_jd']) / 2.0;
+    return ((window['start_jd'] as num).toDouble() +
+            (window['end_jd'] as num).toDouble()) /
+        2.0;
   }
 
   Map<String, dynamic> _karmakalaWindowJd(
       String type, Map<String, dynamic> ctx) {
     final normalizedType = _normalizeKarmakalaType(type);
-    final double sunrise = ctx['sunrise_jd'] ?? 0.0;
-    final double sunset = ctx['sunset_jd'] ?? 0.0;
-    final double nextSunrise = ctx['next_sunrise_jd'] ?? 0.0;
+    final sunrise = ((ctx['sunrise_jd'] as num?) ?? 0.0).toDouble();
+    final sunset = ((ctx['sunset_jd'] as num?) ?? 0.0).toDouble();
+    final nextSunrise = ((ctx['next_sunrise_jd'] as num?) ?? 0.0).toDouble();
     final moonrise =
         ctx['moonrise_jd'] ?? ctx['Moonrise_JD'] ?? ctx['Moonrise'];
     final dayDuration = sunset - sunrise;
@@ -1396,10 +1415,11 @@ class FestivalRuleEngine {
 
   double _intervalOverlapSeconds(
       Map<String, dynamic> targetInterval, Map<String, dynamic> window) {
-    final double start =
-        math.max(targetInterval['start_jd'], window['start_jd']);
-    final double end = math.min(targetInterval['end_jd'], window['end_jd']);
-    return math.max(0, (end - start) * 86400.0);
+    final start = math.max((targetInterval['start_jd'] as num).toDouble(),
+        (window['start_jd'] as num).toDouble());
+    final end = math.min((targetInterval['end_jd'] as num).toDouble(),
+        (window['end_jd'] as num).toDouble());
+    return math.max(0, (end - start) * 86400.0).toDouble();
   }
 
   double _nakshatraWindowOverlapSeconds(
@@ -1906,7 +1926,7 @@ class FestivalRuleEngine {
     final sunriseJd = (ctx['sunrise_jd'] as num?)?.toDouble() ?? 0.0;
     if (sunriseJd > 0.0) {
       for (final interval in (details['Nakshatra_Windows'] as List?)
-              ?.whereType<Map>()
+              ?.whereType<Map<String, dynamic>>()
               .map(Map<String, dynamic>.from) ??
           const <Map<String, dynamic>>[]) {
         final name = interval['name']?.toString() ??
@@ -3014,7 +3034,7 @@ class FestivalRuleEngine {
     final day1 = candidates[0];
     final day2 = candidates[1];
 
-    final kalaEngine = KalaNirnayaEngine(0.0, 0.0);
+    final kalaEngine = KalaNirnayaEngine(0, 0);
     final startJd = (targetInterval['start_jd'] as num?)?.toDouble() ?? 0.0;
     final endJd = (targetInterval['end_jd'] as num?)?.toDouble() ?? 0.0;
     final ekadashiDecision = kalaEngine.determineEkadashi(
@@ -4636,8 +4656,9 @@ class FestivalRuleEngine {
         'moon_visibility_start_jd': visibilityWindow['start_jd'],
         'moon_visibility_end_jd': visibilityWindow['end_jd'],
         'moon_visibility_seconds': moonVisibilitySeconds,
-        'visibility_assessment': winner['visibility_assessment'] ?? {},
-        'bhadra_decision': {
+        'visibility_assessment':
+            winner['visibility_assessment'] ?? const <String, dynamic>{},
+        'bhadra_decision': <String, dynamic>{
           'applicable': false,
           'rejected': false,
           'preferred': false,
@@ -4752,6 +4773,8 @@ class FestivalRuleEngine {
     return d;
   }
 
+  // Kept for upcoming snapshot-interval work; not wired into resolution yet.
+  // ignore: unused_element
   Map<String, dynamic>? _deriveSnapshotTithiInterval(
       int targetTithi,
       String paksha,
@@ -4900,21 +4923,21 @@ class FestivalRuleEngine {
   int _compareResolvedFestivalOutcome(
       Map<String, dynamic> left, Map<String, dynamic> right,
       [bool preferHigherTithi = false]) {
-    final int leftScore = left['score'] ?? 0;
-    final int rightScore = right['score'] ?? 0;
+    final leftScore = (left['score'] as int?) ?? 0;
+    final rightScore = (right['score'] as int?) ?? 0;
     if (leftScore != rightScore) {
       return rightScore - leftScore; // higher score wins
     }
-    final int leftTithi = left['required_tithi'] ?? 0;
-    final int rightTithi = right['required_tithi'] ?? 0;
+    final leftTithi = (left['required_tithi'] as int?) ?? 0;
+    final rightTithi = (right['required_tithi'] as int?) ?? 0;
     if (leftTithi != rightTithi) {
       if (preferHigherTithi) {
         return rightTithi - leftTithi;
       }
       return leftTithi - rightTithi; // lower tithi wins
     }
-    final int leftOffset = left['winner']['day_offset'] ?? 0;
-    final int rightOffset = right['winner']['day_offset'] ?? 0;
+    final leftOffset = (left['winner']?['day_offset'] as int?) ?? 0;
+    final rightOffset = (right['winner']?['day_offset'] as int?) ?? 0;
     return leftOffset - rightOffset; // earlier day_offset wins
   }
 

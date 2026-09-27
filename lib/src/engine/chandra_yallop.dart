@@ -322,8 +322,9 @@ Map<String, dynamic> chandraYallopEvaluateEvening(
   }
 
   final lst = chandraYallopLstDeg(jme, bestJd, lon);
-  final moonDistKm =
-      math.max(1, (moonGeo['dist_au'] as double) * chandraYallopAuKm);
+  final moonDistKm = math
+      .max(1, (moonGeo['dist_au'] as double) * chandraYallopAuKm)
+      .toDouble();
 
   final arcl = chandraYallopAngularSepDeg(
     sunGeo['ra_deg'] as double,

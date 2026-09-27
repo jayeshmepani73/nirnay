@@ -10,7 +10,7 @@ void main() {
     jme.configureEngine('MOSHIER');
 
     final jd =
-        jme.bindings.jme_julian_day(2026, 6, 24, 12.0, JME_CALENDAR_GREGORIAN);
+        jme.bindings.jme_julian_day(2026, 6, 24, 12, JME_CALENDAR_GREGORIAN);
     final moonLongitude = TransitEngine.getMoonLongitude(jme, jd);
     final moonSunAngle = TransitEngine.getMoonSunAngle(jme, jd);
 

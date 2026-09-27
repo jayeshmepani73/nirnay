@@ -1,4 +1,6 @@
 import 'package:nirnay_flutter/src/engine/civil_calendar.dart';
+import 'package:nirnay_flutter/src/services/panchang_service.dart'
+    show PanchangService;
 
 class CivilWindowBuilder {
   List<Map<String, dynamic>> buildCivilCalendarWindows(DateTime start,
@@ -70,26 +72,26 @@ class CivilWindowBuilder {
             start,
             end,
             (d) => CivilCalendarService.getKaliSamvat(
-                CivilCalendarService.getSamvat(
-                    d.year, d.month)['Vikram_Samvat'])),
+                CivilCalendarService.getSamvat(d.year, d.month)['Vikram_Samvat']
+                    as int)),
         'samvatsara_windows': buildCivilCalendarWindows(
             start,
             end,
             (d) => CivilCalendarService.getSamvatsaraSouth(
-                CivilCalendarService.getSamvat(
-                    d.year, d.month)['Vikram_Samvat'])),
+                CivilCalendarService.getSamvat(d.year, d.month)['Vikram_Samvat']
+                    as int)),
         'samvatsara_south_windows': buildCivilCalendarWindows(
             start,
             end,
             (d) => CivilCalendarService.getSamvatsaraSouth(
-                CivilCalendarService.getSamvat(
-                    d.year, d.month)['Vikram_Samvat'])),
+                CivilCalendarService.getSamvat(d.year, d.month)['Vikram_Samvat']
+                    as int)),
         'samvatsara_north_windows': buildCivilCalendarWindows(
             start,
             end,
             (d) => CivilCalendarService.getSamvatsaraNorth(
-                CivilCalendarService.getSamvat(
-                    d.year, d.month)['Vikram_Samvat'])),
+                CivilCalendarService.getSamvat(d.year, d.month)['Vikram_Samvat']
+                    as int)),
         'samvatsara_brihaspati_windows': buildCivilCalendarWindows(
             start, end, CivilCalendarService.getSamvatsaraBrihaspati),
         // Gujarati name tracks Kartika year; civil-day windows use approximate

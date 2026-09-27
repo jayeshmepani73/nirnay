@@ -44,11 +44,11 @@ DateTime? _tryParseAstroDateTime(String? rawValue) {
 
   try {
     return _astroDateTimeParser.parseStrict(rawValue);
-  } catch (_) {}
+  } on Object catch (_) {}
 
   try {
     return DateTime.parse(rawValue).toLocal();
-  } catch (_) {}
+  } on Object catch (_) {}
 
   return null;
 }
@@ -61,17 +61,18 @@ class PanchangCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sunrisePanchang = todayData['sunrise_panchang'];
+    final sunrisePanchang =
+        todayData['sunrise_panchang'] as Map<String, dynamic>? ?? {};
     final scheme = Theme.of(context).colorScheme;
 
-    final sunrise = sunrisePanchang['sunrise_time'] ?? 'N/A';
-    final sunset = sunrisePanchang['sunset_time'] ?? 'N/A';
+    final sunrise = (sunrisePanchang['sunrise_time'] as String?) ?? 'N/A';
+    final sunset = (sunrisePanchang['sunset_time'] as String?) ?? 'N/A';
     final moonrise =
         _formatAstroInfoValue(sunrisePanchang['moonrise_time']?.toString());
     final moonset =
         _formatAstroInfoValue(sunrisePanchang['moonset_time']?.toString());
 
-    final tithiIdx = sunrisePanchang['tithi'] ?? 0;
+    final tithiIdx = (sunrisePanchang['tithi'] as num?)?.toInt() ?? 0;
     final moonPhase =
         AstroSymbols.buildMoonPhaseBadge(context, tithiIdx, size: 40);
 
@@ -94,7 +95,7 @@ class PanchangCard extends StatelessWidget {
             side: BorderSide(color: scheme.outlineVariant),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(24.0),
+            padding: const EdgeInsets.all(24),
             child: Column(
               children: [
                 Row(
@@ -156,15 +157,15 @@ class PanchangCard extends StatelessWidget {
                 ),
                 const Divider(height: 48),
                 _buildModernRow(context, Icons.calendar_today_rounded, 'Vara',
-                    sunrisePanchang['vara_name'] ?? ''),
+                    (sunrisePanchang['vara_name'] as String?) ?? ''),
                 _buildModernRow(context, Icons.auto_awesome_rounded, 'Tithi',
-                    sunrisePanchang['tithi_name'] ?? ''),
+                    (sunrisePanchang['tithi_name'] as String?) ?? ''),
                 _buildModernRow(context, Icons.stars_rounded, 'Nakshatra',
-                    sunrisePanchang['nakshatra_name'] ?? ''),
+                    (sunrisePanchang['nakshatra_name'] as String?) ?? ''),
                 _buildModernRow(context, Icons.join_inner_rounded, 'Yoga',
-                    sunrisePanchang['yoga_name'] ?? ''),
+                    (sunrisePanchang['yoga_name'] as String?) ?? ''),
                 _buildModernRow(context, Icons.category_rounded, 'Karana',
-                    sunrisePanchang['karana_name'] ?? ''),
+                    (sunrisePanchang['karana_name'] as String?) ?? ''),
               ],
             ),
           ),
@@ -297,9 +298,9 @@ class PanchangCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.deepPurple.withOpacity(0.06),
+        color: Colors.deepPurple.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: scheme.outlineVariant.withOpacity(0.6)),
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.6)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -360,9 +361,9 @@ class PanchangCard extends StatelessWidget {
 
   Widget _buildHinduHeader(
       BuildContext context, Map<String, dynamic> data, AppSettings settings) {
-    final hindu = data['hindu_calendar'] ?? {};
+    final hindu = data['hindu_calendar'] as Map<String, dynamic>? ?? {};
     final scheme = Theme.of(context).colorScheme;
-    final amantaRaw = hindu['Month_Amanta'] ?? '';
+    final amantaRaw = (hindu['Month_Amanta'] as String?) ?? '';
     final amanta = OutputFormatter.fullLunarMonthName(
       amantaRaw,
       useNijPrefix: hindu['Is_Nija'] == true,
@@ -432,7 +433,7 @@ class PanchangCard extends StatelessWidget {
                   null ||
               hindu['Samvatsara'] != null)
             Padding(
-              padding: const EdgeInsets.only(top: 8.0),
+              padding: const EdgeInsets.only(top: 8),
               child: Column(
                 children: [
                   if (_calendarLayerValue(
@@ -613,9 +614,9 @@ class PanchangCard extends StatelessWidget {
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
+          color: color.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: color.withOpacity(0.5)),
+          border: Border.all(color: color.withValues(alpha: 0.5)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -657,9 +658,9 @@ class PanchangCard extends StatelessWidget {
         return Container(
           padding: EdgeInsets.all(compact ? 10 : 12),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.05),
+            color: color.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: color.withOpacity(0.1)),
+            border: Border.all(color: color.withValues(alpha: 0.1)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -712,7 +713,7 @@ class PanchangCard extends StatelessWidget {
       BuildContext context, IconData icon, String label, String value) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10.0),
+      padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
         children: [
           Icon(icon, size: 20, color: scheme.outline),
@@ -850,8 +851,7 @@ class _YearObservanceViewState extends State<YearObservanceView> {
       final taskType =
           widget.title.toLowerCase() == 'festivals' ? 'festivals' : 'vrats';
 
-      final Map<String, dynamic> computed =
-          await PanchangService.computeTask<Map<String, dynamic>>(
+      final computed = await PanchangService.computeTask<Map<String, dynamic>>(
         taskType,
         {
           'year': year,
@@ -883,7 +883,7 @@ class _YearObservanceViewState extends State<YearObservanceView> {
           _isLoading = false;
         });
       }
-    } catch (e) {
+    } on Object catch (e) {
       print('Error calculating observances: $e');
       if (mounted) {
         setState(() {
@@ -900,7 +900,7 @@ class _YearObservanceViewState extends State<YearObservanceView> {
         (data['items'] as List?)?.cast<Map<String, dynamic>>() ?? [];
 
     // Filtering logic
-    final String query = _searchController.text.toLowerCase();
+    final query = _searchController.text.toLowerCase();
     final observances = rawObservances.where((item) {
       // 1. Search
       final name = item['name']?.toString().toLowerCase() ?? '';
@@ -936,7 +936,7 @@ class _YearObservanceViewState extends State<YearObservanceView> {
         query.isNotEmpty || _selectedMonth != null || _dateRange != null;
 
     final scheme = Theme.of(context).colorScheme;
-    return Container(
+    return ColoredBox(
       color: scheme.surfaceContainerLow,
       child: Column(
         children: [
@@ -1283,7 +1283,7 @@ class _YearObservanceViewState extends State<YearObservanceView> {
           BoxShadow(
             color: scheme.shadow.withValues(alpha: 0.08),
             blurRadius: 16,
-            offset: Offset(0, 4),
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -1451,8 +1451,7 @@ class _YearEclipseViewState extends State<YearEclipseView> {
     });
 
     try {
-      final Map<String, dynamic> data =
-          await PanchangService.computeTask<Map<String, dynamic>>(
+      final data = await PanchangService.computeTask<Map<String, dynamic>>(
         'eclipses',
         {
           'startYear': year,
@@ -1476,7 +1475,7 @@ class _YearEclipseViewState extends State<YearEclipseView> {
           _isLoading = false;
         });
       }
-    } catch (e) {
+    } on Object catch (e) {
       print('Error calculating eclipses: $e');
       if (mounted) {
         setState(() {
@@ -1491,7 +1490,7 @@ class _YearEclipseViewState extends State<YearEclipseView> {
     final eclipses = _yearCache[_visibleYear] ?? [];
     final scheme = Theme.of(context).colorScheme;
 
-    return Container(
+    return ColoredBox(
       color: scheme.surfaceContainerLowest,
       child: Column(
         children: [
@@ -1590,9 +1589,9 @@ class _YearEclipseViewState extends State<YearEclipseView> {
       margin: const EdgeInsets.only(top: 16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: scheme.surfaceVariant.withOpacity(0.5),
+        color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: scheme.outlineVariant.withOpacity(0.5)),
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1764,7 +1763,7 @@ class _YearEclipseViewState extends State<YearEclipseView> {
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.3),
+            color: Colors.black.withValues(alpha: 0.3),
             blurRadius: 12,
             offset: const Offset(0, 6),
           ),
@@ -1780,11 +1779,11 @@ class _YearEclipseViewState extends State<YearEclipseView> {
               child: Icon(
                 isSolar ? Icons.wb_sunny_rounded : Icons.brightness_2_rounded,
                 size: 140,
-                color: Colors.white.withOpacity(0.04),
+                color: Colors.white.withValues(alpha: 0.04),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(24.0),
+              padding: const EdgeInsets.all(24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1793,7 +1792,7 @@ class _YearEclipseViewState extends State<YearEclipseView> {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.1),
+                          color: Colors.white.withValues(alpha: 0.1),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
@@ -2185,7 +2184,7 @@ class _YearEclipseViewState extends State<YearEclipseView> {
         final cleanTime = '${timeParts[0]}:${timeParts[1]} $ampm';
         return '$cleanDate, $cleanTime';
       }
-    } catch (_) {}
+    } on Object catch (_) {}
     return raw;
   }
 
@@ -2281,12 +2280,12 @@ class _YearEclipseViewState extends State<YearEclipseView> {
         return p;
       }).toList();
       return cleanParts.join(' ');
-    } catch (_) {}
+    } on Object catch (_) {}
     return raw;
   }
 
   void _showSutakGuidelines(BuildContext context) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -2295,7 +2294,7 @@ class _YearEclipseViewState extends State<YearEclipseView> {
           color: Theme.of(context).colorScheme.surface,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         ),
-        padding: const EdgeInsets.all(24.0),
+        padding: const EdgeInsets.all(24),
         height: MediaQuery.of(context).size.height * 0.8,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -2390,7 +2389,7 @@ class _YearEclipseViewState extends State<YearEclipseView> {
 
   Widget _sutakPoint(BuildContext context, String title, String description) =>
       Padding(
-        padding: const EdgeInsets.only(bottom: 12.0),
+        padding: const EdgeInsets.only(bottom: 12),
         child: RichText(
           text: TextSpan(
             style: Theme.of(context).textTheme.bodyMedium,
@@ -2425,16 +2424,16 @@ class _YearEclipseViewState extends State<YearEclipseView> {
         width: double.infinity,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.05),
+          color: Colors.white.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: accent.withOpacity(0.18)),
+          border: Border.all(color: accent.withValues(alpha: 0.18)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(icon, size: 17, color: accent.withOpacity(0.9)),
+                Icon(icon, size: 17, color: accent.withValues(alpha: 0.9)),
                 const SizedBox(width: 8),
                 Text(
                   title,
@@ -2487,7 +2486,7 @@ class _YearEclipseViewState extends State<YearEclipseView> {
         child: Text(
           text,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Colors.white.withOpacity(0.88),
+                color: Colors.white.withValues(alpha: 0.88),
                 height: 1.42,
               ),
         ),
@@ -2497,9 +2496,9 @@ class _YearEclipseViewState extends State<YearEclipseView> {
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.06),
+          color: Colors.white.withValues(alpha: 0.06),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.white.withOpacity(0.08)),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -2639,8 +2638,7 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
     });
 
     try {
-      final Map<String, dynamic> computed =
-          await PanchangService.computeTask<Map<String, dynamic>>(
+      final computed = await PanchangService.computeTask<Map<String, dynamic>>(
         'month',
         {
           'year': month.year,
@@ -2659,7 +2657,7 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
           _isLoading = false;
         });
       }
-    } catch (e) {
+    } on Object catch (e) {
       print('Error calculating month calendar: $e');
       if (mounted) {
         setState(() {
@@ -2703,7 +2701,7 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
     final totalCells = prefixDays + lastDayOfMonth.day;
     final rows = (totalCells / 7).ceil();
 
-    return Container(
+    return ColoredBox(
       color: scheme.surfaceContainerLowest,
       child: Column(
         children: [
@@ -2725,7 +2723,7 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
                         onTap: _pickMonthYear,
                         borderRadius: BorderRadius.circular(8),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4.0),
+                          padding: const EdgeInsets.symmetric(vertical: 4),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
@@ -2807,7 +2805,7 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
                     ),
                     itemCount: rows * 7,
                     itemBuilder: (context, index) {
-                      final int dayNumber = index - prefixDays + 1;
+                      final dayNumber = index - prefixDays + 1;
                       if (dayNumber <= 0 || dayNumber > lastDayOfMonth.day) {
                         return const SizedBox.shrink();
                       }
@@ -2835,7 +2833,7 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
     return InkWell(
       onTap: !hasEntry ? null : () => _showDayDetails(context, date, entry),
       borderRadius: BorderRadius.circular(16),
-      child: Container(
+      child: DecoratedBox(
         decoration: BoxDecoration(
           color: isToday ? scheme.primaryContainer : scheme.surface,
           borderRadius: BorderRadius.circular(16),
@@ -2887,8 +2885,8 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
       padding: const EdgeInsets.symmetric(vertical: 2),
       decoration: BoxDecoration(
         color: paksha == 'Shukla'
-            ? Colors.orange.withOpacity(0.08)
-            : Colors.indigo.withOpacity(0.08),
+            ? Colors.orange.withValues(alpha: 0.08)
+            : Colors.indigo.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
@@ -3095,7 +3093,7 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
           _isHighPrecisionLoading = false;
         });
       }
-    } catch (e) {
+    } on Object catch (e) {
       print('Error loading high precision data: $e');
       if (mounted) {
         setState(() {
@@ -3136,10 +3134,10 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
       size: 34,
     );
 
-    return Container(
+    return DecoratedBox(
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: Column(
         children: [
@@ -3418,7 +3416,7 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
         gradient: LinearGradient(
           colors: [
             scheme.primary,
-            Color.lerp(scheme.primary, scheme.tertiary, 0.32),
+            Color.lerp(scheme.primary, scheme.tertiary, 0.32)!,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,

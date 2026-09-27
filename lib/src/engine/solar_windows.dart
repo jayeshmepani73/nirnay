@@ -9,7 +9,7 @@ class SolarWindowBuilder {
   List<Map<String, dynamic>> buildSolarWindows(double startJd, double endJd,
       List<double> boundaries, String Function(double) nameResolver) {
     boundaries.sort();
-    double cursor = TransitEngine.findAngleCrossing(
+    var cursor = TransitEngine.findAngleCrossing(
         startJd,
         _previousBoundary(
             sunService.getBodyLongitude(startJd + 0.0001, JME_BODY_SUN),
@@ -20,11 +20,10 @@ class SolarWindowBuilder {
     final windows = <Map<String, dynamic>>[];
 
     while (cursor < endJd) {
-      final double sunLon =
-          sunService.getBodyLongitude(cursor + 0.0001, JME_BODY_SUN);
+      final sunLon = sunService.getBodyLongitude(cursor + 0.0001, JME_BODY_SUN);
       final target = _nextBoundary(sunLon, boundaries);
-      final double nextJd = TransitEngine.findAngleCrossing(cursor + 0.0001,
-          target, 1, (jd) => sunService.getBodyLongitude(jd, JME_BODY_SUN));
+      final nextJd = TransitEngine.findAngleCrossing(cursor + 0.0001, target, 1,
+          (jd) => sunService.getBodyLongitude(jd, JME_BODY_SUN));
 
       if (nextJd > startJd) {
         windows.add({

@@ -71,7 +71,7 @@ void main() async {
       throw StateError('JPL engine initialization failed: $e');
     }
     service = PanchangService(jme);
-  } catch (e, st) {
+  } on Object catch (e, st) {
     print('Failed to initialize PanchangService: $e');
     print(st);
   }
@@ -79,7 +79,7 @@ void main() async {
   AppSettingsController? settingsController;
   try {
     settingsController = await AppSettingsController.load();
-  } catch (e, st) {
+  } on Object catch (e, st) {
     print('Failed to load AppSettingsController: $e');
     print(st);
     // Fallback to manual load if possible, or keep it null to show error UI.
@@ -109,7 +109,7 @@ class NirnayApp extends StatelessWidget {
   Widget build(BuildContext context) {
     if (settingsController == null) {
       FlutterNativeSplash.remove();
-      return MaterialApp(
+      return const MaterialApp(
         home: Scaffold(
           body: Center(
             child: Text(
@@ -131,7 +131,7 @@ class NirnayApp extends StatelessWidget {
         themeMode: settingsController!.settings.themeMode,
         home: MainDashboard(
           panchangService: panchangService,
-          settingsController: settingsController,
+          settingsController: settingsController!,
           jplKernelPath: jplKernelPath,
         ),
       ),
@@ -244,7 +244,7 @@ class _MainDashboardState extends State<MainDashboard> {
       }
       FlutterNativeSplash.remove();
       _startBackgroundWarmup(settings);
-    } catch (e) {
+    } on Object catch (e) {
       print('Error refreshing today cache: $e');
       try {
         final fallback = widget.panchangService!.getTodayPanchangFallback(
@@ -264,7 +264,7 @@ class _MainDashboardState extends State<MainDashboard> {
         FlutterNativeSplash.remove();
         _startBackgroundWarmup(settings);
         return;
-      } catch (fallbackError) {
+      } on Object catch (fallbackError) {
         print('Error refreshing today fallback: $fallbackError');
       }
       if (mounted) {
@@ -343,7 +343,7 @@ class _MainDashboardState extends State<MainDashboard> {
           await viewCacheStore.writeJson(_monthCacheNamespace, key, computed);
         }
         print('Main: Background pre-calculation complete.');
-      } catch (e) {
+      } on Object catch (e) {
         print('Main: Background pre-calculation failed: $e');
       }
     }));
@@ -414,7 +414,7 @@ class _MainDashboardState extends State<MainDashboard> {
         appBar: AppBar(title: const Text('Initialization Error')),
         body: const Center(
           child: Padding(
-            padding: EdgeInsets.all(24.0),
+            padding: EdgeInsets.all(24),
             child: Text(
               'Failed to load Native Astronomical Engine.\n\n'
               'Please ensure the app has required permissions and enough disk space.\n'
@@ -511,7 +511,7 @@ class _MainDashboardState extends State<MainDashboard> {
           );
         }
         final todayData = _todayDataCache!;
-        final dateStr = todayData['metadata']['time'].split('T')[0];
+        final dateStr = (todayData['metadata']['time'] as String).split('T')[0];
         final date = DateTime.tryParse(dateStr);
         final formattedDate = date != null
             ? DateFormat('EEEE, MMMM d, yyyy').format(date)
@@ -539,10 +539,13 @@ class _MainDashboardState extends State<MainDashboard> {
                 const SizedBox(height: 16),
                 if (todayData['twilight_phases'] != null)
                   TwilightPhasesCard(
-                      twilightData: todayData['twilight_phases']),
+                      twilightData:
+                          todayData['twilight_phases'] as Map<String, dynamic>),
                 const SizedBox(height: 16),
                 if (todayData['solar_transits'] != null)
-                  SolarTransitsCard(transitsData: todayData['solar_transits']),
+                  SolarTransitsCard(
+                      transitsData:
+                          todayData['solar_transits'] as Map<String, dynamic>),
               ],
             ),
           ),

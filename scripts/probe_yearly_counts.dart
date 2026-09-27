@@ -18,7 +18,7 @@ void main() {
         final last = (f['items'] as List).last as Map;
         print('  fest first=${first['date']} last=${last['date']}');
       }
-    } catch (e, st) {
+    } on Object catch (e, st) {
       print('year=$year ERROR $e');
       print(st);
     }

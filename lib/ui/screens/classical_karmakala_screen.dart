@@ -67,7 +67,7 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
           _isLoading = false;
         });
       }
-    } catch (e) {
+    } on Object catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error loading data: $e')),
@@ -126,7 +126,7 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
                   onTap: _pickDate,
                   borderRadius: BorderRadius.circular(8),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4.0),
+                    padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -217,7 +217,7 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
         if (parsed == null) {
           try {
             parsed = DateFormat('dd/MM/yyyy hh:mm:ss a').parse(start);
-          } catch (_) {}
+          } on Object catch (_) {}
         }
       }
       if (parsed != null) {
@@ -327,14 +327,15 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            scheme.primaryContainer.withOpacity(0.4),
-            scheme.secondaryContainer.withOpacity(0.2),
+            scheme.primaryContainer.withValues(alpha: 0.4),
+            scheme.secondaryContainer.withValues(alpha: 0.2),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: scheme.primaryContainer.withOpacity(0.6)),
+        border:
+            Border.all(color: scheme.primaryContainer.withValues(alpha: 0.6)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -358,7 +359,7 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
             Text(
               'Date: ${DateFormat('EEEE, d MMMM yyyy').format(baseDt)}',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: scheme.onPrimaryContainer.withOpacity(0.8),
+                    color: scheme.onPrimaryContainer.withValues(alpha: 0.8),
                   ),
             ),
           ],
@@ -616,9 +617,9 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
       badgesList.add(Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(
-          color: scheme.primary.withOpacity(0.08),
+          color: scheme.primary.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: scheme.primary.withOpacity(0.2)),
+          border: Border.all(color: scheme.primary.withValues(alpha: 0.2)),
         ),
         child: Text(
           'Nakshatra: $nakshatraName',
@@ -634,9 +635,9 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
       badgesList.add(Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(
-          color: Colors.orange.withOpacity(0.08),
+          color: Colors.orange.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: Colors.orange.withOpacity(0.3)),
+          border: Border.all(color: Colors.orange.withValues(alpha: 0.3)),
         ),
         child: const Text(
           'Started before sunrise',
@@ -652,9 +653,9 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
       badgesList.add(Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(
-          color: Colors.orange.withOpacity(0.08),
+          color: Colors.orange.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: Colors.orange.withOpacity(0.3)),
+          border: Border.all(color: Colors.orange.withValues(alpha: 0.3)),
         ),
         child: const Text(
           'Continues after sunrise',
@@ -675,25 +676,27 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
 
       DateTime? sDt;
       if (item['start'] is DateTime) {
-        sDt = item['start'];
+        sDt = item['start'] as DateTime;
       } else if (item['start'] is String) {
-        sDt = DateTime.tryParse(item['start']);
+        final startStr = item['start'] as String;
+        sDt = DateTime.tryParse(startStr);
         if (sDt == null) {
           try {
-            sDt = DateFormat('dd/MM/yyyy hh:mm:ss a').parse(item['start']);
-          } catch (_) {}
+            sDt = DateFormat('dd/MM/yyyy hh:mm:ss a').parse(startStr);
+          } on Object catch (_) {}
         }
       }
 
       DateTime? eDt;
       if (item['end'] is DateTime) {
-        eDt = item['end'];
+        eDt = item['end'] as DateTime;
       } else if (item['end'] is String) {
-        eDt = DateTime.tryParse(item['end']);
+        final endStr = item['end'] as String;
+        eDt = DateTime.tryParse(endStr);
         if (eDt == null) {
           try {
-            eDt = DateFormat('dd/MM/yyyy hh:mm:ss a').parse(item['end']);
-          } catch (_) {}
+            eDt = DateFormat('dd/MM/yyyy hh:mm:ss a').parse(endStr);
+          } on Object catch (_) {}
         }
       }
 
@@ -716,9 +719,9 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
       badgesList.add(Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(
-          color: Colors.blue.withOpacity(0.08),
+          color: Colors.blue.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: Colors.blue.withOpacity(0.3)),
+          border: Border.all(color: Colors.blue.withValues(alpha: 0.3)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -741,9 +744,9 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
       badgesList.add(Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(
-          color: Colors.blue.withOpacity(0.08),
+          color: Colors.blue.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: Colors.blue.withOpacity(0.3)),
+          border: Border.all(color: Colors.blue.withValues(alpha: 0.3)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -769,14 +772,14 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: scheme.outlineVariant.withOpacity(0.5)),
+        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.5)),
       ),
-      child: Container(
+      child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           gradient: LinearGradient(
             colors: [
-              accentColor.withOpacity(0.04),
+              accentColor.withValues(alpha: 0.04),
               Colors.transparent,
             ],
             begin: Alignment.centerLeft,
@@ -791,7 +794,7 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: accentColor.withOpacity(0.12),
+                  color: accentColor.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -852,7 +855,8 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
                       Text(
                         description,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: scheme.onSurfaceVariant.withOpacity(0.8),
+                              color: scheme.onSurfaceVariant
+                                  .withValues(alpha: 0.8),
                               fontStyle: FontStyle.italic,
                             ),
                       ),
@@ -870,7 +874,7 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
   Widget _buildStatusBadge(bool isAuspicious, Color color) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.12),
+          color: color.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Text(
@@ -891,10 +895,10 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
     } else if (val is String) {
       try {
         dt = DateTime.parse(val);
-      } catch (_) {
+      } on Object catch (_) {
         try {
           dt = DateFormat('dd/MM/yyyy hh:mm:ss a').parse(val);
-        } catch (_) {}
+        } on Object catch (_) {}
       }
     }
     if (dt == null) return val.toString();
@@ -914,11 +918,16 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
   Widget _buildNote(BuildContext context) => Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.4),
+          color: Theme.of(context)
+              .colorScheme
+              .surfaceContainerHighest
+              .withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color:
-                Theme.of(context).colorScheme.outlineVariant.withOpacity(0.5),
+            color: Theme.of(context)
+                .colorScheme
+                .outlineVariant
+                .withValues(alpha: 0.5),
           ),
         ),
         child: Column(

@@ -453,7 +453,7 @@ class ClassicalPeriodsEngine {
       int idx,
       double nakshatraStartJd,
       double nakshatraEndJd,
-      List offsets,
+      List<num> offsets,
     ) {
       if (nakshatraEndJd <= nakshatraStartJd) return;
       final config = _nakshatraAmritaVarjyam[idx];
@@ -461,7 +461,7 @@ class ClassicalPeriodsEngine {
       final periodDuration = nakDuration * 4.0 / 60.0;
 
       for (final off in offsets) {
-        final offD = (off as num).toDouble();
+        final offD = off.toDouble();
         final wStart = nakshatraStartJd + (nakDuration * offD / 60.0);
         final wEnd = wStart + periodDuration;
         if (wEnd > nakshatraEndJd + 1e-6 || wStart < nakshatraStartJd - 1e-6) {
@@ -503,7 +503,7 @@ class ClassicalPeriodsEngine {
           'duration_seconds_raw': _seconds(wStart, wEnd),
           'duration_ghati': 4.0,
           'offset_ghati': offD,
-          'is_auspicious': type == 'amrita_kaal' ? true : false,
+          'is_auspicious': (type == 'amrita_kaal'),
           'is_partial_start': visibleStart > wStart,
           'is_partial_end': visibleEnd < wEnd,
         });

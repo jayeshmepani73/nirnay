@@ -344,7 +344,7 @@ class MuhurtaEngine {
     for (var iter = 0; iter < 70; iter++) {
       final mid = (low + high) / 2.0;
       final midAsc = getAscendantSiderealAtJd(mid, lat, lon, ayanamsa);
-      final double diff = AstroMath.normalize(midAsc - targetAngle);
+      final diff = AstroMath.normalize(midAsc - targetAngle);
       if (diff < 180.0) {
         high = mid;
       } else {

@@ -43,8 +43,8 @@ class ViewCacheStore {
     final decoded = await _readJson(namespace, key);
     if (decoded is List) {
       return decoded
-          .whereType<Map>()
-          .map((item) => item.cast<String, dynamic>())
+          .whereType<Map<String, dynamic>>()
+          .map(Map<String, dynamic>.from)
           .toList(growable: false);
     }
     return null;

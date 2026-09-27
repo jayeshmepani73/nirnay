@@ -5,12 +5,11 @@ void main() {
   DateTime? parsed;
   try {
     parsed = DateTime.parse(rawValue).toLocal();
-  } catch (_) {}
+  } on Object catch (_) {}
 
   if (parsed != null) {
-    print(DateFormat('hh:mm:ss a').format(parsed) +
-        '\n' +
-        DateFormat('d MMM').format(parsed));
+    print(
+        '${DateFormat('hh:mm:ss a').format(parsed)}\n${DateFormat('d MMM').format(parsed)}');
   } else {
     print('FAILED');
   }
