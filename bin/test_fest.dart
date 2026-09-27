@@ -14,7 +14,8 @@ void main() {
       if (const [4, 6, 9, 11].contains(month) && day > 30) continue;
 
       final dt = DateTime(2026, month, day);
-      final res = service.getTodayPanchang(dt, 28.6139, 77.2090);
+      final res = service.getTodayPanchang(
+          latitude: 28.6139, longitude: 77.2090, time: dt);
       final festivals = res['festivals'] as List? ?? [];
 
       for (final f in festivals) {

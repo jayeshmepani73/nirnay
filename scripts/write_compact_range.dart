@@ -92,7 +92,7 @@ class _Obs {
 }
 
 void _foldItems(
-  List items,
+  List<dynamic> items,
   Map<String, _Obs> byKey,
   DateTime rangeStart,
   DateTime rangeEnd,

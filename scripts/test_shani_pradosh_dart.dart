@@ -10,7 +10,7 @@ void main() {
   final targetDates = ['2026-01-30', '2026-01-31'];
   for (final d in targetDates) {
     print('--- $d ---');
-    final items = vrats[d] ?? [];
+    final items = (vrats[d] as List?) ?? <dynamic>[];
     for (final item in items) {
       if (item['name'].toString().contains('Pradosh')) {
         print(item['name']);

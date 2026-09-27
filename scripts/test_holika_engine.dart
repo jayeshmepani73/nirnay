@@ -20,7 +20,7 @@ void main() {
   final tomorrowDetails =
       service.getDailyPanchang(date: tomorrow, latitude: lat, longitude: lon);
 
-  final rule = FestivalData.festivals['Holika Dahan'];
+  final rule = FestivalData.festivals['Holika Dahan']!;
   final result = engine.resolveMajorFestival(
       'Holika Dahan', rule, date, todayDetails, tomorrowDetails);
 

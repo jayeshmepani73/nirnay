@@ -9,7 +9,7 @@ void main() {
   final panchangService = PanchangService(jme);
   final engine = FestivalRuleEngine();
 
-  final rule = FestivalData.festivals['Adhika Masik Shivaratri'];
+  final rule = FestivalData.festivals['Adhika Masik Shivaratri']!;
 
   final snap13 = panchangService.getDailyPanchang(
       date: DateTime(2026, 6, 13), latitude: 23.2472446, longitude: 69.668339);

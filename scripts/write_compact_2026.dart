@@ -12,7 +12,7 @@ void main(List<String> args) {
   const lon = 69.668339;
   final fest = svc.getYearlyFestivals(2026, lat, lon, calendarType: cal);
   final vrat = svc.getYearlyVrats(2026, lat, lon, calendarType: cal);
-  Map<String, Map<String, dynamic>> fold(List items) {
+  Map<String, Map<String, dynamic>> fold(List<dynamic> items) {
     final by = <String, Map<String, dynamic>>{};
     for (final raw in items) {
       final it = Map<String, dynamic>.from(raw as Map);

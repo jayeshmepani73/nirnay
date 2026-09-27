@@ -38,13 +38,16 @@ void main() {
     );
 
     List<Map<String, dynamic>> mapWindows(String key) {
-      final windows = rawWindows[key] as List;
+      final windows =
+          (rawWindows[key] as List?)?.cast<Map<String, dynamic>>() ??
+              const <Map<String, dynamic>>[];
       return windows.map((w) {
-        final startIso = w.containsKey('start_jd')
-            ? formatJd(w['start_jd'])
-            : w['start_iso'];
-        final endIso =
-            w.containsKey('end_jd') ? formatJd(w['end_jd']) : w['end_iso'];
+        final String startIso = w.containsKey('start_jd')
+            ? formatJd((w['start_jd'] as num).toDouble())
+            : (w['start_iso'] as String? ?? '');
+        final String endIso = w.containsKey('end_jd')
+            ? formatJd((w['end_jd'] as num).toDouble())
+            : (w['end_iso'] as String? ?? '');
 
         final res = <String, dynamic>{
           'name': w['name'],
@@ -59,21 +62,23 @@ void main() {
     }
 
     for (final w in mapWindows('ayana_windows').where((w) =>
-        w['start_iso'].contains('2026') || w['start_iso'].contains('2027'))) {
+        (w['start_iso'] as String? ?? '').contains('2026') ||
+        (w['start_iso'] as String? ?? '').contains('2027'))) {
       expect(w['name'], isNotNull);
       expect(w['start_iso'], isNotNull);
       expect(w['end_iso'], isNotNull);
     }
 
     for (final w in mapWindows('ritu_windows').where((w) =>
-        w['start_iso'].contains('2026') || w['start_iso'].contains('2027'))) {
+        (w['start_iso'] as String? ?? '').contains('2026') ||
+        (w['start_iso'] as String? ?? '').contains('2027'))) {
       expect(w['name'], isNotNull);
       expect(w['start_iso'], isNotNull);
       expect(w['end_iso'], isNotNull);
     }
 
     for (final w in mapWindows('amanta_month_windows')
-        .where((w) => w['start_iso'].contains('2026'))) {
+        .where((w) => (w['start_iso'] as String? ?? '').contains('2026'))) {
       expect(w['name'], isNotNull);
       expect(w['start_iso'], isNotNull);
       expect(w['end_iso'], isNotNull);

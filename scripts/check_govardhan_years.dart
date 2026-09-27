@@ -18,9 +18,9 @@ void main() {
     final festivals = service.getYearlyFestivals(year, lat, lon);
     final items = festivals['items'] as List? ?? const [];
     for (final name in ['Govardhan Puja', 'Bali Pratipada']) {
-      final row = items.cast<Map>().firstWhere(
+      final row = items.cast<Map<String, dynamic>>().firstWhere(
             (e) => e['name'] == name,
-            orElse: () => {},
+            orElse: () => <String, dynamic>{},
           );
       final dates = (row['dates'] as List? ?? const [])
           .map((e) => e.toString())

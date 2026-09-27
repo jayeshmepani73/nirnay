@@ -4,8 +4,7 @@ import '../lib/src/engine/festival_data.dart';
 import '../lib/src/engine/festival_rule_engine.dart';
 
 void main() async {
-  final jme = JmeLibrary();
-  await jme.init();
+  final jme = JmeEph()..configureEngine('MOSHIER');
   final service = PanchangService(jme);
   const year = 2026;
   const lat = 28.6139;
@@ -19,7 +18,7 @@ void main() async {
   snapshots[tomorrow.toIso8601String().split('T')[0]] =
       service.getDailyPanchang(date: tomorrow, latitude: lat, longitude: lon);
 
-  final ruleEngine = FestivalRuleEngine(jme);
+  final ruleEngine = FestivalRuleEngine(jme: jme);
   final rules = FestivalData.festivals['Holika Dahan']!;
   final resolved = ruleEngine.resolveMajorFestival(
       'Holika Dahan',

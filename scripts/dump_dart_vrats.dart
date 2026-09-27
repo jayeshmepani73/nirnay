@@ -9,7 +9,7 @@ void main() {
   final vrats = panchangService.getYearlyVrats(
       2026, 23.2472446, 69.668339); // Bhuj lat/long
 
-  final pradoshList = [];
+  final pradoshList = <dynamic>[];
   vrats.forEach((date, items) {
     if (items is List) {
       for (final item in items) {
