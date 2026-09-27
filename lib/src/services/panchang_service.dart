@@ -98,7 +98,7 @@ class PanchangService {
     while (_activeTaskCount < _maxParallelTasks && _pendingTasks.isNotEmpty) {
       final task = _pendingTasks.removeFirst();
       _activeTaskCount++;
-      task.run().then((value) {
+      unawaited(task.run().then((value) {
         if (!task.completer.isCompleted) {
           task.completer.complete(value);
         }
@@ -109,7 +109,7 @@ class PanchangService {
       }).whenComplete(() {
         _activeTaskCount--;
         _drainWorkerQueue();
-      });
+      }));
     }
   }
 
@@ -5599,7 +5599,7 @@ Future<dynamic> _panchangWorker(Map<String, dynamic> request) async {
     }
 
     final file = File(jplPath);
-    if (!await file.exists()) {
+    if (!file.existsSync()) {
       throw StateError('Worker ($type): JPL kernel file not found: $jplPath');
     }
 

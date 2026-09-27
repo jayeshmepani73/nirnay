@@ -103,10 +103,8 @@ class OutputFormatter {
     return '';
   }
 
-  static String nakshatraAlias(int index) {
-    // Add specific aliases if needed, otherwise return empty
-    return '';
-  }
+  // Add specific aliases if needed, otherwise return empty
+  static String nakshatraAlias(int index) => '';
 
   static String nakshatraName(int index) {
     const names = [

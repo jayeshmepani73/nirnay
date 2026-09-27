@@ -7,7 +7,7 @@ void main() {
   test('ViewCacheStore round-trips maps and lists', () async {
     final tempRoot = await Directory.systemTemp.createTemp('nirnay_cache_test');
     addTearDown(() async {
-      if (await tempRoot.exists()) {
+      if (tempRoot.existsSync()) {
         await tempRoot.delete(recursive: true);
       }
     });

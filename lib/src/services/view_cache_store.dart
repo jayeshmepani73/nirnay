@@ -59,7 +59,7 @@ class ViewCacheStore {
   Future<Object?> _readJson(String namespace, String key) async {
     try {
       final file = await _fileFor(namespace, key);
-      if (!await file.exists()) {
+      if (!file.existsSync()) {
         return null;
       }
 

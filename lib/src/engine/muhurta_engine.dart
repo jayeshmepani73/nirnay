@@ -359,10 +359,8 @@ class MuhurtaEngine {
         dt.minute / 60.0 +
         dt.second / 3600.0 +
         dt.millisecond / 3600000.0;
-    return using((arena) {
-      return jme.bindings
-          .jme_julian_day(dt.year, dt.month, dt.day, ut, 1); // 1 = Gregorian
-    });
+    return using((arena) => jme.bindings
+        .jme_julian_day(dt.year, dt.month, dt.day, ut, 1)); // 1 = Gregorian
   }
 
   DateTime _jdToUtcDateTime(double jd) => jme.jdToUtcDateTime(jd);

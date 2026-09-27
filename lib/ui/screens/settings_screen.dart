@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -110,7 +112,7 @@ class SettingsScreen extends StatelessWidget {
                     .toList(),
                 selected: {settings.monthType},
                 onSelectionChanged: (selection) {
-                  controller.setMonthType(selection.first);
+                  unawaited(controller.setMonthType(selection.first));
                 },
               ),
               const SizedBox(height: 18),
@@ -121,7 +123,7 @@ class SettingsScreen extends StatelessWidget {
                 width: double.infinity,
                 onSelected: (value) {
                   if (value != null) {
-                    controller.setYearType(value);
+                    unawaited(controller.setYearType(value));
                   }
                 },
                 dropdownMenuEntries: CalendarYearType.values
@@ -173,7 +175,7 @@ class SettingsScreen extends StatelessWidget {
                 .toList(),
             selected: {settings.themeMode},
             onSelectionChanged: (selection) {
-              controller.setThemeMode(selection.first);
+              unawaited(controller.setThemeMode(selection.first));
             },
           ),
         ),

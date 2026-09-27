@@ -31,8 +31,8 @@ Future<String> _extractJplKernel() async {
   const expectedSize = 32726016; // de440s.bsp actual byte size
 
   var needsExtraction = true;
-  if (await file.exists()) {
-    final size = await file.length();
+  if (file.existsSync()) {
+    final size = file.lengthSync();
     if (size >= expectedSize) {
       needsExtraction = false;
     } else {
@@ -397,13 +397,13 @@ class _MainDashboardState extends State<MainDashboard> {
   @override
   void initState() {
     super.initState();
-    _refreshTodayCache(widget.settingsController.settings);
+    unawaited(_refreshTodayCache(widget.settingsController.settings));
   }
 
   @override
   void didUpdateWidget(MainDashboard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _refreshTodayCache(widget.settingsController.settings);
+    unawaited(_refreshTodayCache(widget.settingsController.settings));
   }
 
   @override

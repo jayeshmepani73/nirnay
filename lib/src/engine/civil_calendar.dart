@@ -4,7 +4,7 @@ class CivilCalendarService {
   /// **Do not use for day/month Hindu_Calendar labels.** Prefer:
   /// - [resolveEraYearsFromAmantaContext] when Amānta start is known
   /// - [eraYearsFromHinduCalendar] when a day/month payload is available
-  /// - [yearLabelFromEraYears] for UI year strings
+  /// - [yearLabelForType] for UI year strings
   static Map<String, dynamic> getSamvat(int year, int month) {
     final vikramSamvat = (month < 4) ? (year + 56) : (year + 57);
     final sakaSamvat = (month < 4) ? (year - 79) : (year - 78);
@@ -120,11 +120,9 @@ class CivilCalendarService {
 
   static int getKaliSamvat(int vikramSamvat) => vikramSamvat + 3044;
 
-  static int getGujaratiSamvat(int vikramSamvat, int amantaMonthIndex) {
-    return amantaMonthIndex >= 7
-        ? vikramSamvat
-        : vikramSamvat - 1; // Kartika (7) is New Year
-  }
+  static int getGujaratiSamvat(int vikramSamvat, int amantaMonthIndex) =>
+      // Kartika (7) is New Year
+      amantaMonthIndex >= 7 ? vikramSamvat : vikramSamvat - 1;
 
   // Bārhaspatya model keys (panchang-core 11.0.0 parity).
   static const String modelClassicalSs = 'classical_ss';

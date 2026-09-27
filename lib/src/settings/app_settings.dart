@@ -43,6 +43,15 @@ class AppSettings {
     required this.themeMode,
   });
 
+  factory AppSettings.defaults({required String timezone}) => AppSettings(
+        latitude: defaultLatitude,
+        longitude: defaultLongitude,
+        timezone: timezone,
+        monthType: CalendarMonthType.amanta,
+        yearType: CalendarYearType.gujaratiSamvat,
+        themeMode: ThemeMode.system,
+      );
+
   factory AppSettings.fromJson(Map<String, Object?> json) {
     CalendarMonthType parseMonthType(Object? raw) =>
         CalendarMonthType.values.firstWhere(
@@ -106,13 +115,4 @@ class AppSettings {
         'yearType': yearType.name,
         'themeMode': themeMode.name,
       };
-
-  static AppSettings defaults({required String timezone}) => AppSettings(
-        latitude: defaultLatitude,
-        longitude: defaultLongitude,
-        timezone: timezone,
-        monthType: CalendarMonthType.amanta,
-        yearType: CalendarYearType.gujaratiSamvat,
-        themeMode: ThemeMode.system,
-      );
 }

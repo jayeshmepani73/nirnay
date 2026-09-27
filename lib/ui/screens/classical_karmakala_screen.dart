@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:nirnay_flutter/src/services/panchang_service.dart';
@@ -88,7 +90,7 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
       helpText: 'Jump to Date',
     );
     if (picked != null) {
-      _loadDate(picked);
+      await _loadDate(picked);
     }
   }
 
@@ -119,7 +121,8 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
           Row(
             children: [
               _navButton(Icons.arrow_back_rounded, () {
-                _loadDate(_currentDate.subtract(const Duration(days: 1)));
+                unawaited(
+                    _loadDate(_currentDate.subtract(const Duration(days: 1))));
               }),
               Expanded(
                 child: InkWell(
@@ -149,7 +152,7 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
                 ),
               ),
               _navButton(Icons.arrow_forward_rounded, () {
-                _loadDate(_currentDate.add(const Duration(days: 1)));
+                unawaited(_loadDate(_currentDate.add(const Duration(days: 1))));
               }),
             ],
           ),
@@ -160,7 +163,8 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
               OutlinedButton.icon(
                 onPressed: () {
                   final today = DateTime.now();
-                  _loadDate(DateTime(today.year, today.month, today.day));
+                  unawaited(
+                      _loadDate(DateTime(today.year, today.month, today.day)));
                 },
                 icon: const Icon(Icons.today_rounded, size: 18),
                 label: const Text('Today'),

@@ -1072,8 +1072,7 @@ class FestivalRuleEngine {
     final ruleRejectionReason = _ruleRejectionReason(date, details, rule) ??
         (bhadraDecision['rejected'] == true ? bhadraDecision['reason'] : null);
     print(
-        'Rule Rejection on ${date.toString().substring(0, 10)}: $ruleRejectionReason'); //
-    (bhadraDecision['rejected'] == true ? bhadraDecision['reason'] : null);
+        'Rule Rejection on ${date.toString().substring(0, 10)}: $ruleRejectionReason');
     if (ruleRejectionReason != null) {
       score -= 10000;
     }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:nirnay_flutter/src/engine/civil_calendar.dart';
@@ -789,7 +791,7 @@ class _YearObservanceViewState extends State<YearObservanceView> {
   void initState() {
     super.initState();
     _visibleYear = DateTime.now().year;
-    _primeYear(_visibleYear);
+    unawaited(_primeYear(_visibleYear));
     _searchController.addListener(() {
       setState(() {});
     });
@@ -951,7 +953,7 @@ class _YearObservanceViewState extends State<YearObservanceView> {
                         _visibleYear -= 1;
                         _clearFilters();
                       });
-                      _primeYear(_visibleYear);
+                      unawaited(_primeYear(_visibleYear));
                     }),
                     Expanded(
                       child: Center(
@@ -972,7 +974,7 @@ class _YearObservanceViewState extends State<YearObservanceView> {
                         _visibleYear += 1;
                         _clearFilters();
                       });
-                      _primeYear(_visibleYear);
+                      unawaited(_primeYear(_visibleYear));
                     }),
                   ],
                 ),
@@ -1040,7 +1042,7 @@ class _YearObservanceViewState extends State<YearObservanceView> {
                                 FilledButton.icon(
                                   onPressed: () {
                                     _yearCache.remove(_visibleYear);
-                                    _primeYear(_visibleYear);
+                                    unawaited(_primeYear(_visibleYear));
                                   },
                                   icon: const Icon(Icons.refresh_rounded),
                                   label: const Text('Retry'),
@@ -1095,7 +1097,7 @@ class _YearObservanceViewState extends State<YearObservanceView> {
                 borderRadius: BorderRadius.circular(16),
                 borderSide: BorderSide.none,
               ),
-              contentPadding: const EdgeInsets.symmetric(vertical: 0),
+              contentPadding: EdgeInsets.zero,
             ),
           ),
           const SizedBox(height: 12),
@@ -1426,7 +1428,7 @@ class _YearEclipseViewState extends State<YearEclipseView> {
   void initState() {
     super.initState();
     _visibleYear = DateTime.now().year;
-    _primeYear(_visibleYear);
+    unawaited(_primeYear(_visibleYear));
   }
 
   Future<void> _primeYear(int year) async {
@@ -1504,7 +1506,7 @@ class _YearEclipseViewState extends State<YearEclipseView> {
                       setState(() {
                         _visibleYear -= 1;
                       });
-                      _primeYear(_visibleYear);
+                      unawaited(_primeYear(_visibleYear));
                     }),
                     Expanded(
                       child: Center(
@@ -1524,7 +1526,7 @@ class _YearEclipseViewState extends State<YearEclipseView> {
                       setState(() {
                         _visibleYear += 1;
                       });
-                      _primeYear(_visibleYear);
+                      unawaited(_primeYear(_visibleYear));
                     }),
                   ],
                 ),
@@ -2285,7 +2287,7 @@ class _YearEclipseViewState extends State<YearEclipseView> {
   }
 
   void _showSutakGuidelines(BuildContext context) {
-    showModalBottomSheet<void>(
+    unawaited(showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -2384,7 +2386,7 @@ class _YearEclipseViewState extends State<YearEclipseView> {
           ],
         ),
       ),
-    );
+    ));
   }
 
   Widget _sutakPoint(BuildContext context, String title, String description) =>
@@ -2615,7 +2617,7 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
     super.initState();
     final now = DateTime.now();
     _visibleMonth = DateTime(now.year, now.month);
-    _primeMonth(_visibleMonth);
+    unawaited(_primeMonth(_visibleMonth));
   }
 
   Future<void> _primeMonth(DateTime month) async {
@@ -2680,7 +2682,7 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
       setState(() {
         _visibleMonth = DateTime(picked.year, picked.month);
       });
-      _primeMonth(_visibleMonth);
+      unawaited(_primeMonth(_visibleMonth));
     }
   }
 
@@ -2716,7 +2718,7 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
                         _visibleMonth = DateTime(
                             _visibleMonth.year, _visibleMonth.month - 1);
                       });
-                      _primeMonth(_visibleMonth);
+                      unawaited(_primeMonth(_visibleMonth));
                     }),
                     Expanded(
                       child: InkWell(
@@ -2750,7 +2752,7 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
                         _visibleMonth = DateTime(
                             _visibleMonth.year, _visibleMonth.month + 1);
                       });
-                      _primeMonth(_visibleMonth);
+                      unawaited(_primeMonth(_visibleMonth));
                     }),
                   ],
                 ),
@@ -2943,7 +2945,7 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
     DateTime date,
     Map<String, dynamic> entry,
   ) {
-    showModalBottomSheet<void>(
+    unawaited(showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -2963,7 +2965,7 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
           jplKernelPath: widget.jplKernelPath,
         ),
       ),
-    );
+    ));
   }
 
   String _yearLabelForMonth(DateTime month, Map<String, dynamic> monthData) {
@@ -3042,7 +3044,7 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
   void initState() {
     super.initState();
     _currentEntry = widget.entry;
-    _loadHighPrecisionData();
+    unawaited(_loadHighPrecisionData());
   }
 
   Future<void> _loadHighPrecisionData() async {
