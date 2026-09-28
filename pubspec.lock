@@ -308,10 +308,10 @@ packages:
     dependency: "direct main"
     description:
       name: jpl_moshier_ephemeris_dart
-      sha256: "8f5d6029764bba793c71977cb0604b0265716350141fc863893e2504d111f8e0"
+      sha256: "66989045461c334e43252878e4a241c7e7467de5cfc9241b8da0b577ed13d6a9"
       url: "https://pub.dev"
     source: hosted
-    version: "1.1.0"
+    version: "1.1.1"
   json_annotation:
     dependency: transitive
     description:
