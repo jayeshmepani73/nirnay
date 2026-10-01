@@ -201,6 +201,41 @@ class PanchangCard extends StatelessWidget {
     );
   }
 
+  DateTime? _sunsetInstant(Map<String, dynamic> data) {
+    final raw =
+        (data['sunrise_panchang'] as Map?)?['sunset_time']?.toString() ??
+            (data['Panchanga'] as Map?)?['Sunset']?['iso']?.toString() ??
+            data['Sunset']?.toString();
+    if (raw == null || raw.isEmpty) return null;
+    final iso = DateTime.tryParse(raw);
+    if (iso != null) return iso;
+    final dayRaw = (data['metadata'] as Map?)?['panchang_date']?.toString() ??
+        (data['metadata'] as Map?)?['time']?.toString();
+    if (dayRaw == null) return null;
+    final day = DateTime.tryParse(dayRaw.split('T').first);
+    if (day == null) return null;
+    final parsed = DateFormat('hh:mm:ss a').tryParse(raw) ??
+        DateFormat('h:mm:ss a').tryParse(raw) ??
+        DateFormat('HH:mm:ss').tryParse(raw);
+    if (parsed == null) return null;
+    return DateTime(
+      day.year,
+      day.month,
+      day.day,
+      parsed.hour,
+      parsed.minute,
+      parsed.second,
+    );
+  }
+
+  DateTime? _nextSunriseInstant(Map<String, dynamic> data) {
+    final raw =
+        (data['sunrise_panchang'] as Map?)?['next_sunrise_time']?.toString() ??
+            (data['next_sunrise_iso'] ?? data['Next_Sunrise'])?.toString();
+    if (raw == null || raw.isEmpty) return null;
+    return DateTime.tryParse(raw);
+  }
+
   Widget _buildRightNow(BuildContext context, Map<String, dynamic> data) {
     final items = ((data['active_now'] as List?) ?? const [])
         .whereType<Map<dynamic, dynamic>>()
@@ -235,14 +270,21 @@ class PanchangCard extends StatelessWidget {
               'The limb or window that is running at this minute.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
-            if (data['Ishtkaal_Parts'] is Map) ...[
+            if (data['Ishtkaal_Parts'] is Map ||
+                data['Ishtkaal_30_Parts'] is Map) ...[
               const SizedBox(height: 12),
               IshtkaalClock(
                 embedded: true,
                 liveFrom: _sunriseInstant(data),
+                sunset: _sunsetInstant(data),
+                nextSunrise: _nextSunriseInstant(data),
                 parts: Map<String, dynamic>.from(
-                  data['Ishtkaal_Parts'] as Map,
+                  (data['Ishtkaal_30_Parts'] ?? data['Ishtkaal_Parts']) as Map,
                 ),
+                parts60: data['Ishtkaal_60_Parts'] is Map
+                    ? Map<String, dynamic>.from(
+                        data['Ishtkaal_60_Parts'] as Map)
+                    : null,
               ),
             ],
             if (open.isNotEmpty) ...[

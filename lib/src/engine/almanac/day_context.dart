@@ -125,45 +125,212 @@ class DayContextEngine {
     };
   }
 
-  /// Ghati:pala:vipala from sunrise to [moment]. 1 ghati = 24 min, 1 pala = 24 s.
-  /// Elapsed time from sunrise in ghati, pala, and vipala.
-  /// 1 ghati = 24 minutes, 1 pala = 24 seconds, 1 vipala = 0.4 seconds.
-  static Map<String, int> ishtkaalParts(DateTime sunrise, DateTime moment) {
-    var anchor = sunrise;
-    if (moment.isBefore(sunrise)) {
-      anchor = sunrise.subtract(const Duration(days: 1));
+  /// Formats ghati, pala, vipala map into "GG:PP:VV"
+  static String formatGhatiParts(Map<String, int> parts) {
+    final gh = (parts['ghati'] ?? 0).toString().padLeft(2, '0');
+    final pl = (parts['pala'] ?? 0).toString().padLeft(2, '0');
+    final vp = (parts['vipala'] ?? 0).toString().padLeft(2, '0');
+    return '$gh:$pl:$vp';
+  }
+
+  /// Extracts integer ghati, pala, vipala from a fractional ghati value (0.0 <= totalGhati < 60.0).
+  static Map<String, int> extractGhatiPalaVipala(double totalGhati) {
+    var normalized = totalGhati % 60.0;
+    if (normalized < 0) normalized += 60.0;
+    final gh = normalized.floor();
+    final remGhati = normalized - gh;
+    final totalPala = remGhati * 60.0;
+    var pl = totalPala.floor();
+    final remPala = totalPala - pl;
+    var vp = (remPala * 60.0).round();
+    if (vp >= 60) {
+      vp = 0;
+      pl += 1;
     }
-    final sec = moment.difference(anchor).inMilliseconds.abs() / 1000.0;
-    final gh = sec ~/ 1440;
-    final pala = (sec % 1440) ~/ 24;
-    final vipala = ((sec % 1440) % 24) / 0.4;
+    var finalGh = gh;
+    if (pl >= 60) {
+      pl = 0;
+      finalGh = (finalGh + 1) % 60;
+    }
     return {
-      'ghati': gh,
-      'pala': pala,
-      'vipala': vipala.floor(),
+      'ghati': finalGh,
+      'pala': pl,
+      'vipala': vp,
     };
   }
 
-  static String ishtkaal(DateTime sunrise, DateTime moment) {
-    final parts = ishtkaalParts(sunrise, moment);
-    return '${parts['ghati'].toString().padLeft(2, '0')}:'
-        '${parts['pala'].toString().padLeft(2, '0')}:'
-        '${parts['vipala'].toString().padLeft(2, '0')}';
+  /// Dynamic 30-Ghati Clock (Ritual / Muhurta):
+  /// - Dinamana (Sunrise to Sunset) is divided into 30 Ghati.
+  /// - Ratrimana (Sunset to next Sunrise) is divided into 30 Ghati.
+  /// - Sunrise is always 00:00:00, Sunset is always 30:00:00, next Sunrise is 60:00:00.
+  static Map<String, int> ishtkaal30Parts({
+    required DateTime sunrise,
+    required DateTime moment,
+    DateTime? sunset,
+    DateTime? nextSunrise,
+    DateTime? previousSunset,
+  }) {
+    if (moment.isBefore(sunrise)) {
+      final prevSunset = previousSunset ??
+          (sunset != null
+              ? sunset.subtract(const Duration(days: 1))
+              : sunrise.subtract(const Duration(hours: 12)));
+      final ratrimanaMs = sunrise.difference(prevSunset).inMilliseconds;
+      if (ratrimanaMs <= 0) return {'ghati': 0, 'pala': 0, 'vipala': 0};
+      final elapsedMs = moment.difference(prevSunset).inMilliseconds;
+      final totalGhati = 30.0 + (30.0 * (elapsedMs / ratrimanaMs));
+      return extractGhatiPalaVipala(totalGhati);
+    }
+
+    final ss = sunset ?? sunrise.add(const Duration(hours: 12));
+    if (!moment.isAfter(ss)) {
+      // Daytime: Sunrise to Sunset
+      final dinamanaMs = ss.difference(sunrise).inMilliseconds;
+      if (dinamanaMs <= 0) return {'ghati': 0, 'pala': 0, 'vipala': 0};
+      final elapsedMs = moment.difference(sunrise).inMilliseconds;
+      final totalGhati = 30.0 * (elapsedMs / dinamanaMs);
+      return extractGhatiPalaVipala(totalGhati);
+    } else {
+      // Nighttime: Sunset to next Sunrise
+      final nextSr = nextSunrise ?? sunrise.add(const Duration(days: 1));
+      final ratrimanaMs = nextSr.difference(ss).inMilliseconds;
+      if (ratrimanaMs <= 0) return {'ghati': 30, 'pala': 0, 'vipala': 0};
+      final elapsedMs = moment.difference(ss).inMilliseconds;
+      final totalGhati = 30.0 + (30.0 * (elapsedMs / ratrimanaMs));
+      return extractGhatiPalaVipala(totalGhati);
+    }
   }
 
-  static Map<String, dynamic> durationPayload(double seconds) {
-    final minutes = seconds / 60.0;
-    final ghati = (minutes / 24.0).floor();
-    final remaining = minutes - (ghati * 24.0);
-    final pala = remaining * (60.0 / 24.0);
+  /// Dynamic 60-Ghati Clock (Astrology / Ishtakala for Kundali):
+  /// - Full Vedic Day Ahoratri (Sunrise to next Sunrise) is divided into 60 Ghati.
+  /// - Sunrise is always 00:00:00, next Sunrise is 60:00:00.
+  static Map<String, int> ishtkaal60Parts({
+    required DateTime sunrise,
+    required DateTime moment,
+    DateTime? nextSunrise,
+    DateTime? previousSunrise,
+  }) {
+    if (moment.isBefore(sunrise)) {
+      final prevSr =
+          previousSunrise ?? sunrise.subtract(const Duration(days: 1));
+      final ahoratriMs = sunrise.difference(prevSr).inMilliseconds;
+      if (ahoratriMs <= 0) return {'ghati': 0, 'pala': 0, 'vipala': 0};
+      final elapsedMs = moment.difference(prevSr).inMilliseconds;
+      final totalGhati = 60.0 * (elapsedMs / ahoratriMs);
+      return extractGhatiPalaVipala(totalGhati);
+    }
+
+    final nextSr = nextSunrise ?? sunrise.add(const Duration(days: 1));
+    final ahoratriMs = nextSr.difference(sunrise).inMilliseconds;
+    if (ahoratriMs <= 0) return {'ghati': 0, 'pala': 0, 'vipala': 0};
+    final elapsedMs = moment.difference(sunrise).inMilliseconds;
+    final totalGhati = 60.0 * (elapsedMs / ahoratriMs);
+    return extractGhatiPalaVipala(totalGhati);
+  }
+
+  /// Default ishtkaal parts based on the dynamic 30-Ghati clock.
+  static Map<String, int> ishtkaalParts(
+    DateTime sunrise,
+    DateTime moment, {
+    DateTime? sunset,
+    DateTime? nextSunrise,
+    DateTime? previousSunset,
+  }) =>
+      ishtkaal30Parts(
+        sunrise: sunrise,
+        moment: moment,
+        sunset: sunset,
+        nextSunrise: nextSunrise,
+        previousSunset: previousSunset,
+      );
+
+  /// Default ishtkaal formatted string based on dynamic 30-Ghati clock.
+  static String ishtkaal(
+    DateTime sunrise,
+    DateTime moment, {
+    DateTime? sunset,
+    DateTime? nextSunrise,
+    DateTime? previousSunset,
+  }) =>
+      formatGhatiParts(ishtkaalParts(
+        sunrise,
+        moment,
+        sunset: sunset,
+        nextSunrise: nextSunrise,
+        previousSunset: previousSunset,
+      ));
+
+  /// Dynamic 60-Ghati formatted string.
+  static String ishtkaal60(
+    DateTime sunrise,
+    DateTime moment, {
+    DateTime? nextSunrise,
+    DateTime? previousSunrise,
+  }) =>
+      formatGhatiParts(ishtkaal60Parts(
+        sunrise: sunrise,
+        moment: moment,
+        nextSunrise: nextSunrise,
+        previousSunrise: previousSunrise,
+      ));
+
+  /// Dual dynamic payload returning both 30-Ghati and 60-Ghati clocks.
+  static Map<String, dynamic> ishtkaalDualPayload({
+    required DateTime sunrise,
+    required DateTime moment,
+    DateTime? sunset,
+    DateTime? nextSunrise,
+    DateTime? previousSunset,
+    DateTime? previousSunrise,
+  }) {
+    final parts30 = ishtkaal30Parts(
+      sunrise: sunrise,
+      moment: moment,
+      sunset: sunset,
+      nextSunrise: nextSunrise,
+      previousSunset: previousSunset,
+    );
+    final parts60 = ishtkaal60Parts(
+      sunrise: sunrise,
+      moment: moment,
+      nextSunrise: nextSunrise,
+      previousSunrise: previousSunrise,
+    );
+    return {
+      'Ishtkaal_30': formatGhatiParts(parts30),
+      'Ishtkaal_30_Parts': parts30,
+      'Ishtkaal_60': formatGhatiParts(parts60),
+      'Ishtkaal_60_Parts': parts60,
+      'ghati': parts30['ghati'],
+      'pala': parts30['pala'],
+      'vipala': parts30['vipala'],
+      'formatted': formatGhatiParts(parts30),
+    };
+  }
+
+  static Map<String, dynamic> durationPayload(
+    double seconds, {
+    double? totalDayOrNightDurationSeconds,
+  }) {
+    // If total period duration is provided, dynamic Ghati = (seconds / duration) * 30.
+    final double ghati;
+    if (totalDayOrNightDurationSeconds != null &&
+        totalDayOrNightDurationSeconds > 0) {
+      ghati = 30.0 * (seconds / totalDayOrNightDurationSeconds);
+    } else {
+      // Default dynamic scale where the span itself represents 30 Ghati
+      ghati = 30.0;
+    }
+    final parts = extractGhatiPalaVipala(ghati);
     return {
       'seconds': seconds,
-      'minutes': minutes,
+      'minutes': seconds / 60.0,
       'hours': seconds / 3600.0,
-      'ghati': ghati,
-      'pala': pala,
+      'ghati': parts['ghati'],
+      'pala': parts['pala'],
+      'vipala': parts['vipala'],
       'display':
-          '${(seconds / 3600).floor()}h ${((seconds % 3600) / 60).floor()}m · $ghati ghati ${pala.toStringAsFixed(1)} pala',
+          '${(seconds / 3600).floor()}h ${((seconds % 3600) / 60).floor()}m · ${parts['ghati']} ghati ${parts['pala']} pala',
     };
   }
 
@@ -175,8 +342,9 @@ class DayContextEngine {
     final day = sunset.difference(sunrise).inMicroseconds / 1000000.0;
     final night = nextSunrise.difference(sunset).inMicroseconds / 1000000.0;
     return {
-      'dinamana': durationPayload(day),
-      'ratrimana': durationPayload(night),
+      'dinamana': durationPayload(day, totalDayOrNightDurationSeconds: day),
+      'ratrimana':
+          durationPayload(night, totalDayOrNightDurationSeconds: night),
     };
   }
 

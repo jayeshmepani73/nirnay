@@ -84,6 +84,31 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
         parsed.second);
   }
 
+  DateTime? get _liveSunset {
+    final raw = _map(_payload['sunrise_panchang'])['sunset_time']?.toString() ??
+        _map(_payload['Panchanga'])['Sunset']?['iso']?.toString() ??
+        _payload['Sunset']?.toString();
+    final day = widget.civilDate;
+    if (raw == null || raw.isEmpty) return null;
+    final iso = DateTime.tryParse(raw);
+    if (iso != null) return iso;
+    if (day == null) return null;
+    final parsed = DateFormat('hh:mm:ss a').tryParse(raw) ??
+        DateFormat('h:mm:ss a').tryParse(raw) ??
+        DateFormat('HH:mm:ss').tryParse(raw);
+    if (parsed == null) return null;
+    return DateTime(day.year, day.month, day.day, parsed.hour, parsed.minute,
+        parsed.second);
+  }
+
+  DateTime? get _liveNextSunrise {
+    final raw = _map(_payload['sunrise_panchang'])['next_sunrise_time']
+            ?.toString() ??
+        (_payload['next_sunrise_iso'] ?? _payload['Next_Sunrise'])?.toString();
+    if (raw == null || raw.isEmpty) return null;
+    return DateTime.tryParse(raw);
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -229,13 +254,20 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
       ),
       const SizedBox(height: 12),
       _plainCard(context, 'Open at this minute', _activeLines()),
-      if (_payload['Ishtkaal_Parts'] is Map) ...[
+      if (_payload['Ishtkaal_Parts'] is Map ||
+          _payload['Ishtkaal_30_Parts'] is Map) ...[
         const SizedBox(height: 12),
         IshtkaalClock(
           liveFrom: _liveSunrise,
+          sunset: _liveSunset,
+          nextSunrise: _liveNextSunrise,
           parts: Map<String, dynamic>.from(
-            _payload['Ishtkaal_Parts'] as Map,
+            (_payload['Ishtkaal_30_Parts'] ?? _payload['Ishtkaal_Parts'])
+                as Map,
           ),
+          parts60: _payload['Ishtkaal_60_Parts'] is Map
+              ? Map<String, dynamic>.from(_payload['Ishtkaal_60_Parts'] as Map)
+              : null,
         ),
       ],
       const SizedBox(height: 12),

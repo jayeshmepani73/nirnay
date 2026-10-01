@@ -198,9 +198,8 @@ class MoreMenuScreen extends StatelessWidget {
           icon: Icons.hourglass_bottom_rounded,
           title: 'Classical Karmakala & Special Windows',
           color: Colors.indigo,
-          onTap: () async {
-            dynamic data =
-                (todayData != null) ? todayData!['classical_karmakala'] : null;
+          onTap: () {
+            final data = todayData?['classical_karmakala'];
             DateTime? baseDate;
             if (todayData != null &&
                 todayData!['metadata'] != null &&
@@ -210,50 +209,20 @@ class MoreMenuScreen extends StatelessWidget {
                     DateTime.parse(todayData!['metadata']['time'] as String);
               } on Object catch (_) {}
             }
+            baseDate ??= DateTime.now();
 
-            if (data == null && jplKernelPath != null) {
-              // Try to compute a fresh snapshot for "today" to get classical periods
-              try {
-                final now = DateTime.now();
-                baseDate = now;
-                final computed =
-                    await PanchangService.computeTask<Map<String, dynamic>>(
-                  'today',
-                  {
-                    'latitude': settings.latitude,
-                    'longitude': settings.longitude,
-                    'time': now.toIso8601String(),
-                  },
-                  jplKernelPath,
-                );
-                data = computed['classical_karmakala'];
-              } on Object catch (_) {}
-            }
-
-            if (data == null) {
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                      content: Text(
-                          'Karmakala data not available yet. Open Today tab first to load.')),
-                );
-              }
-              return;
-            }
-            if (context.mounted) {
-              Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                  builder: (context) => ClassicalKarmakalaScreen(
-                    karmakalaData: data,
-                    baseDate: baseDate,
-                    latitude: lat,
-                    longitude: lon,
-                    jplKernelPath: jplKernelPath,
-                  ),
+            Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (context) => ClassicalKarmakalaScreen(
+                  karmakalaData: data,
+                  baseDate: baseDate,
+                  latitude: lat,
+                  longitude: lon,
+                  jplKernelPath: jplKernelPath,
                 ),
-              );
-            }
+              ),
+            );
           },
         ),
         _sectionLabel(context, 'App'),

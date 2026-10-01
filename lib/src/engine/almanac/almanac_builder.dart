@@ -231,8 +231,40 @@ Map<String, dynamic> buildAlmanacLayer({
   return {
     'festivals': festivals,
     'vrats': vrats,
-    'Ishtkaal': DayContextEngine.ishtkaal(sunrise, moment),
-    'Ishtkaal_Parts': DayContextEngine.ishtkaalParts(sunrise, moment),
+    'Ishtkaal': DayContextEngine.ishtkaal(
+      sunrise,
+      moment,
+      sunset: sunset,
+      nextSunrise: nextSunrise,
+    ),
+    'Ishtkaal_Parts': DayContextEngine.ishtkaalParts(
+      sunrise,
+      moment,
+      sunset: sunset,
+      nextSunrise: nextSunrise,
+    ),
+    'Ishtkaal_30': DayContextEngine.ishtkaal(
+      sunrise,
+      moment,
+      sunset: sunset,
+      nextSunrise: nextSunrise,
+    ),
+    'Ishtkaal_30_Parts': DayContextEngine.ishtkaal30Parts(
+      sunrise: sunrise,
+      moment: moment,
+      sunset: sunset,
+      nextSunrise: nextSunrise,
+    ),
+    'Ishtkaal_60': DayContextEngine.ishtkaal60(
+      sunrise,
+      moment,
+      nextSunrise: nextSunrise,
+    ),
+    'Ishtkaal_60_Parts': DayContextEngine.ishtkaal60Parts(
+      sunrise: sunrise,
+      moment: moment,
+      nextSunrise: nextSunrise,
+    ),
     'Ayanamsa': 'LAHIRI (Chitra Paksha)',
     'Ayanamsa_Degree': '${ayanamsa.toStringAsFixed(6)}°',
     'sun_sunrise_lon': '${sunLonRise.toStringAsFixed(4)}°',

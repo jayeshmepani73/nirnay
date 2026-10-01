@@ -3,11 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:nirnay_flutter/src/services/panchang_service.dart';
+import 'package:nirnay_flutter/src/settings/app_settings.dart';
 
 class ClassicalKarmakalaScreen extends StatefulWidget {
   const ClassicalKarmakalaScreen({
-    required this.karmakalaData,
     super.key,
+    this.karmakalaData,
     this.baseDate,
     this.latitude,
     this.longitude,
@@ -38,17 +39,20 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
     _currentDate = widget.baseDate ??
         _getInferredBaseDate(_currentItems) ??
         DateTime.now();
+
+    if (_currentItems.isEmpty) {
+      _isLoading = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          unawaited(_loadDate(_currentDate));
+        }
+      });
+    }
   }
 
   Future<void> _loadDate(DateTime date) async {
-    if (widget.latitude == null || widget.longitude == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content:
-                Text('Location data not available to compute other dates.')),
-      );
-      return;
-    }
+    final lat = widget.latitude ?? AppSettings.defaultLatitude;
+    final lon = widget.longitude ?? AppSettings.defaultLongitude;
     setState(() {
       _isLoading = true;
     });
@@ -56,8 +60,8 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
       final computed = await PanchangService.computeTask<Map<String, dynamic>>(
         'today',
         {
-          'latitude': widget.latitude,
-          'longitude': widget.longitude,
+          'latitude': lat,
+          'longitude': lon,
           'time': date.toIso8601String(),
         },
         widget.jplKernelPath,
@@ -467,7 +471,11 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
   List<Map<String, dynamic>> _normalizeToList(dynamic data) {
     if (data == null) return [];
     if (data is List) {
-      return data.cast<Map<String, dynamic>>();
+      return data
+          .whereType<Map<dynamic, dynamic>>()
+          .map(Map<String, dynamic>.from)
+          .where((m) => m.isNotEmpty)
+          .toList();
     }
     if (data is Map) {
       final out = <Map<String, dynamic>>[];
