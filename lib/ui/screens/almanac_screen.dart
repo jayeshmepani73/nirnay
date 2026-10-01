@@ -482,11 +482,10 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
         current[nameKey] ?? current['name'] ?? current['classification'];
     final effect = current['effect'];
     final nakshatra = current['nakshatra'];
+    final effectText = effect == null ? '' : ', $effect';
+    final nakshatraText = nakshatra == null ? '' : ', during $nakshatra';
     return [
-      '$title now: $name'
-          '${effect == null ? '' : ', $effect'}'
-          '${nakshatra == null ? '' : ', during $nakshatra'}'
-          ', ${_when(current)}.',
+      '$title now: $name$effectText$nakshatraText, ${_when(current)}.',
     ];
   }
 
@@ -778,45 +777,6 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
         ],
       ),
     );
-  }
-
-  Widget _payloadCard(BuildContext context, String title, Object? raw) {
-    if (raw == null) {
-      return _card(context, title, const []);
-    }
-    if (raw is List) {
-      final rows = raw
-          .whereType<Map<dynamic, dynamic>>()
-          .map(Map<String, dynamic>.from)
-          .toList();
-      if (rows.isEmpty) return _card(context, title, const []);
-      if (rows.first.containsKey('start') ||
-          rows.first.containsKey('start_iso')) {
-        return _timeline(context, title, rows,
-            rows.first.containsKey('label') ? 'label' : 'name');
-      }
-      return _namedList(context, title, rows);
-    }
-    if (raw is Map) {
-      final map = Map<String, dynamic>.from(raw);
-      final lines = <Widget>[];
-      map.forEach((key, value) {
-        if (value is Map || value is List) return;
-        lines.add(_line(_title(key), value));
-      });
-      final nested =
-          map.entries.where((e) => e.value is Map || e.value is List);
-      return Column(
-        children: [
-          _card(context, title, lines),
-          for (final entry in nested) ...[
-            const SizedBox(height: 8),
-            _payloadCard(context, _title(entry.key), entry.value),
-          ],
-        ],
-      );
-    }
-    return _card(context, title, [_line('Value', raw)]);
   }
 
   Widget _timeline(

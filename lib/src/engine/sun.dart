@@ -294,9 +294,10 @@ class SunService {
     final rc = jme.bindings.jme_calc_ut(jd, planet, flags, results, error);
 
     if (rc != JME_OK) {
+      final message = _cString(error);
       calloc.free(results);
       calloc.free(error);
-      throw Exception('Body calc failed: ${error.cast<Utf8>().toDartString()}');
+      throw Exception('Body calc failed: $message');
     }
 
     final lon = AstroMath.normalize(results[0]); // Normalize as per PHP
@@ -305,4 +306,14 @@ class SunService {
 
     return lon;
   }
+}
+
+String _cString(Pointer<Char> raw) {
+  final bytes = <int>[];
+  var i = 0;
+  while (raw[i] != 0 && i < 255) {
+    bytes.add(raw[i]);
+    i++;
+  }
+  return String.fromCharCodes(bytes);
 }

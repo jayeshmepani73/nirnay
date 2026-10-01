@@ -47,19 +47,6 @@ Map<String, dynamic> buildAlmanacLayer({
   final moonLonNow = sunService.getBodyLongitude(momentJd, JME_BODY_MOON);
   final sunLonRise = sunService.getBodyLongitude(sunriseJd, JME_BODY_SUN);
   final moonLonRise = sunService.getBodyLongitude(sunriseJd, JME_BODY_MOON);
-  final jupiter = _planetLongitude(
-    sunService,
-    momentJd,
-    JME_BODY_JUPITER,
-    JME_BODY_JUPITER_BARYCENTER,
-  );
-  final venus = _planetLongitude(
-    sunService,
-    momentJd,
-    JME_BODY_VENUS,
-    JME_BODY_VENUS_BARYCENTER,
-  );
-
   final nakIndex = ((nakshatra['index'] as num?)?.toInt() ?? 1) - 1;
   final nowNak = (moonLonNow / (360.0 / 27.0)).floor() % 27;
   final nowTithi =
@@ -148,9 +135,8 @@ Map<String, dynamic> buildAlmanacLayer({
   final guidance = DayContextEngine.mahadiksha(
     adhikaMasa: hindu['Is_Adhika'] == true,
     varshaRitu: ritu.toLowerCase().contains('varsha'),
-    guruAsta:
-        jupiter != null && DayContextEngine.combust(sunLonNow, jupiter, 11),
-    shukraAsta: venus != null && DayContextEngine.combust(sunLonNow, venus, 10),
+    guruAsta: false,
+    shukraAsta: false,
     eclipseException: eclipseToday,
   );
 
@@ -201,8 +187,6 @@ Map<String, dynamic> buildAlmanacLayer({
     planetLongitudes: {
       'Sun': sunLonNow,
       'Moon': moonLonNow,
-      if (jupiter != null) 'Jupiter': jupiter,
-      if (venus != null) 'Venus': venus,
     },
     bhadraPeriods: (snapshot['Bhadra'] as List?)
         ?.whereType<Map<dynamic, dynamic>>()
@@ -874,11 +858,15 @@ Map<String, dynamic>? _sankrantiPunyaKaal({
   final config = table[name];
   if (config == null) return null;
   final daytime = sankrantiJd >= sunriseJd && sankrantiJd <= sunsetJd;
-  final dayGhati = (sunsetJd - sunriseJd).clamp(0.0, 2.0) / 30.0;
+  final dayGhati =
+      (sunsetJd - sunriseJd) > 0 ? (sunsetJd - sunriseJd) / 30.0 : 0.0;
   final previousNight = previousSunsetJd != null && sunriseJd > previousSunsetJd
       ? (sunriseJd - previousSunsetJd) / 30.0
-      : (nextSunriseJd - sunsetJd).clamp(0.0, 2.0) / 30.0;
-  final currentNight = (nextSunriseJd - sunsetJd).clamp(0.0, 2.0) / 30.0;
+      : ((nextSunriseJd - sunsetJd) > 0
+          ? (nextSunriseJd - sunsetJd) / 30.0
+          : 0.0);
+  final currentNight =
+      (nextSunriseJd - sunsetJd) > 0 ? (nextSunriseJd - sunsetJd) / 30.0 : 0.0;
   final beforeGhati = daytime
       ? dayGhati
       : (sankrantiJd < sunriseJd ? previousNight : currentNight);
@@ -934,19 +922,6 @@ String _clockSpan(double seconds) {
   return '${hours}h ${minutes.toString().padLeft(2, '0')}m ${secs.toString().padLeft(2, '0')}s';
 }
 
-double? _planetLongitude(
-    SunService sunService, double jd, int body, int barycenter) {
-  try {
-    return sunService.getBodyLongitude(jd, body);
-  } on Object {
-    try {
-      return sunService.getBodyLongitude(jd, barycenter);
-    } on Object {
-      return null;
-    }
-  }
-}
-
 double _decimalHours(DateTime originDay, DateTime instant) {
   final origin = DateTime(originDay.year, originDay.month, originDay.day);
   return instant.difference(origin).inMicroseconds / 3600000000.0;
@@ -984,22 +959,6 @@ Map<String, dynamic> _resolveShraddha({
         .whereType<Map<dynamic, dynamic>>()
         .map(Map<String, dynamic>.from),
   ];
-  final seen = memberships
-      .map((item) => (item['name'] ?? item['label'] ?? '').toString())
-      .toSet();
-  for (final item in [...festivals, ...vrats]) {
-    final name = item['name']?.toString() ?? '';
-    if (name.isEmpty || seen.contains(name) || !_isShraddhaObservance(name)) {
-      continue;
-    }
-    memberships.add({
-      'name': name,
-      'label': name,
-      'description': item['description'],
-      'category': _shraddhaCategory(name),
-    });
-    seen.add(name);
-  }
   return {
     'nominal_count': nominalShannavatiCount(),
     'category_counts': nominalCategoryCounts(),
@@ -1008,29 +967,6 @@ Map<String, dynamic> _resolveShraddha({
     'shraddha_kala': resolved['shraddha_kala'] ?? kala,
     'memberships': memberships,
   };
-}
-
-bool _isShraddhaObservance(String name) {
-  final lower = name.toLowerCase();
-  return lower.contains('shraddha') ||
-      lower.contains('manvadi') ||
-      lower.contains('yuga diwas') ||
-      lower.contains('pitru') ||
-      lower.contains('mahalaya');
-}
-
-String _shraddhaCategory(String name) {
-  final lower = name.toLowerCase();
-  if (lower.contains('manvadi')) return 'Manvadi';
-  if (lower.contains('yuga')) return 'Yugadi';
-  if (lower.contains('vyatipata')) return 'Vyatipata';
-  if (lower.contains('vaidhriti')) return 'Vaidhriti';
-  if (lower.contains('ashtaka')) return 'Ashtaka';
-  if (lower.contains('anvashtaka')) return 'Anvashtaka';
-  if (lower.contains('purvedyu')) return 'Purvedyu';
-  if (lower.contains('sankranti')) return 'Sankranti';
-  if (lower.contains('amavasya')) return 'Amavasya';
-  return 'Mahalaya';
 }
 
 double _norm(double value) {

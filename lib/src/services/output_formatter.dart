@@ -112,7 +112,7 @@ class OutputFormatter {
       'Bharani',
       'Krittika',
       'Rohini',
-      'Mrigashira',
+      'Mrigashirsha',
       'Ardra',
       'Punarvasu',
       'Pushya',
@@ -130,7 +130,7 @@ class OutputFormatter {
       'Purva Ashadha',
       'Uttara Ashadha',
       'Shravana',
-      'Dhanishta',
+      'Dhanishtha',
       'Shatabhisha',
       'Purva Bhadrapada',
       'Uttara Bhadrapada',
@@ -183,7 +183,7 @@ class OutputFormatter {
       'Vanija',
       'Vishti'
     ];
-    if (index == 1) return 'Kinstughna';
+    if (index == 1) return 'Kintughna';
     if (index == 58) return 'Shakuni';
     if (index == 59) return 'Chatushpada';
     if (index == 60) return 'Naga';
