@@ -1396,6 +1396,18 @@ class PanchangService {
       latitude: latitude,
       longitude: longitude,
       karmakalaDetails: classicalKarmakalaDetails,
+      fetchSnapshot: _dayFetcher(
+        today: snapshot,
+        todayDate: DateTime(date.year, date.month, date.day),
+        latitude: latitude,
+        longitude: longitude,
+      ),
+    );
+    almanac['calendar_period_windows'] = getCalendarPeriodWindowsRange(
+      fromYear: date.year,
+      fromMonth: date.month,
+      toYear: date.year,
+      toMonth: date.month,
     );
 
     return {
@@ -3178,6 +3190,18 @@ class PanchangService {
       vrats: vrats,
       eclipseToday: isEclipse,
       karmakalaDetails: classicalDetails,
+      fetchSnapshot: _dayFetcher(
+        today: snapshot,
+        todayDate: DateTime(anchor.year, anchor.month, anchor.day),
+        latitude: latitude,
+        longitude: longitude,
+      ),
+    );
+    almanac['calendar_period_windows'] = getCalendarPeriodWindowsRange(
+      fromYear: anchor.year,
+      fromMonth: anchor.month,
+      toYear: anchor.year,
+      toMonth: anchor.month,
     );
 
     return {
@@ -5806,6 +5830,30 @@ class PanchangService {
   }
 
   String _dateKey(DateTime date) => date.toIso8601String().split('T').first;
+
+  Map<String, dynamic>? Function(DateTime date) _dayFetcher({
+    required Map<String, dynamic> today,
+    required DateTime todayDate,
+    required double latitude,
+    required double longitude,
+  }) {
+    final cache = <String, Map<String, dynamic>>{
+      _dateKey(todayDate): today,
+    };
+    return (requested) {
+      final key = _dateKey(requested);
+      final cached = cache[key];
+      if (cached != null) return cached;
+      final loaded = _getDailySnapshot(
+        DateTime(requested.year, requested.month, requested.day),
+        latitude,
+        longitude,
+        lightweight: true,
+      );
+      cache[key] = loaded;
+      return loaded;
+    };
+  }
 
   Map<String, Map<String, dynamic>> _expandFestivalRules() {
     final expanded = <String, Map<String, dynamic>>{};

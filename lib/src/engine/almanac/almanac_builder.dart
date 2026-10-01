@@ -24,6 +24,7 @@ Map<String, dynamic> buildAlmanacLayer({
   List<Map<String, dynamic>> vrats = const [],
   bool eclipseToday = false,
   Map<String, dynamic>? karmakalaDetails,
+  Map<String, dynamic>? Function(DateTime date)? fetchSnapshot,
 }) {
   final ctx =
       snapshot['Resolution_Context'] as Map<String, dynamic>? ?? const {};
@@ -46,8 +47,18 @@ Map<String, dynamic> buildAlmanacLayer({
   final moonLonNow = sunService.getBodyLongitude(momentJd, JME_BODY_MOON);
   final sunLonRise = sunService.getBodyLongitude(sunriseJd, JME_BODY_SUN);
   final moonLonRise = sunService.getBodyLongitude(sunriseJd, JME_BODY_MOON);
-  final jupiter = sunService.getBodyLongitude(momentJd, JME_BODY_JUPITER);
-  final venus = sunService.getBodyLongitude(momentJd, JME_BODY_VENUS);
+  final jupiter = _planetLongitude(
+    sunService,
+    momentJd,
+    JME_BODY_JUPITER,
+    JME_BODY_JUPITER_BARYCENTER,
+  );
+  final venus = _planetLongitude(
+    sunService,
+    momentJd,
+    JME_BODY_VENUS,
+    JME_BODY_VENUS_BARYCENTER,
+  );
 
   final nakIndex = ((nakshatra['index'] as num?)?.toInt() ?? 1) - 1;
   final nowNak = (moonLonNow / (360.0 / 27.0)).floor() % 27;
@@ -137,8 +148,9 @@ Map<String, dynamic> buildAlmanacLayer({
   final guidance = DayContextEngine.mahadiksha(
     adhikaMasa: hindu['Is_Adhika'] == true,
     varshaRitu: ritu.toLowerCase().contains('varsha'),
-    guruAsta: DayContextEngine.combust(sunLonNow, jupiter, 11),
-    shukraAsta: DayContextEngine.combust(sunLonNow, venus, 10),
+    guruAsta:
+        jupiter != null && DayContextEngine.combust(sunLonNow, jupiter, 11),
+    shukraAsta: venus != null && DayContextEngine.combust(sunLonNow, venus, 10),
     eclipseException: eclipseToday,
   );
 
@@ -189,8 +201,8 @@ Map<String, dynamic> buildAlmanacLayer({
     planetLongitudes: {
       'Sun': sunLonNow,
       'Moon': moonLonNow,
-      'Jupiter': jupiter,
-      'Venus': venus,
+      if (jupiter != null) 'Jupiter': jupiter,
+      if (venus != null) 'Venus': venus,
     },
     bhadraPeriods: (snapshot['Bhadra'] as List?)
         ?.whereType<Map<dynamic, dynamic>>()
@@ -209,6 +221,23 @@ Map<String, dynamic> buildAlmanacLayer({
     festivals: festivals,
     vrats: vrats,
     kala: shraddhaKala,
+    fetchSnapshot: fetchSnapshot,
+  );
+  final dayTypes = _dayTypes(
+    jme: jme,
+    sunService: sunService,
+    latitude: latitude,
+    longitude: longitude,
+    sunriseJd: sunriseJd,
+    noonJd: noonJd,
+  );
+  final punya = _sankrantiPunyaKaal(
+    jme: jme,
+    ctx: ctx,
+    sunriseJd: sunriseJd,
+    sunsetJd: sunsetJd,
+    nextSunriseJd: nextSunriseJd,
+    previousSunsetJd: (ctx['previous_sunset_jd'] as num?)?.toDouble(),
   );
 
   return {
@@ -224,6 +253,17 @@ Map<String, dynamic> buildAlmanacLayer({
     'Moon_Phase_At_Sunrise': phaseRise,
     'Current_Moon_Phase_At_Input_Now': phaseNow,
     'Day_Night_Measures': measures,
+    'Day_Types': dayTypes,
+    'Punya_Kaal': punya,
+    'Changes_Today': _changesToday(
+      sunriseTithi: tithi['name']?.toString() ?? '',
+      nowTithi: OutputFormatter.tithiNameEn(nowTithi),
+      sunriseNakshatra: nakshatra['name']?.toString() ?? '',
+      nowNakshatra: OutputFormatter.nakshatraName(nowNak),
+      sunriseYoga: yoga['name']?.toString() ?? '',
+      nowYoga: OutputFormatter.yogaName(nowYoga),
+      sankranti: punya,
+    ),
     'sunrise_limbs': {
       'nakshatra_pada': nakshatra['pada'],
       'nakshatra_lord': DayContextEngine.nakshatraLord(nakIndex),
@@ -283,6 +323,7 @@ Map<String, dynamic> buildAlmanacLayer({
       gowri: gowri,
       kala: kala,
       sandhya: sandhya,
+      punya: punya,
       karmakalaDetails: karmakalaDetails,
       lagnaTable: lagnaTable,
       yogas: yogas,
@@ -408,6 +449,7 @@ List<Map<String, dynamic>> _activeNow({
   required Map<String, dynamic> gowri,
   required Map<String, dynamic> kala,
   required Map<String, dynamic> sandhya,
+  required Map<String, dynamic>? punya,
   required Map<String, dynamic>? karmakalaDetails,
   required List<Map<String, dynamic>> lagnaTable,
   required Map<String, dynamic> yogas,
@@ -507,6 +549,24 @@ List<Map<String, dynamic>> _activeNow({
         '',
     _jdEndLabel(jme, kalaDivision?['end_jd']),
   );
+
+  if (punya != null) {
+    final start = (punya['punya_kaal_start_jd'] as num?)?.toDouble();
+    final end = (punya['punya_kaal_end_jd'] as num?)?.toDouble();
+    final label =
+        '${punya['sankranti_name']} Sankranti · ${punya['punya_kaal_type']}'
+            .replaceAll('_', ' ');
+    final until = _jdEndLabel(jme, end);
+    if (start != null && end != null && momentJd >= start && momentJd < end) {
+      openRow('Punya kaal', label, until);
+    } else {
+      currentRow(
+        'Punya kaal',
+        '$label, ${_jdEndLabel(jme, start)} to $until',
+        '',
+      );
+    }
+  }
 
   final disha = screening['Disha_Shool'];
   if (disha is Map) {
@@ -756,6 +816,137 @@ String _title(String key) => key
     .map((part) => part[0].toUpperCase() + part.substring(1))
     .join(' ');
 
+Map<String, dynamic> _dayTypes({
+  required JmeEph jme,
+  required SunService sunService,
+  required double latitude,
+  required double longitude,
+  required double sunriseJd,
+  required double? noonJd,
+}) {
+  final noon = noonJd ?? sunriseJd;
+  final nextNoon = sunService.getSolarTransitsJd(
+      noon + 0.6, latitude, longitude)['solar_noon'];
+  final apparentSeconds =
+      nextNoon == null ? 86400.0 : (nextNoon - noon) * 86400.0;
+  return {
+    'civil_day_length_seconds': 86400.0,
+    'civil_day_length': '24h 00m 00s',
+    'civil_day_note': 'Midnight to the next midnight.',
+    'mean_solar_day_seconds': 86400.0,
+    'mean_solar_day_length': '24h 00m 00s',
+    'mean_solar_day_note': 'The average solar day.',
+    'apparent_solar_day_seconds': apparentSeconds,
+    'apparent_solar_day_length': _clockSpan(apparentSeconds),
+    'apparent_solar_day_note': 'Today’s solar noon to tomorrow’s solar noon.',
+    'apparent_solar_noon': OutputFormatter.formatJdTime(jme, noon),
+  };
+}
+
+Map<String, dynamic>? _sankrantiPunyaKaal({
+  required JmeEph jme,
+  required Map<String, dynamic> ctx,
+  required double sunriseJd,
+  required double sunsetJd,
+  required double nextSunriseJd,
+  required double? previousSunsetJd,
+}) {
+  final rawRashi = ctx['sankranti_rashi'];
+  final sankrantiJd = (ctx['sankranti_jd'] as num?)?.toDouble();
+  if (rawRashi == null || sankrantiJd == null) return null;
+  final name = rawRashi is num
+      ? OutputFormatter.signName(rawRashi.toInt())
+      : rawRashi.toString();
+  const table = {
+    'Makara': (16, 16, 'Maha Punya Kaal'),
+    'Karka': (16, 16, 'Maha Punya Kaal'),
+    'Mesha': (10, 10, 'Punya Kaal'),
+    'Tula': (10, 10, 'Punya Kaal'),
+    'Vrishabha': (7, 7, 'Sadharana Punya Kaal'),
+    'Mithuna': (7, 7, 'Sadharana Punya Kaal'),
+    'Simha': (7, 7, 'Sadharana Punya Kaal'),
+    'Kanya': (7, 7, 'Sadharana Punya Kaal'),
+    'Vrischika': (7, 7, 'Sadharana Punya Kaal'),
+    'Dhanu': (7, 7, 'Sadharana Punya Kaal'),
+    'Kumbha': (7, 7, 'Sadharana Punya Kaal'),
+    'Meena': (7, 7, 'Sadharana Punya Kaal'),
+  };
+  final config = table[name];
+  if (config == null) return null;
+  final daytime = sankrantiJd >= sunriseJd && sankrantiJd <= sunsetJd;
+  final dayGhati = (sunsetJd - sunriseJd).clamp(0.0, 2.0) / 30.0;
+  final previousNight = previousSunsetJd != null && sunriseJd > previousSunsetJd
+      ? (sunriseJd - previousSunsetJd) / 30.0
+      : (nextSunriseJd - sunsetJd).clamp(0.0, 2.0) / 30.0;
+  final currentNight = (nextSunriseJd - sunsetJd).clamp(0.0, 2.0) / 30.0;
+  final beforeGhati = daytime
+      ? dayGhati
+      : (sankrantiJd < sunriseJd ? previousNight : currentNight);
+  final afterGhati =
+      daytime ? dayGhati : (sankrantiJd < sunriseJd ? dayGhati : currentNight);
+  final start = sankrantiJd - (config.$1 * beforeGhati);
+  var end = sankrantiJd + (config.$2 * afterGhati);
+  if (!daytime) {
+    if (sankrantiJd < sunriseJd) {
+      end = sunriseJd + (config.$2 * afterGhati);
+    } else {
+      end = nextSunriseJd + (config.$2 * dayGhati);
+    }
+  }
+  return {
+    'sankranti_name': name,
+    'sankranti_jd': sankrantiJd,
+    'sankranti_time': OutputFormatter.formatJdTime(jme, sankrantiJd),
+    'punya_kaal_type': config.$3,
+    'punya_kaal_start_jd': start,
+    'punya_kaal_end_jd': end,
+    'start': OutputFormatter.formatJdTime(jme, start),
+    'end': OutputFormatter.formatJdTime(jme, end),
+    'line':
+        '$name Sankranti at ${OutputFormatter.formatJdTime(jme, sankrantiJd)}. ${config.$3} ${OutputFormatter.formatJdTime(jme, start)} to ${OutputFormatter.formatJdTime(jme, end)}.',
+  };
+}
+
+List<String> _changesToday({
+  required String sunriseTithi,
+  required String nowTithi,
+  required String sunriseNakshatra,
+  required String nowNakshatra,
+  required String sunriseYoga,
+  required String nowYoga,
+  required Map<String, dynamic>? sankranti,
+}) =>
+    [
+      'Tithi at sunrise: $sunriseTithi. Now: $nowTithi.',
+      'Nakshatra at sunrise: $sunriseNakshatra. Now: $nowNakshatra.',
+      'Yoga at sunrise: $sunriseYoga. Now: $nowYoga.',
+      if (sankranti != null)
+        'Sankranti today: ${sankranti['sankranti_name']} at ${sankranti['sankranti_time']}.'
+      else
+        'No sankranti today.',
+    ];
+
+String _clockSpan(double seconds) {
+  final total = seconds.round().abs();
+  final hours = total ~/ 3600;
+  final minutes = (total % 3600) ~/ 60;
+  final secs = total % 60;
+  return '${hours}h ${minutes.toString().padLeft(2, '0')}m ${secs.toString().padLeft(2, '0')}s';
+}
+
+double? _planetLongitude(
+    SunService sunService, double jd, int body, int barycenter) {
+  try {
+    return sunService.getBodyLongitude(jd, body);
+  } on Object {
+    try {
+      return sunService.getBodyLongitude(jd, barycenter);
+    } on Object {
+      return null;
+    }
+  }
+}
+
 double _decimalHours(DateTime originDay, DateTime instant) {
   final origin = DateTime(originDay.year, originDay.month, originDay.day);
   return instant.difference(origin).inMicroseconds / 3600000000.0;
@@ -768,13 +959,19 @@ Map<String, dynamic> _resolveShraddha({
   required List<Map<String, dynamic>> festivals,
   required List<Map<String, dynamic>> vrats,
   required Map<String, dynamic> kala,
+  Map<String, dynamic>? Function(DateTime date)? fetchSnapshot,
 }) {
   var resolved = const <String, dynamic>{};
   try {
+    final yesterday =
+        fetchSnapshot?.call(date.subtract(const Duration(days: 1)));
+    final tomorrow = fetchSnapshot?.call(date.add(const Duration(days: 1)));
     resolved = resolveShannavatiForDate(
       date: date,
       today: snapshot,
-      tomorrow: const <String, dynamic>{},
+      tomorrow: tomorrow ?? const <String, dynamic>{},
+      yesterday: yesterday,
+      fetchHistoricalSnapshot: fetchSnapshot,
       resolvedFestivals: <dynamic>[...festivals, ...vrats],
       yogaWindows: snapshot['Yoga_Windows'] as List<dynamic>?,
       hinduCalendar: hindu,

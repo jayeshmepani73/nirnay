@@ -148,6 +148,13 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
           _line('Moon longitude', widget.payload['moon_sunrise_lon']),
         ],
       ),
+      const SizedBox(height: 12),
+      _plainCard(context, 'Day length', _dayLengthLines()),
+      const SizedBox(height: 12),
+      _plainCard(context, 'Sankranti punya kaal', _punyaLines()),
+      const SizedBox(height: 12),
+      _plainCard(context, 'What changed since sunrise',
+          _stringLines(widget.payload['Changes_Today'])),
       if (_list(widget.payload['festivals']).isNotEmpty ||
           _list(widget.payload['vrats']).isNotEmpty) ...[
         const SizedBox(height: 12),
@@ -159,48 +166,74 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
     ];
   }
 
-  List<Widget> _yoga(BuildContext context) {
-    final specials = widget.payload['Special_Yogas'];
-    final widgets = <Widget>[
-      _statusBanner(
-        context,
-        title: 'Special yogas',
-        detail: 'Sarvartha Siddhi through Gajachchhaya, for this panchang day.',
-        ok: true,
-      ),
-      const SizedBox(height: 12),
-    ];
-    widgets.add(_yogaBlock(context, 'Day yogas', specials));
-    for (final key in [
-      'Anandadi_Yoga',
-      'Amritadi_Yoga',
-      'Panchak',
-      'Maitreya_Yoga',
-      'Gajachchhaya_Yoga',
-      'Nitya_Yoga_Observations',
-    ]) {
-      widgets
-        ..add(const SizedBox(height: 12))
-        ..add(_payloadCard(context, _title(key), widget.payload[key]));
-    }
-    return widgets;
-  }
-
-  List<Widget> _direction(BuildContext context) => [
-        for (final key in [
-          'Disha_Shool',
-          'Nakshatra_Shool',
-          'Yatra_Screening',
-          'Rahu_Vaasa',
-          'Chandra_Vaasa',
-          'Shiva_Vaasa',
-          'Agni_Vaasa',
-          'Yogini_Vaasa',
-        ]) ...[
-          _payloadCard(context, _title(key), widget.payload[key]),
-          const SizedBox(height: 12),
-        ],
+  List<Widget> _yoga(BuildContext context) => [
+        _plainCard(context, 'Special yogas',
+            _specialYogaLines(widget.payload['Special_Yogas'])),
+        const SizedBox(height: 12),
+        _plainCard(
+            context,
+            'Anandadi',
+            _namedWindowLines(
+                'Anandadi', widget.payload['Anandadi_Yoga'], 'name')),
+        const SizedBox(height: 12),
+        _plainCard(
+            context,
+            'Amritadi',
+            _namedWindowLines(
+                'Amritadi', widget.payload['Amritadi_Yoga'], 'classification')),
+        const SizedBox(height: 12),
+        _plainCard(context, 'Panchak', _panchakLines()),
+        const SizedBox(height: 12),
+        _plainCard(context, 'Maitreya',
+            _presenceLines('Maitreya Yoga', widget.payload['Maitreya_Yoga'])),
+        const SizedBox(height: 12),
+        _plainCard(context, 'Gajachchhaya', _gajachchhayaLines()),
+        const SizedBox(height: 12),
+        _plainCard(context, 'Nitya yoga', [
+          _map(widget.payload['Nitya_Yoga_Observations'])['description']
+                  ?.toString() ??
+              'No special Nitya Yoga dosha.',
+        ]),
       ];
+
+  List<Widget> _direction(BuildContext context) {
+    final disha = _map(widget.payload['Disha_Shool']);
+    final nakshool = _map(widget.payload['Nakshatra_Shool']);
+    final nakCurrent = _map(nakshool['current']);
+    final yatraNow =
+        _map(_map(widget.payload['Yatra_Screening'])['current_at_input_now']);
+    final rahu = _map(widget.payload['Rahu_Vaasa']);
+    final chandra = _map(widget.payload['Chandra_Vaasa']);
+    final pada = _map(_map(chandra['nakshatra_pada_vaasa'])['current']);
+    final shiva = _map(widget.payload['Shiva_Vaasa']);
+    final shivaNow = _map(shiva['method_1']);
+    final agni = _map(widget.payload['Agni_Vaasa']);
+    final yogini = _map(widget.payload['Yogini_Vaasa']);
+    final open = _stringList(yatraNow['recommended_directions']);
+    final blocked = _stringList(yatraNow['blocked_directions']);
+    return [
+      _plainCard(context, 'Directions', [
+        'Avoid ${disha['direction_to_avoid'] ?? 'no direction'} today.',
+        if (nakCurrent.isEmpty)
+          'No nakshatra shool at this minute.'
+        else
+          '${nakCurrent['nakshatra']} avoids ${nakCurrent['direction']}.',
+        'Rahu resides in the ${rahu['direction']}.',
+        'Face ${chandra['direction']} while the Moon is in ${chandra['moon_sign']}.',
+        if (pada.isNotEmpty)
+          'Moon pada vaasa: ${pada['abode']}, ${pada['quality']}, until ${pada['end']}.',
+        'Shiva: ${shivaNow['state']}. ${shivaNow['effect']}.',
+        'Agni: ${agni['state'] ?? _map(agni['method_1'])['state']}. ${agni['effect'] ?? _map(agni['effect'])}.',
+        'Yogini vaasa is ${yogini['direction']}.',
+      ]),
+      const SizedBox(height: 12),
+      _plainCard(context, 'Travel directions', [
+        if (open.isNotEmpty) 'Open: ${open.join(', ')}.',
+        if (blocked.isNotEmpty) 'Blocked: ${blocked.join(', ')}.',
+        'Same-day return and a departure between 4 am and sunrise can ignore this screen.',
+      ]),
+    ];
+  }
 
   List<Widget> _dosha(BuildContext context) {
     final evaluation = _map(widget.payload['Muhurta_Evaluation']);
@@ -221,20 +254,47 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
           ok: _isClear(verdict.toString()),
         ),
       const SizedBox(height: 12),
-      for (final key in [
-        'Panchaka_Rahita',
-        'Vara_Tithi_Doshas',
-        'Dagdha_Tithi',
-        'Dagdha_Yoga',
-        'Rikta_Tithi',
-        'Abhijit_Cancellation',
-        'Bhadra',
-        'Kunda_Lagna',
-      ]) ...[
-        _payloadCard(context, _title(key), widget.payload[key]),
-        const SizedBox(height: 12),
-      ],
+      _plainCard(context, 'Doshas', _doshaLines()),
     ];
+  }
+
+  List<String> _doshaLines() {
+    final panchaka = _map(widget.payload['Panchaka_Rahita']);
+    final vara = _map(widget.payload['Vara_Tithi_Doshas']);
+    final active = _map(vara['active']);
+    final dagdhaTithi = _map(widget.payload['Dagdha_Tithi']);
+    final dagdhaYoga = _map(widget.payload['Dagdha_Yoga']);
+    final rikta = _map(widget.payload['Rikta_Tithi']);
+    final abhijit = _map(widget.payload['Abhijit_Cancellation']);
+    final kunda = _map(widget.payload['Kunda_Lagna']);
+    final nitya = _map(widget.payload['Nitya_Yoga_Observations']);
+    final activeNames = active.keys.map(_title).join(', ');
+    return [
+      if (panchaka['has_dosha'] == true)
+        'Panchaka: ${panchaka['panchaka_name']}. Inauspicious.'
+      else
+        'Panchaka: ${panchaka['panchaka_name'] ?? 'Rahita'}. Auspicious.',
+      if (active.isEmpty)
+        'None of the six vara-tithi doshas are active.'
+      else
+        'Vara-tithi dosha: $activeNames.',
+      if (dagdhaTithi['has_dosha'] == true)
+        'Dagdha tithi is active.'
+      else
+        'Dagdha tithi is not active.',
+      if (dagdhaYoga['has_dosha'] == true)
+        'Dagdha yoga is active.'
+      else
+        'Dagdha yoga is not active.',
+      if (rikta['has_dosha'] == true)
+        'Rikta tithi is active.'
+      else
+        'This tithi is not rikta.',
+      abhijit['description']?.toString() ?? 'Abhijit is not running.',
+      nitya['description']?.toString() ?? '',
+      if (kunda.isNotEmpty)
+        'Kunda lagna is ${kunda['nakshatra']} pada ${kunda['pada']}, lord ${kunda['lord']}.',
+    ].where((line) => line.isNotEmpty).toList();
   }
 
   List<Widget> _time(BuildContext context) {
@@ -247,7 +307,15 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
       const SizedBox(height: 12),
       _kala(context, _map(kala['named_kala_velas'])),
       const SizedBox(height: 12),
-      _payloadCard(context, 'Sandhya', widget.payload['Sandhya']),
+      _plainCard(context, 'Sandhya', [
+        for (final key in [
+          'pratah_sandhya',
+          'madhyahna_sandhya',
+          'sayahna_sandhya'
+        ])
+          if (_map(_map(widget.payload['Sandhya'])[key]).isNotEmpty)
+            '${_map(_map(widget.payload['Sandhya'])[key])['name']}: ${_map(_map(widget.payload['Sandhya'])[key])['start']} to ${_map(_map(widget.payload['Sandhya'])[key])['end']}',
+      ]),
       const SizedBox(height: 12),
       _timeline(context, 'Praharas', _list(widget.payload['Prahara_Full_Day']),
           'name'),
@@ -277,49 +345,285 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
             'Ninety-six is the traditional count. A day can hold more than one, and adhika months can repeat a name.',
       ),
       const SizedBox(height: 12),
-      if (kala.isNotEmpty) _payloadCard(context, 'Shraddha kala', kala),
+      _plainCard(context, 'Shraddha kala', [
+        for (final entry in kala.entries)
+          if (entry.value is Map)
+            '${_map(entry.value)['name']}: ${_map(entry.value)['start']} to ${_map(entry.value)['end']}',
+      ]),
       const SizedBox(height: 12),
       if (memberships.isEmpty)
         _empty(context, 'This civil date has no Ṣaṇṇavati membership.')
       else
-        _namedList(context, 'Memberships', memberships),
+        _plainCard(context, 'Memberships', [
+          for (final item in memberships) _membershipLine(item),
+        ]),
     ];
   }
 
+  String _membershipLine(Map<String, dynamic> item) {
+    final name = (item['name'] ?? item['label'] ?? 'Shraddha').toString();
+    final category = item['category']?.toString();
+    final anchor = item['anchor_ashtaka_date']?.toString();
+    final bits = [
+      name,
+      if (category != null && category.isNotEmpty) category,
+      if (anchor != null && anchor.isNotEmpty) 'anchored to Ashtaka on $anchor',
+    ];
+    return bits.join(' · ');
+  }
+
+  List<String> _dayLengthLines() {
+    final types = _map(widget.payload['Day_Types']);
+    if (types.isEmpty) {
+      return const ['Day length is not available for this date.'];
+    }
+    return [
+      'Civil day: ${types['civil_day_length']}. ${types['civil_day_note']}',
+      'Mean solar day: ${types['mean_solar_day_length']}. ${types['mean_solar_day_note']}',
+      'Apparent solar day: ${types['apparent_solar_day_length']}. ${types['apparent_solar_day_note']}',
+    ];
+  }
+
+  List<String> _punyaLines() {
+    final punya = widget.payload['Punya_Kaal'];
+    if (punya is! Map) return const ['No sankranti punya kaal today.'];
+    final line = punya['line']?.toString() ?? '';
+    return [if (line.isEmpty) 'No sankranti punya kaal today.' else line];
+  }
+
+  List<String> _stringLines(Object? raw) {
+    if (raw is! List) return const [];
+    return raw
+        .map((item) => item.toString())
+        .where((item) => item.isNotEmpty)
+        .toList();
+  }
+
+  List<String> _stringList(Object? raw) {
+    if (raw is! List) return const [];
+    return raw.map((item) => item.toString()).toList();
+  }
+
+  Widget _plainCard(BuildContext context, String title, List<String> lines) {
+    final scheme = Theme.of(context).colorScheme;
+    final visible = lines.where((line) => line.trim().isNotEmpty).toList();
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          if (visible.isEmpty)
+            Text('Not available for this day.',
+                style: Theme.of(context).textTheme.bodySmall)
+          else
+            for (final line in visible)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(line),
+              ),
+        ],
+      ),
+    );
+  }
+
   List<Widget> _guidance(BuildContext context) => [
-        _payloadCard(
-            context, 'Mahadiksha', widget.payload['Mahadiksha_Guidance']),
+        _plainCard(context, 'Mahadiksha', _mahadikshaLines()),
         const SizedBox(height: 12),
-        _payloadCard(
-          context,
-          'Tithi observance',
-          widget.payload['Tithi_Observance_Analysis'],
-        ),
+        _plainCard(context, 'Tithi observance', _tithiObservanceLines()),
         const SizedBox(height: 12),
-        _payloadCard(context, 'Vrata parana', widget.payload['Vrata_Parana']),
+        _plainCard(context, 'Vrata parana', _paranaLines()),
         const SizedBox(height: 12),
-        _payloadCard(
-            context, 'Ekadashi', widget.payload['Ekadashi_Observance']),
+        _plainCard(context, 'Ekadashi', _ekadashiLines()),
         const SizedBox(height: 12),
-        _payloadCard(
-          context,
-          'Calendar periods',
-          widget.payload['calendar_period_windows'],
-        ),
+        _plainCard(context, 'Calendar periods', _periodLines()),
       ];
 
-  Widget _yogaBlock(BuildContext context, String title, Object? raw) {
-    if (raw is List) {
-      return _namedList(
-        context,
-        title,
-        raw
-            .whereType<Map<dynamic, dynamic>>()
-            .map(Map<String, dynamic>.from)
-            .toList(),
-      );
+  List<String> _specialYogaLines(Object? raw) {
+    if (raw is! Map) return const ['Special yogas are not available.'];
+    final present = <String>[];
+    final absent = <String>[];
+    raw.forEach((key, value) {
+      if (key == 'summary' || value is! Map) return;
+      final node = Map<String, dynamic>.from(value);
+      final name = node['name']?.toString() ?? _title(key.toString());
+      if (node['is_present'] == true) {
+        final windows = _list(node['windows']);
+        if (windows.isEmpty) {
+          present.add('$name is present.');
+        } else {
+          for (final window in windows) {
+            present.add('$name, ${_when(window)}.');
+          }
+        }
+      } else {
+        absent.add(name);
+      }
+    });
+    return [
+      if (present.isEmpty) 'No special yoga is present today.',
+      ...present,
+      if (absent.isNotEmpty) 'Not present: ${absent.join(', ')}.',
+    ];
+  }
+
+  List<String> _namedWindowLines(String title, Object? raw, String nameKey) {
+    final data = _map(raw);
+    final current = _map(data['current']);
+    if (current.isEmpty) return ['$title is not available for this day.'];
+    final name =
+        current[nameKey] ?? current['name'] ?? current['classification'];
+    final effect = current['effect'];
+    final nakshatra = current['nakshatra'];
+    return [
+      '$title now: $name'
+          '${effect == null ? '' : ', $effect'}'
+          '${nakshatra == null ? '' : ', during $nakshatra'}'
+          ', ${_when(current)}.',
+    ];
+  }
+
+  List<String> _panchakLines() {
+    final panchak = _map(widget.payload['Panchak']);
+    if (panchak.isEmpty) return const ['Panchak is not available.'];
+    if (panchak['is_present'] != true) {
+      return const [
+        'Panchak is not running. The Moon is outside Dhanishta pada 3 through Revati.'
+      ];
     }
-    return _payloadCard(context, title, raw);
+    return [
+      for (final window in _list(panchak['windows']))
+        '${window['weekday_type'] ?? 'Panchak'}, ${_when(window)}.',
+    ];
+  }
+
+  List<String> _presenceLines(String title, Object? raw) {
+    final data = _map(raw);
+    if (data.isEmpty) return ['$title is not available.'];
+    if (data['is_present'] != true) return ['$title is not present today.'];
+    final windows = _list(data['windows']);
+    if (windows.isEmpty) return ['$title is present.'];
+    return [
+      for (final window in windows)
+        '$title: ${window['nakshatra'] ?? window['combination'] ?? title}, lagna ${window['lagna'] ?? ''}, ${_when(window)}.'
+            .replaceAll('lagna , ', ''),
+    ];
+  }
+
+  List<String> _gajachchhayaLines() {
+    final data = _map(widget.payload['Gajachchhaya_Yoga']);
+    final variants = _map(data['variants']);
+    if (data['is_present'] != true) {
+      return const ['Gajachchhaya Yoga is not present today.'];
+    }
+    final lines = <String>[];
+    variants.forEach((key, value) {
+      if (value is! Map || value['is_present'] != true) return;
+      final name = _title(key);
+      final windows = _list(value['windows']);
+      if (windows.isEmpty) {
+        lines.add('$name is present.');
+      } else {
+        for (final window in windows) {
+          lines.add('$name, ${_when(window)}.');
+        }
+      }
+    });
+    return lines.isEmpty
+        ? const ['Gajachchhaya Yoga is not present today.']
+        : lines;
+  }
+
+  List<String> _mahadikshaLines() {
+    final guidance = _map(widget.payload['Mahadiksha_Guidance']);
+    if (guidance.isEmpty) {
+      return const ['Mahadiksha guidance is not available.'];
+    }
+    final blocking = _stringList(guidance['blocking_condition_names']);
+    if (guidance['eligible'] == true) {
+      return const ['Mahadiksha is allowed. None of the blockers are active.'];
+    }
+    return ['Mahadiksha is blocked: ${blocking.join(', ')}.'];
+  }
+
+  List<String> _tithiObservanceLines() {
+    final analysis = _map(widget.payload['Tithi_Observance_Analysis']);
+    if (analysis.isEmpty) return const ['Tithi observance is not available.'];
+    final status = analysis['status']?.toString() ?? '';
+    final lines = <String>['This tithi is $status.'];
+    if (analysis['is_tithi_vriddhi'] == true) {
+      lines.add(
+          'Vriddhi: the same tithi is present at both this sunrise and the next.');
+    }
+    if (analysis['is_tithi_kshaya'] == true) {
+      lines.add('Kshaya: this tithi is at neither sunrise.');
+    }
+    return lines;
+  }
+
+  List<String> _paranaLines() {
+    final parana = widget.payload['Vrata_Parana'];
+    if (parana is! Map) {
+      return const [
+        'No Sankashti, Pradosh, Shivaratri, or Skanda parana applies to this tithi.'
+      ];
+    }
+    final after = parana['parana_after'] ?? parana['parana_after_jd'];
+    return [
+      '${parana['family_name']}: ${parana['parana_basis_label']}${after == null ? '' : ', after $after'}.',
+    ];
+  }
+
+  List<String> _ekadashiLines() {
+    final observance = _map(widget.payload['Ekadashi_Observance']);
+    if (observance.isEmpty) {
+      return const ['This is not an Ekadashi observance day.'];
+    }
+    final smarta = _map(observance['ekadashi_smarta']);
+    final vaishnava = _map(observance['ekadashi_vaishnava']);
+    final parana = _map(observance['parana']);
+    final start = parana['preferred_parana_start'] ?? parana['parana_start'];
+    final end = parana['preferred_parana_end'] ?? parana['parana_end'];
+    return [
+      'Smarta fast: ${smarta['fasting_day_label'] ?? smarta['fasting_day'] ?? 'not applicable'}.',
+      'Vaishnava fast: ${vaishnava['fasting_day_label'] ?? vaishnava['fasting_day'] ?? 'not applicable'}.',
+      if (start != null) 'Parana: $start to ${end ?? ''}.',
+    ];
+  }
+
+  List<String> _periodLines() {
+    final periods = _map(widget.payload['calendar_period_windows']);
+    if (periods.isEmpty) {
+      return const ['Calendar periods are not available for this month.'];
+    }
+    final lines = <String>[];
+    periods.forEach((key, value) {
+      for (final window in _list(value)) {
+        final name = window['name'] ?? window['value'] ?? _title(key);
+        final start = window['start_iso'] ?? window['start'];
+        final end = window['end_iso'] ?? window['end'];
+        lines.add('$name: $start to $end.');
+      }
+    });
+    return lines.isEmpty
+        ? const ['Calendar periods are not available for this month.']
+        : lines;
+  }
+
+  String _when(Map<String, dynamic> window) {
+    final start = window['start'] ?? window['start_iso'] ?? '';
+    final end = window['end'] ?? window['end_iso'] ?? '';
+    if (start.toString().isEmpty && end.toString().isEmpty) {
+      return 'time unavailable';
+    }
+    return '$start to $end';
   }
 
   Widget _hero(
