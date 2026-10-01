@@ -58,6 +58,17 @@ class MoreMenuScreen extends StatelessWidget {
                   builder: (context) => CalendarSpansScreen(
                     windows: windows,
                     dateLabel: '${_monthName(now.month)} ${now.year}',
+                    onRefresh: () =>
+                        PanchangService.computeTask<Map<String, dynamic>>(
+                      'periods',
+                      {
+                        'fromYear': now.year,
+                        'fromMonth': now.month,
+                        'toYear': now.year,
+                        'toMonth': now.month,
+                      },
+                      jplKernelPath,
+                    ),
                   ),
                 ),
               );

@@ -188,15 +188,24 @@ class _MainDashboardState extends State<MainDashboard> {
     ].join('_');
   }
 
-  Future<void> _refreshTodayCache(AppSettings settings) async {
+  Future<void> _refreshTodayCache(
+    AppSettings settings, {
+    bool force = false,
+  }) async {
     if (widget.panchangService == null) return;
 
     final now = DateTime.now();
-    // Cache for 1 minute in memory to prevent rapid state changes
-    if (_todayDataCache != null &&
+    if (!force &&
+        _todayDataCache != null &&
         _lastCacheTime != null &&
         now.difference(_lastCacheTime!).inMinutes < 1) {
       return;
+    }
+    if (force) {
+      await viewCacheStore.delete(
+        _todayCacheNamespace,
+        _todayCacheKey(settings, now),
+      );
     }
 
     if (_isTodayLoading) return;
@@ -434,6 +443,22 @@ class _MainDashboardState extends State<MainDashboard> {
         return Scaffold(
           appBar: AppBar(
             title: Text(_titles[_currentIndex]),
+            actions: [
+              if (_currentIndex == 0)
+                IconButton(
+                  tooltip: 'Refresh',
+                  onPressed: _isTodayLoading
+                      ? null
+                      : () => _refreshTodayCache(settings, force: true),
+                  icon: _isTodayLoading
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.refresh_rounded),
+                ),
+            ],
           ),
           body: _buildBody(settings),
           bottomNavigationBar: NavigationBar(
@@ -472,7 +497,7 @@ class _MainDashboardState extends State<MainDashboard> {
       case 0:
         if (_todayDataCache == null) {
           return RefreshIndicator(
-            onRefresh: () => _refreshTodayCache(settings),
+            onRefresh: () => _refreshTodayCache(settings, force: true),
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               children: [
@@ -518,7 +543,7 @@ class _MainDashboardState extends State<MainDashboard> {
             : dateStr;
 
         return RefreshIndicator(
-          onRefresh: () => _refreshTodayCache(settings),
+          onRefresh: () => _refreshTodayCache(settings, force: true),
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),

@@ -2,15 +2,43 @@ import 'package:flutter/material.dart';
 import 'package:nirnay_flutter/ui/theme/app_theme.dart';
 
 /// Ayana, ritu, lunar month, and samvatsara spans for one month.
-class CalendarSpansScreen extends StatelessWidget {
+class CalendarSpansScreen extends StatefulWidget {
   const CalendarSpansScreen({
     required this.windows,
     required this.dateLabel,
     super.key,
+    this.onRefresh,
   });
 
   final Map<String, dynamic> windows;
   final String dateLabel;
+  final Future<Map<String, dynamic>> Function()? onRefresh;
+
+  @override
+  State<CalendarSpansScreen> createState() => _CalendarSpansScreenState();
+}
+
+class _CalendarSpansScreenState extends State<CalendarSpansScreen> {
+  late Map<String, dynamic> _windows;
+  bool _refreshing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _windows = widget.windows;
+  }
+
+  Future<void> _refresh() async {
+    final reload = widget.onRefresh;
+    if (reload == null || _refreshing) return;
+    setState(() => _refreshing = true);
+    try {
+      final next = await reload();
+      if (mounted) setState(() => _windows = next);
+    } finally {
+      if (mounted) setState(() => _refreshing = false);
+    }
+  }
 
   static const _titles = {
     'ayana_windows': 'Ayana',
@@ -32,14 +60,23 @@ class CalendarSpansScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final groups = _groups();
     return Scaffold(
-      appBar: AppBar(title: const Text('Calendar spans')),
+      appBar: AppBar(
+        title: const Text('Calendar spans'),
+        actions: [
+          IconButton(
+            tooltip: 'Refresh',
+            onPressed: widget.onRefresh == null || _refreshing ? null : _refresh,
+            icon: const Icon(Icons.refresh_rounded),
+          ),
+        ],
+      ),
       body: groups.isEmpty
           ? const Center(child: Text('No spans were found for this month.'))
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
               children: [
                 Text(
-                  dateLabel,
+                  widget.dateLabel,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 12),
@@ -65,7 +102,7 @@ class CalendarSpansScreen extends StatelessWidget {
 
   List<(String, List<_Span>)> _groups() {
     final groups = <(String, List<_Span>)>[];
-    windows.forEach((key, value) {
+    _windows.forEach((key, value) {
       if (key == 'samvatsara_windows') return;
       if (value is! List) return;
       final spans = <_Span>[];

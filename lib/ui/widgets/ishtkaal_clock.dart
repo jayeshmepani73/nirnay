@@ -1,20 +1,71 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:nirnay_flutter/src/engine/almanac/day_context.dart';
 import 'package:nirnay_flutter/ui/theme/app_theme.dart';
 
 /// Ghati : Pala : Vipala elapsed since local sunrise.
-class IshtkaalClock extends StatelessWidget {
+/// When [liveFrom] is set, the dials advance with the device clock.
+class IshtkaalClock extends StatefulWidget {
   const IshtkaalClock({
     required this.parts,
     this.embedded = false,
+    this.liveFrom,
     super.key,
   });
 
   final Map<String, dynamic> parts;
   final bool embedded;
+  final DateTime? liveFrom;
+
+  @override
+  State<IshtkaalClock> createState() => _IshtkaalClockState();
+}
+
+class _IshtkaalClockState extends State<IshtkaalClock> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.liveFrom != null) {
+      _timer = Timer.periodic(const Duration(milliseconds: 400), (_) {
+        if (mounted) setState(() {});
+      });
+    }
+  }
+
+  @override
+  void didUpdateWidget(IshtkaalClock oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.liveFrom == null) {
+      _timer?.cancel();
+      _timer = null;
+      return;
+    }
+    _timer ??= Timer.periodic(const Duration(milliseconds: 400), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Map<String, dynamic> get _parts {
+    final sunrise = widget.liveFrom;
+    if (sunrise == null) return widget.parts;
+    final elapsed = DateTime.now().difference(sunrise);
+    if (elapsed.isNegative || elapsed.inHours >= 26) return widget.parts;
+    return DayContextEngine.ishtkaalParts(sunrise, DateTime.now());
+  }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final parts = _parts;
     final ghati = _unit(parts['ghati']);
     final pala = _unit(parts['pala']);
     final vipala = _unit(parts['vipala']);
@@ -44,7 +95,7 @@ class IshtkaalClock extends StatelessWidget {
         ),
       ],
     );
-    if (embedded) return column;
+    if (widget.embedded) return column;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),

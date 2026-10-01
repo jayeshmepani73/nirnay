@@ -270,6 +270,13 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
       appBar: AppBar(
         title: const Text('Classical Karmakala & Windows'),
         elevation: 0,
+        actions: [
+          IconButton(
+            tooltip: 'Refresh',
+            onPressed: _isLoading ? null : () => _loadDate(_currentDate),
+            icon: const Icon(Icons.refresh_rounded),
+          ),
+        ],
       ),
       body: Column(
         children: [

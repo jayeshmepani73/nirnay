@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:nirnay_flutter/ui/theme/app_theme.dart';
 import 'package:nirnay_flutter/ui/widgets/ishtkaal_clock.dart';
 
@@ -9,11 +12,15 @@ class AlmanacScreen extends StatefulWidget {
     required this.dateLabel,
     super.key,
     this.initialSection = 'now',
+    this.civilDate,
+    this.onRefresh,
   });
 
   final Map<String, dynamic> payload;
   final String dateLabel;
   final String initialSection;
+  final DateTime? civilDate;
+  final Future<Map<String, dynamic>> Function()? onRefresh;
 
   @override
   State<AlmanacScreen> createState() => _AlmanacScreenState();
@@ -21,6 +28,10 @@ class AlmanacScreen extends StatefulWidget {
 
 class _AlmanacScreenState extends State<AlmanacScreen> {
   late String _section;
+  late Map<String, dynamic> _payload;
+  Timer? _clock;
+  bool _refreshing = false;
+  late DateTime _shownNow;
 
   static const _sections = [
     ('now', 'Now', Icons.wb_twilight_rounded),
@@ -36,23 +47,89 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
   void initState() {
     super.initState();
     _section = widget.initialSection;
+    _payload = widget.payload;
+    _shownNow = DateTime.now();
+    _clock = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => _shownNow = DateTime.now());
+    });
+  }
+
+  @override
+  void dispose() {
+    _clock?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _refresh() async {
+    final reload = widget.onRefresh;
+    if (reload == null || _refreshing) return;
+    setState(() => _refreshing = true);
+    try {
+      final next = await reload();
+      if (mounted) setState(() => _payload = next);
+    } finally {
+      if (mounted) setState(() => _refreshing = false);
+    }
+  }
+
+  DateTime? get _liveSunrise {
+    final raw = _map(_payload['sunrise_panchang'])['sunrise_time']?.toString();
+    final day = widget.civilDate;
+    if (raw == null || raw.isEmpty || day == null) return null;
+    final parsed = DateFormat('hh:mm:ss a').tryParse(raw) ??
+        DateFormat('h:mm:ss a').tryParse(raw) ??
+        DateFormat('hh:mm a').tryParse(raw);
+    if (parsed == null) return null;
+    return DateTime(day.year, day.month, day.day, parsed.hour, parsed.minute, parsed.second);
   }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Almanac')),
+      appBar: AppBar(
+        title: const Text('Almanac'),
+        actions: [
+          if (_refreshing)
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            )
+          else
+            IconButton(
+              tooltip: 'Refresh',
+              onPressed: widget.onRefresh == null ? null : _refresh,
+              icon: const Icon(Icons.refresh_rounded),
+            ),
+        ],
+      ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
-            child: Text(
-              widget.dateLabel,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    widget.dateLabel,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
                   ),
+                ),
+                Text(
+                  DateFormat('hh:mm:ss a').format(_shownNow),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: AppTheme.primaryColor,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                ),
+              ],
             ),
           ),
           SizedBox(
@@ -96,12 +173,12 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
       };
 
   List<Widget> _now(BuildContext context) {
-    final sunrise = _map(widget.payload['sunrise_panchang']);
-    final now = _map(widget.payload['current_panchang']);
-    final phase = _map(widget.payload['Current_Moon_Phase_At_Input_Now']);
-    final sunrisePhase = _map(widget.payload['Moon_Phase_At_Sunrise']);
+    final sunrise = _map(_payload['sunrise_panchang']);
+    final now = _map(_payload['current_panchang']);
+    final phase = _map(_payload['Current_Moon_Phase_At_Input_Now']);
+    final sunrisePhase = _map(_payload['Moon_Phase_At_Sunrise']);
     final showPhase = phase['illumination_percent'] is num;
-    final measures = _map(widget.payload['Day_Night_Measures']);
+    final measures = _map(_payload['Day_Night_Measures']);
     return [
       if (showPhase) ...[
         _hero(
@@ -129,7 +206,7 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
               'Karana', _until(sunrise['karana_name'], sunrise['karana_end'])),
           _line('Moon', _phaseLine(sunrisePhase)),
         ],
-        widget.payload['almanac_moment_label']?.toString() ?? 'At this moment',
+        _payload['almanac_moment_label']?.toString() ?? 'At this moment',
         [
           _line('Tithi', _until(now['tithi_name'], now['tithi_end'])),
           _line('Tithi left', now['fraction_left']),
@@ -150,11 +227,12 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
       ),
       const SizedBox(height: 12),
       _plainCard(context, 'Open at this minute', _activeLines()),
-      if (widget.payload['Ishtkaal_Parts'] is Map) ...[
+      if (_payload['Ishtkaal_Parts'] is Map) ...[
         const SizedBox(height: 12),
         IshtkaalClock(
+          liveFrom: _liveSunrise,
           parts: Map<String, dynamic>.from(
-            widget.payload['Ishtkaal_Parts'] as Map,
+            _payload['Ishtkaal_Parts'] as Map,
           ),
         ),
       ],
@@ -163,13 +241,13 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
         context,
         'Day measures',
         [
-          _line('Ayanamsa', widget.payload['Ayanamsa']),
-          _line('Ayanamsa value', widget.payload['Ayanamsa_Degree']),
+          _line('Ayanamsa', _payload['Ayanamsa']),
+          _line('Ayanamsa value', _payload['Ayanamsa_Degree']),
           _line('Dinamana', _map(measures['dinamana'])['display']),
           _line('Ratrimana', _map(measures['ratrimana'])['display']),
-          _line('Tithi left', widget.payload['tithi_fraction_left']),
-          _line('Sun longitude', widget.payload['sun_sunrise_lon']),
-          _line('Moon longitude', widget.payload['moon_sunrise_lon']),
+          _line('Tithi left', _payload['tithi_fraction_left']),
+          _line('Sun longitude', _payload['sun_sunrise_lon']),
+          _line('Moon longitude', _payload['moon_sunrise_lon']),
         ],
       ),
       const SizedBox(height: 12),
@@ -183,41 +261,41 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
 
   List<Widget> _yoga(BuildContext context) => [
         _plainCard(context, 'Special yogas',
-            _specialYogaLines(widget.payload['Special_Yogas'])),
+            _specialYogaLines(_payload['Special_Yogas'])),
         const SizedBox(height: 12),
         _plainCard(
             context,
             'Anandadi',
             _namedWindowLines(
-                'Anandadi', widget.payload['Anandadi_Yoga'], 'name')),
+                'Anandadi', _payload['Anandadi_Yoga'], 'name')),
         const SizedBox(height: 12),
         _plainCard(
             context,
             'Amritadi',
             _namedWindowLines(
-                'Amritadi', widget.payload['Amritadi_Yoga'], 'classification')),
+                'Amritadi', _payload['Amritadi_Yoga'], 'classification')),
         const SizedBox(height: 12),
         _plainCard(context, 'Panchak', _panchakLines()),
         const SizedBox(height: 12),
         _plainCard(context, 'Maitreya',
-            _presenceLines('Maitreya Yoga', widget.payload['Maitreya_Yoga'])),
+            _presenceLines('Maitreya Yoga', _payload['Maitreya_Yoga'])),
         const SizedBox(height: 12),
         _plainCard(context, 'Gajachchhaya', _gajachchhayaLines()),
       ];
 
   List<Widget> _direction(BuildContext context) {
-    final disha = _map(widget.payload['Disha_Shool']);
-    final nakshool = _map(widget.payload['Nakshatra_Shool']);
+    final disha = _map(_payload['Disha_Shool']);
+    final nakshool = _map(_payload['Nakshatra_Shool']);
     final nakCurrent = _map(nakshool['current']);
     final yatraNow =
-        _map(_map(widget.payload['Yatra_Screening'])['current_at_input_now']);
-    final rahu = _map(widget.payload['Rahu_Vaasa']);
-    final chandra = _map(widget.payload['Chandra_Vaasa']);
+        _map(_map(_payload['Yatra_Screening'])['current_at_input_now']);
+    final rahu = _map(_payload['Rahu_Vaasa']);
+    final chandra = _map(_payload['Chandra_Vaasa']);
     final pada = _map(_map(chandra['nakshatra_pada_vaasa'])['current']);
-    final shiva = _map(widget.payload['Shiva_Vaasa']);
+    final shiva = _map(_payload['Shiva_Vaasa']);
     final shivaNow = _map(shiva['method_1']);
-    final agni = _map(widget.payload['Agni_Vaasa']);
-    final yogini = _map(widget.payload['Yogini_Vaasa']);
+    final agni = _map(_payload['Agni_Vaasa']);
+    final yogini = _map(_payload['Yogini_Vaasa']);
     final open = _stringList(yatraNow['recommended_directions']);
     final blocked = _stringList(yatraNow['blocked_directions']);
     final shivaState = _clean(shivaNow['state']);
@@ -267,7 +345,7 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
           context,
           'Travel at sunrise',
           _travelBlock(
-              _map(_map(widget.payload['Yatra_Screening'])['at_sunrise']))),
+              _map(_map(_payload['Yatra_Screening'])['at_sunrise']))),
       const SizedBox(height: 12),
       _plainCard(context, 'Chandra pada vaasa', _padaLines(chandra)),
       const SizedBox(height: 12),
@@ -281,7 +359,7 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
   }
 
   List<Widget> _dosha(BuildContext context) {
-    final evaluation = _map(widget.payload['Muhurta_Evaluation']);
+    final evaluation = _map(_payload['Muhurta_Evaluation']);
     final report = _map(evaluation['rejection_report']);
     final verdict = evaluation['verdict'] ??
         evaluation['status'] ??
@@ -302,15 +380,15 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
   }
 
   List<String> _doshaLines() {
-    final panchaka = _map(widget.payload['Panchaka_Rahita']);
-    final vara = _map(widget.payload['Vara_Tithi_Doshas']);
+    final panchaka = _map(_payload['Panchaka_Rahita']);
+    final vara = _map(_payload['Vara_Tithi_Doshas']);
     final active = _map(vara['active']);
-    final dagdhaTithi = _map(widget.payload['Dagdha_Tithi']);
-    final dagdhaYoga = _map(widget.payload['Dagdha_Yoga']);
-    final rikta = _map(widget.payload['Rikta_Tithi']);
-    final abhijit = _map(widget.payload['Abhijit_Cancellation']);
-    final kunda = _map(widget.payload['Kunda_Lagna']);
-    final nitya = _map(widget.payload['Nitya_Yoga_Observations']);
+    final dagdhaTithi = _map(_payload['Dagdha_Tithi']);
+    final dagdhaYoga = _map(_payload['Dagdha_Yoga']);
+    final rikta = _map(_payload['Rikta_Tithi']);
+    final abhijit = _map(_payload['Abhijit_Cancellation']);
+    final kunda = _map(_payload['Kunda_Lagna']);
+    final nitya = _map(_payload['Nitya_Yoga_Observations']);
     final activeNames = active.keys.map(_title).join(', ');
     return [
       if (panchaka.isNotEmpty) _panchakaLine('Now', panchaka),
@@ -338,11 +416,11 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
         'Kunda lagna is ${kunda['nakshatra']} pada ${kunda['pada']}, lord ${kunda['lord']}.',
       ..._windowFact(
           'Varjyam',
-          _map(_map(widget.payload['Muhurta_Evaluation'])[
+          _map(_map(_payload['Muhurta_Evaluation'])[
               'evaluation_results'])['varjyam']),
       ..._windowFact(
           'Amrita Kaal',
-          _map(_map(widget.payload['Muhurta_Evaluation'])[
+          _map(_map(_payload['Muhurta_Evaluation'])[
               'evaluation_results'])['amrita_kaal']),
     ].where((line) => line.isNotEmpty).toList();
   }
@@ -374,8 +452,8 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
   }
 
   List<Widget> _time(BuildContext context) {
-    final gowri = _map(widget.payload['Gowri_Panchangam']);
-    final kala = _map(widget.payload['Kala_Vela']);
+    final gowri = _map(_payload['Gowri_Panchangam']);
+    final kala = _map(_payload['Kala_Vela']);
     return [
       _timeline(context, 'Gowri day', _list(gowri['day']), 'label'),
       const SizedBox(height: 12),
@@ -389,27 +467,27 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
           'madhyahna_sandhya',
           'sayahna_sandhya'
         ])
-          if (_map(_map(widget.payload['Sandhya'])[key]).isNotEmpty)
-            '${_map(_map(widget.payload['Sandhya'])[key])['name']}: ${_map(_map(widget.payload['Sandhya'])[key])['start']} to ${_map(_map(widget.payload['Sandhya'])[key])['end']}',
+          if (_map(_map(_payload['Sandhya'])[key]).isNotEmpty)
+            '${_map(_map(_payload['Sandhya'])[key])['name']}: ${_map(_map(_payload['Sandhya'])[key])['start']} to ${_map(_map(_payload['Sandhya'])[key])['end']}',
       ]),
       const SizedBox(height: 12),
-      _timeline(context, 'Praharas', _list(widget.payload['Prahara_Full_Day']),
+      _timeline(context, 'Praharas', _list(_payload['Prahara_Full_Day']),
           'name'),
       const SizedBox(height: 12),
       _timeline(
         context,
         'Fivefold day and night',
-        _list(widget.payload['DayNight_Tenfold_Kala_Division']),
+        _list(_payload['DayNight_Tenfold_Kala_Division']),
         'name',
       ),
     ];
   }
 
   List<Widget> _shraddha(BuildContext context) {
-    final branch = _map(widget.payload['Shannavati_Shraddha']);
+    final branch = _map(_payload['Shannavati_Shraddha']);
     final memberships = _list(branch['memberships'] ?? branch['items']);
     final kala =
-        _map(branch['shraddha_kala'] ?? widget.payload['Shraddha_Kala']);
+        _map(branch['shraddha_kala'] ?? _payload['Shraddha_Kala']);
     return [
       _hero(
         context,
@@ -461,7 +539,7 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
   }
 
   List<String> _dayLengthLines() {
-    final types = _map(widget.payload['Day_Types']);
+    final types = _map(_payload['Day_Types']);
     if (types.isEmpty) {
       return const ['Day length is not available for this date.'];
     }
@@ -473,7 +551,7 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
   }
 
   List<String> _punyaLines() {
-    final punya = widget.payload['Punya_Kaal'];
+    final punya = _payload['Punya_Kaal'];
     if (punya is! Map) return const [];
     final line = _clean(punya['line']);
     return line == null ? const [] : [line];
@@ -495,7 +573,7 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
   }
 
   List<String> _activeLines() {
-    final rows = _list(widget.payload['active_now']);
+    final rows = _list(_payload['active_now']);
     return [
       for (final row in rows)
         if (_clean(row['label']) != null)
@@ -719,7 +797,7 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
   }
 
   List<String> _panchakLines() {
-    final panchak = _map(widget.payload['Panchak']);
+    final panchak = _map(_payload['Panchak']);
     if (panchak.isEmpty) return const ['Panchak is not available.'];
     if (panchak['is_present'] != true) {
       return const [
@@ -746,7 +824,7 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
   }
 
   List<String> _gajachchhayaLines() {
-    final data = _map(widget.payload['Gajachchhaya_Yoga']);
+    final data = _map(_payload['Gajachchhaya_Yoga']);
     final variants = _map(data['variants']);
     if (data['is_present'] != true) {
       return const ['Gajachchhaya Yoga is not present today.'];
@@ -770,7 +848,7 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
   }
 
   List<String> _mahadikshaLines() {
-    final guidance = _map(widget.payload['Mahadiksha_Guidance']);
+    final guidance = _map(_payload['Mahadiksha_Guidance']);
     if (guidance.isEmpty) {
       return const [];
     }
@@ -782,7 +860,7 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
   }
 
   List<String> _tithiObservanceLines() {
-    final analysis = _map(widget.payload['Tithi_Observance_Analysis']);
+    final analysis = _map(_payload['Tithi_Observance_Analysis']);
     if (analysis.isEmpty) return const [];
     final status = analysis['status']?.toString() ?? '';
     final lines = <String>['This tithi is $status.'];
@@ -797,7 +875,7 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
   }
 
   List<String> _paranaLines() {
-    final parana = widget.payload['Vrata_Parana'];
+    final parana = _payload['Vrata_Parana'];
     if (parana is! Map) {
       return const [
         'No Sankashti, Pradosh, Shivaratri, or Skanda parana applies to this tithi.'
@@ -810,7 +888,7 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
   }
 
   List<String> _ekadashiLines() {
-    final observance = _map(widget.payload['Ekadashi_Observance']);
+    final observance = _map(_payload['Ekadashi_Observance']);
     if (observance.isEmpty) return const [];
     final smarta = _map(observance['ekadashi_smarta']);
     final vaishnava = _map(observance['ekadashi_vaishnava']);
@@ -825,7 +903,7 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
   }
 
   List<String> _periodLines() {
-    final periods = _map(widget.payload['calendar_period_windows']);
+    final periods = _map(_payload['calendar_period_windows']);
     if (periods.isEmpty || periods.containsKey('only_via_spans_screen')) {
       return const [];
     }

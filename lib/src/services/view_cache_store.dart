@@ -50,6 +50,17 @@ class ViewCacheStore {
     return null;
   }
 
+  Future<void> delete(String namespace, String key) async {
+    try {
+      final file = await _fileFor(namespace, key);
+      if (file.existsSync()) {
+        await file.delete();
+      }
+    } on FileSystemException {
+      return;
+    }
+  }
+
   Future<void> writeJson(String namespace, String key, Object data) async {
     final file = await _fileFor(namespace, key);
     await file.parent.create(recursive: true);

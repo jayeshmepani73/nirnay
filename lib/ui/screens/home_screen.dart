@@ -181,6 +181,26 @@ class PanchangCard extends StatelessWidget {
     );
   }
 
+  DateTime? _sunriseInstant(Map<String, dynamic> data) {
+    final raw = (data['sunrise_panchang'] as Map?)?['sunrise_time']?.toString();
+    final dayRaw = (data['metadata'] as Map?)?['panchang_date']?.toString() ??
+        (data['metadata'] as Map?)?['time']?.toString();
+    if (raw == null || dayRaw == null) return null;
+    final day = DateTime.tryParse(dayRaw.split('T').first);
+    if (day == null) return null;
+    final parsed = DateFormat('hh:mm:ss a').tryParse(raw) ??
+        DateFormat('h:mm:ss a').tryParse(raw);
+    if (parsed == null) return null;
+    return DateTime(
+      day.year,
+      day.month,
+      day.day,
+      parsed.hour,
+      parsed.minute,
+      parsed.second,
+    );
+  }
+
   Widget _buildRightNow(BuildContext context, Map<String, dynamic> data) {
     final items = ((data['active_now'] as List?) ?? const [])
         .whereType<Map<dynamic, dynamic>>()
@@ -219,6 +239,7 @@ class PanchangCard extends StatelessWidget {
               const SizedBox(height: 12),
               IshtkaalClock(
                 embedded: true,
+                liveFrom: _sunriseInstant(data),
                 parts: Map<String, dynamic>.from(
                   data['Ishtkaal_Parts'] as Map,
                 ),
@@ -1143,6 +1164,20 @@ class _YearObservanceViewState extends State<YearObservanceView> {
                       });
                       unawaited(_primeYear(_visibleYear));
                     }),
+                    IconButton(
+                      tooltip: 'Refresh',
+                      onPressed: _isLoading
+                          ? null
+                          : () async {
+                              _yearCache.remove(_visibleYear);
+                              await viewCacheStore.delete(
+                                _observanceCacheNamespace,
+                                _visibleYear.toString(),
+                              );
+                              await _primeYear(_visibleYear);
+                            },
+                      icon: const Icon(Icons.refresh_rounded),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -1598,8 +1633,11 @@ class _YearEclipseViewState extends State<YearEclipseView> {
     unawaited(_primeYear(_visibleYear));
   }
 
-  Future<void> _primeYear(int year) async {
-    if (_yearCache.containsKey(year)) {
+  Future<void> _primeYear(int year, {bool force = false}) async {
+    if (force) {
+      _yearCache.remove(year);
+      await viewCacheStore.delete('eclipses', year.toString());
+    } else if (_yearCache.containsKey(year)) {
       setState(() {});
       return;
     }
@@ -1695,6 +1733,13 @@ class _YearEclipseViewState extends State<YearEclipseView> {
                       });
                       unawaited(_primeYear(_visibleYear));
                     }),
+                    IconButton(
+                      tooltip: 'Refresh',
+                      onPressed: _isLoading
+                          ? null
+                          : () => _primeYear(_visibleYear, force: true),
+                      icon: const Icon(Icons.refresh_rounded),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -2787,9 +2832,12 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
     unawaited(_primeMonth(_visibleMonth));
   }
 
-  Future<void> _primeMonth(DateTime month) async {
+  Future<void> _primeMonth(DateTime month, {bool force = false}) async {
     final key = _monthKey(month);
-    if (_monthCache.containsKey(key)) {
+    if (force) {
+      _monthCache.remove(key);
+      await viewCacheStore.delete('calendar_months_v4', key);
+    } else if (_monthCache.containsKey(key)) {
       setState(() {});
       return;
     }
@@ -2913,6 +2961,13 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
                           ),
                         ),
                       ),
+                    ),
+                    IconButton(
+                      tooltip: 'Refresh',
+                      onPressed: _isLoading
+                          ? null
+                          : () => _primeMonth(_visibleMonth, force: true),
+                      icon: const Icon(Icons.refresh_rounded),
                     ),
                     _navButton(Icons.arrow_forward_rounded, () {
                       setState(() {
@@ -3214,6 +3269,26 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
     unawaited(_loadHighPrecisionData());
   }
 
+  Future<Map<String, dynamic>> _reloadAlmanac() async {
+    final fullData = await PanchangService.computeTask<Map<String, dynamic>>(
+      'detail',
+      {
+        'date': _detailRequestDateTime(widget.date).toIso8601String(),
+        'latitude': widget.latitude,
+        'longitude': widget.longitude,
+      },
+      widget.jplKernelPath,
+    );
+    if (!mounted) return fullData;
+    setState(() {
+      _currentEntry = {
+        ..._currentEntry,
+        ...fullData,
+      };
+    });
+    return _currentEntry;
+  }
+
   Future<void> _loadHighPrecisionData() async {
     setState(() {
       _isHighPrecisionLoading = true;
@@ -3460,8 +3535,10 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
                       MaterialPageRoute<void>(
                         builder: (context) => AlmanacScreen(
                           payload: _currentEntry,
+                          civilDate: widget.date,
                           dateLabel: DateFormat('EEEE, d MMMM yyyy')
                               .format(widget.date),
+                          onRefresh: _reloadAlmanac,
                         ),
                       ),
                     );
