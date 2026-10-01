@@ -100,15 +100,18 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
     final now = _map(widget.payload['current_panchang']);
     final phase = _map(widget.payload['Current_Moon_Phase_At_Input_Now']);
     final sunrisePhase = _map(widget.payload['Moon_Phase_At_Sunrise']);
+    final showPhase = phase['illumination_percent'] is num;
     final measures = _map(widget.payload['Day_Night_Measures']);
     return [
-      _hero(
-        context,
-        eyebrow: phase['name']?.toString() ?? 'Moon phase',
-        title: _percent(phase['illumination_percent']),
-        subtitle: phase['visibility']?.toString() ?? '',
-      ),
-      const SizedBox(height: 12),
+      if (showPhase) ...[
+        _hero(
+          context,
+          eyebrow: phase['name']?.toString() ?? 'Moon phase',
+          title: _percent(phase['illumination_percent']),
+          subtitle: phase['visibility']?.toString() ?? '',
+        ),
+        const SizedBox(height: 12),
+      ],
       _pair(
         context,
         'At sunrise',
@@ -122,7 +125,7 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
           _line('Karana', sunrise['karana_name']),
           _line('Moon phase', sunrisePhase['name']),
         ],
-        'At this moment',
+        widget.payload['almanac_moment_label']?.toString() ?? 'At this moment',
         [
           _line('Tithi', now['tithi_name']),
           _line(
@@ -280,7 +283,9 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
     final nitya = _map(widget.payload['Nitya_Yoga_Observations']);
     final activeNames = active.keys.map(_title).join(', ');
     return [
-      if (panchaka['has_dosha'] == true)
+      if (panchaka.isEmpty)
+        ''
+      else if (panchaka['has_dosha'] == true)
         'Panchaka: ${panchaka['panchaka_name']}. Inauspicious.'
       else
         'Panchaka: ${panchaka['panchaka_name'] ?? 'Rahita'}. Auspicious.',
@@ -768,12 +773,15 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
             Expanded(child: _card(context, leftTitle, left)),
             Expanded(child: _card(context, rightTitle, right)),
           ];
+          final leftCard = _card(context, leftTitle, left);
+          final rightCard = _card(context, rightTitle, right);
           if (stacked) {
             return Column(
               children: [
-                _card(context, leftTitle, left),
-                const SizedBox(height: 12),
-                _card(context, rightTitle, right),
+                if (leftCard is! SizedBox) leftCard,
+                if (leftCard is! SizedBox && rightCard is! SizedBox)
+                  const SizedBox(height: 12),
+                if (rightCard is! SizedBox) rightCard,
               ],
             );
           }
@@ -791,6 +799,7 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
   Widget _card(BuildContext context, String title, List<Widget> lines) {
     final scheme = Theme.of(context).colorScheme;
     final visible = lines.where((line) => line is! SizedBox).toList();
+    if (visible.isEmpty) return const SizedBox.shrink();
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -803,11 +812,7 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
         children: [
           Text(title, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
-          if (visible.isEmpty)
-            Text('Not available for this day.',
-                style: Theme.of(context).textTheme.bodySmall)
-          else
-            ...lines,
+          ...lines,
         ],
       ),
     );

@@ -4,7 +4,6 @@ import 'package:nirnay_flutter/src/settings/app_settings_controller.dart';
 import 'package:nirnay_flutter/ui/screens/settings_screen.dart';
 import 'package:nirnay_flutter/ui/screens/home_screen.dart';
 import 'package:nirnay_flutter/ui/theme/app_theme.dart';
-import 'package:nirnay_flutter/ui/screens/almanac_screen.dart';
 import 'package:nirnay_flutter/ui/screens/calendar_spans_screen.dart';
 import 'package:nirnay_flutter/ui/screens/classical_karmakala_screen.dart';
 
@@ -32,33 +31,6 @@ class MoreMenuScreen extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       children: [
         _sectionLabel(context, 'Day'),
-        _buildMenuItem(
-          context,
-          icon: Icons.menu_book_rounded,
-          title: 'Almanac',
-          color: AppTheme.primaryColor,
-          onTap: () {
-            final payload = todayData;
-            if (payload == null) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Open Today once so the almanac can load.'),
-                ),
-              );
-              return;
-            }
-            final date = payload['metadata']?['time']?.toString() ?? '';
-            Navigator.push(
-              context,
-              MaterialPageRoute<void>(
-                builder: (context) => AlmanacScreen(
-                  payload: payload,
-                  dateLabel: date.split('T').first,
-                ),
-              ),
-            );
-          },
-        ),
         _buildMenuItem(
           context,
           icon: Icons.date_range_rounded,

@@ -1388,11 +1388,16 @@ class PanchangService {
       tithiIndex: resTithiIndex,
       nakshatraWindows: nakshatraWindows,
     );
+    final now = DateTime.now();
+    final almanacMoment =
+        !now.isBefore(sunriseDt) && now.isBefore(nextSunriseDt)
+            ? now
+            : sunriseDt;
     final almanac = buildAlmanacLayer(
       jme: jme,
       sunService: sunService,
       snapshot: snapshot,
-      moment: hasExplicitTime ? date : sunriseDt,
+      moment: almanacMoment,
       latitude: latitude,
       longitude: longitude,
       karmakalaDetails: classicalKarmakalaDetails,
@@ -1403,6 +1408,8 @@ class PanchangService {
         longitude: longitude,
       ),
     );
+    almanac['almanac_moment_label'] =
+        almanacMoment == sunriseDt ? 'At sunrise' : _clockLabel(almanacMoment);
     almanac['calendar_period_windows'] = getCalendarPeriodWindowsRange(
       fromYear: date.year,
       fromMonth: date.month,
@@ -5827,6 +5834,13 @@ class PanchangService {
       if (norm == requiredNorm || norm.startsWith(requiredNorm)) return true;
     }
     return false;
+  }
+
+  String _clockLabel(DateTime time) {
+    final hour = time.hour % 12 == 0 ? 12 : time.hour % 12;
+    final minute = time.minute.toString().padLeft(2, '0');
+    final suffix = time.hour >= 12 ? 'PM' : 'AM';
+    return '$hour:$minute $suffix';
   }
 
   String _dateKey(DateTime date) => date.toIso8601String().split('T').first;

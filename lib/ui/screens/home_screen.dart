@@ -3449,19 +3449,23 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (context) => AlmanacScreen(
-                    payload: _currentEntry,
-                    dateLabel:
-                        DateFormat('EEEE, d MMMM yyyy').format(widget.date),
-                  ),
-                ),
-              );
-            },
+            onPressed: _isHighPrecisionLoading
+                ? null
+                : () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (context) => AlmanacScreen(
+                          payload: _currentEntry,
+                          dateLabel: DateFormat('EEEE, d MMMM yyyy')
+                              .format(widget.date),
+                        ),
+                      ),
+                    );
+                  },
             icon: const Icon(Icons.menu_book_rounded),
-            label: const Text('Open the full almanac'),
+            label: Text(_isHighPrecisionLoading
+                ? 'Preparing the almanac'
+                : 'Open the full almanac'),
           ),
         ),
         const SizedBox(height: 14),
