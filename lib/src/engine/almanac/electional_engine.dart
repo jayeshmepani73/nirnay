@@ -2409,11 +2409,12 @@ Map<String, dynamic> buildElectionalPayload({
     currentNakNumber,
     lagnaSignIndex + 1,
   );
+  // Package sunrise Panchaka keeps the lagna of the evaluation instant.
   final panchakaSunrise = ElectionalEvaluator.calculatePanchakaRahita(
     sunriseTithi,
     weekdayIndex + 1,
     sunriseNakNumber,
-    sunriseLagna + 1,
+    lagnaSignIndex + 1,
   );
   final varaTithi =
       ElectionalEvaluator.calculateVaraTithiDoshas(weekdayIndex, tithiNumber);

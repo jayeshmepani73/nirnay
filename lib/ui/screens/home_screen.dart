@@ -1013,8 +1013,12 @@ class _YearObservanceViewState extends State<YearObservanceView> {
     });
 
     try {
-      final taskType =
-          widget.title.toLowerCase() == 'festivals' ? 'festivals' : 'vrats';
+      final title = widget.title.toLowerCase();
+      final taskType = title == 'festivals'
+          ? 'festivals'
+          : title == 'shraddha'
+              ? 'shraddha'
+              : 'vrats';
 
       final computed = await PanchangService.computeTask<Map<String, dynamic>>(
         taskType,

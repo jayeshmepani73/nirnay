@@ -15,6 +15,7 @@ import 'package:nirnay_flutter/src/engine/solar_windows.dart';
 import 'package:nirnay_flutter/src/engine/window_builder.dart';
 import 'package:nirnay_flutter/src/engine/civil_windows.dart';
 import 'package:nirnay_flutter/src/engine/almanac/almanac_builder.dart';
+import 'package:nirnay_flutter/src/engine/almanac/shraddha_engine.dart';
 import 'package:nirnay_flutter/src/engine/bhadra.dart';
 import 'package:nirnay_flutter/src/engine/civil_calendar.dart';
 import 'package:nirnay_flutter/src/engine/transit_engine.dart';
@@ -1298,6 +1299,67 @@ class PanchangService {
           isVratOnly: false, calendarType: calendarType);
 
   /// 4. Yearly Vrats (The fourth API)
+  /// Ṣaṇṇavati dates for one civil year. Each item is one membership on one date.
+  Map<String, dynamic> getYearlyShraddha(int year, double lat, double lon) {
+    final items = <Map<String, dynamic>>[];
+    final cache = <String, Map<String, dynamic>>{};
+    Map<String, dynamic> snap(DateTime day) {
+      final key = _dateKey(day);
+      return cache.putIfAbsent(
+        key,
+        () => _getDailySnapshot(
+          DateTime(day.year, day.month, day.day),
+          lat,
+          lon,
+          lightweight: true,
+        ),
+      );
+    }
+
+    var cursor = DateTime(year, 1, 1);
+    final end = DateTime(year, 12, 31);
+    while (!cursor.isAfter(end)) {
+      try {
+        final today = snap(cursor);
+        final resolved = resolveShannavatiForDate(
+          date: cursor,
+          today: today,
+          tomorrow: snap(cursor.add(const Duration(days: 1))),
+          yesterday: snap(cursor.subtract(const Duration(days: 1))),
+          fetchHistoricalSnapshot: snap,
+          yogaWindows: today['Yoga_Windows'] as List<dynamic>?,
+          hinduCalendar:
+              (today['Hindu_Calendar'] as Map?)?.cast<String, dynamic>() ??
+                  const <String, dynamic>{},
+        );
+        final memberships = resolved['memberships'];
+        if (memberships is List) {
+          final iso = _dateKey(cursor);
+          for (final raw in memberships.whereType<Map<dynamic, dynamic>>()) {
+            final label =
+                (raw['label'] ?? raw['name'] ?? 'Shraddha').toString();
+            final category = (raw['category'] ?? '').toString();
+            final id = (raw['id'] ?? '').toString();
+            items.add({
+              'name': label,
+              'date': iso,
+              'description': category.isEmpty ? 'Shraddha' : category,
+              'aliases':
+                  [id, category].where((part) => part.isNotEmpty).toList(),
+            });
+          }
+        }
+      } on Object {
+        // One civil day must not drop the rest of the year.
+      }
+      cursor = cursor.add(const Duration(days: 1));
+    }
+    return {
+      'items': items,
+      'metadata': {'total_festivals': items.length},
+    };
+  }
+
   Map<String, dynamic> getYearlyVrats(
     int year,
     double lat,
@@ -5985,6 +6047,12 @@ Future<dynamic> _panchangWorker(Map<String, dynamic> request) async {
         final count = (res['items'] as List?)?.length ?? 0;
         print('Worker: found $count vrat entries for $year');
         return res;
+      case 'shraddha':
+        return service.getYearlyShraddha(
+          (params['year'] as num).toInt(),
+          (params['latitude'] as num).toDouble(),
+          (params['longitude'] as num).toDouble(),
+        );
       case 'detail':
         return service.getDailyPanchang(
           date: DateTime.parse(params['date'] as String),

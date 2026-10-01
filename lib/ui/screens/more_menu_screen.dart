@@ -125,6 +125,35 @@ class MoreMenuScreen extends StatelessWidget {
         ),
         _buildMenuItem(
           context,
+          icon: Icons.local_florist_rounded,
+          title: 'Shraddha',
+          color: const Color(0xFF8D5B2A),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (context) => Scaffold(
+                  appBar: AppBar(title: const Text('Shraddha')),
+                  body: YearObservanceView(
+                    title: 'Shraddha',
+                    emptyTitle: 'No shraddha dates found',
+                    accentColor: const Color(0xFF8D5B2A),
+                    leadingIcon: Icons.local_florist_rounded,
+                    panchangService: panchangService,
+                    latitude: lat,
+                    longitude: lon,
+                    yearType: settings.yearType,
+                    loader: (service, year, latitude, longitude) =>
+                        service.getYearlyShraddha(year, latitude, longitude),
+                    jplKernelPath: jplKernelPath,
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+        _buildMenuItem(
+          context,
           icon: Icons.self_improvement_rounded,
           title: 'Vrats',
           color: Colors.teal,

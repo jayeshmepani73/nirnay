@@ -315,10 +315,9 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
     final nitya = _map(widget.payload['Nitya_Yoga_Observations']);
     final activeNames = active.keys.map(_title).join(', ');
     return [
-      if (panchaka.isNotEmpty)
-        'Now: ${panchaka['panchaka_name']} · sum ${panchaka['sum']} · remainder ${panchaka['remainder']} · tithi ${panchaka['tithi']} · lagna ${panchaka['lagna_name']}.',
+      if (panchaka.isNotEmpty) _panchakaLine('Now', panchaka),
       if (_map(panchaka['at_sunrise']).isNotEmpty)
-        'Sunrise: ${_map(panchaka['at_sunrise'])['panchaka_name']} · sum ${_map(panchaka['at_sunrise'])['sum']} · remainder ${_map(panchaka['at_sunrise'])['remainder']}.',
+        _panchakaLine('At sunrise', _map(panchaka['at_sunrise'])),
       if (active.isEmpty)
         'None of the six vara-tithi doshas are active.'
       else
@@ -347,8 +346,14 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
           'Amrita Kaal',
           _map(_map(widget.payload['Muhurta_Evaluation'])[
               'evaluation_results'])['amrita_kaal']),
-      _verdictInputs(),
     ].where((line) => line.isNotEmpty).toList();
+  }
+
+  String _panchakaLine(String when, Map<String, dynamic> node) {
+    final name = _clean(node['panchaka_name']);
+    if (name == null) return '';
+    final good = node['is_auspicious'] == true || node['has_dosha'] == false;
+    return '$when: $name. ${good ? 'Auspicious.' : 'Inauspicious.'}';
   }
 
   List<Widget> _time(BuildContext context) {
@@ -549,13 +554,6 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
     final active = node['is_active'] == true ? 'running' : 'not running';
     if (start == null && end == null) return ['$title is $active.'];
     return ['$title $start to $end · $active.'];
-  }
-
-  String _verdictInputs() {
-    final inputs =
-        _map(_map(widget.payload['Muhurta_Evaluation'])['input_parameters']);
-    if (inputs.isEmpty) return '';
-    return 'Verdict inputs: tithi ${inputs['tithi_number']} ${inputs['tithi_name']}, ${inputs['vara_name']}, ${inputs['nakshatra_name']}, lagna ${inputs['lagna_name']}, Moon ${inputs['moon_sign_name']}.';
   }
 
   String? _clean(Object? value) {
