@@ -93,6 +93,7 @@ class PanchangCard extends StatelessWidget {
             ),
           ),
         _buildTodayObservances(context, todayData),
+        _buildRightNow(context, todayData),
         Card(
           elevation: 0,
           shape: RoundedRectangleBorder(
@@ -177,6 +178,104 @@ class PanchangCard extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  Widget _buildRightNow(BuildContext context, Map<String, dynamic> data) {
+    final items = ((data['active_now'] as List?) ?? const [])
+        .whereType<Map<dynamic, dynamic>>()
+        .map(Map<String, dynamic>.from)
+        .toList();
+    if (items.isEmpty) return const SizedBox.shrink();
+    final open = items.where((item) => item['kind'] == 'open').toList();
+    final current = items.where((item) => item['kind'] == 'current').toList();
+    final scheme = Theme.of(context).colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        decoration: BoxDecoration(
+          color: scheme.surface,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: scheme.outlineVariant),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Right now',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'The limb or window that is running at this minute.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            if (open.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final item in open)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: AppTheme.primaryColor.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        _activeLabel(item),
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                              color: AppTheme.primaryColor,
+                            ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+            const SizedBox(height: 8),
+            for (final item in current)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 108,
+                      child: Text(
+                        item['label']?.toString() ?? '',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(item['value']?.toString() ?? ''),
+                    ),
+                    if ((item['until']?.toString() ?? '').isNotEmpty)
+                      Text(
+                        'until ${item['until']}',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _activeLabel(Map<String, dynamic> item) {
+    final until = item['until']?.toString() ?? '';
+    final value = item['value']?.toString() ?? '';
+    final label = item['label']?.toString() ?? '';
+    final detail =
+        value == 'Running' || value.isEmpty ? label : '$label · $value';
+    return until.isEmpty ? detail : '$detail · until $until';
   }
 
   Widget _buildTodayObservances(

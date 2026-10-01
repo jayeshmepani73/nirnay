@@ -258,6 +258,37 @@ Map<String, dynamic> buildAlmanacLayer({
     if (tenfold != null) 'DayNight_Tenfold_Kala_Division': tenfold,
     ...yogas,
     ...screening,
+    'active_now': _activeNow(
+      jme: jme,
+      moment: moment.toLocal(),
+      momentJd: momentJd,
+      sunrise: sunrise,
+      sunset: sunset,
+      nextSunrise: nextSunrise,
+      sunriseJd: sunriseJd,
+      sunsetJd: sunsetJd,
+      nextSunriseJd: nextSunriseJd,
+      weekday: weekday,
+      snapshot: snapshot,
+      current: {
+        'tithi': OutputFormatter.tithiNameEn(nowTithi),
+        'nakshatra':
+            '${OutputFormatter.nakshatraName(nowNak)} · pada ${((moonLonNow % (360 / 27)) / (360 / 108)).floor() + 1} · ${DayContextEngine.nakshatraLord(nowNak)}',
+        'yoga': OutputFormatter.yogaName(nowYoga),
+        'karana': OutputFormatter.karanaName(nowKarana),
+        'lagna': OutputFormatter.signName(ascSign),
+        'moon':
+            '${phaseNow['name']} · ${(phaseNow['illumination_percent'] as num).toStringAsFixed(0)}%',
+      },
+      gowri: gowri,
+      kala: kala,
+      sandhya: sandhya,
+      karmakalaDetails: karmakalaDetails,
+      lagnaTable: lagnaTable,
+      yogas: yogas,
+      screening: screening,
+      bhadra: snapshot['Bhadra'],
+    ),
   };
 }
 
@@ -360,6 +391,370 @@ Map<String, dynamic> _shraddhaKala(
     'shraddha_panchaka': span('Shraddha span (muhurtas 8–12)', 7, 12),
   };
 }
+
+List<Map<String, dynamic>> _activeNow({
+  required JmeEph jme,
+  required DateTime moment,
+  required double momentJd,
+  required DateTime sunrise,
+  required DateTime sunset,
+  required DateTime nextSunrise,
+  required double sunriseJd,
+  required double sunsetJd,
+  required double nextSunriseJd,
+  required int weekday,
+  required Map<String, dynamic> snapshot,
+  required Map<String, String> current,
+  required Map<String, dynamic> gowri,
+  required Map<String, dynamic> kala,
+  required Map<String, dynamic> sandhya,
+  required Map<String, dynamic>? karmakalaDetails,
+  required List<Map<String, dynamic>> lagnaTable,
+  required Map<String, dynamic> yogas,
+  required Map<String, dynamic> screening,
+  required Object? bhadra,
+}) {
+  final rows = <Map<String, dynamic>>[];
+  void currentRow(String label, String value, String? until) {
+    if (value.isEmpty) return;
+    rows.add({
+      'kind': 'current',
+      'label': label,
+      'value': value,
+      'until': until ?? '',
+    });
+  }
+
+  void openRow(String label, String value, String? until) {
+    if (value.isEmpty) return;
+    rows.add({
+      'kind': 'open',
+      'label': label,
+      'value': value,
+      'until': until ?? '',
+    });
+  }
+
+  String untilWindow(String key) {
+    final windows = snapshot[key];
+    if (windows is! List) return '';
+    for (final raw in windows.whereType<Map<dynamic, dynamic>>()) {
+      final start = (raw['start_jd'] as num?)?.toDouble();
+      final end = (raw['end_jd'] as num?)?.toDouble();
+      if (start == null || end == null) continue;
+      if (momentJd >= start && momentJd < end) {
+        return OutputFormatter.formatJdTime(jme, end);
+      }
+    }
+    return '';
+  }
+
+  currentRow('Tithi', current['tithi'] ?? '', untilWindow('Tithi_Windows'));
+  currentRow('Nakshatra', current['nakshatra'] ?? '',
+      untilWindow('Nakshatra_Windows'));
+  currentRow('Yoga', current['yoga'] ?? '', untilWindow('Yoga_Windows'));
+  currentRow('Karana', current['karana'] ?? '', untilWindow('Karana_Windows'));
+
+  final lagna = _rowCoveringJd(lagnaTable, momentJd);
+  currentRow(
+    'Lagna',
+    lagna?['sign_name']?.toString() ?? current['lagna'] ?? '',
+    _jdEndLabel(jme, lagna?['end_jd']),
+  );
+  currentRow('Moon', current['moon'] ?? '', '');
+
+  final hora = MuhurtaEngine(jme)
+      .calculateHoraTable(sunrise, sunset, nextSunrise, weekday);
+  final horaRow = _rowCoveringClock(hora, moment);
+  currentRow(
+    'Hora',
+    horaRow == null ? '' : '${horaRow['name']} · ${horaRow['period']}',
+    _clockEnd(horaRow?['end']),
+  );
+
+  final choghadiya = MuhurtaEngine(jme)
+      .calculateChoghadiyaTable(sunrise, sunset, nextSunrise, weekday);
+  final choghadiyaRow = _rowCoveringClock(choghadiya, moment);
+  currentRow(
+    'Choghadiya',
+    choghadiyaRow == null
+        ? ''
+        : '${choghadiyaRow['name']} · ${choghadiyaRow['nature']}',
+    _clockEnd(choghadiyaRow?['end']),
+  );
+
+  final gowriRows = <Map<String, dynamic>>[
+    ..._mapList(gowri['day']),
+    ..._mapList(gowri['night']),
+  ];
+  final gowriRow = _rowCoveringIso(gowriRows, moment);
+  currentRow(
+    'Gowri',
+    gowriRow == null ? '' : '${gowriRow['label']} · ${gowriRow['quality']}',
+    gowriRow?['end']?.toString(),
+  );
+
+  currentRow('Prahara',
+      _activePrahara(momentJd, sunriseJd, sunsetJd, nextSunriseJd), '');
+
+  final fivefold =
+      _mapList(karmakalaDetails?['day_night_tenfold_kala_division']);
+  final kalaDivision = _rowCoveringJd(fivefold, momentJd);
+  currentRow(
+    'Kala',
+    kalaDivision?['name']?.toString() ??
+        kalaDivision?['name_key']?.toString() ??
+        '',
+    _jdEndLabel(jme, kalaDivision?['end_jd']),
+  );
+
+  final disha = screening['Disha_Shool'];
+  if (disha is Map) {
+    currentRow('Disha Shool', 'Avoid ${disha['direction_to_avoid']}', '');
+  }
+
+  for (final entry in _namedJdWindows(karmakalaDetails)) {
+    if (!_containsJd(entry.value, momentJd)) continue;
+    openRow(entry.key, 'Running', _jdEndLabel(jme, entry.value['end_jd']));
+  }
+  for (final window in _badTimes(sunriseJd, sunsetJd, weekday)) {
+    if (!_containsJd(window, momentJd)) continue;
+    openRow(window['name'].toString(), 'Running',
+        _jdEndLabel(jme, window['end_jd']));
+  }
+  for (final window in _mapList(karmakalaDetails?['dur_muhurta'])) {
+    if (!_containsJd(window, momentJd)) continue;
+    openRow(window['name']?.toString() ?? 'Dur Muhurta', 'Running',
+        _jdEndLabel(jme, window['end_jd']));
+  }
+  for (final window in _mapList(karmakalaDetails?['nakshatra_periods'])) {
+    if (!_containsJd(window, momentJd)) continue;
+    openRow(window['name']?.toString() ?? 'Nakshatra period', 'Running',
+        _jdEndLabel(jme, window['end_jd']));
+  }
+  for (final entry in sandhya.entries) {
+    final window = entry.value;
+    if (window is! Map ||
+        !_containsJd(Map<String, dynamic>.from(window), momentJd)) {
+      continue;
+    }
+    openRow(
+      window['name']?.toString() ?? entry.key,
+      'Running',
+      _jdEndLabel(jme, window['end_jd']),
+    );
+  }
+  for (final entry in _mapListOfNamed(kala['named_kala_velas'])) {
+    if (!_containsIso(entry, moment)) continue;
+    openRow(entry['name'].toString(), 'Running', entry['end']?.toString());
+  }
+  final panchak = screening['Panchak'];
+  if (panchak is Map && panchak['is_present'] == true) {
+    for (final window in _mapList(panchak['windows'])) {
+      if (!_containsJd(window, momentJd)) continue;
+      openRow(
+        'Panchak',
+        window['weekday_type']?.toString() ?? 'Running',
+        _jdEndLabel(jme, window['end_jd']),
+      );
+    }
+  }
+  for (final window in _mapList(bhadra)) {
+    if (!_containsJd(window, momentJd)) continue;
+    openRow('Bhadra', window['name']?.toString() ?? 'Vishti',
+        _jdEndLabel(jme, window['end_jd']));
+  }
+  final specials = yogas['Special_Yogas'];
+  if (specials is Map) {
+    final names = <String>[];
+    specials.forEach((key, value) {
+      if (key == 'summary') return;
+      if (value is Map && value['is_present'] == true) {
+        names.add(_title(key.toString()));
+      }
+    });
+    if (names.isNotEmpty) {
+      openRow('Special yoga', names.join(', '), '');
+    }
+  }
+  final anandadi = yogas['Anandadi_Yoga'];
+  if (anandadi is Map) {
+    final currentYoga = anandadi['current'];
+    if (currentYoga is Map &&
+        (currentYoga['name'] ?? currentYoga['yoga_name']) != null) {
+      currentRow(
+        'Anandadi',
+        (currentYoga['name'] ?? currentYoga['yoga_name']).toString(),
+        '',
+      );
+    }
+  }
+
+  return rows;
+}
+
+Map<String, dynamic>? _rowCoveringJd(
+    List<Map<String, dynamic>> rows, double jd) {
+  for (final row in rows) {
+    if (_containsJd(row, jd)) return row;
+  }
+  return null;
+}
+
+Map<String, dynamic>? _rowCoveringClock(
+    List<Map<String, dynamic>> rows, DateTime moment) {
+  for (final row in rows) {
+    final start = row['start'];
+    final end = row['end'];
+    if (start is! DateTime || end is! DateTime) continue;
+    if (!moment.isBefore(start) && moment.isBefore(end)) return row;
+  }
+  return null;
+}
+
+Map<String, dynamic>? _rowCoveringIso(
+    List<Map<String, dynamic>> rows, DateTime moment) {
+  for (final row in rows) {
+    if (_containsIso(row, moment)) return row;
+  }
+  return null;
+}
+
+bool _containsJd(Map<String, dynamic> row, double jd) {
+  final start = (row['start_jd'] as num?)?.toDouble();
+  final end = (row['end_jd'] as num?)?.toDouble();
+  if (start == null || end == null) return false;
+  return jd >= start && jd < end;
+}
+
+bool _containsIso(Map<String, dynamic> row, DateTime moment) {
+  final start = _parseStamp(row['start_iso'] ?? row['start']);
+  final end = _parseStamp(row['end_iso'] ?? row['end']);
+  if (start == null || end == null) return false;
+  return !moment.isBefore(start) && moment.isBefore(end);
+}
+
+DateTime? _parseStamp(Object? raw) {
+  if (raw is DateTime) return raw;
+  if (raw is! String || raw.isEmpty) return null;
+  try {
+    return DateFormat('dd/MM/yyyy hh:mm:ss a').parse(raw);
+  } on FormatException {
+    return null;
+  }
+}
+
+String _jdEndLabel(JmeEph jme, Object? endJd) {
+  if (endJd is! num) return '';
+  return OutputFormatter.formatJdTime(jme, endJd.toDouble());
+}
+
+String _clockEnd(Object? end) {
+  if (end is! DateTime) return '';
+  return DateFormat('hh:mm a').format(end);
+}
+
+String _activePrahara(
+  double momentJd,
+  double sunriseJd,
+  double sunsetJd,
+  double nextSunriseJd,
+) {
+  const dayNames = [
+    'Pratah Prahara',
+    'Sangava Prahara',
+    'Madhyahna Prahara',
+    'Aparahna Prahara',
+  ];
+  const nightNames = [
+    'Pradosha Prahara',
+    'Nishitha Prahara',
+    'Triyama Prahara',
+    'Usha Prahara',
+  ];
+  if (momentJd >= sunriseJd && momentJd < sunsetJd && sunsetJd > sunriseJd) {
+    final index = ((momentJd - sunriseJd) / ((sunsetJd - sunriseJd) / 4))
+        .floor()
+        .clamp(0, 3);
+    return dayNames[index];
+  }
+  if (momentJd >= sunsetJd &&
+      momentJd < nextSunriseJd &&
+      nextSunriseJd > sunsetJd) {
+    final index = ((momentJd - sunsetJd) / ((nextSunriseJd - sunsetJd) / 4))
+        .floor()
+        .clamp(0, 3);
+    return nightNames[index];
+  }
+  return '';
+}
+
+List<Map<String, dynamic>> _badTimes(
+    double sunriseJd, double sunsetJd, int weekday) {
+  final part = (sunsetJd - sunriseJd) / 8.0;
+  const rahu = [8, 2, 7, 5, 6, 4, 3];
+  const gulika = [7, 6, 5, 4, 3, 2, 1];
+  const yama = [5, 4, 3, 2, 1, 7, 6];
+  Map<String, dynamic> one(String name, int partIndex) {
+    final start = sunriseJd + ((partIndex - 1) * part);
+    return {'name': name, 'start_jd': start, 'end_jd': start + part};
+  }
+
+  final day = weekday.clamp(0, 6);
+  return [
+    one('Rahu Kaal', rahu[day]),
+    one('Gulika Kaal', gulika[day]),
+    one('Yamaganda', yama[day]),
+  ];
+}
+
+Iterable<MapEntry<String, Map<String, dynamic>>> _namedJdWindows(
+  Map<String, dynamic>? details,
+) sync* {
+  if (details == null) return;
+  const keys = {
+    'pradosha': 'Pradosha',
+    'nishitha': 'Nishita',
+    'brahma_muhurta': 'Brahma Muhurta',
+    'abhijit': 'Abhijit',
+    'vijaya': 'Vijaya',
+    'godhuli': 'Godhuli',
+  };
+  for (final entry in keys.entries) {
+    final raw = details[entry.key];
+    if (raw is Map) {
+      yield MapEntry(entry.value, Map<String, dynamic>.from(raw));
+    }
+  }
+}
+
+List<Map<String, dynamic>> _mapList(Object? raw) {
+  if (raw is! List) return const [];
+  return raw
+      .whereType<Map<dynamic, dynamic>>()
+      .map(Map<String, dynamic>.from)
+      .toList();
+}
+
+List<Map<String, dynamic>> _mapListOfNamed(Object? raw) {
+  if (raw is! Map) return const [];
+  final rows = <Map<String, dynamic>>[];
+  raw.forEach((key, value) {
+    if (value is! List) return;
+    for (final item in value.whereType<Map<dynamic, dynamic>>()) {
+      rows.add(
+          {'name': _title(key.toString()), ...Map<String, dynamic>.from(item)});
+    }
+  });
+  return rows;
+}
+
+String _title(String key) => key
+    .replaceAll('_', ' ')
+    .split(' ')
+    .where((part) => part.isNotEmpty)
+    .map((part) => part[0].toUpperCase() + part.substring(1))
+    .join(' ');
 
 double _decimalHours(DateTime originDay, DateTime instant) {
   final origin = DateTime(originDay.year, originDay.month, originDay.day);
