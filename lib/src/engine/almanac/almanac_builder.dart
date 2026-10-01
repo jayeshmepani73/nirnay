@@ -256,6 +256,8 @@ Map<String, dynamic> buildAlmanacLayer({
       sankranti: punya,
     ),
     'sunrise_panchang': {
+      'sunrise_time': snapshot['sunrise'],
+      'sunset_time': snapshot['sunset'],
       'tithi_name': tithi['name'] ??
           OutputFormatter.tithiNameEn((tithi['index'] as num?)?.toInt() ?? 1),
       'nakshatra_name': nakshatra['name'],

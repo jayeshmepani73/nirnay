@@ -287,9 +287,7 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
         evaluation['status'] ??
         evaluation['decision'] ??
         report['overall_verdict'];
-    final detail = evaluation['summary']?.toString() ??
-        report['recommendation']?.toString() ??
-        'Transit muhurta screening for the selected moment.';
+    final detail = _verdictDetail(report);
     return [
       if (verdict != null)
         _statusBanner(
@@ -352,8 +350,27 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
   String _panchakaLine(String when, Map<String, dynamic> node) {
     final name = _clean(node['panchaka_name']);
     if (name == null) return '';
+    final titled =
+        name.toLowerCase().contains('panchaka') ? name : '$name Panchaka';
     final good = node['is_auspicious'] == true || node['has_dosha'] == false;
-    return '$when: $name. ${good ? 'Auspicious.' : 'Inauspicious.'}';
+    return '$when: $titled. ${good ? 'Auspicious.' : 'Inauspicious.'}';
+  }
+
+  String _verdictDetail(Map<String, dynamic> report) {
+    final rows = report['detailed_rejections'];
+    if (rows is! List || rows.isEmpty) {
+      return report['recommendation']?.toString() ??
+          'No dosha is active at this minute.';
+    }
+    final names = <String>[
+      for (final raw in rows.whereType<Map<dynamic, dynamic>>())
+        if (_clean(raw['description']) != null) _clean(raw['description'])!,
+    ];
+    if (names.isEmpty) {
+      return report['recommendation']?.toString() ??
+          'A dosha is active at this minute.';
+    }
+    return '${names.join('. ')}. The other lines on this card are clear.';
   }
 
   List<Widget> _time(BuildContext context) {
