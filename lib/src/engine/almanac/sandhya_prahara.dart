@@ -30,7 +30,8 @@ Map<String, dynamic> calculateSandhya(
   final nextSunriseJd = _instantToJd(nextSunrise);
 
   if (sunsetJd <= sunriseJd) {
-    throw ArgumentError('Sunset must be after sunrise for Sandhya calculation.');
+    throw ArgumentError(
+        'Sunset must be after sunrise for Sandhya calculation.');
   }
   if (nextSunriseJd <= sunsetJd) {
     throw ArgumentError(
@@ -45,7 +46,7 @@ Map<String, dynamic> calculateSandhya(
       sandhyaDynamicNightGhatikas * nightGhatiSeconds;
   const madhyahnaHalfSeconds = madhyahnaSandhyaHalfGhatikas * ghatiSeconds;
   final sandhyaDurationJd = sandhyaDurationSeconds / _secondsPerDay;
-  final madhyahnaHalfJd = madhyahnaHalfSeconds / _secondsPerDay;
+  const madhyahnaHalfJd = madhyahnaHalfSeconds / _secondsPerDay;
 
   return <String, dynamic>{
     'source': 'Published Panchang dynamic night-ghati Sandhya convention',
@@ -139,14 +140,13 @@ Map<String, dynamic> _sandhyaWindow(
   double startJd,
   double endJd,
   double durationSeconds,
-) {
-  return <String, dynamic>{
-    'name': name,
-    'start_jd': startJd,
-    'end_jd': endJd,
-    'duration_seconds': durationSeconds,
-  };
-}
+) =>
+    <String, dynamic>{
+      'name': name,
+      'start_jd': startJd,
+      'end_jd': endJd,
+      'duration_seconds': durationSeconds,
+    };
 
 Map<String, dynamic> _praharaRow({
   required String period,
@@ -154,17 +154,16 @@ Map<String, dynamic> _praharaRow({
   required String name,
   required double startJd,
   required double durationSeconds,
-}) {
-  return <String, dynamic>{
-    'period': period,
-    'prahara_number': praharaNumber,
-    'name': name,
-    'start_jd': startJd,
-    'end_jd': startJd + durationSeconds / _secondsPerDay,
-    'duration_seconds': durationSeconds,
-    'time_note': sandhyaPraharaTimeNote,
-  };
-}
+}) =>
+    <String, dynamic>{
+      'period': period,
+      'prahara_number': praharaNumber,
+      'name': name,
+      'start_jd': startJd,
+      'end_jd': startJd + durationSeconds / _secondsPerDay,
+      'duration_seconds': durationSeconds,
+      'time_note': sandhyaPraharaTimeNote,
+    };
 
 double _instantToJd(Object instant) {
   if (instant is DateTime) {

@@ -6,20 +6,66 @@ import 'dart:math' as math;
 /// Numeric rules follow `PanchangService` and `PanchangaEngine` in panchang-core.
 class DayContextEngine {
   static const nakshatraLords = [
-    'Ketu', 'Venus', 'Sun', 'Moon', 'Mars', 'Rahu', 'Jupiter', 'Saturn', 'Mercury',
-    'Ketu', 'Venus', 'Sun', 'Moon', 'Mars', 'Rahu', 'Jupiter', 'Saturn', 'Mercury',
-    'Ketu', 'Venus', 'Sun', 'Moon', 'Mars', 'Rahu', 'Jupiter', 'Saturn', 'Mercury',
+    'Ketu',
+    'Venus',
+    'Sun',
+    'Moon',
+    'Mars',
+    'Rahu',
+    'Jupiter',
+    'Saturn',
+    'Mercury',
+    'Ketu',
+    'Venus',
+    'Sun',
+    'Moon',
+    'Mars',
+    'Rahu',
+    'Jupiter',
+    'Saturn',
+    'Mercury',
+    'Ketu',
+    'Venus',
+    'Sun',
+    'Moon',
+    'Mars',
+    'Rahu',
+    'Jupiter',
+    'Saturn',
+    'Mercury',
   ];
 
   static const _signNames = [
-    'Mesha', 'Vrishabha', 'Mithuna', 'Karka', 'Simha', 'Kanya',
-    'Tula', 'Vrischika', 'Dhanu', 'Makara', 'Kumbha', 'Meena',
+    'Mesha',
+    'Vrishabha',
+    'Mithuna',
+    'Karka',
+    'Simha',
+    'Kanya',
+    'Tula',
+    'Vrischika',
+    'Dhanu',
+    'Makara',
+    'Kumbha',
+    'Meena',
   ];
 
   static const _tithiNames = [
-    'Pratipada', 'Dwitiya', 'Tritiya', 'Chaturthi', 'Panchami', 'Shashthi',
-    'Saptami', 'Ashtami', 'Navami', 'Dashami', 'Ekadashi', 'Dwadashi',
-    'Trayodashi', 'Chaturdashi', 'Purnima',
+    'Pratipada',
+    'Dwitiya',
+    'Tritiya',
+    'Chaturthi',
+    'Panchami',
+    'Shashthi',
+    'Saptami',
+    'Ashtami',
+    'Navami',
+    'Dashami',
+    'Ekadashi',
+    'Dwadashi',
+    'Trayodashi',
+    'Chaturdashi',
+    'Purnima',
   ];
 
   static String nakshatraLord(int zeroBasedIndex) =>
@@ -161,7 +207,7 @@ class DayContextEngine {
     };
     var blocking = [
       for (final key in prohibitions)
-        if (context[key] == true) key,
+        if (context[key] ?? false) key,
     ];
     if (eclipseException) {
       blocking = blocking
@@ -297,9 +343,7 @@ class DayContextEngine {
         'parana_after_jd': moonriseJd,
       };
     }
-    if (phase == 13 &&
-        pradoshaStartJd != null &&
-        pradoshaEndJd != null) {
+    if (phase == 13 && pradoshaStartJd != null && pradoshaEndJd != null) {
       final overlapStart = math.max(tithiStartJd, pradoshaStartJd);
       final overlapEnd = math.min(tithiEndJd, pradoshaEndJd);
       if (overlapEnd <= overlapStart) return null;
@@ -326,7 +370,8 @@ class DayContextEngine {
         'family_key': 'masik_shivaratri',
         'family_name': 'Masik Shivaratri',
         'parana_basis': 'next_sunrise_before_tithi_end',
-        'parana_basis_label': 'Break the fast after the next sunrise, before the tithi ends',
+        'parana_basis_label':
+            'Break the fast after the next sunrise, before the tithi ends',
         'parana_after_jd': nextSunriseJd,
         'parana_window_end_jd': tithiEndJd > nextSunriseJd ? tithiEndJd : null,
       };
@@ -349,11 +394,32 @@ class DayContextEngine {
 
   static String _nakshatraName(int index) {
     const names = [
-      'Ashwini', 'Bharani', 'Krittika', 'Rohini', 'Mrigashira', 'Ardra',
-      'Punarvasu', 'Pushya', 'Ashlesha', 'Magha', 'Purva Phalguni',
-      'Uttara Phalguni', 'Hasta', 'Chitra', 'Swati', 'Vishakha', 'Anuradha',
-      'Jyeshtha', 'Mula', 'Purva Ashadha', 'Uttara Ashadha', 'Shravana',
-      'Dhanishta', 'Shatabhisha', 'Purva Bhadrapada', 'Uttara Bhadrapada',
+      'Ashwini',
+      'Bharani',
+      'Krittika',
+      'Rohini',
+      'Mrigashira',
+      'Ardra',
+      'Punarvasu',
+      'Pushya',
+      'Ashlesha',
+      'Magha',
+      'Purva Phalguni',
+      'Uttara Phalguni',
+      'Hasta',
+      'Chitra',
+      'Swati',
+      'Vishakha',
+      'Anuradha',
+      'Jyeshtha',
+      'Mula',
+      'Purva Ashadha',
+      'Uttara Ashadha',
+      'Shravana',
+      'Dhanishta',
+      'Shatabhisha',
+      'Purva Bhadrapada',
+      'Uttara Bhadrapada',
       'Revati',
     ];
     return names[index % 27];
@@ -375,9 +441,11 @@ class DayContextEngine {
         'invisible_except_eclipse' => 'Invisible except during an eclipse',
         'late_morning_to_post_dusk' => 'Late morning through after dusk',
         'afternoon_and_early_night' => 'Afternoon and early night',
-        'late_afternoon_and_most_of_night' => 'Late afternoon and most of the night',
+        'late_afternoon_and_most_of_night' =>
+          'Late afternoon and most of the night',
         'sunset_to_sunrise' => 'Sunset to sunrise',
-        'most_of_night_and_early_morning' => 'Most of the night and early morning',
+        'most_of_night_and_early_morning' =>
+          'Most of the night and early morning',
         'late_night_and_morning' => 'Late night and morning',
         'pre_dawn_to_early_afternoon' => 'Before dawn through early afternoon',
         _ => key,

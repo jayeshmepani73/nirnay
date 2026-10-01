@@ -160,7 +160,15 @@ class SpecialYogaEngine {
 
   static const List<List<String>> _amritadiYogaTable = [
     ['Siddha', 'Siddha', 'Siddha', 'Marana', 'Amrita', 'Amrita', 'Siddha'],
-    ['Prabalarishta', 'Siddha', 'Siddha', 'Siddha', 'Siddha', 'Siddha', 'Siddha'],
+    [
+      'Prabalarishta',
+      'Siddha',
+      'Siddha',
+      'Siddha',
+      'Siddha',
+      'Siddha',
+      'Siddha'
+    ],
     ['Siddha', 'Marana', 'Siddha', 'Amrita', 'Marana', 'Siddha', 'Siddha'],
     ['Siddha', 'Amrita', 'Amrita', 'Siddha', 'Marana', 'Marana', 'Amrita'],
     ['Siddha', 'Siddha', 'Siddha', 'Siddha', 'Marana', 'Siddha', 'Siddha'],
@@ -172,20 +180,68 @@ class SpecialYogaEngine {
     ['Siddha', 'Siddha', 'Siddha', 'Amrita', 'Siddha', 'Siddha', 'Siddha'],
     ['Amrita', 'Siddha', 'Amrita', 'Amrita', 'Marana', 'Siddha', 'Marana'],
     ['Siddha', 'Siddha', 'Siddha', 'Marana', 'Siddha', 'Amrita', 'Marana'],
-    ['Siddha', 'Prabalarishta', 'Siddha', 'Siddha', 'Siddha', 'Siddha', 'Marana'],
+    [
+      'Siddha',
+      'Prabalarishta',
+      'Siddha',
+      'Siddha',
+      'Siddha',
+      'Siddha',
+      'Marana'
+    ],
     ['Siddha', 'Amrita', 'Siddha', 'Siddha', 'Amrita', 'Siddha', 'Siddha'],
     ['Marana', 'Marana', 'Marana', 'Siddha', 'Amrita', 'Siddha', 'Siddha'],
     ['Marana', 'Siddha', 'Siddha', 'Amrita', 'Siddha', 'Siddha', 'Siddha'],
-    ['Marana', 'Siddha', 'Marana', 'Siddha', 'Prabalarishta', 'Marana', 'Siddha'],
+    [
+      'Marana',
+      'Siddha',
+      'Marana',
+      'Siddha',
+      'Prabalarishta',
+      'Marana',
+      'Siddha'
+    ],
     ['Amrita', 'Siddha', 'Amrita', 'Marana', 'Siddha', 'Amrita', 'Siddha'],
-    ['Siddha', 'Marana', 'Siddha', 'Amrita', 'Siddha', 'Prabalarishta', 'Siddha'],
-    ['Amrita', 'Marana', 'Prabalarishta', 'Amrita', 'Siddha', 'Siddha', 'Siddha'],
+    [
+      'Siddha',
+      'Marana',
+      'Siddha',
+      'Amrita',
+      'Siddha',
+      'Prabalarishta',
+      'Siddha'
+    ],
+    [
+      'Amrita',
+      'Marana',
+      'Prabalarishta',
+      'Amrita',
+      'Siddha',
+      'Siddha',
+      'Siddha'
+    ],
     ['Amrita', 'Amrita', 'Siddha', 'Siddha', 'Siddha', 'Marana', 'Siddha'],
-    ['Marana', 'Siddha', 'Siddha', 'Prabalarishta', 'Siddha', 'Siddha', 'Siddha'],
+    [
+      'Marana',
+      'Siddha',
+      'Siddha',
+      'Prabalarishta',
+      'Siddha',
+      'Siddha',
+      'Siddha'
+    ],
     ['Siddha', 'Siddha', 'Marana', 'Siddha', 'Marana', 'Siddha', 'Amrita'],
     ['Siddha', 'Siddha', 'Marana', 'Amrita', 'Siddha', 'Siddha', 'Marana'],
     ['Amrita', 'Siddha', 'Amrita', 'Siddha', 'Siddha', 'Siddha', 'Siddha'],
-    ['Amrita', 'Siddha', 'Siddha', 'Marana', 'Siddha', 'Siddha', 'Prabalarishta'],
+    [
+      'Amrita',
+      'Siddha',
+      'Siddha',
+      'Marana',
+      'Siddha',
+      'Siddha',
+      'Prabalarishta'
+    ],
   ];
 
   static const List<String> _nakshatraNames = [
@@ -347,10 +403,10 @@ class SpecialYogaEngine {
     final nakshatraIntervals = _collectNakshatraIntervals(jdStart, jdEnd);
     final tithiIntervals = _collectTithiIntervals(jdStart, jdEnd);
     final sunNakshatraIntervals = _collectSunNakshatraIntervals(jdStart, jdEnd);
-    final weekdayRules = weekdayIndex >= 0 &&
-            weekdayIndex < _sarvarthaSiddhiRules.length
-        ? _sarvarthaSiddhiRules[weekdayIndex]
-        : const <int>[];
+    final weekdayRules =
+        weekdayIndex >= 0 && weekdayIndex < _sarvarthaSiddhiRules.length
+            ? _sarvarthaSiddhiRules[weekdayIndex]
+            : const <int>[];
     final amritRules =
         weekdayIndex >= 0 && weekdayIndex < _amritSiddhiRules.length
             ? _amritSiddhiRules[weekdayIndex]
@@ -469,10 +525,10 @@ class SpecialYogaEngine {
     double? currentJd,
   }) {
     final varaName = _varaName(weekdayIndex);
-    final startIndex = weekdayIndex >= 0 &&
-            weekdayIndex < _anandadiWeekdayStart28Index.length
-        ? _anandadiWeekdayStart28Index[weekdayIndex]
-        : 0;
+    final startIndex =
+        weekdayIndex >= 0 && weekdayIndex < _anandadiWeekdayStart28Index.length
+            ? _anandadiWeekdayStart28Index[weekdayIndex]
+            : 0;
     final windows = <Map<String, dynamic>>[];
 
     for (final interval in _collectNakshatra28Intervals(jdStart, jdEnd)) {
@@ -532,7 +588,8 @@ class SpecialYogaEngine {
       windows.add({
         'classification': classification,
         'classification_key': classification,
-        'is_auspicious': classification == 'Amrita' || classification == 'Siddha',
+        'is_auspicious':
+            classification == 'Amrita' || classification == 'Siddha',
         'nakshatra': interval['name'],
         'nakshatra_index': nakshatraIndex,
         'weekday': varaName,

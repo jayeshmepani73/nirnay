@@ -266,18 +266,16 @@ class MoreMenuScreen extends StatelessWidget {
     );
   }
 
-  Widget _sectionLabel(BuildContext context, String label) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              letterSpacing: 0.6,
-            ),
-      ),
-    );
-  }
+  Widget _sectionLabel(BuildContext context, String label) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+        child: Text(
+          label,
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                letterSpacing: 0.6,
+              ),
+        ),
+      );
 
   Widget _buildMenuItem(
     BuildContext context, {

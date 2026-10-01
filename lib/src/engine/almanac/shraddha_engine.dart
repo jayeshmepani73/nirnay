@@ -29,7 +29,8 @@ enum ShannavatiTraditionProfile {
 }
 
 /// Day snapshot loader used when Ashtaka anchoring steps outside today/tomorrow.
-typedef HistoricalSnapshotFetcher = Map<String, dynamic>? Function(DateTime date);
+typedef HistoricalSnapshotFetcher = Map<String, dynamic>? Function(
+    DateTime date);
 
 /// Optional stand-in for `FestivalRuleEngine::resolveMajorFestival`.
 ///
@@ -470,8 +471,7 @@ class ShannavatiCatalog {
     return <Map<String, dynamic>>[
       for (var index = 0; index < manvadiModernNamed.length; index++)
         <String, dynamic>{
-          'id':
-              'shannavati.manvadi.${(index + 1).toString().padLeft(2, '0')}',
+          'id': 'shannavati.manvadi.${(index + 1).toString().padLeft(2, '0')}',
           'label': manvadiModernNamed[index]['name'],
           'aliases': <String>[manvadiModernNamed[index]['name']!],
           'name': manvadiModernNamed[index]['name'],
@@ -566,8 +566,8 @@ class ShannavatiResolver {
   ShannavatiResolver({
     ShraddhaKalaCalculator? shraddhaKala,
     ShannavatiTithiResolver? resolveTithiRule,
-  }) : shraddhaKala = shraddhaKala ?? const ShraddhaKalaCalculator(),
-       resolveTithiRule = resolveTithiRule ?? _resolveClassicalTithi;
+  })  : shraddhaKala = shraddhaKala ?? const ShraddhaKalaCalculator(),
+        resolveTithiRule = resolveTithiRule ?? _resolveClassicalTithi;
 
   final ShraddhaKalaCalculator shraddhaKala;
   final ShannavatiTithiResolver resolveTithiRule;
@@ -977,14 +977,13 @@ class ShannavatiResolver {
     };
   }
 
-  Map<String, dynamic> _shraddhaKalaPayload(Map<String, dynamic> details) {
-    return <String, dynamic>{
-      'kutapa': shraddhaKala.kutapa(details),
-      'rauhina': shraddhaKala.rauhina(details),
-      'aparahna': shraddhaKala.aparahna(details),
-      'kutapa_to_aparahna_end': shraddhaKala.shraddhaMuhurtaPanchaka(details),
-    };
-  }
+  Map<String, dynamic> _shraddhaKalaPayload(Map<String, dynamic> details) =>
+      <String, dynamic>{
+        'kutapa': shraddhaKala.kutapa(details),
+        'rauhina': shraddhaKala.rauhina(details),
+        'aparahna': shraddhaKala.aparahna(details),
+        'kutapa_to_aparahna_end': shraddhaKala.shraddhaMuhurtaPanchaka(details),
+      };
 
   Map<String, dynamic>? _resolveYogaOnDate({
     required int targetIndex,
@@ -1046,22 +1045,21 @@ Map<String, dynamic> resolveShannavatiForDate({
   Map<String, dynamic>? hinduCalendar,
   ShannavatiTithiResolver? resolveTithiRule,
   ShraddhaKalaCalculator? shraddhaKala,
-}) {
-  return ShannavatiResolver(
-    shraddhaKala: shraddhaKala,
-    resolveTithiRule: resolveTithiRule,
-  ).resolveForDate(
-    date: date,
-    today: today,
-    tomorrow: tomorrow,
-    yesterday: yesterday,
-    fetchHistoricalSnapshot: fetchHistoricalSnapshot,
-    profile: profile,
-    resolvedFestivals: resolvedFestivals,
-    yogaWindows: yogaWindows,
-    hinduCalendar: hinduCalendar,
-  );
-}
+}) =>
+    ShannavatiResolver(
+      shraddhaKala: shraddhaKala,
+      resolveTithiRule: resolveTithiRule,
+    ).resolveForDate(
+      date: date,
+      today: today,
+      tomorrow: tomorrow,
+      yesterday: yesterday,
+      fetchHistoricalSnapshot: fetchHistoricalSnapshot,
+      profile: profile,
+      resolvedFestivals: resolvedFestivals,
+      yogaWindows: yogaWindows,
+      hinduCalendar: hinduCalendar,
+    );
 
 Map<String, dynamic> _overlayToday(
   Map<String, dynamic> today, {
@@ -1119,7 +1117,8 @@ Map<String, dynamic>? _matchTithiRuleOnDate({
     tomorrow,
     fetchHistoricalSnapshot,
   );
-  if (resolved != null && resolved['observance_date']?.toString() == _dateKey(date)) {
+  if (resolved != null &&
+      resolved['observance_date']?.toString() == _dateKey(date)) {
     return resolved;
   }
   if (yesterday == null) {
@@ -1141,7 +1140,8 @@ Map<String, dynamic>? _matchTithiRuleOnDate({
 }
 
 bool _monthMatches(Map<String, dynamic> rule, Map<String, dynamic> details) {
-  if (!rule.containsKey('month_amanta') && !rule.containsKey('month_purnimanta')) {
+  if (!rule.containsKey('month_amanta') &&
+      !rule.containsKey('month_purnimanta')) {
     return true;
   }
   final calendar = _calendarOf(details);
@@ -1223,7 +1223,8 @@ bool _hasEarlierAshtakaAnchor({
     return false;
   }
   final previousDate = _shiftDays(candidateDate, -1);
-  final previousPrevious = fetchHistoricalSnapshot(_shiftDays(previousDate, -1));
+  final previousPrevious =
+      fetchHistoricalSnapshot(_shiftDays(previousDate, -1));
   if (previousPrevious == null || previousPrevious.isEmpty) {
     return false;
   }
@@ -1238,7 +1239,8 @@ bool _hasEarlierAshtakaAnchor({
     resolveTithi: resolveTithi,
   );
   return previousResolution != null &&
-      previousResolution['observance_date']?.toString() == _dateKey(previousDate);
+      previousResolution['observance_date']?.toString() ==
+          _dateKey(previousDate);
 }
 
 Map<String, dynamic>? _snapshotForDate(
@@ -1349,8 +1351,8 @@ double _overlapSeconds(
   double end,
   Map<String, double> window,
 ) {
-  final overlap = math.min(end, window['end_jd']!) -
-      math.max(start, window['start_jd']!);
+  final overlap =
+      math.min(end, window['end_jd']!) - math.max(start, window['start_jd']!);
   return overlap > 0 ? overlap * 86400.0 : 0.0;
 }
 
@@ -1546,13 +1548,12 @@ Map<String, dynamic> _buildCandidate({
   final nextSunrise = ctx['next_sunrise_jd']!;
   final kalaJd = (window['start_jd']! + window['end_jd']!) / 2.0;
   final targetAtSunrise = _pointIn(sunrise, interval);
-  final targetAtPoint = requireSunriseVyapini
-      ? targetAtSunrise
-      : _pointIn(kalaJd, interval);
+  final targetAtPoint =
+      requireSunriseVyapini ? targetAtSunrise : _pointIn(kalaJd, interval);
   final targetAtKarmakala =
       targetAtPoint || (!requireSunriseVyapini && overlap > 0.0);
-  final targetDuring = interval['start_jd']! < nextSunrise &&
-      interval['end_jd']! > sunrise;
+  final targetDuring =
+      interval['start_jd']! < nextSunrise && interval['end_jd']! > sunrise;
   var score = 0;
   var reason = 'target_during_observance';
   if (targetAtKarmakala) {
@@ -1600,7 +1601,8 @@ Map<String, double> _karmakalaWindow(String type, Map<String, double> ctx) {
         'end_jd': sunrise + (day * 4.0 / 5.0),
       };
     default:
-      throw ArgumentError("Unknown karmakala_type '$type' in shraddha resolver.");
+      throw ArgumentError(
+          "Unknown karmakala_type '$type' in shraddha resolver.");
   }
 }
 
@@ -1677,7 +1679,8 @@ Map<String, dynamic>? _resolveDarshaAmavasya(
       : null;
 }
 
-Map<String, dynamic> _markSpecial(Map<String, dynamic> candidate, String reason) {
+Map<String, dynamic> _markSpecial(
+    Map<String, dynamic> candidate, String reason) {
   final score = _asInt(candidate['score']) ?? 0;
   return <String, dynamic>{
     ...candidate,
@@ -1854,9 +1857,8 @@ double? _firstBoundaryAfter(double startJd, List<double?> boundaries) {
   return best;
 }
 
-bool _pointIn(double jd, Map<String, double> interval) {
-  return interval['start_jd']! <= jd && interval['end_jd']! > jd;
-}
+bool _pointIn(double jd, Map<String, double> interval) =>
+    interval['start_jd']! <= jd && interval['end_jd']! > jd;
 
 Map<String, double>? _normalizedContext(
   Map<String, dynamic> details,
@@ -1929,15 +1931,12 @@ double? _presentDouble(Map<String, dynamic> map, String key) {
   return _asDouble(map[key]);
 }
 
-Map<String, dynamic> _objectMap(Map<String, Object> rule) {
-  return <String, dynamic>{
-    for (final entry in rule.entries) entry.key: entry.value,
-  };
-}
+Map<String, dynamic> _objectMap(Map<String, Object> rule) => <String, dynamic>{
+      for (final entry in rule.entries) entry.key: entry.value,
+    };
 
-Map<String, dynamic> _calendarOf(Map<String, dynamic> details) {
-  return _asStringKeyMap(details['Hindu_Calendar']);
-}
+Map<String, dynamic> _calendarOf(Map<String, dynamic> details) =>
+    _asStringKeyMap(details['Hindu_Calendar']);
 
 Object? _calendarValue(Map<String, dynamic> calendar, List<String> keys) {
   for (final key in keys) {
@@ -1978,11 +1977,9 @@ List<dynamic> _asList(Object? value) {
   return const <dynamic>[];
 }
 
-List<String> _stringList(Object? value) {
-  return <String>[
-    for (final item in _asList(value)) item.toString(),
-  ];
-}
+List<String> _stringList(Object? value) => <String>[
+      for (final item in _asList(value)) item.toString(),
+    ];
 
 int? _asInt(Object? value) {
   if (value == null) {
@@ -2114,8 +2111,7 @@ DateTime _shiftDays(DateTime date, int days) {
   return DateTime(date.year, date.month, date.day + days);
 }
 
-bool _isSameDay(DateTime left, DateTime right) {
-  return left.year == right.year &&
-      left.month == right.month &&
-      left.day == right.day;
-}
+bool _isSameDay(DateTime left, DateTime right) =>
+    left.year == right.year &&
+    left.month == right.month &&
+    left.day == right.day;

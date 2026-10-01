@@ -25,7 +25,8 @@ Map<String, dynamic> buildAlmanacLayer({
   bool eclipseToday = false,
   Map<String, dynamic>? karmakalaDetails,
 }) {
-  final ctx = snapshot['Resolution_Context'] as Map<String, dynamic>? ?? const {};
+  final ctx =
+      snapshot['Resolution_Context'] as Map<String, dynamic>? ?? const {};
   final sunriseJd = (ctx['sunrise_jd'] as num?)?.toDouble() ?? 0;
   final sunsetJd = (ctx['sunset_jd'] as num?)?.toDouble() ?? 0;
   final nextSunriseJd = (ctx['next_sunrise_jd'] as num?)?.toDouble() ?? 0;
@@ -50,15 +51,17 @@ Map<String, dynamic> buildAlmanacLayer({
 
   final nakIndex = ((nakshatra['index'] as num?)?.toInt() ?? 1) - 1;
   final nowNak = (moonLonNow / (360.0 / 27.0)).floor() % 27;
-  final nowTithi = (DayContextEngine.fractionRemaining(sunLonNow, moonLonNow) >= 0)
-      ? (( _norm(moonLonNow - sunLonNow) / 12.0).floor() + 1)
-      : 1;
+  final nowTithi =
+      (DayContextEngine.fractionRemaining(sunLonNow, moonLonNow) >= 0)
+          ? ((_norm(moonLonNow - sunLonNow) / 12.0).floor() + 1)
+          : 1;
   final nowYoga = (_norm(sunLonNow + moonLonNow) / (360.0 / 27.0)).floor();
   final nowKarana = (_norm(moonLonNow - sunLonNow) / 6.0).floor() + 1;
   final weekday = (vara['index'] as num?)?.toInt() ?? (sunrise.weekday % 7);
 
   final muhurta = MuhurtaEngine(jme);
-  final ascNow = muhurta.getAscendantSiderealAtJd(momentJd, latitude, longitude, ayanamsa);
+  final ascNow =
+      muhurta.getAscendantSiderealAtJd(momentJd, latitude, longitude, ayanamsa);
   final ascSign = (ascNow / 30.0).floor() % 12;
 
   final solar = sunService.getSolarTransitsJd(sunriseJd, latitude, longitude);
@@ -224,7 +227,8 @@ Map<String, dynamic> buildAlmanacLayer({
     'sunrise_limbs': {
       'nakshatra_pada': nakshatra['pada'],
       'nakshatra_lord': DayContextEngine.nakshatraLord(nakIndex),
-      'tithi_end': tithiEnd == null ? null : OutputFormatter.formatJdTime(jme, tithiEnd),
+      'tithi_end':
+          tithiEnd == null ? null : OutputFormatter.formatJdTime(jme, tithiEnd),
     },
     'current_panchang': {
       'tithi': nowTithi,
@@ -267,7 +271,7 @@ Map<String, dynamic> _sandhya(
   final nightSeconds = (nextSunriseJd - sunsetJd) * 86400.0;
   final nightGhati = nightSeconds / 30.0;
   final sandhyaSeconds = 3.0 * nightGhati;
-  final halfMadhyahna = 1.5 * 24.0 * 60.0;
+  const halfMadhyahna = 1.5 * 24.0 * 60.0;
   final noon = noonJd ?? (sunriseJd + sunsetJd) / 2.0;
   Map<String, dynamic> window(String name, double start, double end) => {
         'name': name,
@@ -283,13 +287,15 @@ Map<String, dynamic> _sandhya(
     'source': 'Published Panchang dynamic night-ghati Sandhya convention',
     'calculation_basis': 'dynamic_ratrimana_30_ghati_sandhya',
     'sandhya_ghatikas': 3.0,
-    'pratah_sandhya': window('Pratah Sandhya', sunriseJd - sandhyaSeconds / 86400.0, sunriseJd),
+    'pratah_sandhya': window(
+        'Pratah Sandhya', sunriseJd - sandhyaSeconds / 86400.0, sunriseJd),
     'madhyahna_sandhya': window(
       'Madhyahna Sandhya',
       noon - halfMadhyahna / 86400.0,
       noon + halfMadhyahna / 86400.0,
     ),
-    'sayahna_sandhya': window('Sayam Sandhya', sunsetJd, sunsetJd + sandhyaSeconds / 86400.0),
+    'sayahna_sandhya':
+        window('Sayam Sandhya', sunsetJd, sunsetJd + sandhyaSeconds / 86400.0),
   };
 }
 
@@ -337,7 +343,8 @@ List<Map<String, dynamic>> _prahara(
   return rows;
 }
 
-Map<String, dynamic> _shraddhaKala(JmeEph jme, double sunriseJd, double sunsetJd) {
+Map<String, dynamic> _shraddhaKala(
+    JmeEph jme, double sunriseJd, double sunsetJd) {
   final muhurta = (sunsetJd - sunriseJd) / 15.0;
   Map<String, dynamic> span(String name, double from, double to) => {
         'name': name,
@@ -367,7 +374,7 @@ Map<String, dynamic> _resolveShraddha({
   required List<Map<String, dynamic>> vrats,
   required Map<String, dynamic> kala,
 }) {
-  Map<String, dynamic> resolved = const {};
+  var resolved = const <String, dynamic>{};
   try {
     resolved = resolveShannavatiForDate(
       date: date,

@@ -30,23 +30,149 @@ class GowriEngine {
   };
 
   static const _dayLabels = [
-    ['Uthi', 'Amirdha', 'Rogam', 'Laabam', 'Dhanam', 'Sugam', 'Soram', 'Visham'],
-    ['Amirdha', 'Visham', 'Rogam', 'Laabam', 'Dhanam', 'Sugam', 'Soram', 'Uthi'],
-    ['Rogam', 'Laabam', 'Dhanam', 'Sugam', 'Soram', 'Uthi', 'Visham', 'Amirdha'],
-    ['Laabam', 'Dhanam', 'Sugam', 'Soram', 'Visham', 'Uthi', 'Amirdha', 'Rogam'],
-    ['Dhanam', 'Sugam', 'Soram', 'Uthi', 'Amirdha', 'Visham', 'Rogam', 'Laabam'],
-    ['Sugam', 'Soram', 'Uthi', 'Visham', 'Amirdha', 'Rogam', 'Laabam', 'Dhanam'],
-    ['Soram', 'Uthi', 'Visham', 'Amirdha', 'Rogam', 'Laabam', 'Dhanam', 'Sugam'],
+    [
+      'Uthi',
+      'Amirdha',
+      'Rogam',
+      'Laabam',
+      'Dhanam',
+      'Sugam',
+      'Soram',
+      'Visham'
+    ],
+    [
+      'Amirdha',
+      'Visham',
+      'Rogam',
+      'Laabam',
+      'Dhanam',
+      'Sugam',
+      'Soram',
+      'Uthi'
+    ],
+    [
+      'Rogam',
+      'Laabam',
+      'Dhanam',
+      'Sugam',
+      'Soram',
+      'Uthi',
+      'Visham',
+      'Amirdha'
+    ],
+    [
+      'Laabam',
+      'Dhanam',
+      'Sugam',
+      'Soram',
+      'Visham',
+      'Uthi',
+      'Amirdha',
+      'Rogam'
+    ],
+    [
+      'Dhanam',
+      'Sugam',
+      'Soram',
+      'Uthi',
+      'Amirdha',
+      'Visham',
+      'Rogam',
+      'Laabam'
+    ],
+    [
+      'Sugam',
+      'Soram',
+      'Uthi',
+      'Visham',
+      'Amirdha',
+      'Rogam',
+      'Laabam',
+      'Dhanam'
+    ],
+    [
+      'Soram',
+      'Uthi',
+      'Visham',
+      'Amirdha',
+      'Rogam',
+      'Laabam',
+      'Dhanam',
+      'Sugam'
+    ],
   ];
 
   static const _nightLabels = [
-    ['Dhanam', 'Sugam', 'Soram', 'Visham', 'Uthi', 'Amirdha', 'Rogam', 'Laabam'],
-    ['Sugam', 'Soram', 'Uthi', 'Amirdha', 'Visham', 'Rogam', 'Laabam', 'Dhanam'],
-    ['Soram', 'Uthi', 'Visham', 'Amirdha', 'Rogam', 'Laabam', 'Dhanam', 'Sugam'],
-    ['Uthi', 'Amirdha', 'Rogam', 'Laabam', 'Dhanam', 'Sugam', 'Soram', 'Visham'],
-    ['Amirdha', 'Visham', 'Rogam', 'Laabam', 'Dhanam', 'Sugam', 'Soram', 'Uthi'],
-    ['Rogam', 'Laabam', 'Dhanam', 'Sugam', 'Soram', 'Uthi', 'Visham', 'Amirdha'],
-    ['Laabam', 'Dhanam', 'Sugam', 'Soram', 'Uthi', 'Visham', 'Amirdha', 'Soram'],
+    [
+      'Dhanam',
+      'Sugam',
+      'Soram',
+      'Visham',
+      'Uthi',
+      'Amirdha',
+      'Rogam',
+      'Laabam'
+    ],
+    [
+      'Sugam',
+      'Soram',
+      'Uthi',
+      'Amirdha',
+      'Visham',
+      'Rogam',
+      'Laabam',
+      'Dhanam'
+    ],
+    [
+      'Soram',
+      'Uthi',
+      'Visham',
+      'Amirdha',
+      'Rogam',
+      'Laabam',
+      'Dhanam',
+      'Sugam'
+    ],
+    [
+      'Uthi',
+      'Amirdha',
+      'Rogam',
+      'Laabam',
+      'Dhanam',
+      'Sugam',
+      'Soram',
+      'Visham'
+    ],
+    [
+      'Amirdha',
+      'Visham',
+      'Rogam',
+      'Laabam',
+      'Dhanam',
+      'Sugam',
+      'Soram',
+      'Uthi'
+    ],
+    [
+      'Rogam',
+      'Laabam',
+      'Dhanam',
+      'Sugam',
+      'Soram',
+      'Uthi',
+      'Visham',
+      'Amirdha'
+    ],
+    [
+      'Laabam',
+      'Dhanam',
+      'Sugam',
+      'Soram',
+      'Uthi',
+      'Visham',
+      'Amirdha',
+      'Soram'
+    ],
   ];
 
   static Map<String, dynamic> calculateGowri({
@@ -112,8 +238,7 @@ class GowriEngine {
         'planetary_lord_en': dayPlanet,
         'is_optional_eighth_portion': i == 7,
       }));
-      final nightPlanet =
-          i < 7 ? _planets[(weekdayIndex + 4 + i) % 7] : null;
+      final nightPlanet = i < 7 ? _planets[(weekdayIndex + 4 + i) % 7] : null;
       night.add(_row(sunset.add(_micro(i * nightSeconds)), nightSeconds, {
         'division': i + 1,
         'planetary_lord': nightPlanet,

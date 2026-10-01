@@ -3345,7 +3345,8 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
                 MaterialPageRoute<void>(
                   builder: (context) => AlmanacScreen(
                     payload: _currentEntry,
-                    dateLabel: DateFormat('EEEE, d MMMM yyyy').format(widget.date),
+                    dateLabel:
+                        DateFormat('EEEE, d MMMM yyyy').format(widget.date),
                   ),
                 ),
               );
@@ -3593,9 +3594,11 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
         ],
       );
 
-  Widget _dayEkadashiNote(BuildContext context, Map<String, dynamic> observance) {
+  Widget _dayEkadashiNote(
+      BuildContext context, Map<String, dynamic> observance) {
     final parana = observance['parana'] as Map<String, dynamic>? ?? const {};
-    final smarta = observance['ekadashi_smarta'] as Map<String, dynamic>? ?? const {};
+    final smarta =
+        observance['ekadashi_smarta'] as Map<String, dynamic>? ?? const {};
     final vaishnava =
         observance['ekadashi_vaishnava'] as Map<String, dynamic>? ?? const {};
     final scheme = Theme.of(context).colorScheme;
@@ -3615,7 +3618,8 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Ekadashi observance', style: Theme.of(context).textTheme.titleMedium),
+          Text('Ekadashi observance',
+              style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           for (final line in lines)
             Padding(

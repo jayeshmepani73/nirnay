@@ -202,10 +202,14 @@ Duration resolveUtcOffset(
   if (lower == 'asia/kolkata' || lower == 'asia/calcutta' || lower == 'ist') {
     return const Duration(hours: 5, minutes: 30);
   }
-  if (lower == 'utc' || lower == 'gmt' || lower == 'etc/utc' || lower == 'etc/gmt') {
+  if (lower == 'utc' ||
+      lower == 'gmt' ||
+      lower == 'etc/utc' ||
+      lower == 'etc/gmt') {
     return Duration.zero;
   }
-  final match = RegExp(r'^(?:UTC|GMT)?([+-])(\d{1,2})(?::?(\d{2}))?$').firstMatch(key);
+  final match =
+      RegExp(r'^(?:UTC|GMT)?([+-])(\d{1,2})(?::?(\d{2}))?$').firstMatch(key);
   if (match == null) {
     return fallback;
   }
@@ -440,7 +444,8 @@ List<Map<String, dynamic>> _scanLongitudeRange(
   for (var guard = 0; guard < 4 && cursor < jdEnd; guard++) {
     final longitude = normalizeDegrees(moonLongitude(cursor + 0.000001));
     if (_inLongitudeRange(longitude, rangeStart, rangeEnd)) {
-      final trueStart = _findBackwardCrossing(cursor, rangeStart, moonLongitude);
+      final trueStart =
+          _findBackwardCrossing(cursor, rangeStart, moonLongitude);
       final endJd = _findForwardCrossing(cursor, rangeEnd, moonLongitude);
       final segmentEnd = math.min(endJd, jdEnd);
       windows.add(<String, dynamic>{
@@ -484,7 +489,8 @@ List<Map<String, dynamic>> collectNakshatraIntervals(
     final startAngle = index * span;
     final endAngle = (index + 1) * span;
     final startJd = _findBackwardCrossing(cursor, startAngle, moonLongitude);
-    final endJd = _findForwardCrossing(cursor, endAngle >= 360 ? 360 : endAngle, moonLongitude);
+    final endJd = _findForwardCrossing(
+        cursor, endAngle >= 360 ? 360 : endAngle, moonLongitude);
     intervals.add(<String, dynamic>{
       'index': index,
       'name': nakshatraName(index),
@@ -567,14 +573,16 @@ class ShoolaCalculator {
 
   final Duration utcOffset;
 
-  static const Map<String, List<int>> nakshatraShoolDirections = <String, List<int>>{
+  static const Map<String, List<int>> nakshatraShoolDirections =
+      <String, List<int>>{
     'East': <int>[18, 21, 17],
     'West': <int>[3, 7],
     'North': <int>[12, 11],
     'South': <int>[24, 0, 5, 22],
   };
 
-  static const List<_YatraDirectionRule> _yatraDirectionRules = <_YatraDirectionRule>[
+  static const List<_YatraDirectionRule> _yatraDirectionRules =
+      <_YatraDirectionRule>[
     _YatraDirectionRule(
       direction: 'East',
       tithis: <int>[1, 9],
@@ -731,7 +739,10 @@ class ShoolaCalculator {
       final blockedByWeekday = rule.weekdays.contains(weekdayIndex);
       final blockedByNakshatra = rule.nakshatras.contains(nakshatra);
       final blockedByLagna = rule.lagnas.contains(lagna);
-      final isAllowed = !(blockedByTithi || blockedByWeekday || blockedByNakshatra || blockedByLagna);
+      final isAllowed = !(blockedByTithi ||
+          blockedByWeekday ||
+          blockedByNakshatra ||
+          blockedByLagna);
       directionGrid.add(<String, dynamic>{
         'direction': rule.direction,
         'direction_key': rule.direction,
@@ -744,11 +755,15 @@ class ShoolaCalculator {
         },
         'matching_rules': <String, dynamic>{
           'tithis': rule.tithis,
-          'weekdays': <String>[for (final idx in rule.weekdays) weekdayName(idx)],
+          'weekdays': <String>[
+            for (final idx in rule.weekdays) weekdayName(idx)
+          ],
           'nakshatras': <String>[
             for (final name in rule.nakshatras) localizeNakshatraName(name),
           ],
-          'lagnas': <String>[for (final name in rule.lagnas) localizeRasiName(name)],
+          'lagnas': <String>[
+            for (final name in rule.lagnas) localizeRasiName(name)
+          ],
         },
       });
       if (isAllowed) {
@@ -776,7 +791,8 @@ class ShoolaCalculator {
         'lagna': lagna,
       },
       'general_auspicious_travel_nakshatras': <String>[
-        for (final name in yatraAuspiciousNakshatras) localizeNakshatraName(name),
+        for (final name in yatraAuspiciousNakshatras)
+          localizeNakshatraName(name),
       ],
       'general_auspicious_travel_tithis': yatraAuspiciousTithis,
       'recommended_directions': recommendedDirections,
@@ -802,7 +818,8 @@ class ShoolaCalculator {
     return normalized;
   }
 
-  int _normalizeTithiNumber(int tithiNumber) => _normalizeDirectionalTithiNumber(tithiNumber);
+  int _normalizeTithiNumber(int tithiNumber) =>
+      _normalizeDirectionalTithiNumber(tithiNumber);
 }
 
 /// Planetary residences: Shiva, Agni, Chandra, Rahu, and Yogini.
@@ -835,10 +852,36 @@ class VaasaCalculator {
 
   static const List<int> shivaVaasaMethod1 = <int>[
     0,
-    1, 2, 3, 4, 5, 6, 7,
-    1, 2, 3, 4, 5, 6, 7,
-    1, 1, 2, 3, 4, 5, 6, 7,
-    1, 2, 3, 4, 5, 6, 7, 2,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    2,
   ];
 
   static const Map<int, int> shivaVaasaMethod2 = <int, int>{
@@ -864,9 +907,36 @@ class VaasaCalculator {
   };
 
   static const List<int> yoginiVaasaMap = <int>[
-    0, 3, 7, 5, 1, 2, 5, 6, 0, 3,
-    7, 5, 1, 2, 5, 0, 3, 7, 5, 1,
-    2, 5, 6, 0, 3, 7, 5, 1, 2, 6,
+    0,
+    3,
+    7,
+    5,
+    1,
+    2,
+    5,
+    6,
+    0,
+    3,
+    7,
+    5,
+    1,
+    2,
+    5,
+    0,
+    3,
+    7,
+    5,
+    1,
+    2,
+    5,
+    6,
+    0,
+    3,
+    7,
+    5,
+    1,
+    2,
+    6,
   ];
 
   static const Map<int, String> chandraVaasaPadaAbodes = <int, String>{
@@ -923,10 +993,12 @@ class VaasaCalculator {
 
   Duration _offset(String tz) => resolveUtcOffset(tz, utcOffset);
 
-  Map<String, dynamic> calculateShivaVaasa(int tithiNumber, double tithiEndJd, String tz) {
-    final method1Index = tithiNumber >= 1 && tithiNumber < shivaVaasaMethod1.length
-        ? shivaVaasaMethod1[tithiNumber]
-        : 1;
+  Map<String, dynamic> calculateShivaVaasa(
+      int tithiNumber, double tithiEndJd, String tz) {
+    final method1Index =
+        tithiNumber >= 1 && tithiNumber < shivaVaasaMethod1.length
+            ? shivaVaasaMethod1[tithiNumber]
+            : 1;
     final method2Slot = _positiveMod(tithiNumber * 2 + 5, 7);
     final method2Index = shivaVaasaMethod2[method2Slot] ?? 1;
     final offset = _offset(tz);
@@ -992,7 +1064,8 @@ class VaasaCalculator {
       });
     }
 
-    final directionWindows = _buildChandraVaasaDirectionWindows(padaIntervals, offset);
+    final directionWindows =
+        _buildChandraVaasaDirectionWindows(padaIntervals, offset);
     final moonSignIndex = moonLongitude != null
         ? signIndexFromLongitude(moonLongitude)
         : (directionWindows.isEmpty
@@ -1001,7 +1074,9 @@ class VaasaCalculator {
               )
             : _asInt(directionWindows.first['moon_sign_index'], -1));
     final direction = chandraVaasaRashiDirections[moonSignIndex] ?? 'None';
-    final moonSign = moonSignIndex >= 0 && moonSignIndex <= 11 ? rasiName(moonSignIndex) : null;
+    final moonSign = moonSignIndex >= 0 && moonSignIndex <= 11
+        ? rasiName(moonSignIndex)
+        : null;
 
     return <String, dynamic>{
       'rule_system': 'moon_rashi_direction_4_direction',
@@ -1032,7 +1107,8 @@ class VaasaCalculator {
       'weekday': weekdayName(weekdayIndex),
       'direction': direction,
       'direction_key': direction,
-      'guidance': 'Rahu is considered to reside in the indicated direction for this weekday.',
+      'guidance':
+          'Rahu is considered to reside in the indicated direction for this weekday.',
     };
   }
 
@@ -1076,7 +1152,8 @@ class VaasaCalculator {
     return (absolutePadaIndex ~/ 9) % 12;
   }
 
-  Map<String, dynamic>? _activeWindow(List<Map<String, dynamic>> windows, double? currentJd) {
+  Map<String, dynamic>? _activeWindow(
+      List<Map<String, dynamic>> windows, double? currentJd) {
     if (windows.isEmpty) {
       return null;
     }
@@ -1130,20 +1207,37 @@ class VaasaCalculator {
     return windows;
   }
 
-  bool _hasJd(Map<String, dynamic> interval, String key) => _asDouble(interval[key]) != null;
+  bool _hasJd(Map<String, dynamic> interval, String key) =>
+      _asDouble(interval[key]) != null;
 }
 
 /// Universal transit-only muhurta tables. Weekday keys are 0 = Sunday.
 class ElectionalRuleBook {
   static const List<int> universalBadTithis = <int>[4, 9, 14, 29, 30];
 
-  static const List<String> universalBadChoghadiya = <String>['Kaal', 'Rog', 'Udveg'];
+  static const List<String> universalBadChoghadiya = <String>[
+    'Kaal',
+    'Rog',
+    'Udveg'
+  ];
 
-  static const List<String> universalGoodChoghadiya = <String>['Amrit', 'Shubh', 'Labh'];
+  static const List<String> universalGoodChoghadiya = <String>[
+    'Amrit',
+    'Shubh',
+    'Labh'
+  ];
 
-  static const List<String> universalGoodHoras = <String>['Moon', 'Mercury', 'Jupiter', 'Venus'];
+  static const List<String> universalGoodHoras = <String>[
+    'Moon',
+    'Mercury',
+    'Jupiter',
+    'Venus'
+  ];
 
-  static const List<String> universalBadYogas = <String>['Vyatipata', 'Vaidhriti'];
+  static const List<String> universalBadYogas = <String>[
+    'Vyatipata',
+    'Vaidhriti'
+  ];
 
   static const List<String> universalGoodKaranas = <String>[
     'Bava',
@@ -1175,7 +1269,8 @@ class ElectionalRuleBook {
     'Venus': 8,
   };
 
-  static const Map<String, Map<int, List<int>>> varaTithiYogas = <String, Map<int, List<int>>>{
+  static const Map<String, Map<int, List<int>>> varaTithiYogas =
+      <String, Map<int, List<int>>>{
     'mrityu': <int, List<int>>{
       0: <int>[1, 6, 11],
       2: <int>[1, 6, 11],
@@ -1229,17 +1324,54 @@ class ElectionalRuleBook {
 
 /// Muhurta dosha evaluator. Vara arguments are 0 = Sunday unless a method says otherwise.
 class ElectionalEvaluator {
-  static const Map<int, Map<String, String>> panchakaTypes = <int, Map<String, String>>{
-    1: <String, String>{'name': 'Mrityu', 'english': 'Death', 'severity': 'critical'},
+  static const Map<int, Map<String, String>> panchakaTypes =
+      <int, Map<String, String>>{
+    1: <String, String>{
+      'name': 'Mrityu',
+      'english': 'Death',
+      'severity': 'critical'
+    },
     2: <String, String>{'name': 'Agni', 'english': 'Fire', 'severity': 'high'},
-    3: <String, String>{'name': 'Rahita', 'english': 'Auspicious', 'severity': 'none'},
-    4: <String, String>{'name': 'Raja', 'english': 'King', 'severity': 'medium'},
-    5: <String, String>{'name': 'Rahita', 'english': 'Auspicious', 'severity': 'none'},
-    6: <String, String>{'name': 'Chora', 'english': 'Thief', 'severity': 'high'},
-    7: <String, String>{'name': 'Rahita', 'english': 'Auspicious', 'severity': 'none'},
-    8: <String, String>{'name': 'Roga', 'english': 'Disease', 'severity': 'high'},
-    9: <String, String>{'name': 'Rahita', 'english': 'Auspicious', 'severity': 'none'},
-    0: <String, String>{'name': 'Rahita', 'english': 'Auspicious', 'severity': 'none'},
+    3: <String, String>{
+      'name': 'Rahita',
+      'english': 'Auspicious',
+      'severity': 'none'
+    },
+    4: <String, String>{
+      'name': 'Raja',
+      'english': 'King',
+      'severity': 'medium'
+    },
+    5: <String, String>{
+      'name': 'Rahita',
+      'english': 'Auspicious',
+      'severity': 'none'
+    },
+    6: <String, String>{
+      'name': 'Chora',
+      'english': 'Thief',
+      'severity': 'high'
+    },
+    7: <String, String>{
+      'name': 'Rahita',
+      'english': 'Auspicious',
+      'severity': 'none'
+    },
+    8: <String, String>{
+      'name': 'Roga',
+      'english': 'Disease',
+      'severity': 'high'
+    },
+    9: <String, String>{
+      'name': 'Rahita',
+      'english': 'Auspicious',
+      'severity': 'none'
+    },
+    0: <String, String>{
+      'name': 'Rahita',
+      'english': 'Auspicious',
+      'severity': 'none'
+    },
   };
 
   static const Map<int, int> vishaGhatiConstants = <int, int>{
@@ -1312,13 +1444,38 @@ class ElectionalEvaluator {
     'samvarta',
   ];
 
-  static const Map<String, Map<String, String>> _varaTithiDefinitions = <String, Map<String, String>>{
-    'mrityu': <String, String>{'label': 'Mrityu', 'english': 'Death', 'severity': 'critical'},
-    'dagdha': <String, String>{'label': 'Dagdha', 'english': 'Burnt', 'severity': 'high'},
-    'visha': <String, String>{'label': 'Visha', 'english': 'Poison', 'severity': 'high'},
-    'hutashana': <String, String>{'label': 'Hutashana', 'english': 'Fire', 'severity': 'high'},
-    'krakacha': <String, String>{'label': 'Krakacha', 'english': 'Saw', 'severity': 'critical'},
-    'samvarta': <String, String>{'label': 'Samvarta', 'english': 'Dissolution', 'severity': 'critical'},
+  static const Map<String, Map<String, String>> _varaTithiDefinitions =
+      <String, Map<String, String>>{
+    'mrityu': <String, String>{
+      'label': 'Mrityu',
+      'english': 'Death',
+      'severity': 'critical'
+    },
+    'dagdha': <String, String>{
+      'label': 'Dagdha',
+      'english': 'Burnt',
+      'severity': 'high'
+    },
+    'visha': <String, String>{
+      'label': 'Visha',
+      'english': 'Poison',
+      'severity': 'high'
+    },
+    'hutashana': <String, String>{
+      'label': 'Hutashana',
+      'english': 'Fire',
+      'severity': 'high'
+    },
+    'krakacha': <String, String>{
+      'label': 'Krakacha',
+      'english': 'Saw',
+      'severity': 'critical'
+    },
+    'samvarta': <String, String>{
+      'label': 'Samvarta',
+      'english': 'Dissolution',
+      'severity': 'critical'
+    },
   };
 
   /// [varaNumber] is 0 = Sunday. Nakshatra and lagna are 1-based, matching the PHP sum.
@@ -1332,9 +1489,15 @@ class ElectionalEvaluator {
     final sum = tithiNumber + varaSequence + nakshatraNumber + lagnaNumber;
     final remainder = sum % 9;
     final info = panchakaTypes[remainder]!;
-    final hasDosha = remainder == 1 || remainder == 2 || remainder == 4 || remainder == 6 || remainder == 8;
+    final hasDosha = remainder == 1 ||
+        remainder == 2 ||
+        remainder == 4 ||
+        remainder == 6 ||
+        remainder == 8;
     final panchakaName = info['name']!;
-    final description = hasDosha ? '$panchakaName - Inauspicious' : '$panchakaName - Auspicious';
+    final description = hasDosha
+        ? '$panchakaName - Inauspicious'
+        : '$panchakaName - Auspicious';
     final normalizedTithi = _normalizeTithiNumber(tithiNumber);
     return <String, dynamic>{
       'source': 'Muhurta Chintamani / Brihat Samhita',
@@ -1397,7 +1560,8 @@ class ElectionalEvaluator {
     };
   }
 
-  static Map<String, dynamic> calculateDagdhaTithi(int tithiNumber, int moonSignIdx) {
+  static Map<String, dynamic> calculateDagdhaTithi(
+      int tithiNumber, int moonSignIdx) {
     final dagdhaTithis = dagdhaTithiMap[moonSignIdx] ?? const <int>[];
     final isDagdha = dagdhaTithis.contains(tithiNumber);
     return <String, dynamic>{
@@ -1417,11 +1581,13 @@ class ElectionalEvaluator {
       'is_dagdha': isDagdha,
       'has_dosha': isDagdha,
       'severity': isDagdha ? 'high' : 'none',
-      'description': isDagdha ? 'Dagdha Tithi - Inauspicious' : 'Not Dagdha Tithi',
+      'description':
+          isDagdha ? 'Dagdha Tithi - Inauspicious' : 'Not Dagdha Tithi',
     };
   }
 
-  static Map<String, dynamic> calculateDagdhaYoga(int varaNumber, int tithiNumber) {
+  static Map<String, dynamic> calculateDagdhaYoga(
+      int varaNumber, int tithiNumber) {
     final dagdhaTithis = dagdhaYogaMap[varaNumber] ?? const <int>[];
     final isDagdha = dagdhaTithis.contains(tithiNumber);
     return <String, dynamic>{
@@ -1441,17 +1607,20 @@ class ElectionalEvaluator {
       'is_dagdha': isDagdha,
       'has_dosha': isDagdha,
       'severity': isDagdha ? 'high' : 'none',
-      'description': isDagdha ? 'Dagdha Yoga - Inauspicious' : 'Not Dagdha Yoga',
+      'description':
+          isDagdha ? 'Dagdha Yoga - Inauspicious' : 'Not Dagdha Yoga',
     };
   }
 
-  static Map<String, dynamic> calculateVaraTithiDoshas(int varaNumber, int tithiNumber) {
+  static Map<String, dynamic> calculateVaraTithiDoshas(
+      int varaNumber, int tithiNumber) {
     final normalizedTithi = _normalizeTithiNumber(tithiNumber);
     final results = <String, dynamic>{};
     final active = <String, dynamic>{};
     for (final key in _doshaOrder) {
       final definition = _varaTithiDefinitions[key]!;
-      final ruleTithis = ElectionalRuleBook.varaTithiYogas[key]?[varaNumber] ?? const <int>[];
+      final ruleTithis =
+          ElectionalRuleBook.varaTithiYogas[key]?[varaNumber] ?? const <int>[];
       final isPresent = ruleTithis.contains(normalizedTithi);
       final doshaName = definition['label']!;
       final payload = <String, dynamic>{
@@ -1467,7 +1636,9 @@ class ElectionalEvaluator {
         'has_dosha': isPresent,
         'severity': isPresent ? definition['severity'] : 'none',
         'source': 'Muhurta Chintamani',
-        'description': isPresent ? '$doshaName - Inauspicious' : '$doshaName - Not applicable',
+        'description': isPresent
+            ? '$doshaName - Inauspicious'
+            : '$doshaName - Not applicable',
       };
       results[key] = payload;
       if (isPresent) {
@@ -1487,7 +1658,8 @@ class ElectionalEvaluator {
     };
   }
 
-  static Map<String, dynamic> calculateNityaYogaObservations(int yogaIndex, String yogaName) {
+  static Map<String, dynamic> calculateNityaYogaObservations(
+      int yogaIndex, String yogaName) {
     const prohibitedForMarriage = <int>[1, 6, 9, 10, 13, 15, 17, 19, 27];
     const krantiDosha = <int>[17, 27];
     final isProhibited = prohibitedForMarriage.contains(yogaIndex);
@@ -1535,10 +1707,12 @@ class ElectionalEvaluator {
     };
   }
 
-  static Map<String, dynamic> calculateRiktaTithi(int tithiNumber, bool isKrishnaPaksha) {
+  static Map<String, dynamic> calculateRiktaTithi(
+      int tithiNumber, bool isKrishnaPaksha) {
     const riktaTithis = <int>[4, 9, 14];
     final isRikta = riktaTithis.contains(tithiNumber);
-    final pakshaName = isKrishnaPaksha ? 'Krishna Paksha (waning)' : 'Shukla Paksha (waxing)';
+    final pakshaName =
+        isKrishnaPaksha ? 'Krishna Paksha (waning)' : 'Shukla Paksha (waxing)';
     return <String, dynamic>{
       'source': 'Muhurta Chintamani / Gargiya Jyotisha',
       'tithi_number': tithiNumber,
@@ -1571,7 +1745,8 @@ class ElectionalEvaluator {
       'is_special_varjyam': false,
       'has_dosha': hasDosha,
       'severity': hasDosha ? 'high' : 'none',
-      'description': hasDosha ? 'Varjyam (Visha Ghati) - Inauspicious' : 'No Varjyam',
+      'description':
+          hasDosha ? 'Varjyam (Visha Ghati) - Inauspicious' : 'No Varjyam',
     };
   }
 
@@ -1596,7 +1771,8 @@ class ElectionalEvaluator {
   ) {
     final dayDurationSeconds = (sunset - sunrise) * secondsPerHour;
     final muhurtaDurationSeconds = dayDurationSeconds / 15;
-    final abhijitStart = sunrise + (7 * muhurtaDurationSeconds / secondsPerHour);
+    final abhijitStart =
+        sunrise + (7 * muhurtaDurationSeconds / secondsPerHour);
     final abhijitEnd = abhijitStart + (muhurtaDurationSeconds / secondsPerHour);
     final isInAbhijit = currentTime >= abhijitStart && currentTime < abhijitEnd;
     final isWednesday = varaNumber == 3;
@@ -1637,7 +1813,8 @@ class ElectionalEvaluator {
     };
   }
 
-  static Map<String, dynamic> generateRejectionReport(Map<String, dynamic> evaluationResults) {
+  static Map<String, dynamic> generateRejectionReport(
+      Map<String, dynamic> evaluationResults) {
     final rejections = <Map<String, dynamic>>[];
     final highSeverity = <Map<String, dynamic>>[];
     for (final entry in evaluationResults.entries) {
@@ -1666,7 +1843,8 @@ class ElectionalEvaluator {
     final accepted = rejections.isEmpty;
     return <String, dynamic>{
       'source': 'Transit-only evaluation',
-      'overall_verdict': accepted ? 'Accepted' : 'Rejected but remedies can be tried',
+      'overall_verdict':
+          accepted ? 'Accepted' : 'Rejected but remedies can be tried',
       'confidence_level': 'low',
       'rejection_count': rejections.length,
       'warning_count': 0,
@@ -1712,8 +1890,10 @@ class ElectionalEvaluator {
     }
 
     if (choghadiyaName != null) {
-      final isBad = ElectionalRuleBook.universalBadChoghadiya.contains(choghadiyaName);
-      final isGood = ElectionalRuleBook.universalGoodChoghadiya.contains(choghadiyaName);
+      final isBad =
+          ElectionalRuleBook.universalBadChoghadiya.contains(choghadiyaName);
+      final isGood =
+          ElectionalRuleBook.universalGoodChoghadiya.contains(choghadiyaName);
       checks['choghadiya'] = <String, dynamic>{
         'name': choghadiyaName,
         'is_universal_bad_choghadiya': isBad,
@@ -1727,7 +1907,8 @@ class ElectionalEvaluator {
     if (horaName != null) {
       checks['hora'] = <String, dynamic>{
         'name': horaName,
-        'is_universal_good_hora': ElectionalRuleBook.universalGoodHoras.contains(horaName),
+        'is_universal_good_hora':
+            ElectionalRuleBook.universalGoodHoras.contains(horaName),
       };
     }
 
@@ -1744,7 +1925,8 @@ class ElectionalEvaluator {
 
     if (karanaName != null) {
       final isBad = ElectionalRuleBook.universalBadKaranas.contains(karanaName);
-      final isGood = ElectionalRuleBook.universalGoodKaranas.contains(karanaName);
+      final isGood =
+          ElectionalRuleBook.universalGoodKaranas.contains(karanaName);
       checks['karana'] = <String, dynamic>{
         'name': karanaName,
         'is_universal_bad_karana': isBad,
@@ -1768,7 +1950,14 @@ class ElectionalEvaluator {
 
     if (sunLongitude != null && planetLongitudes != null) {
       final planets = <Map<String, dynamic>>[];
-      const order = <String>['Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
+      const order = <String>[
+        'Moon',
+        'Mars',
+        'Mercury',
+        'Jupiter',
+        'Venus',
+        'Saturn'
+      ];
       final names = <String>[
         ...order.where(planetLongitudes.containsKey),
         ...planetLongitudes.keys.where((name) => !order.contains(name)),
@@ -1780,7 +1969,8 @@ class ElectionalEvaluator {
         }
         final retrograde = planetRetrograde?[name] ?? false;
         final orb = retrograde
-            ? (ElectionalRuleBook.combustionOrbsRetro[name] ?? ElectionalRuleBook.combustionOrbs[name])
+            ? (ElectionalRuleBook.combustionOrbsRetro[name] ??
+                ElectionalRuleBook.combustionOrbs[name])
             : ElectionalRuleBook.combustionOrbs[name];
         if (orb == null) {
           continue;
@@ -1869,14 +2059,17 @@ class ElectionalEvaluator {
     }
     final String description;
     if (active == null) {
-      description = 'Bhadra (Vishti Karana) is not active at the evaluation time.';
+      description =
+          'Bhadra (Vishti Karana) is not active at the evaluation time.';
     } else if (hasDosha) {
       description = 'Bhadra is active in a blocked portion now.';
     } else {
-      description = 'Only Bhadra Puchha is active now; this portion is relatively safe.';
+      description =
+          'Only Bhadra Puchha is active now; this portion is relatively safe.';
     }
     return <String, dynamic>{
-      'source': 'Muhurta Martanda / Bhadra (Vishti Karana) window from Panchang day calculation',
+      'source':
+          'Muhurta Martanda / Bhadra (Vishti Karana) window from Panchang day calculation',
       'is_active': active != null,
       'active_part': activePart,
       'active_period': active,
@@ -1910,8 +2103,10 @@ class ElectionalEvaluator {
       final open = _instantInWindow(
         currentJd: currentJd,
         utcOffset: utcOffset,
-        startJd: _asDouble(window['window_start_jd']) ?? _asDouble(window['start_jd']),
-        endJd: _asDouble(window['window_end_jd']) ?? _asDouble(window['end_jd']),
+        startJd: _asDouble(window['window_start_jd']) ??
+            _asDouble(window['start_jd']),
+        endJd:
+            _asDouble(window['window_end_jd']) ?? _asDouble(window['end_jd']),
         startCivil: _civilBoundary(window, 'varjyam_start'),
         endCivil: _civilBoundary(window, 'varjyam_end'),
       );
@@ -1960,7 +2155,10 @@ class ElectionalEvaluator {
       startCivil: startCivil,
       endCivil: endCivil,
     );
-    if (start == null && end == null && startCivil == null && endCivil == null) {
+    if (start == null &&
+        end == null &&
+        startCivil == null &&
+        endCivil == null) {
       return <String, dynamic>{
         'source': source,
         'label': label,
@@ -1969,7 +2167,8 @@ class ElectionalEvaluator {
         'period_is_auspicious': true,
         'is_currently_auspicious': false,
         'is_auspicious': false,
-        'description': '$label Named window is not available for the evaluation time.',
+        'description':
+            '$label Named window is not available for the evaluation time.',
       };
     }
     return <String, dynamic>{
@@ -2044,8 +2243,10 @@ class PanchakCalculator {
       'moon_longitude_end': 360,
       'is_present': decorated.isNotEmpty,
       'window_count': decorated.length,
-      'current_weekday_type': decorated.isEmpty ? null : decorated.first['weekday_type'],
-      'current_weekday_type_key': decorated.isEmpty ? null : decorated.first['weekday_type_key'],
+      'current_weekday_type':
+          decorated.isEmpty ? null : decorated.first['weekday_type'],
+      'current_weekday_type_key':
+          decorated.isEmpty ? null : decorated.first['weekday_type_key'],
       'windows': decorated,
     };
   }
@@ -2059,8 +2260,10 @@ class PanchakCalculator {
     final window = Map<String, dynamic>.from(raw);
     final startJd = _asDouble(raw['start_jd']) ?? jdStart;
     final endJd = _asDouble(raw['end_jd']) ?? jdEnd;
-    final visibleStart = _asDouble(raw['visible_start_jd']) ?? (startJd < jdStart ? jdStart : startJd);
-    final visibleEnd = _asDouble(raw['visible_end_jd']) ?? (endJd > jdEnd ? jdEnd : endJd);
+    final visibleStart = _asDouble(raw['visible_start_jd']) ??
+        (startJd < jdStart ? jdStart : startJd);
+    final visibleEnd =
+        _asDouble(raw['visible_end_jd']) ?? (endJd > jdEnd ? jdEnd : endJd);
     final entryWeekday = weekdayIndexFromJd(startJd, offset);
     final typeKey = weekdayTypes[entryWeekday] ?? 'Shubha Panchaka';
     window
@@ -2075,7 +2278,8 @@ class PanchakCalculator {
       ..['range'] = 'Dhanishta Pada 3 through Revati'
       ..['range_key'] = 'dhanishta_pada_3_to_revati'
       ..['start_weekday'] = weekdayName(entryWeekday)
-      ..['current_running_weekday'] = weekdayName(weekdayIndexFromJd(visibleStart, offset))
+      ..['current_running_weekday'] =
+          weekdayName(weekdayIndexFromJd(visibleStart, offset))
       ..['weekday_type'] = typeKey
       ..['weekday_type_key'] = typeKey
       ..['classification_lock'] = 'entry_weekday';
@@ -2137,8 +2341,10 @@ Map<String, dynamic> buildElectionalPayload({
   final shoola = ShoolaCalculator(utcOffset: offset);
   final vaasa = VaasaCalculator(utcOffset: offset);
   final panchakCalculator = PanchakCalculator(utcOffset: offset);
-  final inputNowLabel = inputNowIso ?? (currentJd == null ? '' : formatIndian12hFromJd(currentJd, offset));
-  final sunriseLabel = sunriseIso ?? (jdStart == null ? '' : formatIndian12hFromJd(jdStart, offset));
+  final inputNowLabel = inputNowIso ??
+      (currentJd == null ? '' : formatIndian12hFromJd(currentJd, offset));
+  final sunriseLabel = sunriseIso ??
+      (jdStart == null ? '' : formatIndian12hFromJd(jdStart, offset));
   final sunriseTithi = sunriseTithiNumber ?? tithiNumber;
   final sunriseNakIndex = sunriseNakshatraIndex ?? nakshatraIndex;
   final sunriseLagna = sunriseLagnaSignIndex ?? lagnaSignIndex;
@@ -2159,7 +2365,8 @@ Map<String, dynamic> buildElectionalPayload({
           : collectNakshatraPadaIntervals(jdStart, jdEnd, moonLongitudeAt));
 
   final dishaShool = shoola.calculateDishaShool(weekdayIndex);
-  final nakshatraShool = shoola.calculateNakshatraShool(resolvedNakshatraIntervals, tz);
+  final nakshatraShool =
+      shoola.calculateNakshatraShool(resolvedNakshatraIntervals, tz);
   final yatraNow = shoola.calculateYatraScreening(
     tithiNumber,
     weekdayIndex,
@@ -2180,9 +2387,12 @@ Map<String, dynamic> buildElectionalPayload({
     currentJd: currentJd,
   );
   final shivaNow = vaasa.calculateShivaVaasa(tithiNumber, tithiEndJd, tz);
-  final shivaSunrise = vaasa.calculateShivaVaasa(sunriseTithi, sunriseTithiEnd, tz);
-  final agniNow = vaasa.calculateAgniVaasa(tithiNumber, weekdayIndex, tithiEndJd, tz);
-  final agniSunrise = vaasa.calculateAgniVaasa(sunriseTithi, weekdayIndex, sunriseTithiEnd, tz);
+  final shivaSunrise =
+      vaasa.calculateShivaVaasa(sunriseTithi, sunriseTithiEnd, tz);
+  final agniNow =
+      vaasa.calculateAgniVaasa(tithiNumber, weekdayIndex, tithiEndJd, tz);
+  final agniSunrise =
+      vaasa.calculateAgniVaasa(sunriseTithi, weekdayIndex, sunriseTithiEnd, tz);
   final yoginiNow = vaasa.calculateYoginiVaasa(tithiNumber);
   final yoginiSunrise = vaasa.calculateYoginiVaasa(sunriseTithi);
   final panchak = panchakCalculator.calculatePanchak(
@@ -2205,11 +2415,16 @@ Map<String, dynamic> buildElectionalPayload({
     sunriseNakNumber,
     sunriseLagna + 1,
   );
-  final varaTithi = ElectionalEvaluator.calculateVaraTithiDoshas(weekdayIndex, tithiNumber);
-  final nityaYoga = ElectionalEvaluator.calculateNityaYogaObservations(yogaIndex, resolvedYogaName);
-  final dagdhaTithi = ElectionalEvaluator.calculateDagdhaTithi(tithiNumber, moonSignIndex);
-  final dagdhaYoga = ElectionalEvaluator.calculateDagdhaYoga(weekdayIndex, tithiNumber);
-  final riktaTithi = ElectionalEvaluator.calculateRiktaTithi(tithiNumber, isKrishnaPaksha);
+  final varaTithi =
+      ElectionalEvaluator.calculateVaraTithiDoshas(weekdayIndex, tithiNumber);
+  final nityaYoga = ElectionalEvaluator.calculateNityaYogaObservations(
+      yogaIndex, resolvedYogaName);
+  final dagdhaTithi =
+      ElectionalEvaluator.calculateDagdhaTithi(tithiNumber, moonSignIndex);
+  final dagdhaYoga =
+      ElectionalEvaluator.calculateDagdhaYoga(weekdayIndex, tithiNumber);
+  final riktaTithi =
+      ElectionalEvaluator.calculateRiktaTithi(tithiNumber, isKrishnaPaksha);
   final abhijit = ElectionalEvaluator.calculateAbhijitCancellation(
     sunriseDecimalHours,
     sunsetDecimalHours,
@@ -2256,7 +2471,8 @@ Map<String, dynamic> buildElectionalPayload({
   };
   final nityaForReport = <String, dynamic>{
     ...nityaYoga,
-    'has_dosha': nityaYoga['is_marriage_prohibited'] == true || nityaYoga['is_kranti_dosha'] == true,
+    'has_dosha': nityaYoga['is_marriage_prohibited'] == true ||
+        nityaYoga['is_kranti_dosha'] == true,
     'severity': nityaYoga['severity'],
     'description': nityaYoga['description'],
   };
@@ -2387,7 +2603,8 @@ Map<String, dynamic> buildElectionalPayload({
       },
       'evaluation_results': evaluationResults,
       'transit_suitability': transitSuitability,
-      'rejection_report': ElectionalEvaluator.generateRejectionReport(evaluationResults),
+      'rejection_report':
+          ElectionalEvaluator.generateRejectionReport(evaluationResults),
     },
   };
 }

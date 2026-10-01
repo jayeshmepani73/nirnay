@@ -113,7 +113,10 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
         'At sunrise',
         [
           _line('Tithi', sunrise['tithi_name']),
-          _line('Nakshatra', _withPada(sunrise['nakshatra_name'], sunrise['nakshatra_pada'], sunrise['nakshatra_lord'])),
+          _line(
+              'Nakshatra',
+              _withPada(sunrise['nakshatra_name'], sunrise['nakshatra_pada'],
+                  sunrise['nakshatra_lord'])),
           _line('Yoga', sunrise['yoga_name']),
           _line('Karana', sunrise['karana_name']),
           _line('Moon phase', sunrisePhase['name']),
@@ -121,7 +124,10 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
         'At this moment',
         [
           _line('Tithi', now['tithi_name']),
-          _line('Nakshatra', _withPada(now['nakshatra_name'], now['nakshatra_pada'], now['nakshatra_lord'])),
+          _line(
+              'Nakshatra',
+              _withPada(now['nakshatra_name'], now['nakshatra_pada'],
+                  now['nakshatra_lord'])),
           _line('Yoga', now['yoga_name']),
           _line('Karana', now['karana_name']),
           _line('Vishti', now['is_vishti'] == true ? 'Yes' : 'No'),
@@ -180,23 +186,21 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
     return widgets;
   }
 
-  List<Widget> _direction(BuildContext context) {
-    return [
-      for (final key in [
-        'Disha_Shool',
-        'Nakshatra_Shool',
-        'Yatra_Screening',
-        'Rahu_Vaasa',
-        'Chandra_Vaasa',
-        'Shiva_Vaasa',
-        'Agni_Vaasa',
-        'Yogini_Vaasa',
-      ]) ...[
-        _payloadCard(context, _title(key), widget.payload[key]),
-        const SizedBox(height: 12),
-      ],
-    ];
-  }
+  List<Widget> _direction(BuildContext context) => [
+        for (final key in [
+          'Disha_Shool',
+          'Nakshatra_Shool',
+          'Yatra_Screening',
+          'Rahu_Vaasa',
+          'Chandra_Vaasa',
+          'Shiva_Vaasa',
+          'Agni_Vaasa',
+          'Yogini_Vaasa',
+        ]) ...[
+          _payloadCard(context, _title(key), widget.payload[key]),
+          const SizedBox(height: 12),
+        ],
+      ];
 
   List<Widget> _dosha(BuildContext context) {
     final evaluation = _map(widget.payload['Muhurta_Evaluation']);
@@ -245,7 +249,8 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
       const SizedBox(height: 12),
       _payloadCard(context, 'Sandhya', widget.payload['Sandhya']),
       const SizedBox(height: 12),
-      _timeline(context, 'Praharas', _list(widget.payload['Prahara_Full_Day']), 'name'),
+      _timeline(context, 'Praharas', _list(widget.payload['Prahara_Full_Day']),
+          'name'),
       const SizedBox(height: 12),
       _timeline(
         context,
@@ -259,7 +264,8 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
   List<Widget> _shraddha(BuildContext context) {
     final branch = _map(widget.payload['Shannavati_Shraddha']);
     final memberships = _list(branch['memberships'] ?? branch['items']);
-    final kala = _map(branch['shraddha_kala'] ?? widget.payload['Shraddha_Kala']);
+    final kala =
+        _map(branch['shraddha_kala'] ?? widget.payload['Shraddha_Kala']);
     return [
       _hero(
         context,
@@ -280,34 +286,37 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
     ];
   }
 
-  List<Widget> _guidance(BuildContext context) {
-    return [
-      _payloadCard(context, 'Mahadiksha', widget.payload['Mahadiksha_Guidance']),
-      const SizedBox(height: 12),
-      _payloadCard(
-        context,
-        'Tithi observance',
-        widget.payload['Tithi_Observance_Analysis'],
-      ),
-      const SizedBox(height: 12),
-      _payloadCard(context, 'Vrata parana', widget.payload['Vrata_Parana']),
-      const SizedBox(height: 12),
-      _payloadCard(context, 'Ekadashi', widget.payload['Ekadashi_Observance']),
-      const SizedBox(height: 12),
-      _payloadCard(
-        context,
-        'Calendar periods',
-        widget.payload['calendar_period_windows'],
-      ),
-    ];
-  }
+  List<Widget> _guidance(BuildContext context) => [
+        _payloadCard(
+            context, 'Mahadiksha', widget.payload['Mahadiksha_Guidance']),
+        const SizedBox(height: 12),
+        _payloadCard(
+          context,
+          'Tithi observance',
+          widget.payload['Tithi_Observance_Analysis'],
+        ),
+        const SizedBox(height: 12),
+        _payloadCard(context, 'Vrata parana', widget.payload['Vrata_Parana']),
+        const SizedBox(height: 12),
+        _payloadCard(
+            context, 'Ekadashi', widget.payload['Ekadashi_Observance']),
+        const SizedBox(height: 12),
+        _payloadCard(
+          context,
+          'Calendar periods',
+          widget.payload['calendar_period_windows'],
+        ),
+      ];
 
   Widget _yogaBlock(BuildContext context, String title, Object? raw) {
     if (raw is List) {
       return _namedList(
         context,
         title,
-        raw.whereType<Map<dynamic, dynamic>>().map(Map<String, dynamic>.from).toList(),
+        raw
+            .whereType<Map<dynamic, dynamic>>()
+            .map(Map<String, dynamic>.from)
+            .toList(),
       );
     }
     return _payloadCard(context, title, raw);
@@ -325,7 +334,8 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
       decoration: BoxDecoration(
         color: AppTheme.primaryColor.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppTheme.primaryColor.withValues(alpha: 0.25)),
+        border:
+            Border.all(color: AppTheme.primaryColor.withValues(alpha: 0.25)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -370,7 +380,8 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(ok ? Icons.check_circle_rounded : Icons.info_rounded, color: color),
+          Icon(ok ? Icons.check_circle_rounded : Icons.info_rounded,
+              color: color),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -393,34 +404,33 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
     List<Widget> left,
     String rightTitle,
     List<Widget> right,
-  ) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final stacked = constraints.maxWidth < 560;
-        final cards = [
-          Expanded(child: _card(context, leftTitle, left)),
-          Expanded(child: _card(context, rightTitle, right)),
-        ];
-        if (stacked) {
-          return Column(
+  ) =>
+      LayoutBuilder(
+        builder: (context, constraints) {
+          final stacked = constraints.maxWidth < 560;
+          final cards = [
+            Expanded(child: _card(context, leftTitle, left)),
+            Expanded(child: _card(context, rightTitle, right)),
+          ];
+          if (stacked) {
+            return Column(
+              children: [
+                _card(context, leftTitle, left),
+                const SizedBox(height: 12),
+                _card(context, rightTitle, right),
+              ],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _card(context, leftTitle, left),
-              const SizedBox(height: 12),
-              _card(context, rightTitle, right),
+              cards[0],
+              const SizedBox(width: 12),
+              cards[1],
             ],
           );
-        }
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            cards[0],
-            const SizedBox(width: 12),
-            cards[1],
-          ],
-        );
-      },
-    );
-  }
+        },
+      );
 
   Widget _card(BuildContext context, String title, List<Widget> lines) {
     final scheme = Theme.of(context).colorScheme;
@@ -438,7 +448,8 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
           Text(title, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           if (visible.isEmpty)
-            Text('Not available for this day.', style: Theme.of(context).textTheme.bodySmall)
+            Text('Not available for this day.',
+                style: Theme.of(context).textTheme.bodySmall)
           else
             ...lines,
         ],
@@ -456,7 +467,8 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
         children: [
           SizedBox(
             width: 118,
-            child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+            child: Text(label,
+                style: const TextStyle(fontWeight: FontWeight.w600)),
           ),
           Expanded(child: Text(text)),
         ],
@@ -474,8 +486,10 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
           .map(Map<String, dynamic>.from)
           .toList();
       if (rows.isEmpty) return _card(context, title, const []);
-      if (rows.first.containsKey('start') || rows.first.containsKey('start_iso')) {
-        return _timeline(context, title, rows, rows.first.containsKey('label') ? 'label' : 'name');
+      if (rows.first.containsKey('start') ||
+          rows.first.containsKey('start_iso')) {
+        return _timeline(context, title, rows,
+            rows.first.containsKey('label') ? 'label' : 'name');
       }
       return _namedList(context, title, rows);
     }
@@ -486,7 +500,8 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
         if (value is Map || value is List) return;
         lines.add(_line(_title(key), value));
       });
-      final nested = map.entries.where((e) => e.value is Map || e.value is List);
+      final nested =
+          map.entries.where((e) => e.value is Map || e.value is List);
       return Column(
         children: [
           _card(context, title, lines),
@@ -520,7 +535,8 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
           Text(title, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 10),
           if (rows.isEmpty)
-            Text('Not available for this day.', style: Theme.of(context).textTheme.bodySmall)
+            Text('Not available for this day.',
+                style: Theme.of(context).textTheme.bodySmall)
           else
             for (final row in rows)
               Padding(
@@ -539,7 +555,11 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        (row[nameKey] ?? row['name'] ?? row['label'] ?? row['sign_name'] ?? '')
+                        (row[nameKey] ??
+                                row['name'] ??
+                                row['label'] ??
+                                row['sign_name'] ??
+                                '')
                             .toString(),
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
@@ -581,13 +601,19 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    (row['name'] ?? row['label'] ?? row['id'] ?? row['category'] ?? 'Item')
+                    (row['name'] ??
+                            row['label'] ??
+                            row['id'] ??
+                            row['category'] ??
+                            'Item')
                         .toString(),
                     style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
-                  if ((row['description'] ?? row['summary'] ?? row['note']) != null)
+                  if ((row['description'] ?? row['summary'] ?? row['note']) !=
+                      null)
                     Text(
-                      (row['description'] ?? row['summary'] ?? row['note']).toString(),
+                      (row['description'] ?? row['summary'] ?? row['note'])
+                          .toString(),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                 ],
@@ -629,7 +655,9 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
   static String _text(Object? value) {
     if (value == null) return '';
     if (value is double) {
-      if (value > 0 && value <= 1) return '${(value * 100).toStringAsFixed(1)}%';
+      if (value > 0 && value <= 1) {
+        return '${(value * 100).toStringAsFixed(1)}%';
+      }
       return value.toStringAsFixed(value.abs() >= 100 ? 2 : 3);
     }
     if (value is bool) return value ? 'Yes' : 'No';
