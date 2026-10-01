@@ -5,6 +5,7 @@ import 'package:nirnay_flutter/ui/screens/settings_screen.dart';
 import 'package:nirnay_flutter/ui/screens/home_screen.dart';
 import 'package:nirnay_flutter/ui/theme/app_theme.dart';
 import 'package:nirnay_flutter/ui/screens/almanac_screen.dart';
+import 'package:nirnay_flutter/ui/screens/calendar_spans_screen.dart';
 import 'package:nirnay_flutter/ui/screens/classical_karmakala_screen.dart';
 
 class MoreMenuScreen extends StatelessWidget {
@@ -82,10 +83,9 @@ class MoreMenuScreen extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute<void>(
-                  builder: (context) => AlmanacScreen(
-                    payload: {'calendar_period_windows': windows},
-                    dateLabel: '${now.year}',
-                    initialSection: 'guidance',
+                  builder: (context) => CalendarSpansScreen(
+                    windows: windows,
+                    dateLabel: '${_monthName(now.month)} ${now.year}',
                   ),
                 ),
               );
@@ -265,6 +265,21 @@ class MoreMenuScreen extends StatelessWidget {
       ],
     );
   }
+
+  String _monthName(int month) => const [
+        'January',
+        'February',
+        'March',
+        'April',
+        'May',
+        'June',
+        'July',
+        'August',
+        'September',
+        'October',
+        'November',
+        'December',
+      ][month - 1];
 
   Widget _sectionLabel(BuildContext context, String label) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),

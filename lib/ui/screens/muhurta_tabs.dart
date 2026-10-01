@@ -1,6 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+bool _containsNow(Map<String, dynamic> item) {
+  final start = item['start'];
+  final end = item['end'];
+  if (start is! DateTime || end is! DateTime) return false;
+  final now = DateTime.now();
+  return !now.isBefore(start) && now.isBefore(end);
+}
+
 class MuhurtaTableTab extends StatelessWidget {
   const MuhurtaTableTab({required this.items, required this.title, super.key});
   final List<Map<String, dynamic>> items;
@@ -15,6 +23,7 @@ class MuhurtaTableTab extends StatelessWidget {
       separatorBuilder: (_, __) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
         final item = items[index];
+        final active = _containsNow(item);
         final name =
             item['name'] ?? item['sign_name'] ?? item['sign'] ?? 'Unknown';
         final type = (item['nature'] ?? item['type'] ?? 'neutral')
@@ -59,18 +68,35 @@ class MuhurtaTableTab extends StatelessWidget {
           decoration: BoxDecoration(
             color: cardColor,
             borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: active ? const Color(0xFFC96A1B) : Colors.transparent,
+              width: active ? 2 : 1,
+            ),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(
-                  name.toString(),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: textColor,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (active)
+                      Text(
+                        'Now',
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: const Color(0xFFC96A1B),
+                              fontWeight: FontWeight.w800,
+                            ),
                       ),
+                    Text(
+                      name.toString(),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: textColor,
+                          ),
+                    ),
+                  ],
                 ),
               ),
               Text(

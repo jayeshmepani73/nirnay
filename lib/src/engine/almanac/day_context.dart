@@ -126,17 +126,29 @@ class DayContextEngine {
   }
 
   /// Ghati:pala:vipala from sunrise to [moment]. 1 ghati = 24 min, 1 pala = 24 s.
-  static String ishtkaal(DateTime sunrise, DateTime moment) {
+  /// Elapsed time from sunrise in ghati, pala, and vipala.
+  /// 1 ghati = 24 minutes, 1 pala = 24 seconds, 1 vipala = 0.4 seconds.
+  static Map<String, int> ishtkaalParts(DateTime sunrise, DateTime moment) {
     var anchor = sunrise;
     if (moment.isBefore(sunrise)) {
       anchor = sunrise.subtract(const Duration(days: 1));
     }
-    final sec = moment.difference(anchor).inSeconds.abs();
+    final sec = moment.difference(anchor).inMilliseconds.abs() / 1000.0;
     final gh = sec ~/ 1440;
     final pala = (sec % 1440) ~/ 24;
     final vipala = ((sec % 1440) % 24) / 0.4;
-    final vp = vipala.floor();
-    return '${gh.toString().padLeft(2, '0')}:${pala.toString().padLeft(2, '0')}:${vp.toString().padLeft(2, '0')}';
+    return {
+      'ghati': gh,
+      'pala': pala,
+      'vipala': vipala.floor(),
+    };
+  }
+
+  static String ishtkaal(DateTime sunrise, DateTime moment) {
+    final parts = ishtkaalParts(sunrise, moment);
+    return '${parts['ghati'].toString().padLeft(2, '0')}:'
+        '${parts['pala'].toString().padLeft(2, '0')}:'
+        '${parts['vipala'].toString().padLeft(2, '0')}';
   }
 
   static Map<String, dynamic> durationPayload(double seconds) {

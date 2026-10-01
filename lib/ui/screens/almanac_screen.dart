@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nirnay_flutter/ui/theme/app_theme.dart';
+import 'package:nirnay_flutter/ui/widgets/ishtkaal_clock.dart';
 
 /// Full-day almanac. Every block is a real panchang-core payload section.
 class AlmanacScreen extends StatefulWidget {
@@ -133,12 +134,19 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
           _line('Vishti', now['is_vishti'] == true ? 'Yes' : 'No'),
         ],
       ),
+      if (widget.payload['Ishtkaal_Parts'] is Map) ...[
+        const SizedBox(height: 12),
+        IshtkaalClock(
+          parts: Map<String, dynamic>.from(
+            widget.payload['Ishtkaal_Parts'] as Map,
+          ),
+        ),
+      ],
       const SizedBox(height: 12),
       _card(
         context,
         'Day measures',
         [
-          _line('Ishtkaal', widget.payload['Ishtkaal']),
           _line('Ayanamsa', widget.payload['Ayanamsa']),
           _line('Ayanamsa value', widget.payload['Ayanamsa_Degree']),
           _line('Dinamana', _map(measures['dinamana'])['display']),
@@ -150,18 +158,9 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
       ),
       const SizedBox(height: 12),
       _plainCard(context, 'Day length', _dayLengthLines()),
-      const SizedBox(height: 12),
-      _plainCard(context, 'Sankranti punya kaal', _punyaLines()),
-      const SizedBox(height: 12),
-      _plainCard(context, 'What changed since sunrise',
-          _stringLines(widget.payload['Changes_Today'])),
-      if (_list(widget.payload['festivals']).isNotEmpty ||
-          _list(widget.payload['vrats']).isNotEmpty) ...[
+      if (_punyaLines().isNotEmpty) ...[
         const SizedBox(height: 12),
-        _namedList(context, 'On this date', [
-          ..._list(widget.payload['festivals']),
-          ..._list(widget.payload['vrats']),
-        ]),
+        _plainCard(context, 'Sankranti punya kaal', _punyaLines()),
       ],
     ];
   }
@@ -188,12 +187,6 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
             _presenceLines('Maitreya Yoga', widget.payload['Maitreya_Yoga'])),
         const SizedBox(height: 12),
         _plainCard(context, 'Gajachchhaya', _gajachchhayaLines()),
-        const SizedBox(height: 12),
-        _plainCard(context, 'Nitya yoga', [
-          _map(widget.payload['Nitya_Yoga_Observations'])['description']
-                  ?.toString() ??
-              'No special Nitya Yoga dosha.',
-        ]),
       ];
 
   List<Widget> _direction(BuildContext context) {
@@ -211,20 +204,37 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
     final yogini = _map(widget.payload['Yogini_Vaasa']);
     final open = _stringList(yatraNow['recommended_directions']);
     final blocked = _stringList(yatraNow['blocked_directions']);
+    final shivaState = _clean(shivaNow['state']);
+    final shivaEffect = _clean(shivaNow['effect']);
+    final agniState = _clean(agni['state']);
+    final agniEffect = _clean(agni['effect']);
     return [
-      _plainCard(context, 'Directions', [
-        'Avoid ${disha['direction_to_avoid'] ?? 'no direction'} today.',
-        if (nakCurrent.isEmpty)
-          'No nakshatra shool at this minute.'
-        else
-          '${nakCurrent['nakshatra']} avoids ${nakCurrent['direction']}.',
-        'Rahu resides in the ${rahu['direction']}.',
-        'Face ${chandra['direction']} while the Moon is in ${chandra['moon_sign']}.',
-        if (pada.isNotEmpty)
-          'Moon pada vaasa: ${pada['abode']}, ${pada['quality']}, until ${pada['end']}.',
-        'Shiva: ${shivaNow['state']}. ${shivaNow['effect']}.',
-        'Agni: ${agni['state'] ?? _map(agni['method_1'])['state']}. ${agni['effect'] ?? _map(agni['effect'])}.',
-        'Yogini vaasa is ${yogini['direction']}.',
+      _chipBoard(context, 'Directions', [
+        if (_clean(disha['direction_to_avoid']) != null)
+          _ChipFact('Avoid ${_clean(disha['direction_to_avoid'])}',
+              warning: true),
+        if (nakCurrent.isNotEmpty && _clean(nakCurrent['direction']) != null)
+          _ChipFact(
+            '${_clean(nakCurrent['nakshatra']) ?? 'Nakshatra'} avoids ${_clean(nakCurrent['direction'])}',
+          ),
+        if (_clean(rahu['direction']) != null)
+          _ChipFact('Rahu in ${_clean(rahu['direction'])}'),
+        if (_clean(chandra['direction']) != null)
+          _ChipFact(
+            'Face ${_clean(chandra['direction'])}${_clean(chandra['moon_sign']) == null ? '' : ' · Moon in ${_clean(chandra['moon_sign'])}'}',
+          ),
+        if (_clean(pada['abode']) != null)
+          _ChipFact(
+            'Pada vaasa ${_clean(pada['abode'])}${_clean(pada['end']) == null ? '' : ' until ${_clean(pada['end'])}'}',
+          ),
+        if (shivaState != null)
+          _ChipFact(
+              'Shiva: $shivaState${shivaEffect == null ? '' : ' · $shivaEffect'}'),
+        if (agniState != null)
+          _ChipFact(
+              'Agni: $agniState${agniEffect == null ? '' : ' · $agniEffect'}'),
+        if (_clean(yogini['direction']) != null)
+          _ChipFact('Yogini in ${_clean(yogini['direction'])}'),
       ]),
       const SizedBox(height: 12),
       _plainCard(context, 'Travel directions', [
@@ -386,17 +396,68 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
 
   List<String> _punyaLines() {
     final punya = widget.payload['Punya_Kaal'];
-    if (punya is! Map) return const ['No sankranti punya kaal today.'];
-    final line = punya['line']?.toString() ?? '';
-    return [if (line.isEmpty) 'No sankranti punya kaal today.' else line];
+    if (punya is! Map) return const [];
+    final line = _clean(punya['line']);
+    return line == null ? const [] : [line];
   }
 
-  List<String> _stringLines(Object? raw) {
-    if (raw is! List) return const [];
-    return raw
-        .map((item) => item.toString())
-        .where((item) => item.isNotEmpty)
-        .toList();
+  String? _clean(Object? value) {
+    if (value == null) return null;
+    final text = value.toString().trim();
+    if (text.isEmpty || text == 'null') return null;
+    return text;
+  }
+
+  bool _junk(String line) {
+    final text = line.toLowerCase();
+    return text.trim().isEmpty ||
+        text.contains('null') ||
+        text.contains('not available') ||
+        text.contains('unavailable');
+  }
+
+  Widget _chipBoard(BuildContext context, String title, List<_ChipFact> facts) {
+    if (facts.isEmpty) return const SizedBox.shrink();
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final fact in facts)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: fact.warning
+                        ? const Color(0xFFC96A1B).withValues(alpha: 0.12)
+                        : scheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: fact.warning
+                          ? const Color(0xFFC96A1B)
+                          : scheme.outlineVariant,
+                    ),
+                  ),
+                  child: Text(fact.label),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   List<String> _stringList(Object? raw) {
@@ -406,7 +467,8 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
 
   Widget _plainCard(BuildContext context, String title, List<String> lines) {
     final scheme = Theme.of(context).colorScheme;
-    final visible = lines.where((line) => line.trim().isNotEmpty).toList();
+    final visible = lines.where((line) => !_junk(line)).toList();
+    if (visible.isEmpty) return const SizedBox.shrink();
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -420,15 +482,11 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
         children: [
           Text(title, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
-          if (visible.isEmpty)
-            Text('Not available for this day.',
-                style: Theme.of(context).textTheme.bodySmall)
-          else
-            for (final line in visible)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text(line),
-              ),
+          for (final line in visible)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text(line),
+            ),
         ],
       ),
     );
@@ -449,7 +507,6 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
   List<String> _specialYogaLines(Object? raw) {
     if (raw is! Map) return const ['Special yogas are not available.'];
     final present = <String>[];
-    final absent = <String>[];
     raw.forEach((key, value) {
       if (key == 'summary' || value is! Map) return;
       final node = Map<String, dynamic>.from(value);
@@ -463,15 +520,11 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
             present.add('$name, ${_when(window)}.');
           }
         }
-      } else {
-        absent.add(name);
       }
     });
-    return [
-      if (present.isEmpty) 'No special yoga is present today.',
-      ...present,
-      if (absent.isNotEmpty) 'Not present: ${absent.join(', ')}.',
-    ];
+    return present.isEmpty
+        ? const ['No special yoga is running today.']
+        : present;
   }
 
   List<String> _namedWindowLines(String title, Object? raw, String nameKey) {
@@ -543,7 +596,7 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
   List<String> _mahadikshaLines() {
     final guidance = _map(widget.payload['Mahadiksha_Guidance']);
     if (guidance.isEmpty) {
-      return const ['Mahadiksha guidance is not available.'];
+      return const [];
     }
     final blocking = _stringList(guidance['blocking_condition_names']);
     if (guidance['eligible'] == true) {
@@ -554,7 +607,7 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
 
   List<String> _tithiObservanceLines() {
     final analysis = _map(widget.payload['Tithi_Observance_Analysis']);
-    if (analysis.isEmpty) return const ['Tithi observance is not available.'];
+    if (analysis.isEmpty) return const [];
     final status = analysis['status']?.toString() ?? '';
     final lines = <String>['This tithi is $status.'];
     if (analysis['is_tithi_vriddhi'] == true) {
@@ -582,9 +635,7 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
 
   List<String> _ekadashiLines() {
     final observance = _map(widget.payload['Ekadashi_Observance']);
-    if (observance.isEmpty) {
-      return const ['This is not an Ekadashi observance day.'];
-    }
+    if (observance.isEmpty) return const [];
     final smarta = _map(observance['ekadashi_smarta']);
     final vaishnava = _map(observance['ekadashi_vaishnava']);
     final parana = _map(observance['parana']);
@@ -599,21 +650,23 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
 
   List<String> _periodLines() {
     final periods = _map(widget.payload['calendar_period_windows']);
-    if (periods.isEmpty) {
-      return const ['Calendar periods are not available for this month.'];
+    if (periods.isEmpty || periods.containsKey('only_via_spans_screen')) {
+      return const [];
     }
     final lines = <String>[];
     periods.forEach((key, value) {
+      if (key == 'samvatsara_windows') return;
       for (final window in _list(value)) {
-        final name = window['name'] ?? window['value'] ?? _title(key);
-        final start = window['start_iso'] ?? window['start'];
-        final end = window['end_iso'] ?? window['end'];
-        lines.add('$name: $start to $end.');
+        final name = _clean(window['name']) ??
+            _clean(window['value']) ??
+            _clean(window['era_year']);
+        final start = _clean(window['start_iso']) ?? _clean(window['start']);
+        final end = _clean(window['end_iso']) ?? _clean(window['end']);
+        if (name == null) continue;
+        lines.add('$name: ${start ?? '—'} to ${end ?? '—'}.');
       }
     });
-    return lines.isEmpty
-        ? const ['Calendar periods are not available for this month.']
-        : lines;
+    return lines;
   }
 
   String _when(Map<String, dynamic> window) {
@@ -840,54 +893,6 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
     );
   }
 
-  Widget _namedList(
-    BuildContext context,
-    String title,
-    List<Map<String, dynamic>> rows,
-  ) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: scheme.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: scheme.outlineVariant),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          for (final row in rows)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    (row['name'] ??
-                            row['label'] ??
-                            row['id'] ??
-                            row['category'] ??
-                            'Item')
-                        .toString(),
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                  if ((row['description'] ?? row['summary'] ?? row['note']) !=
-                      null)
-                    Text(
-                      (row['description'] ?? row['summary'] ?? row['note'])
-                          .toString(),
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
   Widget _kala(BuildContext context, Map<String, dynamic> named) {
     final rows = <Map<String, dynamic>>[];
     named.forEach((key, value) {
@@ -957,4 +962,10 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
         lower.contains('clear') ||
         lower.contains('eligible');
   }
+}
+
+class _ChipFact {
+  const _ChipFact(this.label, {this.warning = false});
+  final String label;
+  final bool warning;
 }

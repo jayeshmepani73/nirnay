@@ -6,6 +6,7 @@ import 'package:nirnay_flutter/src/core/localization.dart';
 import 'package:nirnay_flutter/src/engine/civil_calendar.dart';
 import 'package:nirnay_flutter/src/services/panchang_service.dart';
 import 'package:nirnay_flutter/ui/screens/almanac_screen.dart';
+import 'package:nirnay_flutter/ui/widgets/ishtkaal_clock.dart';
 import 'package:nirnay_flutter/ui/screens/muhurta_tabs.dart';
 import 'package:nirnay_flutter/src/services/output_formatter.dart';
 import 'package:nirnay_flutter/src/settings/app_settings.dart';
@@ -214,6 +215,15 @@ class PanchangCard extends StatelessWidget {
               'The limb or window that is running at this minute.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
+            if (data['Ishtkaal_Parts'] is Map) ...[
+              const SizedBox(height: 12),
+              IshtkaalClock(
+                embedded: true,
+                parts: Map<String, dynamic>.from(
+                  data['Ishtkaal_Parts'] as Map,
+                ),
+              ),
+            ],
             if (open.isNotEmpty) ...[
               const SizedBox(height: 12),
               Wrap(
