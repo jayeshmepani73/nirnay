@@ -168,6 +168,7 @@ Map<String, dynamic> buildAlmanacLayer({
     nakshatraIndex: nowNak,
     sunriseNakshatraIndex: nakIndex < 0 ? 0 : nakIndex,
     lagnaSignIndex: ascSign,
+    sunriseLagnaSignIndex: _lagnaSignAt(lagnaTable, sunriseJd, ascSign),
     moonSignIndex: (moonLonNow / 30).floor() % 12,
     yogaIndex: (yoga['index'] as num?)?.toInt() ?? (nowYoga + 1),
     yogaName: yoga['name']?.toString() ?? OutputFormatter.yogaName(nowYoga),
@@ -198,14 +199,17 @@ Map<String, dynamic> buildAlmanacLayer({
     currentTimeDisplay: DateFormat('hh:mm:ss a').format(moment.toLocal()),
     date: DateFormat('yyyy-MM-dd').format(dayOrigin),
   );
-  final shraddha = _resolveShraddha(
-    date: dayOrigin,
-    snapshot: snapshot,
-    hindu: hindu,
-    festivals: festivals,
-    vrats: vrats,
-    kala: shraddhaKala,
-    fetchSnapshot: fetchSnapshot,
+  final shraddha = _stampShraddhaClocks(
+    jme,
+    _resolveShraddha(
+      date: dayOrigin,
+      snapshot: snapshot,
+      hindu: hindu,
+      festivals: festivals,
+      vrats: vrats,
+      kala: shraddhaKala,
+      fetchSnapshot: fetchSnapshot,
+    ),
   );
   final dayTypes = _dayTypes(
     jme: jme,
@@ -234,7 +238,9 @@ Map<String, dynamic> buildAlmanacLayer({
     'sun_sunrise_lon': '${sunLonRise.toStringAsFixed(4)}°',
     'moon_sunrise_lon': '${moonLonRise.toStringAsFixed(4)}°',
     'tithi_fraction_left':
-        '${(DayContextEngine.fractionRemaining(sunLonRise, moonLonRise) * 100).toStringAsFixed(1)}% remaining at sunrise',
+        '${(DayContextEngine.fractionRemaining(sunLonRise, moonLonRise) * 100).toStringAsFixed(1)}% left at sunrise',
+    'tithi_fraction_left_now':
+        '${(DayContextEngine.fractionRemaining(sunLonNow, moonLonNow) * 100).toStringAsFixed(1)}% left now',
     'Moon_Phase_At_Sunrise': phaseRise,
     'Current_Moon_Phase_At_Input_Now': phaseNow,
     'Day_Night_Measures': measures,
@@ -249,24 +255,47 @@ Map<String, dynamic> buildAlmanacLayer({
       nowYoga: OutputFormatter.yogaName(nowYoga),
       sankranti: punya,
     ),
+    'sunrise_panchang': {
+      'tithi_name': tithi['name'] ??
+          OutputFormatter.tithiNameEn((tithi['index'] as num?)?.toInt() ?? 1),
+      'nakshatra_name': nakshatra['name'],
+      'nakshatra_pada': nakshatra['pada'],
+      'nakshatra_lord':
+          DayContextEngine.nakshatraLord(nakIndex < 0 ? 0 : nakIndex),
+      'yoga_name': yoga['name'],
+      'karana_name': karana['name'],
+      'tithi_end': _endLabel(jme, snapshot, 'Tithi_Windows', sunriseJd),
+      'nakshatra_end': _endLabel(jme, snapshot, 'Nakshatra_Windows', sunriseJd),
+      'yoga_end': _endLabel(jme, snapshot, 'Yoga_Windows', sunriseJd),
+      'karana_end': _endLabel(jme, snapshot, 'Karana_Windows', sunriseJd),
+      'fraction_left':
+          '${(DayContextEngine.fractionRemaining(sunLonRise, moonLonRise) * 100).toStringAsFixed(1)}% left',
+    },
     'sunrise_limbs': {
       'nakshatra_pada': nakshatra['pada'],
-      'nakshatra_lord': DayContextEngine.nakshatraLord(nakIndex),
-      'tithi_end':
-          tithiEnd == null ? null : OutputFormatter.formatJdTime(jme, tithiEnd),
+      'nakshatra_lord':
+          DayContextEngine.nakshatraLord(nakIndex < 0 ? 0 : nakIndex),
+      'tithi_end': _endLabel(jme, snapshot, 'Tithi_Windows', sunriseJd),
     },
     'current_panchang': {
       'tithi': nowTithi,
       'tithi_name': OutputFormatter.tithiNameEn(nowTithi),
+      'tithi_end': _endLabel(jme, snapshot, 'Tithi_Windows', momentJd),
+      'fraction_left':
+          '${(DayContextEngine.fractionRemaining(sunLonNow, moonLonNow) * 100).toStringAsFixed(1)}% left',
       'nakshatra_name': OutputFormatter.nakshatraName(nowNak),
       'nakshatra_pada': ((moonLonNow % (360 / 27)) / (360 / 108)).floor() + 1,
+      'nakshatra_end': _endLabel(jme, snapshot, 'Nakshatra_Windows', momentJd),
       'nakshatra_lord': DayContextEngine.nakshatraLord(nowNak),
       'yoga_name': OutputFormatter.yogaName(nowYoga),
+      'yoga_end': _endLabel(jme, snapshot, 'Yoga_Windows', momentJd),
       'karana_name': OutputFormatter.karanaName(nowKarana),
+      'karana_end': _endLabel(jme, snapshot, 'Karana_Windows', momentJd),
       'is_vishti': const {8, 15, 22, 29, 36, 43, 50, 57}.contains(nowKarana),
       'sun_sign': OutputFormatter.signName((sunLonNow / 30).floor() % 12),
       'moon_sign': OutputFormatter.signName((moonLonNow / 30).floor() % 12),
       'lagna': OutputFormatter.signName(ascSign),
+      'lagna_degree': '${(ascNow % 30).toStringAsFixed(2)}°',
       'lagna_longitude': ascNow,
     },
     'Kunda_Lagna': DayContextEngine.kundaLagna(ascNow),
@@ -921,6 +950,64 @@ String _clockSpan(double seconds) {
   final minutes = (total % 3600) ~/ 60;
   final secs = total % 60;
   return '${hours}h ${minutes.toString().padLeft(2, '0')}m ${secs.toString().padLeft(2, '0')}s';
+}
+
+int _lagnaSignAt(List<Map<String, dynamic>> table, double jd, int fallback) {
+  for (final row in table) {
+    final start = (row['start_jd'] as num?)?.toDouble();
+    final end = (row['end_jd'] as num?)?.toDouble();
+    if (start == null || end == null) continue;
+    if (jd >= start && jd < end) {
+      return (row['sign_index'] as num?)?.toInt() ?? fallback;
+    }
+  }
+  return fallback;
+}
+
+String? _endLabel(
+    JmeEph jme, Map<String, dynamic> snapshot, String key, double jd) {
+  final windows = snapshot[key];
+  if (windows is! List) return null;
+  for (final raw in windows.whereType<Map<dynamic, dynamic>>()) {
+    final start = (raw['start_jd'] as num?)?.toDouble();
+    final end = (raw['end_jd'] as num?)?.toDouble();
+    if (start == null || end == null) continue;
+    if (jd >= start && jd < end) return OutputFormatter.formatJdTime(jme, end);
+  }
+  return null;
+}
+
+Map<String, dynamic> _stampShraddhaClocks(
+    JmeEph jme, Map<String, dynamic> shraddha) {
+  final memberships = shraddha['memberships'];
+  if (memberships is! List) return shraddha;
+  final stamped = <Map<String, dynamic>>[];
+  for (final raw in memberships.whereType<Map<dynamic, dynamic>>()) {
+    final item = Map<String, dynamic>.from(raw);
+    final kala = item['shraddha_kala'];
+    if (kala is Map) {
+      final next = <String, dynamic>{};
+      for (final entry in kala.entries) {
+        if (entry.value is Map) {
+          final span = Map<String, dynamic>.from(entry.value as Map);
+          final start = (span['start_jd'] as num?)?.toDouble();
+          final end = (span['end_jd'] as num?)?.toDouble();
+          if (start != null) {
+            span['start'] = OutputFormatter.formatJdTime(jme, start);
+          }
+          if (end != null) {
+            span['end'] = OutputFormatter.formatJdTime(jme, end);
+          }
+          next[entry.key.toString()] = span;
+        } else {
+          next[entry.key.toString()] = entry.value;
+        }
+      }
+      item['shraddha_kala'] = next;
+    }
+    stamped.add(item);
+  }
+  return <String, dynamic>{...shraddha, 'memberships': stamped};
 }
 
 double _decimalHours(DateTime originDay, DateTime instant) {

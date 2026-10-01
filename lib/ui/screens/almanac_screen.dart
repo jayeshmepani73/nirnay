@@ -116,27 +116,40 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
         context,
         'At sunrise',
         [
-          _line('Tithi', sunrise['tithi_name']),
+          _line('Tithi', _until(sunrise['tithi_name'], sunrise['tithi_end'])),
+          _line('Tithi left', sunrise['fraction_left']),
           _line(
               'Nakshatra',
-              _withPada(sunrise['nakshatra_name'], sunrise['nakshatra_pada'],
-                  sunrise['nakshatra_lord'])),
-          _line('Yoga', sunrise['yoga_name']),
-          _line('Karana', sunrise['karana_name']),
-          _line('Moon phase', sunrisePhase['name']),
+              _until(
+                  _withPada(sunrise['nakshatra_name'],
+                      sunrise['nakshatra_pada'], sunrise['nakshatra_lord']),
+                  sunrise['nakshatra_end'])),
+          _line('Yoga', _until(sunrise['yoga_name'], sunrise['yoga_end'])),
+          _line(
+              'Karana', _until(sunrise['karana_name'], sunrise['karana_end'])),
+          _line('Moon', _phaseLine(sunrisePhase)),
         ],
         widget.payload['almanac_moment_label']?.toString() ?? 'At this moment',
         [
-          _line('Tithi', now['tithi_name']),
+          _line('Tithi', _until(now['tithi_name'], now['tithi_end'])),
+          _line('Tithi left', now['fraction_left']),
           _line(
               'Nakshatra',
-              _withPada(now['nakshatra_name'], now['nakshatra_pada'],
-                  now['nakshatra_lord'])),
-          _line('Yoga', now['yoga_name']),
-          _line('Karana', now['karana_name']),
+              _until(
+                  _withPada(now['nakshatra_name'], now['nakshatra_pada'],
+                      now['nakshatra_lord']),
+                  now['nakshatra_end'])),
+          _line('Yoga', _until(now['yoga_name'], now['yoga_end'])),
+          _line('Karana', _until(now['karana_name'], now['karana_end'])),
+          _line('Lagna', _until(now['lagna'], now['lagna_degree'])),
+          _line('Sun sign', now['sun_sign']),
+          _line('Moon sign', now['moon_sign']),
+          _line('Moon', _phaseLine(phase)),
           _line('Vishti', now['is_vishti'] == true ? 'Yes' : 'No'),
         ],
       ),
+      const SizedBox(height: 12),
+      _plainCard(context, 'Open at this minute', _activeLines()),
       if (widget.payload['Ishtkaal_Parts'] is Map) ...[
         const SizedBox(height: 12),
         IshtkaalClock(
@@ -237,13 +250,32 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
           _ChipFact(
               'Agni: $agniState${agniEffect == null ? '' : ' · $agniEffect'}'),
         if (_clean(yogini['direction']) != null)
-          _ChipFact('Yogini in ${_clean(yogini['direction'])}'),
+          _ChipFact('Yogini now: ${_clean(yogini['direction'])}'),
+        if (_clean(_map(yogini['at_sunrise'])['direction']) != null)
+          _ChipFact(
+              'Yogini at sunrise: ${_clean(_map(yogini['at_sunrise'])['direction'])}'),
       ]),
       const SizedBox(height: 12),
-      _plainCard(context, 'Travel directions', [
+      _plainCard(context, 'Travel at this minute', [
+        'Inputs: ${_travelInputs(yatraNow)}',
         if (open.isNotEmpty) 'Open: ${open.join(', ')}.',
         if (blocked.isNotEmpty) 'Blocked: ${blocked.join(', ')}.',
-        'Same-day return and a departure between 4 am and sunrise can ignore this screen.',
+        ..._gridLines(yatraNow),
+      ]),
+      const SizedBox(height: 12),
+      _plainCard(
+          context,
+          'Travel at sunrise',
+          _travelBlock(
+              _map(_map(widget.payload['Yatra_Screening'])['at_sunrise']))),
+      const SizedBox(height: 12),
+      _plainCard(context, 'Chandra pada vaasa', _padaLines(chandra)),
+      const SizedBox(height: 12),
+      _plainCard(context, 'Shiva and Agni', [
+        ..._vaasaMoment('Shiva now', shivaNow),
+        ..._vaasaMoment('Shiva at sunrise', _map(shiva['at_sunrise'])),
+        ..._vaasaMoment('Agni now', agni),
+        ..._vaasaMoment('Agni at sunrise', _map(agni['at_sunrise'])),
       ]),
     ];
   }
@@ -283,12 +315,10 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
     final nitya = _map(widget.payload['Nitya_Yoga_Observations']);
     final activeNames = active.keys.map(_title).join(', ');
     return [
-      if (panchaka.isEmpty)
-        ''
-      else if (panchaka['has_dosha'] == true)
-        'Panchaka: ${panchaka['panchaka_name']}. Inauspicious.'
-      else
-        'Panchaka: ${panchaka['panchaka_name'] ?? 'Rahita'}. Auspicious.',
+      if (panchaka.isNotEmpty)
+        'Now: ${panchaka['panchaka_name']} · sum ${panchaka['sum']} · remainder ${panchaka['remainder']} · tithi ${panchaka['tithi']} · lagna ${panchaka['lagna_name']}.',
+      if (_map(panchaka['at_sunrise']).isNotEmpty)
+        'Sunrise: ${_map(panchaka['at_sunrise'])['panchaka_name']} · sum ${_map(panchaka['at_sunrise'])['sum']} · remainder ${_map(panchaka['at_sunrise'])['remainder']}.',
       if (active.isEmpty)
         'None of the six vara-tithi doshas are active.'
       else
@@ -309,6 +339,15 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
       nitya['description']?.toString() ?? '',
       if (kunda.isNotEmpty)
         'Kunda lagna is ${kunda['nakshatra']} pada ${kunda['pada']}, lord ${kunda['lord']}.',
+      ..._windowFact(
+          'Varjyam',
+          _map(_map(widget.payload['Muhurta_Evaluation'])[
+              'evaluation_results'])['varjyam']),
+      ..._windowFact(
+          'Amrita Kaal',
+          _map(_map(widget.payload['Muhurta_Evaluation'])[
+              'evaluation_results'])['amrita_kaal']),
+      _verdictInputs(),
     ].where((line) => line.isNotEmpty).toList();
   }
 
@@ -384,7 +423,19 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
       if (category != null && category.isNotEmpty) category,
       if (anchor != null && anchor.isNotEmpty) 'anchored to Ashtaka on $anchor',
     ];
-    return bits.join(' · ');
+    final kala = item['shraddha_kala'];
+    final clocks = <String>[];
+    if (kala is Map) {
+      for (final entry in kala.entries) {
+        if (entry.value is! Map) continue;
+        final span = Map<String, dynamic>.from(entry.value as Map);
+        final start = _clean(span['start']);
+        final end = _clean(span['end']);
+        if (start == null || end == null) continue;
+        clocks.add('${entry.key}: $start–$end');
+      }
+    }
+    return [bits.join(' · '), ...clocks].join('\n');
   }
 
   List<String> _dayLengthLines() {
@@ -404,6 +455,107 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
     if (punya is! Map) return const [];
     final line = _clean(punya['line']);
     return line == null ? const [] : [line];
+  }
+
+  String? _until(Object? name, Object? end) {
+    final label = _clean(name);
+    if (label == null) return null;
+    final until = _clean(end);
+    return until == null ? label : '$label · until $until';
+  }
+
+  String? _phaseLine(Map<String, dynamic> phase) {
+    final name = _clean(phase['name']);
+    if (name == null) return null;
+    final percent = phase['illumination_percent'];
+    if (percent is! num) return name;
+    return '$name · ${percent.toStringAsFixed(1)}%';
+  }
+
+  List<String> _activeLines() {
+    final rows = _list(widget.payload['active_now']);
+    return [
+      for (final row in rows)
+        if (_clean(row['label']) != null)
+          '${row['label']}: ${row['value']}${_clean(row['until']) == null ? '' : ' · until ${row['until']}'}',
+    ];
+  }
+
+  String _travelInputs(Map<String, dynamic> yatra) {
+    final inputs = _map(yatra['current_inputs']);
+    if (inputs.isEmpty) return '';
+    return 'tithi ${inputs['tithi_number']}, ${inputs['weekday']}, ${inputs['nakshatra']}, lagna ${inputs['lagna']}';
+  }
+
+  List<String> _gridLines(Map<String, dynamic> yatra) {
+    final grid = yatra['direction_grid'];
+    if (grid is! List) return const [];
+    return [
+      for (final raw in grid.whereType<Map<dynamic, dynamic>>())
+        '${raw['direction']}: ${raw['is_allowed'] == true ? 'open' : 'blocked'}${_blockedBy(raw['blocked_by'])}',
+    ];
+  }
+
+  String _blockedBy(Object? raw) {
+    if (raw is! Map) return '';
+    final hits = <String>[
+      for (final entry in raw.entries)
+        if (entry.value == true) entry.key.toString(),
+    ];
+    return hits.isEmpty ? '' : ' by ${hits.join(', ')}';
+  }
+
+  List<String> _travelBlock(Map<String, dynamic> yatra) {
+    if (yatra.isEmpty) return const [];
+    final open = _stringList(yatra['recommended_directions']);
+    final blocked = _stringList(yatra['blocked_directions']);
+    return [
+      'Inputs: ${_travelInputs(yatra)}',
+      if (open.isNotEmpty) 'Open: ${open.join(', ')}.',
+      if (blocked.isNotEmpty) 'Blocked: ${blocked.join(', ')}.',
+      ..._gridLines(yatra),
+    ];
+  }
+
+  List<String> _padaLines(Map<String, dynamic> chandra) {
+    final pada = _map(chandra['nakshatra_pada_vaasa']);
+    final windows = pada['windows'];
+    if (windows is! List || windows.isEmpty) return const [];
+    final current = _map(pada['current']);
+    return [
+      if (current.isNotEmpty)
+        'Now: ${current['nakshatra']} pada ${current['pada']} · ${current['abode']} · ${current['quality']} · ${current['start']} to ${current['end']}',
+      for (final raw in windows.whereType<Map<dynamic, dynamic>>())
+        '${raw['nakshatra']} pada ${raw['pada']}: ${raw['abode']} (${raw['quality']}) ${raw['start']} to ${raw['end']}',
+    ];
+  }
+
+  List<String> _vaasaMoment(String title, Map<String, dynamic> node) {
+    final state = _clean(node['state']);
+    if (state == null) return const [];
+    final effect = _clean(node['effect']);
+    final until = _clean(node['valid_until']);
+    return [
+      '$title: $state${effect == null ? '' : ' · $effect'}${until == null ? '' : ' · until $until'}',
+    ];
+  }
+
+  List<String> _windowFact(String title, Object? raw) {
+    final node = _map(raw);
+    if (node.isEmpty) return const [];
+    final window = _map(node['window']);
+    final start = _clean(window['start_iso']) ?? _clean(window['start']);
+    final end = _clean(window['end_iso']) ?? _clean(window['end']);
+    final active = node['is_active'] == true ? 'running' : 'not running';
+    if (start == null && end == null) return ['$title is $active.'];
+    return ['$title $start to $end · $active.'];
+  }
+
+  String _verdictInputs() {
+    final inputs =
+        _map(_map(widget.payload['Muhurta_Evaluation'])['input_parameters']);
+    if (inputs.isEmpty) return '';
+    return 'Verdict inputs: tithi ${inputs['tithi_number']} ${inputs['tithi_name']}, ${inputs['vara_name']}, ${inputs['nakshatra_name']}, lagna ${inputs['lagna_name']}, Moon ${inputs['moon_sign_name']}.';
   }
 
   String? _clean(Object? value) {
@@ -542,8 +694,12 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
     final nakshatra = current['nakshatra'];
     final effectText = effect == null ? '' : ', $effect';
     final nakshatraText = nakshatra == null ? '' : ', during $nakshatra';
+    final windows = _list(data['windows']);
     return [
       '$title now: $name$effectText$nakshatraText, ${_when(current)}.',
+      for (final window in windows)
+        if ('${window['start']}' != '${current['start']}')
+          '$title also: ${window[nameKey] ?? window['name'] ?? window['classification']}, ${_when(window)}.',
     ];
   }
 
