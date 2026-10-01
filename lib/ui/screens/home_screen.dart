@@ -3260,7 +3260,14 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
   late Map<String, dynamic> _currentEntry;
   bool _isHighPrecisionLoading = false;
   int _selectedTab = 0;
-  final List<String> _tabs = ['Day', 'Muhurt', 'Choghadiya', 'Hora', 'Lagna'];
+  final List<String> _tabs = [
+    'Day',
+    'Muhurt',
+    'Choghadiya',
+    'Hora',
+    'Lagna',
+    'Panchak'
+  ];
 
   @override
   void initState() {
@@ -3333,6 +3340,12 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
             'nakshatra_padas': fullData['Nakshatra_Padas'],
             'yoga_windows': fullData['Yoga_Windows'],
             'karana_windows': fullData['Karana_Windows'],
+            'panchak_table': fullData['panchak_table'] ??
+                fullData['Panchak_Table'] ??
+                fullData['Panchaka_Rahita_Full_Day'],
+            'Panchaka_Rahita_Full_Day': fullData['Panchaka_Rahita_Full_Day'] ??
+                fullData['panchak_table'] ??
+                fullData['Panchak_Table'],
           };
           _isHighPrecisionLoading = false;
         });
@@ -3469,6 +3482,14 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
       final items =
           (entry['lagna_table'] as List?)?.cast<Map<String, dynamic>>() ?? [];
       return MuhurtaTableTab(items: items, title: 'Lagna');
+    } else if (_selectedTab == 5) {
+      final items =
+          (entry['panchak_table'] as List?)?.cast<Map<String, dynamic>>() ??
+              (entry['Panchak_Table'] as List?)?.cast<Map<String, dynamic>>() ??
+              (entry['Panchaka_Rahita_Full_Day'] as List?)
+                  ?.cast<Map<String, dynamic>>() ??
+              [];
+      return MuhurtaTableTab(items: items, title: 'Panchak');
     }
 
     // Default Day tab

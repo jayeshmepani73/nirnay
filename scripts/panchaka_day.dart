@@ -20,26 +20,26 @@ String _clock(double jd, JmeEph jme) {
 String _nowName(num raw) {
   final r = raw.toInt();
   return switch (r) {
-      1 => 'Mrityu',
-      2 => 'Agni',
-      4 => 'Raja',
-      6 => 'Chora',
-      8 => 'Roga',
-      _ => 'Shubha',
-    };
+    1 => 'Mrityu',
+    2 => 'Agni',
+    4 => 'Raja',
+    6 => 'Chora',
+    8 => 'Roga',
+    _ => 'Shubha',
+  };
 }
 
 String _oldName(num raw) {
   final r = raw.toInt();
   return switch (r) {
-      1 => 'Mrityu',
-      2 => 'Agni',
-      4 => 'Raja',
-      6 => 'Chora',
-      7 => 'Roga',
-      0 || 8 => 'Nish',
-      _ => 'Shubha',
-    };
+    1 => 'Mrityu',
+    2 => 'Agni',
+    4 => 'Raja',
+    6 => 'Chora',
+    7 => 'Roga',
+    0 || 8 => 'Nish',
+    _ => 'Shubha',
+  };
 }
 
 void _day(PanchangService service, JmeEph jme, DateTime date) {
@@ -48,15 +48,16 @@ void _day(PanchangService service, JmeEph jme, DateTime date) {
     latitude: 23.2472446,
     longitude: 69.668339,
   );
-  final ctx = data['Resolution_Context'] as Map;
+  final ctx = data['Resolution_Context'] as Map<String, dynamic>;
   final sunrise = (ctx['sunrise_jd'] as num).toDouble();
   final next = (ctx['next_sunrise_jd'] as num).toDouble();
   final sunriseUtc = jme.jdToUtcDateTime(sunrise).add(_ist);
   final vara = sunriseUtc.weekday % 7; // 0 = Sunday
-  print('\n==== ${date.toIso8601String().split('T').first} vara=$vara sunrise=${_clock(sunrise, jme)} next=${_clock(next, jme)} ====');
+  print(
+      '\n==== ${date.toIso8601String().split('T').first} vara=$vara sunrise=${_clock(sunrise, jme)} next=${_clock(next, jme)} ====');
 
   final cuts = <double>{sunrise, next};
-  void addWindow(Map row) {
+  void addWindow(Map<String, dynamic> row) {
     final a = (row['start_jd'] as num?)?.toDouble();
     final b = (row['end_jd'] as num?)?.toDouble();
     if (a == null || b == null) return;
@@ -64,9 +65,9 @@ void _day(PanchangService service, JmeEph jme, DateTime date) {
     if (b > sunrise && b < next) cuts.add(b);
   }
 
-  final tithis = (data['Tithi_Windows'] as List).cast<Map>();
-  final naks = (data['Nakshatra_Windows'] as List).cast<Map>();
-  final lagnas = (data['lagna_table'] as List).cast<Map>();
+  final tithis = (data['Tithi_Windows'] as List).cast<Map<String, dynamic>>();
+  final naks = (data['Nakshatra_Windows'] as List).cast<Map<String, dynamic>>();
+  final lagnas = (data['lagna_table'] as List).cast<Map<String, dynamic>>();
   for (final row in tithis) {
     addWindow(row);
   }
@@ -83,7 +84,7 @@ void _day(PanchangService service, JmeEph jme, DateTime date) {
   }
   final points = cuts.toList()..sort();
 
-  int active(List<Map> rows, double jd, String indexKey) {
+  int active(List<Map<String, dynamic>> rows, double jd, String indexKey) {
     for (final row in rows) {
       final a = (row['start_jd'] as num).toDouble();
       final b = (row['end_jd'] as num).toDouble();
@@ -105,17 +106,20 @@ void _day(PanchangService service, JmeEph jme, DateTime date) {
 
   print('tithi windows:');
   for (final row in tithis) {
-    print('  ${row['index']} ${row['name']} ${_clock((row['start_jd'] as num).toDouble(), jme)} -> ${_clock((row['end_jd'] as num).toDouble(), jme)}');
+    print(
+        '  ${row['index']} ${row['name']} ${_clock((row['start_jd'] as num).toDouble(), jme)} -> ${_clock((row['end_jd'] as num).toDouble(), jme)}');
   }
   print('nak windows:');
   for (final row in naks) {
-    print('  ${row['index']} ${row['name']} ${_clock((row['start_jd'] as num).toDouble(), jme)} -> ${_clock((row['end_jd'] as num).toDouble(), jme)}');
+    print(
+        '  ${row['index']} ${row['name']} ${_clock((row['start_jd'] as num).toDouble(), jme)} -> ${_clock((row['end_jd'] as num).toDouble(), jme)}');
   }
   print('lagna:');
   for (final row in lagnas) {
     final a = (row['visible_start_jd'] as num).toDouble();
     final b = (row['visible_end_jd'] as num).toDouble();
-    print('  ${row['lagna_number']} ${row['sign_name']} ${_clock(a, jme)} -> ${_clock(b, jme)}');
+    print(
+        '  ${row['lagna_number']} ${row['sign_name']} ${_clock(a, jme)} -> ${_clock(b, jme)}');
   }
 
   String? prevNow;
@@ -133,7 +137,8 @@ void _day(PanchangService service, JmeEph jme, DateTime date) {
     final now = _nowName(r);
     final old = _oldName(r);
     final mark = (now == prevNow && old == prevOld) ? ' SAME' : '';
-    print('${_clock(a, jme)} – ${_clock(b, jme)}  T$t N$n L$l sum=$sum rem=$r  now=$now old=$old$mark');
+    print(
+        '${_clock(a, jme)} – ${_clock(b, jme)}  T$t N$n L$l sum=$sum rem=$r  now=$now old=$old$mark');
     prevNow = now;
     prevOld = old;
   }

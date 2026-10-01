@@ -1538,14 +1538,14 @@ class ElectionalEvaluator {
       2: 'Agni Panchaka',
       4: 'Raja Panchaka',
       6: 'Chora Panchaka',
-      7: 'Roga Panchaka',
+      8: 'Roga Panchaka',
     };
     final String name;
     final bool isGood;
     if (doshas.containsKey(remainder)) {
       name = doshas[remainder]!;
       isGood = false;
-    } else if (remainder == 0 || remainder == 8) {
+    } else if (remainder == 0) {
       name = 'Nish-Panchaka';
       isGood = true;
     } else {
@@ -2409,12 +2409,11 @@ Map<String, dynamic> buildElectionalPayload({
     currentNakNumber,
     lagnaSignIndex + 1,
   );
-  // Package sunrise Panchaka keeps the lagna of the evaluation instant.
   final panchakaSunrise = ElectionalEvaluator.calculatePanchakaRahita(
     sunriseTithi,
     weekdayIndex + 1,
     sunriseNakNumber,
-    lagnaSignIndex + 1,
+    sunriseLagna + 1,
   );
   final varaTithi =
       ElectionalEvaluator.calculateVaraTithiDoshas(weekdayIndex, tithiNumber);
@@ -2551,6 +2550,8 @@ Map<String, dynamic> buildElectionalPayload({
         'tithi_name': tithiName(sunriseTithi),
         'nakshatra': sunriseNakNumber,
         'nakshatra_name': nakshatraName(sunriseNakIndex),
+        'lagna': sunriseLagna + 1,
+        'lagna_name': rasiName(sunriseLagna),
       },
     },
     'Vara_Tithi_Doshas': varaTithi,

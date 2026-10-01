@@ -453,4 +453,253 @@ class MuhurtaEngine {
 
     return lagnas;
   }
+
+  static const List<String> _weekdayNames = <String>[
+    'Sunday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+  ];
+
+  static const Map<int, Map<String, dynamic>> _panchakaDefs = {
+    1: {
+      'name': 'Mrityu Panchaka',
+      'short_name': 'Mrityu',
+      'english': 'Death',
+      'severity': 'critical',
+      'has_dosha': true
+    },
+    2: {
+      'name': 'Agni Panchaka',
+      'short_name': 'Agni',
+      'english': 'Fire',
+      'severity': 'high',
+      'has_dosha': true
+    },
+    3: {
+      'name': 'Shubha Panchaka',
+      'short_name': 'Shubha',
+      'english': 'Auspicious',
+      'severity': 'none',
+      'has_dosha': false
+    },
+    4: {
+      'name': 'Raja Panchaka',
+      'short_name': 'Raja',
+      'english': 'King',
+      'severity': 'medium',
+      'has_dosha': true
+    },
+    5: {
+      'name': 'Shubha Panchaka',
+      'short_name': 'Shubha',
+      'english': 'Auspicious',
+      'severity': 'none',
+      'has_dosha': false
+    },
+    6: {
+      'name': 'Chora Panchaka',
+      'short_name': 'Chora',
+      'english': 'Thief',
+      'severity': 'high',
+      'has_dosha': true
+    },
+    7: {
+      'name': 'Shubha Panchaka',
+      'short_name': 'Shubha',
+      'english': 'Auspicious',
+      'severity': 'none',
+      'has_dosha': false
+    },
+    8: {
+      'name': 'Roga Panchaka',
+      'short_name': 'Roga',
+      'english': 'Disease',
+      'severity': 'high',
+      'has_dosha': true
+    },
+    0: {
+      'name': 'Nish-Panchaka',
+      'short_name': 'Shubha',
+      'english': 'Flawless Auspicious',
+      'severity': 'none',
+      'has_dosha': false
+    },
+  };
+
+  List<Map<String, dynamic>> calculatePanchakaRahitaTable({
+    required DateTime sunrise,
+    required DateTime sunset,
+    required DateTime nextSunrise,
+    required int weekday,
+    required List<Map<String, dynamic>> lagnaTable,
+    required List<Map<String, dynamic>> tithiWindows,
+    required List<Map<String, dynamic>> nakshatraWindows,
+  }) {
+    final jdSunrise = _dateTimeToJd(sunrise);
+    final jdSunset = _dateTimeToJd(sunset);
+    final jdNextSunrise = _dateTimeToJd(nextSunrise);
+
+    if (jdNextSunrise <= jdSunrise) {
+      return [];
+    }
+
+    final varaNum = (weekday % 7) + 1; // 1=Sun... 7=Sat
+
+    final boundaryMap = <int, double>{};
+    void addPoint(double jd) {
+      if (jd >= jdSunrise && jd <= jdNextSunrise) {
+        final key = (jd * 86400.0).round();
+        boundaryMap[key] = jd;
+      }
+    }
+
+    addPoint(jdSunrise);
+    addPoint(jdNextSunrise);
+
+    for (final lagna in lagnaTable) {
+      final s = (lagna['visible_start_jd'] ?? lagna['start_jd']) as num?;
+      final e = (lagna['visible_end_jd'] ?? lagna['end_jd']) as num?;
+      if (s != null) addPoint(s.toDouble());
+      if (e != null) addPoint(e.toDouble());
+    }
+
+    for (final tithi in tithiWindows) {
+      final s = (tithi['start_jd'] ?? 0.0) as num?;
+      final e = (tithi['end_jd'] ?? 0.0) as num?;
+      if (s != null) addPoint(s.toDouble());
+      if (e != null) addPoint(e.toDouble());
+    }
+
+    for (final nak in nakshatraWindows) {
+      final s = (nak['start_jd'] ?? 0.0) as num?;
+      final e = (nak['end_jd'] ?? 0.0) as num?;
+      if (s != null) addPoint(s.toDouble());
+      if (e != null) addPoint(e.toDouble());
+    }
+
+    final sortedJds = boundaryMap.values.toList()..sort();
+    if (sortedJds.isEmpty) return [];
+
+    final mergedJds = <double>[sortedJds[0]];
+    for (var i = 1; i < sortedJds.length; i++) {
+      final curr = sortedJds[i];
+      final prev = mergedJds.last;
+      if ((curr - prev) * 86400.0 > 5.0) {
+        mergedJds.add(curr);
+      }
+    }
+
+    if ((jdNextSunrise - mergedJds.last) * 86400.0 <= 5.0) {
+      mergedJds[mergedJds.length - 1] = jdNextSunrise;
+    } else {
+      mergedJds.add(jdNextSunrise);
+    }
+
+    final table = <Map<String, dynamic>>[];
+    for (var i = 0; i < mergedJds.length - 1; i++) {
+      final sJd = mergedJds[i];
+      final eJd = mergedJds[i + 1];
+      final midJd = (sJd + eJd) / 2.0;
+
+      // Active Lagna
+      Map<String, dynamic>? activeLagna;
+      for (final lagna in lagnaTable) {
+        final lS = ((lagna['visible_start_jd'] ?? lagna['start_jd']) as num)
+            .toDouble();
+        final lE =
+            ((lagna['visible_end_jd'] ?? lagna['end_jd']) as num).toDouble();
+        if (midJd >= lS && midJd <= lE) {
+          activeLagna = lagna;
+          break;
+        }
+      }
+      activeLagna ??= lagnaTable.isNotEmpty ? lagnaTable[0] : null;
+
+      // Active Tithi
+      Map<String, dynamic>? activeTithi;
+      for (final tithi in tithiWindows) {
+        final tS = ((tithi['start_jd'] ?? 0.0) as num).toDouble();
+        final tE = ((tithi['end_jd'] ?? 0.0) as num).toDouble();
+        if (midJd >= tS && midJd <= tE) {
+          activeTithi = tithi;
+          break;
+        }
+      }
+
+      // Active Nakshatra
+      Map<String, dynamic>? activeNak;
+      for (final nak in nakshatraWindows) {
+        final nS = ((nak['start_jd'] ?? 0.0) as num).toDouble();
+        final nE = ((nak['end_jd'] ?? 0.0) as num).toDouble();
+        if (midJd >= nS && midJd <= nE) {
+          activeNak = nak;
+          break;
+        }
+      }
+
+      final tithiNum = (activeTithi?['index'] as num?)?.toInt() ?? 1;
+      final rawNakIdx = (activeNak?['index'] as num?)?.toInt() ?? 0;
+      final nakNum = (activeNak != null &&
+              (activeNak.containsKey('alias') ||
+                  activeNak.containsKey('start_time')))
+          ? rawNakIdx
+          : (rawNakIdx + 1);
+      final lagnaNum = (activeLagna?['lagna_number'] as num?)?.toInt() ??
+          (((activeLagna?['sign_index'] as num?)?.toInt() ?? 0) + 1);
+
+      final totalSum = tithiNum + varaNum + nakNum + lagnaNum;
+      final remainder = totalSum % 9;
+      final defn = _panchakaDefs[remainder] ?? _panchakaDefs[0]!;
+      final hasDosha = defn['has_dosha'] as bool;
+      final isAuspicious = !hasDosha;
+
+      final startDt = _jdToUtcDateTime(sJd).toLocal();
+      final endDt = _jdToUtcDateTime(eJd).toLocal();
+      final quality = isAuspicious ? 'Auspicious' : 'Inauspicious';
+      final nature = quality.toLowerCase();
+
+      table.add({
+        'name': defn['name'],
+        'panchaka_name': defn['name'],
+        'short_name': defn['short_name'],
+        'english_name': defn['english'],
+        'type': nature,
+        'nature': nature,
+        'quality': quality,
+        'severity': defn['severity'],
+        'has_dosha': hasDosha,
+        'is_auspicious': isAuspicious,
+        'start': startDt,
+        'end': endDt,
+        'start_time': OutputFormatter.formatJdTime(jme, sJd),
+        'end_time': OutputFormatter.formatJdTime(jme, eJd),
+        'start_iso': OutputFormatter.formatJdIso(jme, sJd),
+        'end_iso': OutputFormatter.formatJdIso(jme, eJd),
+        'start_jd': sJd,
+        'end_jd': eJd,
+        'duration_minutes': (eJd - sJd) * 1440.0,
+        'is_day_period': midJd < jdSunset,
+        'period': midJd < jdSunset ? 'Day' : 'Night',
+        'tithi': tithiNum,
+        'tithi_name': activeTithi?['name']?.toString() ?? '',
+        'nakshatra': nakNum,
+        'nakshatra_name': activeNak?['name']?.toString() ?? '',
+        'lagna': lagnaNum,
+        'lagna_name': activeLagna?['sign_name']?.toString() ?? '',
+        'vara': varaNum,
+        'vara_name': _weekdayNames[weekday % 7],
+        'sum': totalSum,
+        'remainder': remainder,
+      });
+    }
+
+    return table;
+  }
+
+  double _dateTimeToJd(DateTime dt) =>
+      dt.toUtc().millisecondsSinceEpoch / 86400000.0 + 2440587.5;
 }

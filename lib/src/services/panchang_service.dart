@@ -1478,6 +1478,23 @@ class PanchangService {
       toYear: date.year,
       toMonth: date.month,
     );
+    final lagnaTable = muhurtaEngine.calculateLagnaTable(
+        sunriseDt, sunsetDt, nextSunriseDt, ayanamsa, latitude, longitude);
+    final tithiWindowsList =
+        (snapshot['Tithi_Windows'] as List?)?.cast<Map<String, dynamic>>() ??
+            const <Map<String, dynamic>>[];
+    final nakshatraWindowsList = (snapshot['Nakshatra_Windows'] as List?)
+            ?.cast<Map<String, dynamic>>() ??
+        const <Map<String, dynamic>>[];
+    final panchakTable = muhurtaEngine.calculatePanchakaRahitaTable(
+      sunrise: sunriseDt,
+      sunset: sunsetDt,
+      nextSunrise: nextSunriseDt,
+      weekday: weekday,
+      lagnaTable: lagnaTable,
+      tithiWindows: tithiWindowsList,
+      nakshatraWindows: nakshatraWindowsList,
+    );
 
     return {
       ...snapshot,
@@ -1518,8 +1535,10 @@ class PanchangService {
           sunriseDt, sunsetDt, nextSunriseDt, weekday),
       'muhurta_table': muhurtaEngine.calculateMuhurtaTable(
           sunriseDt, sunsetDt, nextSunriseDt, weekday),
-      'lagna_table': muhurtaEngine.calculateLagnaTable(
-          sunriseDt, sunsetDt, nextSunriseDt, ayanamsa, latitude, longitude),
+      'lagna_table': lagnaTable,
+      'panchak_table': panchakTable,
+      'Panchak_Table': panchakTable,
+      'Panchaka_Rahita_Full_Day': panchakTable,
     };
   }
 

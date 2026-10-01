@@ -80,7 +80,8 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
         DateFormat('h:mm:ss a').tryParse(raw) ??
         DateFormat('hh:mm a').tryParse(raw);
     if (parsed == null) return null;
-    return DateTime(day.year, day.month, day.day, parsed.hour, parsed.minute, parsed.second);
+    return DateTime(day.year, day.month, day.day, parsed.hour, parsed.minute,
+        parsed.second);
   }
 
   @override
@@ -125,9 +126,9 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
                 Text(
                   DateFormat('hh:mm:ss a').format(_shownNow),
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: AppTheme.primaryColor,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
+                    color: AppTheme.primaryColor,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ],
             ),
@@ -263,11 +264,8 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
         _plainCard(context, 'Special yogas',
             _specialYogaLines(_payload['Special_Yogas'])),
         const SizedBox(height: 12),
-        _plainCard(
-            context,
-            'Anandadi',
-            _namedWindowLines(
-                'Anandadi', _payload['Anandadi_Yoga'], 'name')),
+        _plainCard(context, 'Anandadi',
+            _namedWindowLines('Anandadi', _payload['Anandadi_Yoga'], 'name')),
         const SizedBox(height: 12),
         _plainCard(
             context,
@@ -341,11 +339,8 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
         ..._gridLines(yatraNow),
       ]),
       const SizedBox(height: 12),
-      _plainCard(
-          context,
-          'Travel at sunrise',
-          _travelBlock(
-              _map(_map(_payload['Yatra_Screening'])['at_sunrise']))),
+      _plainCard(context, 'Travel at sunrise',
+          _travelBlock(_map(_map(_payload['Yatra_Screening'])['at_sunrise']))),
       const SizedBox(height: 12),
       _plainCard(context, 'Chandra pada vaasa', _padaLines(chandra)),
       const SizedBox(height: 12),
@@ -416,12 +411,12 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
         'Kunda lagna is ${kunda['nakshatra']} pada ${kunda['pada']}, lord ${kunda['lord']}.',
       ..._windowFact(
           'Varjyam',
-          _map(_map(_payload['Muhurta_Evaluation'])[
-              'evaluation_results'])['varjyam']),
+          _map(_map(_payload['Muhurta_Evaluation'])['evaluation_results'])[
+              'varjyam']),
       ..._windowFact(
           'Amrita Kaal',
-          _map(_map(_payload['Muhurta_Evaluation'])[
-              'evaluation_results'])['amrita_kaal']),
+          _map(_map(_payload['Muhurta_Evaluation'])['evaluation_results'])[
+              'amrita_kaal']),
     ].where((line) => line.isNotEmpty).toList();
   }
 
@@ -471,8 +466,8 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
             '${_map(_map(_payload['Sandhya'])[key])['name']}: ${_map(_map(_payload['Sandhya'])[key])['start']} to ${_map(_map(_payload['Sandhya'])[key])['end']}',
       ]),
       const SizedBox(height: 12),
-      _timeline(context, 'Praharas', _list(_payload['Prahara_Full_Day']),
-          'name'),
+      _timeline(
+          context, 'Praharas', _list(_payload['Prahara_Full_Day']), 'name'),
       const SizedBox(height: 12),
       _timeline(
         context,
@@ -486,8 +481,7 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
   List<Widget> _shraddha(BuildContext context) {
     final branch = _map(_payload['Shannavati_Shraddha']);
     final memberships = _list(branch['memberships'] ?? branch['items']);
-    final kala =
-        _map(branch['shraddha_kala'] ?? _payload['Shraddha_Kala']);
+    final kala = _map(branch['shraddha_kala'] ?? _payload['Shraddha_Kala']);
     return [
       _hero(
         context,

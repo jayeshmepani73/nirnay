@@ -65,7 +65,8 @@ class _CalendarSpansScreenState extends State<CalendarSpansScreen> {
         actions: [
           IconButton(
             tooltip: 'Refresh',
-            onPressed: widget.onRefresh == null || _refreshing ? null : _refresh,
+            onPressed:
+                widget.onRefresh == null || _refreshing ? null : _refresh,
             icon: const Icon(Icons.refresh_rounded),
           ),
         ],
