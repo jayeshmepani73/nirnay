@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:nirnay_flutter/src/core/localization.dart';
 import 'package:nirnay_flutter/src/settings/app_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -80,6 +81,10 @@ class AppSettingsController extends ChangeNotifier {
 
   Future<void> setThemeMode(ThemeMode themeMode) async {
     await _update(_settings.copyWith(themeMode: themeMode));
+  }
+
+  Future<void> setLocale(PanchangLocale locale) async {
+    await _update(_settings.copyWith(locale: locale));
   }
 
   Future<void> _update(AppSettings next) async {

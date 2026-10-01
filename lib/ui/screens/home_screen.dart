@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:nirnay_flutter/src/core/localization.dart';
 import 'package:nirnay_flutter/src/engine/civil_calendar.dart';
 import 'package:nirnay_flutter/src/services/panchang_service.dart';
+import 'package:nirnay_flutter/ui/screens/almanac_screen.dart';
 import 'package:nirnay_flutter/ui/screens/muhurta_tabs.dart';
 import 'package:nirnay_flutter/src/services/output_formatter.dart';
 import 'package:nirnay_flutter/src/settings/app_settings.dart';
@@ -90,6 +92,7 @@ class PanchangCard extends StatelessWidget {
               todayData['Ekadashi_Observance'] as Map<String, dynamic>,
             ),
           ),
+        _buildTodayObservances(context, todayData),
         Card(
           elevation: 0,
           shape: RoundedRectangleBorder(
@@ -173,6 +176,57 @@ class PanchangCard extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildTodayObservances(
+    BuildContext context,
+    Map<String, dynamic> data,
+  ) {
+    final items = <Map<String, dynamic>>[
+      ...((data['festivals'] as List?) ?? const [])
+          .whereType<Map<dynamic, dynamic>>()
+          .map(Map<String, dynamic>.from),
+      ...((data['vrats'] as List?) ?? const [])
+          .whereType<Map<dynamic, dynamic>>()
+          .map(Map<String, dynamic>.from),
+    ];
+    if (items.isEmpty) return const SizedBox.shrink();
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: scheme.surface,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: scheme.outlineVariant),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'On this date',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+            ),
+            const SizedBox(height: 8),
+            for (final item in items)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(
+                  Localization.translateFestival(
+                    item['name']?.toString() ?? '',
+                    settings.locale,
+                  ),
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -3275,6 +3329,32 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
         const SizedBox(height: 14),
         _infoGrid(context, entry),
         const SizedBox(height: 14),
+        if (entry['Ekadashi_Observance'] is Map)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _dayEkadashiNote(
+              context,
+              Map<String, dynamic>.from(entry['Ekadashi_Observance'] as Map),
+            ),
+          ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (context) => AlmanacScreen(
+                    payload: _currentEntry,
+                    dateLabel: DateFormat('EEEE, d MMMM yyyy').format(widget.date),
+                  ),
+                ),
+              );
+            },
+            icon: const Icon(Icons.menu_book_rounded),
+            label: const Text('Open the full almanac'),
+          ),
+        ),
+        const SizedBox(height: 14),
         if (festivals.isNotEmpty)
           _observanceSection(
             context,
@@ -3512,6 +3592,40 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
           ),
         ],
       );
+
+  Widget _dayEkadashiNote(BuildContext context, Map<String, dynamic> observance) {
+    final parana = observance['parana'] as Map<String, dynamic>? ?? const {};
+    final smarta = observance['ekadashi_smarta'] as Map<String, dynamic>? ?? const {};
+    final vaishnava =
+        observance['ekadashi_vaishnava'] as Map<String, dynamic>? ?? const {};
+    final scheme = Theme.of(context).colorScheme;
+    final lines = [
+      'Smarta: ${smarta['fasting_day_label'] ?? smarta['fasting_day'] ?? 'Not applicable'}',
+      'Vaishnava: ${vaishnava['fasting_day_label'] ?? vaishnava['fasting_day'] ?? 'Not applicable'}',
+      if (parana['parana_start'] != null)
+        'Parana: ${parana['preferred_parana_start'] ?? parana['parana_start']} to ${parana['preferred_parana_end'] ?? parana['parana_end']}',
+    ];
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Ekadashi observance', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          for (final line in lines)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(line),
+            ),
+        ],
+      ),
+    );
+  }
 
   Widget _infoGrid(BuildContext context, Map<String, dynamic> entry) {
     final tithi = entry['tithi'] as Map<String, dynamic>? ??

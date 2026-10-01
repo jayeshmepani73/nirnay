@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nirnay_flutter/src/core/localization.dart';
 
 enum CalendarMonthType { amanta, purnimanta }
 
@@ -41,6 +42,7 @@ class AppSettings {
     required this.monthType,
     required this.yearType,
     required this.themeMode,
+    this.locale = PanchangLocale.en,
   });
 
   factory AppSettings.defaults({required String timezone}) => AppSettings(
@@ -50,6 +52,7 @@ class AppSettings {
         monthType: CalendarMonthType.amanta,
         yearType: CalendarYearType.gujaratiSamvat,
         themeMode: ThemeMode.system,
+        locale: PanchangLocale.en,
       );
 
   factory AppSettings.fromJson(Map<String, Object?> json) {
@@ -77,6 +80,7 @@ class AppSettings {
       monthType: parseMonthType(json['monthType']),
       yearType: parseYearType(json['yearType']),
       themeMode: parseThemeMode(json['themeMode']),
+      locale: PanchangLocale.parse(json['locale']),
     );
   }
 
@@ -89,6 +93,7 @@ class AppSettings {
   final CalendarMonthType monthType;
   final CalendarYearType yearType;
   final ThemeMode themeMode;
+  final PanchangLocale locale;
 
   AppSettings copyWith({
     double? latitude,
@@ -97,6 +102,7 @@ class AppSettings {
     CalendarMonthType? monthType,
     CalendarYearType? yearType,
     ThemeMode? themeMode,
+    PanchangLocale? locale,
   }) =>
       AppSettings(
         latitude: latitude ?? this.latitude,
@@ -105,6 +111,7 @@ class AppSettings {
         monthType: monthType ?? this.monthType,
         yearType: yearType ?? this.yearType,
         themeMode: themeMode ?? this.themeMode,
+        locale: locale ?? this.locale,
       );
 
   Map<String, Object> toJson() => {
@@ -114,5 +121,6 @@ class AppSettings {
         'monthType': monthType.name,
         'yearType': yearType.name,
         'themeMode': themeMode.name,
+        'locale': locale.name,
       };
 }

@@ -4,6 +4,7 @@ import 'package:nirnay_flutter/src/settings/app_settings_controller.dart';
 import 'package:nirnay_flutter/ui/screens/settings_screen.dart';
 import 'package:nirnay_flutter/ui/screens/home_screen.dart';
 import 'package:nirnay_flutter/ui/theme/app_theme.dart';
+import 'package:nirnay_flutter/ui/screens/almanac_screen.dart';
 import 'package:nirnay_flutter/ui/screens/classical_karmakala_screen.dart';
 
 class MoreMenuScreen extends StatelessWidget {
@@ -29,6 +30,74 @@ class MoreMenuScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: 8),
       children: [
+        _sectionLabel(context, 'Day'),
+        _buildMenuItem(
+          context,
+          icon: Icons.menu_book_rounded,
+          title: 'Almanac',
+          color: AppTheme.primaryColor,
+          onTap: () {
+            final payload = todayData;
+            if (payload == null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Open Today once so the almanac can load.'),
+                ),
+              );
+              return;
+            }
+            final date = payload['metadata']?['time']?.toString() ?? '';
+            Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (context) => AlmanacScreen(
+                  payload: payload,
+                  dateLabel: date.split('T').first,
+                ),
+              ),
+            );
+          },
+        ),
+        _buildMenuItem(
+          context,
+          icon: Icons.date_range_rounded,
+          title: 'Calendar spans',
+          color: AppTheme.secondaryColor,
+          onTap: () async {
+            if (jplKernelPath == null) return;
+            try {
+              final now = DateTime.now();
+              final windows =
+                  await PanchangService.computeTask<Map<String, dynamic>>(
+                'periods',
+                {
+                  'fromYear': now.year,
+                  'fromMonth': now.month,
+                  'toYear': now.year,
+                  'toMonth': now.month,
+                },
+                jplKernelPath,
+              );
+              if (!context.mounted) return;
+              Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (context) => AlmanacScreen(
+                    payload: {'calendar_period_windows': windows},
+                    dateLabel: '${now.year}',
+                    initialSection: 'guidance',
+                  ),
+                ),
+              );
+            } on Object catch (e) {
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Calendar spans failed: $e')),
+              );
+            }
+          },
+        ),
+        _sectionLabel(context, 'Observances'),
         _buildMenuItem(
           context,
           icon: Icons.dark_mode_rounded,
@@ -111,6 +180,7 @@ class MoreMenuScreen extends StatelessWidget {
             );
           },
         ),
+        _sectionLabel(context, 'Muhurta'),
         _buildMenuItem(
           context,
           icon: Icons.hourglass_bottom_rounded,
@@ -174,6 +244,7 @@ class MoreMenuScreen extends StatelessWidget {
             }
           },
         ),
+        _sectionLabel(context, 'App'),
         _buildMenuItem(
           context,
           icon: Icons.settings_rounded,
@@ -192,6 +263,19 @@ class MoreMenuScreen extends StatelessWidget {
           },
         ),
       ],
+    );
+  }
+
+  Widget _sectionLabel(BuildContext context, String label) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              letterSpacing: 0.6,
+            ),
+      ),
     );
   }
 

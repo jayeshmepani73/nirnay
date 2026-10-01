@@ -14,6 +14,7 @@ import 'package:nirnay_flutter/src/engine/hindu_month.dart';
 import 'package:nirnay_flutter/src/engine/solar_windows.dart';
 import 'package:nirnay_flutter/src/engine/window_builder.dart';
 import 'package:nirnay_flutter/src/engine/civil_windows.dart';
+import 'package:nirnay_flutter/src/engine/almanac/almanac_builder.dart';
 import 'package:nirnay_flutter/src/engine/bhadra.dart';
 import 'package:nirnay_flutter/src/engine/civil_calendar.dart';
 import 'package:nirnay_flutter/src/engine/transit_engine.dart';
@@ -1387,9 +1388,19 @@ class PanchangService {
       tithiIndex: resTithiIndex,
       nakshatraWindows: nakshatraWindows,
     );
+    final almanac = buildAlmanacLayer(
+      jme: jme,
+      sunService: sunService,
+      snapshot: snapshot,
+      moment: hasExplicitTime ? date : sunriseDt,
+      latitude: latitude,
+      longitude: longitude,
+      karmakalaDetails: classicalKarmakalaDetails,
+    );
 
     return {
       ...snapshot,
+      ...almanac,
       'Sun_Sign': liveSunSign,
       // Keep day Moon_Sign at sunrise; dual till/from lives in display fields.
       'Moon_Sign': sunriseMoonSign,
@@ -3144,6 +3155,30 @@ class PanchangService {
     final tithiDayNumber = tithiIdx > 15 ? tithiIdx - 15 : tithiIdx;
     final varaIndex =
         (snapshot['Vara']['index'] as num?)?.toInt() ?? (anchor.weekday % 7);
+    final classicalDetails =
+        ClassicalPeriodsEngine(jme).calculateKarmakalaPayload(
+      previousSunsetJd: _jdOrZero(snapshot, 'previous_sunset_jd'),
+      sunriseJd: _jdOrZero(snapshot, 'sunrise_jd'),
+      sunsetJd: _jdOrZero(snapshot, 'sunset_jd'),
+      nextSunriseJd: _jdOrZero(snapshot, 'next_sunrise_jd'),
+      weekday: varaIndex,
+      tithiIndex: ((snapshot['Tithi']?['index'] as num?) ?? 0).toInt(),
+      nakshatraWindows: (snapshot['Nakshatra_Windows_Raw'] as List?)
+              ?.cast<Map<String, dynamic>>() ??
+          const <Map<String, dynamic>>[],
+    );
+    final almanac = buildAlmanacLayer(
+      jme: jme,
+      sunService: sunService,
+      snapshot: snapshot,
+      moment: time,
+      latitude: latitude,
+      longitude: longitude,
+      festivals: festivals,
+      vrats: vrats,
+      eclipseToday: isEclipse,
+      karmakalaDetails: classicalDetails,
+    );
 
     return {
       'title': 'Today\'s Panchang',
@@ -3189,6 +3224,8 @@ class PanchangService {
         'sunset_time': snapshot['sunset'],
         'moonrise_time': snapshot['moonrise_full'] ?? snapshot['moonrise'],
         'moonset_time': snapshot['moonset_full'] ?? snapshot['moonset'],
+        ...((almanac['sunrise_limbs'] as Map?)?.cast<String, dynamic>() ??
+            const <String, dynamic>{}),
       },
       'twilight_phases': twilightPhases,
       'solar_transits': solarTransits,
@@ -3204,22 +3241,8 @@ class PanchangService {
                 ?.cast<Map<String, dynamic>>() ??
             const <Map<String, dynamic>>[],
       ),
-      'classical_karmakala_details':
-          ClassicalPeriodsEngine(jme).calculateKarmakalaPayload(
-        previousSunsetJd: _jdOrZero(snapshot, 'previous_sunset_jd'),
-        sunriseJd: _jdOrZero(snapshot, 'sunrise_jd'),
-        sunsetJd: _jdOrZero(snapshot, 'sunset_jd'),
-        nextSunriseJd: _jdOrZero(snapshot, 'next_sunrise_jd'),
-        weekday: varaIndex,
-        tithiIndex: ((snapshot['Tithi']?['index'] as num?) ?? 0).toInt(),
-        nakshatraWindows: (snapshot['Nakshatra_Windows_Raw'] as List?)
-                ?.cast<Map<String, dynamic>>() ??
-            const <Map<String, dynamic>>[],
-      ),
-      'current_panchang': {
-        'tithi': snapshot['Tithi']['index'],
-        'nakshatra': snapshot['Nakshatra']['index'],
-      }
+      'classical_karmakala_details': classicalDetails,
+      ...almanac,
     };
   }
 
@@ -5915,6 +5938,13 @@ Future<dynamic> _panchangWorker(Map<String, dynamic> request) async {
           calendarType:
               (params['calendar_type'] ?? params['calendarType'] ?? 'amanta')
                   .toString(),
+        );
+      case 'periods':
+        return service.getCalendarPeriodWindowsRange(
+          fromYear: (params['fromYear'] as num).toInt(),
+          fromMonth: (params['fromMonth'] as num).toInt(),
+          toYear: (params['toYear'] as num).toInt(),
+          toMonth: (params['toMonth'] as num).toInt(),
         );
       case 'eclipses':
         return service.getEclipses(

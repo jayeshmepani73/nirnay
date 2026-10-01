@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:nirnay_flutter/src/core/localization.dart';
 import 'package:nirnay_flutter/src/settings/app_settings.dart';
 import 'package:nirnay_flutter/src/settings/app_settings_controller.dart';
 
@@ -156,6 +157,27 @@ class SettingsScreen extends StatelessWidget {
                 label: const Text('Refresh'),
               ),
             ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        _SectionCard(
+          title: 'Language',
+          subtitle:
+              'English, Hindi, and Gujarati labels from the panchang-core dictionary.',
+          child: SegmentedButton<PanchangLocale>(
+            showSelectedIcon: false,
+            segments: PanchangLocale.values
+                .map(
+                  (locale) => ButtonSegment<PanchangLocale>(
+                    value: locale,
+                    label: Text(locale.label),
+                  ),
+                )
+                .toList(),
+            selected: {settings.locale},
+            onSelectionChanged: (selection) {
+              unawaited(controller.setLocale(selection.first));
+            },
           ),
         ),
         const SizedBox(height: 16),
