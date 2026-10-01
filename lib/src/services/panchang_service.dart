@@ -1298,6 +1298,40 @@ class PanchangService {
       _resolveYearlyRules(year, lat, lon,
           isVratOnly: false, calendarType: calendarType);
 
+  static String _formatShraddhaCategory(String rawCategory) {
+    if (rawCategory.isEmpty) return 'Shraddha';
+    return rawCategory[0].toUpperCase() +
+        rawCategory.substring(1).toLowerCase();
+  }
+
+  static String _shraddhaDescription(String category, String label) {
+    final cat = category.toLowerCase();
+    switch (cat) {
+      case 'manvadi':
+        return 'Manvadi Shraddha: ancestral rite marking the commencement of a Manvantara era.';
+      case 'yugadi':
+        return 'Yugadi Shraddha: ancestral rite commemorating the dawn of a Yuga era.';
+      case 'amavasya':
+        return 'Amavasya Shraddha: monthly ancestral rite performed on the sacred New Moon day.';
+      case 'mahalaya':
+        return 'Mahalaya Shraddha: Pitru Paksha ancestral offering performed during the dark fortnight.';
+      case 'ashtaka':
+        return 'Ashtaka Shraddha: classical ancestral rite observed on Krishna Paksha Ashtami in Hemanta and Shishira.';
+      case 'anvashtaka':
+        return 'Anvashtaka Shraddha: classical ancestral rite observed on Krishna Paksha Navami following Ashtaka.';
+      case 'purvedyu':
+        return 'Purvedyu Shraddha: classical ancestral rite observed on Krishna Paksha Saptami preceding Ashtaka.';
+      case 'sankranti':
+        return 'Sankranti Shraddha: sacred ancestral offering during the transit of the Sun into a new rashi.';
+      case 'vaidhriti':
+        return 'Vaidhriti Shraddha: Ṣaṇṇavati ancestral rite performed during the qualifying presence of Vaidhriti Yoga in Aparahna.';
+      case 'vyatipata':
+        return 'Vyatipata Shraddha: Ṣaṇṇavati ancestral rite performed during the qualifying presence of Vyatipata Yoga in Aparahna.';
+      default:
+        return 'Ṣaṇṇavati Shraddha ancestral offering.';
+    }
+  }
+
   /// 4. Yearly Vrats (The fourth API)
   /// Ṣaṇṇavati dates for one civil year. Each item is one membership on one date.
   Map<String, dynamic> getYearlyShraddha(int year, double lat, double lon) {
@@ -1339,13 +1373,31 @@ class PanchangService {
             final label =
                 (raw['label'] ?? raw['name'] ?? 'Shraddha').toString();
             final category = (raw['category'] ?? '').toString();
-            final id = (raw['id'] ?? '').toString();
+            final formattedCategory = _formatShraddhaCategory(category);
+
+            final ruleAliases = (raw['aliases'] as List?)
+                    ?.map((e) => e.toString().trim())
+                    .where((e) => e.isNotEmpty && !e.startsWith('shannavati.'))
+                    .toList() ??
+                <String>[];
+
+            final aliases = <String>[
+              ...ruleAliases,
+              if (formattedCategory.isNotEmpty &&
+                  !ruleAliases.contains(formattedCategory) &&
+                  !label
+                      .toLowerCase()
+                      .contains(formattedCategory.toLowerCase()))
+                formattedCategory,
+            ];
+
+            final description = _shraddhaDescription(category, label);
+
             items.add({
               'name': label,
               'date': iso,
-              'description': category.isEmpty ? 'Shraddha' : category,
-              'aliases':
-                  [id, category].where((part) => part.isNotEmpty).toList(),
+              'description': description,
+              'aliases': aliases,
             });
           }
         }

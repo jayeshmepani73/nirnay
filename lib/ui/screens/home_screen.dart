@@ -998,7 +998,7 @@ class _YearObservanceViewState extends State<YearObservanceView> {
   /// Disk + in-memory cache namespace. Bump when observance payload shape changes
   /// or when stale empty caches must be invalidated (e.g. 2025 listing bug).
   String get _observanceCacheNamespace =>
-      'observances_${widget.title.toLowerCase()}_v9';
+      'observances_${widget.title.toLowerCase()}_v10';
 
   bool _isUsableObservancePayload(Map<String, dynamic>? data) {
     if (data == null) return false;
@@ -1478,6 +1478,11 @@ class _YearObservanceViewState extends State<YearObservanceView> {
     final visual = AstroSymbols.getObservanceVisual(
         context, item['name']?.toString() ?? '');
 
+    final displayAliases = ((item['aliases'] as List?) ?? const [])
+        .map((a) => a.toString().trim())
+        .where((a) => a.isNotEmpty && !a.startsWith('shannavati.'))
+        .toList();
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
@@ -1534,12 +1539,12 @@ class _YearObservanceViewState extends State<YearObservanceView> {
                         fontWeight: FontWeight.w500,
                       ),
                 ),
-                if ((item['aliases'] as List?)?.isNotEmpty ?? false) ...[
+                if (displayAliases.isNotEmpty) ...[
                   const SizedBox(height: 6),
                   Wrap(
                     spacing: 6,
                     runSpacing: 4,
-                    children: (item['aliases'] as List)
+                    children: displayAliases
                         .map((alias) => Container(
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 6, vertical: 2),
@@ -1553,7 +1558,7 @@ class _YearObservanceViewState extends State<YearObservanceView> {
                                 ),
                               ),
                               child: Text(
-                                alias.toString(),
+                                alias,
                                 style: Theme.of(context)
                                     .textTheme
                                     .labelSmall

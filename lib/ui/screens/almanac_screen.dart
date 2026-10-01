@@ -143,6 +143,7 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
+                      showCheckmark: false,
                       label: Text(section.$2),
                       avatar: Icon(section.$3, size: 18),
                       selected: _section == section.$1,
@@ -449,7 +450,14 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
   List<Widget> _time(BuildContext context) {
     final gowri = _map(_payload['Gowri_Panchangam']);
     final kala = _map(_payload['Kala_Vela']);
+    final panchak = _list(_payload['panchak_table'] ??
+        _payload['Panchak_Table'] ??
+        _payload['Panchaka_Rahita_Full_Day']);
     return [
+      if (panchak.isNotEmpty) ...[
+        _timeline(context, 'Panchaka Rahita', panchak, 'name'),
+        const SizedBox(height: 12),
+      ],
       _timeline(context, 'Gowri day', _list(gowri['day']), 'label'),
       const SizedBox(height: 12),
       _timeline(context, 'Gowri night', _list(gowri['night']), 'label'),
@@ -510,11 +518,17 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
 
   String _membershipLine(Map<String, dynamic> item) {
     final name = (item['name'] ?? item['label'] ?? 'Shraddha').toString();
-    final category = item['category']?.toString();
+    final rawCategory = item['category']?.toString() ?? '';
+    final category = rawCategory.isNotEmpty
+        ? rawCategory[0].toUpperCase() + rawCategory.substring(1).toLowerCase()
+        : null;
     final anchor = item['anchor_ashtaka_date']?.toString();
     final bits = [
       name,
-      if (category != null && category.isNotEmpty) category,
+      if (category != null &&
+          category.isNotEmpty &&
+          !name.toLowerCase().contains(category.toLowerCase()))
+        category,
       if (anchor != null && anchor.isNotEmpty) 'anchored to Ashtaka on $anchor',
     ];
     final kala = item['shraddha_kala'];
@@ -1080,6 +1094,29 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
     );
   }
 
+  String _formatTimelineValue(dynamic val) {
+    if (val == null) return '';
+    if (val is DateTime) {
+      final h = val.hour % 12 == 0 ? 12 : val.hour % 12;
+      final m = val.minute.toString().padLeft(2, '0');
+      final s = val.second.toString().padLeft(2, '0');
+      final ap = val.hour >= 12 ? 'PM' : 'AM';
+      return '${h.toString().padLeft(2, '0')}:$m:$s $ap';
+    }
+    final s = val.toString();
+    if (s.contains('-') && (s.contains(':') || s.contains('T'))) {
+      final parsed = DateTime.tryParse(s);
+      if (parsed != null) {
+        final h = parsed.hour % 12 == 0 ? 12 : parsed.hour % 12;
+        final m = parsed.minute.toString().padLeft(2, '0');
+        final sec = parsed.second.toString().padLeft(2, '0');
+        final ap = parsed.hour >= 12 ? 'PM' : 'AM';
+        return '${h.toString().padLeft(2, '0')}:$m:$sec $ap';
+      }
+    }
+    return s;
+  }
+
   Widget _timeline(
     BuildContext context,
     String title,
@@ -1130,7 +1167,7 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
                       ),
                     ),
                     Text(
-                      '${row['start'] ?? row['start_iso'] ?? ''} – ${row['end'] ?? row['end_iso'] ?? ''}',
+                      '${_formatTimelineValue(row['start_time'] ?? row['start'] ?? row['start_iso'])} – ${_formatTimelineValue(row['end_time'] ?? row['end'] ?? row['end_iso'])}',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
