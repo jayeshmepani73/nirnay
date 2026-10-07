@@ -20,8 +20,8 @@ Map<String, dynamic> buildAlmanacLayer({
   required DateTime moment,
   required double latitude,
   required double longitude,
-  List<Map<String, dynamic>> festivals = const [],
-  List<Map<String, dynamic>> vrats = const [],
+  List<Map<String, dynamic>>? festivals,
+  List<Map<String, dynamic>>? vrats,
   bool eclipseToday = false,
   Map<String, dynamic>? karmakalaDetails,
   Map<String, dynamic>? Function(DateTime date)? fetchSnapshot,
@@ -205,8 +205,8 @@ Map<String, dynamic> buildAlmanacLayer({
       date: dayOrigin,
       snapshot: snapshot,
       hindu: hindu,
-      festivals: festivals,
-      vrats: vrats,
+      festivals: festivals ?? const [],
+      vrats: vrats ?? const [],
       kala: shraddhaKala,
       fetchSnapshot: fetchSnapshot,
     ),
@@ -229,8 +229,8 @@ Map<String, dynamic> buildAlmanacLayer({
   );
 
   return {
-    'festivals': festivals,
-    'vrats': vrats,
+    if (festivals != null) 'festivals': festivals,
+    if (vrats != null) 'vrats': vrats,
     'Ishtkaal': DayContextEngine.ishtkaal(
       sunrise,
       moment,
@@ -647,7 +647,7 @@ List<Map<String, dynamic>> _activeNow({
       continue;
     }
     openRow(
-      window['name']?.toString() ?? entry.key,
+      window['name']?.toString() ?? _title(entry.key),
       'Running',
       _jdEndLabel(jme, window['end_jd']),
     );
@@ -1011,37 +1011,59 @@ String? _endLabel(
   return null;
 }
 
+const _shraddhaKalaLabels = <String, String>{
+  'kutapa': 'Kutapa (muhurta 8)',
+  'rauhina': 'Rauhina (muhurta 9)',
+  'aparahna': 'Aparāhna (muhurtas 10–12)',
+  'kutapa_to_aparahna_end': 'Shraddha span (muhurtas 8–12)',
+};
+
 Map<String, dynamic> _stampShraddhaClocks(
     JmeEph jme, Map<String, dynamic> shraddha) {
-  final memberships = shraddha['memberships'];
-  if (memberships is! List) return shraddha;
-  final stamped = <Map<String, dynamic>>[];
-  for (final raw in memberships.whereType<Map<dynamic, dynamic>>()) {
-    final item = Map<String, dynamic>.from(raw);
-    final kala = item['shraddha_kala'];
-    if (kala is Map) {
-      final next = <String, dynamic>{};
-      for (final entry in kala.entries) {
-        if (entry.value is Map) {
-          final span = Map<String, dynamic>.from(entry.value as Map);
-          final start = (span['start_jd'] as num?)?.toDouble();
-          final end = (span['end_jd'] as num?)?.toDouble();
-          if (start != null) {
-            span['start'] = OutputFormatter.formatJdTime(jme, start);
-          }
-          if (end != null) {
-            span['end'] = OutputFormatter.formatJdTime(jme, end);
-          }
-          next[entry.key.toString()] = span;
-        } else {
-          next[entry.key.toString()] = entry.value;
+  Map<String, dynamic> stampKala(Map<dynamic, dynamic> kala) {
+    final next = <String, dynamic>{};
+    for (final entry in kala.entries) {
+      if (entry.value is Map) {
+        final span = Map<String, dynamic>.from(entry.value as Map);
+        final start = (span['start_jd'] as num?)?.toDouble();
+        final end = (span['end_jd'] as num?)?.toDouble();
+        if (start != null) {
+          span['start'] = OutputFormatter.formatJdTime(jme, start);
         }
+        if (end != null) {
+          span['end'] = OutputFormatter.formatJdTime(jme, end);
+        }
+        span['name'] ??= _shraddhaKalaLabels[entry.key.toString()] ??
+            _title(entry.key.toString());
+        next[entry.key.toString()] = span;
+      } else {
+        next[entry.key.toString()] = entry.value;
       }
-      item['shraddha_kala'] = next;
     }
-    stamped.add(item);
+    return next;
   }
-  return <String, dynamic>{...shraddha, 'memberships': stamped};
+
+  final memberships = shraddha['memberships'];
+  final stamped = <Map<String, dynamic>>[];
+  if (memberships is List) {
+    for (final raw in memberships.whereType<Map<dynamic, dynamic>>()) {
+      final item = Map<String, dynamic>.from(raw);
+      final kala = item['shraddha_kala'];
+      if (kala is Map) {
+        item['shraddha_kala'] = stampKala(kala);
+      }
+      stamped.add(item);
+    }
+  }
+
+  final topKala = shraddha['shraddha_kala'];
+  final stampedTopKala = topKala is Map ? stampKala(topKala) : topKala;
+
+  return <String, dynamic>{
+    ...shraddha,
+    if (stampedTopKala != null) 'shraddha_kala': stampedTopKala,
+    'memberships': stamped,
+  };
 }
 
 double _decimalHours(DateTime originDay, DateTime instant) {

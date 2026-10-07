@@ -38,7 +38,7 @@ class SpecialYogaEngine {
   ];
 
   static const List<int> _dwiPushkaraNakshatras = [4, 13, 22];
-  static const List<int> _triPushkaraNakshatras = [2, 6, 10, 15, 20, 24];
+  static const List<int> _triPushkaraNakshatras = [2, 6, 11, 15, 20, 24];
   static const List<int> _pushkaraTithis = [2, 7, 12];
   static const List<int> _pushkaraWeekdays = [0, 2, 6];
   static const List<int> _raviYogaDistances = [4, 6, 9, 10, 13, 20];
@@ -366,20 +366,23 @@ class SpecialYogaEngine {
     360.0,
   ];
 
+  // Hasta = 12, Magha = 9. Amavasya cannot put the Moon in Magha while the Sun is in Hasta.
   static const Map<String, _GajachchhayaVariant> _gajachchhayaVariants = {
     'trayodashi_hasta_magha': _GajachchhayaVariant(
-      ruleSystem: 'trayodashi_tithi_sun_hasta_moon_magha',
-      description: 'Trayodashi tithi with Sun in Hasta and Moon in Magha',
+      ruleSystem: 'krishna_trayodashi_sun_hasta_moon_magha',
+      description: 'Krishna Trayodashi with Sun in Hasta and Moon in Magha',
       requiresBhadrapadaPitruPaksha: false,
       tithiPhases: [13],
-      requireKrishnaPaksha: false,
+      requireKrishnaPaksha: true,
+      moonNakshatraIndex: 9,
     ),
-    'amavasya_hasta_magha': _GajachchhayaVariant(
-      ruleSystem: 'amavasya_tithi_sun_hasta_moon_magha',
-      description: 'Amavasya tithi with Sun in Hasta and Moon in Magha',
+    'amavasya_hasta_hasta': _GajachchhayaVariant(
+      ruleSystem: 'krishna_amavasya_sun_hasta_moon_hasta',
+      description: 'Krishna Amavasya with Sun and Moon in Hasta',
       requiresBhadrapadaPitruPaksha: false,
       tithiPhases: [15],
       requireKrishnaPaksha: true,
+      moonNakshatraIndex: 12,
     ),
     'pitru_paksha_bhadrapada_krishna_trayodashi': _GajachchhayaVariant(
       ruleSystem: 'bhadrapada_krishna_trayodashi_sun_hasta_moon_magha',
@@ -388,6 +391,7 @@ class SpecialYogaEngine {
       requiresBhadrapadaPitruPaksha: true,
       tithiPhases: [13],
       requireKrishnaPaksha: true,
+      moonNakshatraIndex: 9,
     ),
   };
 
@@ -713,6 +717,7 @@ class SpecialYogaEngine {
               sunNakshatraIntervals,
               variant.tithiPhases,
               variant.requireKrishnaPaksha,
+              variant.moonNakshatraIndex,
             )
           : <Map<String, dynamic>>[];
       variantPayload[entry.key] = {
@@ -1147,6 +1152,7 @@ class SpecialYogaEngine {
     List<Map<String, dynamic>> sunNakshatraIntervals,
     List<int> targetTithiPhases,
     bool requireKrishnaPaksha,
+    int moonNakshatraIndex,
   ) {
     final windows = <Map<String, dynamic>>[];
     for (final tithiInterval in tithiIntervals) {
@@ -1160,7 +1166,7 @@ class SpecialYogaEngine {
         continue;
       }
       for (final moonInterval in moonNakshatraIntervals) {
-        if (moonInterval['index'] as int != 9) {
+        if (moonInterval['index'] as int != moonNakshatraIndex) {
           continue;
         }
         for (final sunInterval in sunNakshatraIntervals) {
@@ -1380,6 +1386,7 @@ class _GajachchhayaVariant {
     required this.requiresBhadrapadaPitruPaksha,
     required this.tithiPhases,
     required this.requireKrishnaPaksha,
+    required this.moonNakshatraIndex,
   });
 
   final String ruleSystem;
@@ -1387,6 +1394,7 @@ class _GajachchhayaVariant {
   final bool requiresBhadrapadaPitruPaksha;
   final List<int> tithiPhases;
   final bool requireKrishnaPaksha;
+  final int moonNakshatraIndex;
 }
 
 /// Today-payload grouping from `PanchangService` / `calculateSpecialYogas` delegates.

@@ -3323,6 +3323,33 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
     unawaited(_loadHighPrecisionData());
   }
 
+  static List<Map<String, dynamic>> _extractObservanceList(
+    Map<String, dynamic>? source,
+    String key,
+  ) {
+    if (source == null) return const <Map<String, dynamic>>[];
+    final raw = source[key];
+    if (raw is List) {
+      return raw.whereType<Map<String, dynamic>>().toList();
+    }
+    return const <Map<String, dynamic>>[];
+  }
+
+  static List<Map<String, dynamic>> _resolveObservances(
+    String key,
+    Map<String, dynamic> current,
+    Map<String, dynamic> fullData,
+    Map<String, dynamic> initial,
+  ) {
+    final cur = _extractObservanceList(current, key);
+    if (cur.isNotEmpty) return cur;
+    final init = _extractObservanceList(initial, key);
+    if (init.isNotEmpty) return init;
+    final full = _extractObservanceList(fullData, key);
+    if (full.isNotEmpty) return full;
+    return const <Map<String, dynamic>>[];
+  }
+
   Future<Map<String, dynamic>> _reloadAlmanac() async {
     final fullData = await PanchangService.computeTask<Map<String, dynamic>>(
       'detail',
@@ -3335,9 +3362,22 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
     );
     if (!mounted) return fullData;
     setState(() {
+      final resolvedFestivals = _resolveObservances(
+          'festivals', _currentEntry, fullData, widget.entry);
+      final resolvedVrats =
+          _resolveObservances('vrats', _currentEntry, fullData, widget.entry);
+      final resolvedEclipses = _resolveObservances(
+          'eclipses', _currentEntry, fullData, widget.entry);
+
       _currentEntry = {
         ..._currentEntry,
         ...fullData,
+        'festivals': resolvedFestivals,
+        'vrats': resolvedVrats,
+        'eclipses': resolvedEclipses,
+        'is_festival': resolvedFestivals.isNotEmpty,
+        'is_vrat': resolvedVrats.isNotEmpty,
+        'is_eclipse': resolvedEclipses.isNotEmpty,
       };
     });
     return _currentEntry;
@@ -3361,10 +3401,23 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
 
       if (mounted) {
         setState(() {
+          final resolvedFestivals = _resolveObservances(
+              'festivals', _currentEntry, fullData, widget.entry);
+          final resolvedVrats = _resolveObservances(
+              'vrats', _currentEntry, fullData, widget.entry);
+          final resolvedEclipses = _resolveObservances(
+              'eclipses', _currentEntry, fullData, widget.entry);
+
           // Merge full data with existing entry (to preserve festivals/vrats/eclipses from calendar)
           _currentEntry = {
             ..._currentEntry,
             ...fullData,
+            'festivals': resolvedFestivals,
+            'vrats': resolvedVrats,
+            'eclipses': resolvedEclipses,
+            'is_festival': resolvedFestivals.isNotEmpty,
+            'is_vrat': resolvedVrats.isNotEmpty,
+            'is_eclipse': resolvedEclipses.isNotEmpty,
             'sun_sign': fullData['sun_sign'] ?? fullData['Sun_Sign'],
             'moon_sign': fullData['moon_sign'] ?? fullData['Moon_Sign'],
             'moon_sign_display':

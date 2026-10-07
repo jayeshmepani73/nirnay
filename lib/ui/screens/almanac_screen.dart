@@ -503,8 +503,10 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
           'sayahna_sandhya'
         ])
           if (_map(_map(_payload['Sandhya'])[key]).isNotEmpty)
-            '${_map(_map(_payload['Sandhya'])[key])['name']}: ${_map(_map(_payload['Sandhya'])[key])['start']} to ${_map(_map(_payload['Sandhya'])[key])['end']}',
+            '${_map(_map(_payload['Sandhya'])[key])['name'] ?? _title(key)}: ${_map(_map(_payload['Sandhya'])[key])['start']} to ${_map(_map(_payload['Sandhya'])[key])['end']}',
       ]),
+      const SizedBox(height: 12),
+      _brahmaMuhurtaCard(context),
       const SizedBox(height: 12),
       _timeline(
           context, 'Praharas', _list(_payload['Prahara_Full_Day']), 'name'),
@@ -536,7 +538,7 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
       _plainCard(context, 'Shraddha kala', [
         for (final entry in kala.entries)
           if (entry.value is Map)
-            '${_map(entry.value)['name']}: ${_map(entry.value)['start']} to ${_map(entry.value)['end']}',
+            '${_map(entry.value)['name'] ?? _shraddhaKalaLabels[entry.key] ?? _humanizeKey(entry.key)}: ${_map(entry.value)['start']} to ${_map(entry.value)['end']}',
       ]),
       const SizedBox(height: 12),
       if (memberships.isEmpty)
@@ -547,6 +549,14 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
         ]),
     ];
   }
+
+  // Human-readable labels for the shraddha-kala sub-windows returned by the backend.
+  static const _shraddhaKalaLabels = <String, String>{
+    'kutapa': 'Kutapa (muhurta 8)',
+    'rauhina': 'Rauhina (muhurta 9)',
+    'aparahna': 'Aparāhna (muhurtas 10–12)',
+    'kutapa_to_aparahna_end': 'Shraddha span (muhurtas 8–12)',
+  };
 
   String _membershipLine(Map<String, dynamic> item) {
     final name = (item['name'] ?? item['label'] ?? 'Shraddha').toString();
@@ -572,11 +582,19 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
         final start = _clean(span['start']);
         final end = _clean(span['end']);
         if (start == null || end == null) continue;
-        clocks.add('${entry.key}: $start–$end');
+        final label = _shraddhaKalaLabels[entry.key.toString()] ??
+            _humanizeKey(entry.key.toString());
+        clocks.add('$label: $start–$end');
       }
     }
     return [bits.join(' · '), ...clocks].join('\n');
   }
+
+  /// Fallback: converts snake_case keys to Title Case for any future additions.
+  static String _humanizeKey(String key) => key
+      .split('_')
+      .map((w) => w.isEmpty ? w : '${w[0].toUpperCase()}${w.substring(1)}')
+      .join(' ');
 
   List<String> _dayLengthLines() {
     final types = _map(_payload['Day_Types']);
@@ -636,11 +654,22 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
     ];
   }
 
+  static const _blockedByLabels = <String, String>{
+    'disha_shool': 'Disha Shool',
+    'rahu_kaal': 'Rahu Kaal',
+    'nakshatra_shoola': 'Nakshatra Shoola',
+    'shoola': 'Shoola',
+    'yogini': 'Yogini',
+    'chandra_shuddhi': 'Chandra Shuddhi',
+  };
+
   String _blockedBy(Object? raw) {
     if (raw is! Map) return '';
     final hits = <String>[
       for (final entry in raw.entries)
-        if (entry.value == true) entry.key.toString(),
+        if (entry.value == true)
+          _blockedByLabels[entry.key.toString()] ??
+              _title(entry.key.toString()),
     ];
     return hits.isEmpty ? '' : ' by ${hits.join(', ')}';
   }
@@ -872,13 +901,23 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
     final lines = <String>[];
     variants.forEach((key, value) {
       if (value is! Map || value['is_present'] != true) return;
-      final name = _title(key);
+      final name = _clean(value['description']) ?? _title(key);
       final windows = _list(value['windows']);
       if (windows.isEmpty) {
         lines.add('$name is present.');
       } else {
         for (final window in windows) {
-          lines.add('$name, ${_when(window)}.');
+          final sun = _clean(window['sun_nakshatra']);
+          final moon = _clean(window['moon_nakshatra']);
+          final limbs = [
+            if (sun != null) 'Sun $sun',
+            if (moon != null) 'Moon $moon',
+          ].join(', ');
+          lines.add(
+            limbs.isEmpty
+                ? '$name, ${_when(window)}.'
+                : '$name ($limbs), ${_when(window)}.',
+          );
         }
       }
     });
@@ -1189,12 +1228,12 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        (row[nameKey] ??
+                        _title((row[nameKey] ??
                                 row['name'] ??
                                 row['label'] ??
                                 row['sign_name'] ??
                                 '')
-                            .toString(),
+                            .toString()),
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
@@ -1205,6 +1244,176 @@ class _AlmanacScreenState extends State<AlmanacScreen> {
                   ],
                 ),
               ),
+        ],
+      ),
+    );
+  }
+
+  Widget _brahmaMuhurtaCard(BuildContext context) {
+    final brahma = _map(_payload['Brahma_Muhurta'] ??
+        _payload['brahma_muhurta'] ??
+        _map(_payload['classical_karmakala_details'])['brahma_muhurta']);
+    if (brahma.isEmpty) return const SizedBox.shrink();
+
+    final scheme = Theme.of(context).colorScheme;
+    final dynStart =
+        _clean(brahma['brahma_muhurta_start'] ?? brahma['start']) ?? '--:--';
+    final dynEnd =
+        _clean(brahma['brahma_muhurta_end'] ?? brahma['end']) ?? '--:--';
+    final dynDuration = (brahma['duration_minutes'] as num?)?.round() ?? 48;
+
+    final fixed = _map(brahma['fixed_48_minute_convention']);
+    final fixStart =
+        _clean(fixed['brahma_muhurta_start'] ?? fixed['start']) ?? '--:--';
+    final fixEnd =
+        _clean(fixed['brahma_muhurta_end'] ?? fixed['end']) ?? '--:--';
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.wb_twilight_rounded,
+                  color: Colors.amber.shade800, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                'Brahma Muhurta',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Two Classical Calculation Traditions',
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: scheme.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+          ),
+          const SizedBox(height: 12),
+          // 1. Dynamic
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                  color: scheme.outlineVariant.withValues(alpha: 0.4)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Dynamic (Location-based)',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: Colors.amber.shade800.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        '$dynDuration min',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.amber.shade800,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '$dynStart to $dynEnd',
+                  style: const TextStyle(
+                      fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Penultimate (14th) night Muhurta: exactly 1/15th of local Ratrimana (2 Ghaṭīs).',
+                  style:
+                      TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          // 2. Fixed 48-minute
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                  color: scheme.outlineVariant.withValues(alpha: 0.4)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Fixed 48-Minute Standard',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: scheme.secondary.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        '48 min',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: scheme.secondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '$fixStart to $fixEnd',
+                  style: const TextStyle(
+                      fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Standard classical measure: exactly 96 min to 48 min before sunrise.',
+                  style:
+                      TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

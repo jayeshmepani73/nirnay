@@ -484,13 +484,23 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
           for (final p in v) {
             if (p is Map) {
               final m = Map<String, dynamic>.from(p);
-              m['group'] ??= k.toString();
+              m['group'] ??= _humanizeName(k.toString());
+              if (m['name'] != null) {
+                m['name'] = _humanizeName(m['name'].toString());
+              } else {
+                m['name'] = _humanizeName(k.toString());
+              }
               out.add(m);
             }
           }
         } else if (v is Map) {
           final m = Map<String, dynamic>.from(v);
-          m['group'] ??= k.toString();
+          m['group'] ??= _humanizeName(k.toString());
+          if (m['name'] != null) {
+            m['name'] = _humanizeName(m['name'].toString());
+          } else {
+            m['name'] = _humanizeName(k.toString());
+          }
           out.add(m);
         }
       });
@@ -610,7 +620,7 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
 
   Widget _buildWindowCard(BuildContext context, Map<String, dynamic> item,
       ColorScheme scheme, DateTime? baseDt) {
-    final rawName = (item['name'] ?? 'Period').toString();
+    final rawName = _humanizeName((item['name'] ?? 'Period').toString());
     final isVarjyam = rawName.contains('Varjyam');
     final isAmrita = rawName.contains('Amrita');
     final displayName =
@@ -621,6 +631,11 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
     final isAusp = _isAuspiciousPeriod(rawName, item['is_auspicious']);
     final durationMin = item['duration_minutes'] != null
         ? (item['duration_minutes'] as num).round()
+        : null;
+
+    final isBrahma = rawName.toLowerCase().contains('brahma');
+    final fixedConvention = item['fixed_48_minute_convention'] is Map
+        ? Map<String, dynamic>.from(item['fixed_48_minute_convention'] as Map)
         : null;
 
     final accentColor = _getColor(rawName, isAusp, scheme);
@@ -845,21 +860,41 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
                       ],
                     ),
                     const SizedBox(height: 6),
-                    Text(
-                      '$start to $end',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.1,
-                          ),
-                    ),
-                    if (durationMin != null) ...[
-                      const SizedBox(height: 4),
+                    if (isBrahma && fixedConvention != null) ...[
+                      _buildBrahmaConventions(
+                        context,
+                        scheme: scheme,
+                        accentColor: accentColor,
+                        dynStart: start,
+                        dynEnd: end,
+                        dynDurationMin: durationMin ?? 48,
+                        fixedStart: _formatTime(
+                            fixedConvention['start'] ??
+                                fixedConvention['brahma_muhurta_start'],
+                            baseDt),
+                        fixedEnd: _formatTime(
+                            fixedConvention['end'] ??
+                                fixedConvention['brahma_muhurta_end'],
+                            baseDt),
+                      ),
+                    ] else ...[
                       Text(
-                        'Duration: $durationMin minutes',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
+                        '$start to $end',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.1,
                             ),
                       ),
+                      if (durationMin != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          'Duration: $durationMin minutes',
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                        ),
+                      ],
                     ],
                     if (badgesList.isNotEmpty) ...[
                       const SizedBox(height: 8),
@@ -903,6 +938,150 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
             fontWeight: FontWeight.bold,
             color: color,
           ),
+        ),
+      );
+
+  static String _humanizeName(String name) => !name.contains('_')
+      ? name
+      : name
+          .split('_')
+          .where((s) => s.isNotEmpty)
+          .map((s) => s[0].toUpperCase() + s.substring(1).toLowerCase())
+          .join(' ');
+
+  Widget _buildBrahmaConventions(
+    BuildContext context, {
+    required ColorScheme scheme,
+    required Color accentColor,
+    required String dynStart,
+    required String dynEnd,
+    required int dynDurationMin,
+    required String fixedStart,
+    required String fixedEnd,
+  }) =>
+      Container(
+        margin: const EdgeInsets.only(top: 8, bottom: 4),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+          borderRadius: BorderRadius.circular(12),
+          border:
+              Border.all(color: scheme.outlineVariant.withValues(alpha: 0.4)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.tune_rounded, size: 14, color: accentColor),
+                const SizedBox(width: 6),
+                Text(
+                  'Two Classical Calculation Traditions',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: scheme.primary,
+                    letterSpacing: 0.2,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            // 1. Dynamic (Location-based)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: accentColor.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    'Dynamic',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: accentColor,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '$dynStart – $dynEnd',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 1),
+                      Text(
+                        'Duration: $dynDurationMin min (penultimate 14th Muhurta; 1/15th of Ratrimana / 2 Ghaṭīs)',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 8),
+              child: Divider(height: 1),
+            ),
+            // 2. Fixed 48-minute
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: scheme.secondary.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    'Fixed 48m',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: scheme.secondary,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '$fixedStart – $fixedEnd',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 1),
+                      Text(
+                        'Duration: 48 min (standard 96 min to 48 min before sunrise)',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       );
 

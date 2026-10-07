@@ -979,10 +979,22 @@ class ShannavatiResolver {
 
   Map<String, dynamic> _shraddhaKalaPayload(Map<String, dynamic> details) =>
       <String, dynamic>{
-        'kutapa': shraddhaKala.kutapa(details),
-        'rauhina': shraddhaKala.rauhina(details),
-        'aparahna': shraddhaKala.aparahna(details),
-        'kutapa_to_aparahna_end': shraddhaKala.shraddhaMuhurtaPanchaka(details),
+        'kutapa': <String, dynamic>{
+          'name': 'Kutapa (muhurta 8)',
+          ...shraddhaKala.kutapa(details),
+        },
+        'rauhina': <String, dynamic>{
+          'name': 'Rauhina (muhurta 9)',
+          ...shraddhaKala.rauhina(details),
+        },
+        'aparahna': <String, dynamic>{
+          'name': 'Aparāhna (muhurtas 10–12)',
+          ...shraddhaKala.aparahna(details),
+        },
+        'kutapa_to_aparahna_end': <String, dynamic>{
+          'name': 'Shraddha span (muhurtas 8–12)',
+          ...shraddhaKala.shraddhaMuhurtaPanchaka(details),
+        },
       };
 
   Map<String, dynamic>? _resolveYogaOnDate({

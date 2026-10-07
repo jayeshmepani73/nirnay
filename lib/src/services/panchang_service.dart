@@ -1567,6 +1567,8 @@ class PanchangService {
           sunService.getSolarTransitsJd(resSunriseJd, latitude, longitude)),
       'classical_karmakala': classicalKarmakala,
       'classical_karmakala_details': classicalKarmakalaDetails,
+      'Brahma_Muhurta': classicalKarmakalaDetails['brahma_muhurta'],
+      'brahma_muhurta': classicalKarmakalaDetails['brahma_muhurta'],
       'Daylight_Fivefold_Division':
           classicalKarmakalaDetails['daylight_fivefold_division'],
       'Nighttime_Fivefold_Division':
@@ -3406,6 +3408,8 @@ class PanchangService {
             const <Map<String, dynamic>>[],
       ),
       'classical_karmakala_details': classicalDetails,
+      'Brahma_Muhurta': classicalDetails['brahma_muhurta'],
+      'brahma_muhurta': classicalDetails['brahma_muhurta'],
       ...almanac,
     };
   }
