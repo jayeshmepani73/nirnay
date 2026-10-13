@@ -4,8 +4,7 @@ import 'dart:io';
 import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
 import 'package:nirnay_flutter/src/services/panchang_service.dart';
 
-const _defaultCoreRoot =
-    '/home/shreesoftech/projects/test1/astro_packages/user-ffi-wrappers/panchang-core';
+const _defaultCoreRoot = '../panchang-core';
 const _lat = 23.2472446;
 const _lon = 69.668339;
 

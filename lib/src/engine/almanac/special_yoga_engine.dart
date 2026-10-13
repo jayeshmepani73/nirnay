@@ -932,10 +932,30 @@ class SpecialYogaEngine {
     int direction,
     double Function(double jd) angleFn,
   ) {
+    final angle = angleFn(jd0);
+    var f0 = _signedDiff(angle, targetAngle);
+    if (f0 == 0.0) {
+      return jd0;
+    }
+
+    var distance = direction > 0
+        ? AstroMath.normalize(targetAngle - angle)
+        : AstroMath.normalize(angle - targetAngle);
+    if (distance == 0.0) {
+      distance = 360.0;
+    }
+    var speedBound = 15.5;
+    final probeAngle = angleFn(jd0 + direction * 0.25);
+    final estimatedRate = _signedDiff(probeAngle, angle) / (direction * 0.25);
+    if (estimatedRate > 0.0 && estimatedRate < 10.0) {
+      speedBound = math.max(0.25, estimatedRate * 1.35 + 0.05);
+    }
+    final safeJumpDays = (distance / speedBound) * 0.75;
+    var jd1 = jd0 + direction * safeJumpDays;
+    f0 = _signedDiff(angleFn(jd1), targetAngle);
+
     final step = 0.25 * direction;
     const maxSteps = 500;
-    var jd1 = jd0;
-    var f0 = _signedDiff(angleFn(jd1), targetAngle);
     var jd2 = jd1;
     var f1 = f0;
 
@@ -957,14 +977,29 @@ class SpecialYogaEngine {
     var low = jd1 < jd2 ? jd1 : jd2;
     var high = jd1 > jd2 ? jd1 : jd2;
     var fLow = _signedDiff(angleFn(low), targetAngle);
-    for (var i = 0; i < 80; i++) {
-      final mid = (low + high) / 2.0;
+    var fHigh = _signedDiff(angleFn(high), targetAngle);
+    // Secant interpolation converges quickly for smooth longitude motion;
+    // midpoint fallback keeps the bracket safe when progress stalls.
+    for (var i = 0; i < 20; i++) {
+      final range = high - low;
+      if (range < 1e-6) {
+        break;
+      }
+      final denominator = fHigh - fLow;
+      var mid = denominator == 0.0
+          ? (low + high) / 2.0
+          : low - fLow * range / denominator;
+      final margin = range * 0.05;
+      if (mid <= low + margin || mid >= high - margin) {
+        mid = (low + high) / 2.0;
+      }
       final fMid = _signedDiff(angleFn(mid), targetAngle);
-      if (fMid == 0.0) {
+      if (fMid.abs() < 1e-6) {
         return mid;
       }
       if ((fLow < 0 && fMid > 0) || (fLow > 0 && fMid < 0)) {
         high = mid;
+        fHigh = fMid;
       } else {
         low = mid;
         fLow = fMid;

@@ -5,8 +5,7 @@ import 'package:nirnay_flutter/src/services/panchang_service.dart';
 
 import 'jme_jpl_bootstrap.dart';
 
-const _defaultCoreRoot =
-    '/home/shreesoftech/projects/test1/astro_packages/user-ffi-wrappers/panchang-core';
+const _defaultCoreRoot = '../panchang-core';
 const _bhujLatitude = 23.2472446;
 const _bhujLongitude = 69.668339;
 

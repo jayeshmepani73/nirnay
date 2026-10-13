@@ -42,7 +42,7 @@ Map<String, dynamic> buildAlmanacLayer({
   final sunset = jme.jdToUtcDateTime(sunsetJd).toLocal();
   final nextSunrise = jme.jdToUtcDateTime(nextSunriseJd).toLocal();
   final momentJd = _toJd(jme, moment);
-  final ayanamsa = jme.bindings.jme_get_ayanamsa(momentJd);
+  final ayanamsa = ayanamsaUt(jme, momentJd);
   final sunLonNow = sunService.getBodyLongitude(momentJd, JME_BODY_SUN);
   final moonLonNow = sunService.getBodyLongitude(momentJd, JME_BODY_MOON);
   final sunLonRise = sunService.getBodyLongitude(sunriseJd, JME_BODY_SUN);
@@ -265,7 +265,7 @@ Map<String, dynamic> buildAlmanacLayer({
       moment: moment,
       nextSunrise: nextSunrise,
     ),
-    'Ayanamsa': 'LAHIRI (Chitra Paksha)',
+    'Ayanamsa': 'True Chitra',
     'Ayanamsa_Degree': '${ayanamsa.toStringAsFixed(6)}°',
     'sun_sunrise_lon': '${sunLonRise.toStringAsFixed(4)}°',
     'moon_sunrise_lon': '${moonLonRise.toStringAsFixed(4)}°',
@@ -290,14 +290,32 @@ Map<String, dynamic> buildAlmanacLayer({
     'sunrise_panchang': {
       'sunrise_time': snapshot['sunrise'],
       'sunset_time': snapshot['sunset'],
+      'tithi': (tithi['index'] as num?)?.toInt() ?? 1,
       'tithi_name': tithi['name'] ??
           OutputFormatter.tithiNameEn((tithi['index'] as num?)?.toInt() ?? 1),
+      'paksha': tithi['paksha'],
+      'nakshatra': nakIndex + 1,
       'nakshatra_name': nakshatra['name'],
       'nakshatra_pada': nakshatra['pada'],
       'nakshatra_lord':
           DayContextEngine.nakshatraLord(nakIndex < 0 ? 0 : nakIndex),
+      'yoga': (yoga['index'] as num?)?.toInt() ?? 1,
       'yoga_name': yoga['name'],
+      'karana': (karana['index'] as num?)?.toInt() ?? 1,
       'karana_name': karana['name'],
+      'vara': (vara['index'] as num?)?.toInt() ?? weekday,
+      'vara_name': vara['name'] ??
+          const [
+            'Sunday',
+            'Monday',
+            'Tuesday',
+            'Wednesday',
+            'Thursday',
+            'Friday',
+            'Saturday'
+          ][weekday % 7],
+      'sun_sign': snapshot['Sun_Sign'],
+      'moon_sign': snapshot['Moon_Sign'],
       'tithi_end': _endLabel(jme, snapshot, 'Tithi_Windows', sunriseJd),
       'nakshatra_end': _endLabel(jme, snapshot, 'Nakshatra_Windows', sunriseJd),
       'yoga_end': _endLabel(jme, snapshot, 'Yoga_Windows', sunriseJd),
@@ -317,12 +335,15 @@ Map<String, dynamic> buildAlmanacLayer({
       'tithi_end': _endLabel(jme, snapshot, 'Tithi_Windows', momentJd),
       'fraction_left':
           '${(DayContextEngine.fractionRemaining(sunLonNow, moonLonNow) * 100).toStringAsFixed(1)}% left',
+      'nakshatra': nowNak + 1,
       'nakshatra_name': OutputFormatter.nakshatraName(nowNak),
       'nakshatra_pada': ((moonLonNow % (360 / 27)) / (360 / 108)).floor() + 1,
       'nakshatra_end': _endLabel(jme, snapshot, 'Nakshatra_Windows', momentJd),
       'nakshatra_lord': DayContextEngine.nakshatraLord(nowNak),
+      'yoga': nowYoga + 1,
       'yoga_name': OutputFormatter.yogaName(nowYoga),
       'yoga_end': _endLabel(jme, snapshot, 'Yoga_Windows', momentJd),
+      'karana': nowKarana,
       'karana_name': OutputFormatter.karanaName(nowKarana),
       'karana_end': _endLabel(jme, snapshot, 'Karana_Windows', momentJd),
       'is_vishti': const {8, 15, 22, 29, 36, 43, 50, 57}.contains(nowKarana),
@@ -1119,8 +1140,4 @@ double _norm(double value) {
   return angle;
 }
 
-double _toJd(JmeEph jme, DateTime time) {
-  final utc = time.toUtc();
-  final ut = utc.hour + utc.minute / 60.0 + utc.second / 3600.0;
-  return jme.bindings.jme_julian_day(utc.year, utc.month, utc.day, ut, 1);
-}
+double _toJd(JmeEph jme, DateTime time) => julianDayUt(jme, time);

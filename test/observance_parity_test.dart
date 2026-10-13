@@ -1,12 +1,14 @@
 import 'dart:convert';
+import 'dart:ffi';
 import 'dart:io';
+
+import 'package:ffi/ffi.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
 import 'package:nirnay_flutter/src/services/panchang_service.dart';
 
-const _defaultCoreRoot =
-    '/home/shreesoftech/projects/test1/astro_packages/user-ffi-wrappers/panchang-core';
+final _defaultCoreRoot = Directory('../panchang-core').absolute.path;
 const _year = 2026;
 const _bhujLatitude = 23.2472446;
 const _bhujLongitude = 69.668339;
@@ -21,6 +23,7 @@ void main() {
         '$coreRoot/scripts/output/amanta/en/vrats_$_year.json';
 
     final jme = JmeEph()..configureEngine('MOSHIER');
+    _assertSunMoonEngine(jme, JME_ENGINE_ID_MOSHIER);
     final service = PanchangService(jme);
 
     final generatedFestivals =
@@ -48,6 +51,29 @@ void main() {
       actual: _ActualPayload.fromService(generatedVrats),
     );
   });
+}
+
+void _assertSunMoonEngine(JmeEph jme, int expectedId) {
+  final arena = Arena();
+  try {
+    final engineId = arena<Int>();
+    final substituted = arena<Int>();
+    final error = arena<Char>(256);
+    for (final body in [JME_BODY_SUN, JME_BODY_MOON]) {
+      final rc = jme.bindings.jme_calc_resolve_engine(
+        2451545,
+        body,
+        engineId,
+        substituted,
+        error,
+      );
+      expect(rc, 0, reason: error.cast<Utf8>().toDartString());
+      expect(engineId.value, expectedId);
+      expect(substituted.value, 0);
+    }
+  } finally {
+    arena.releaseAll();
+  }
 }
 
 Map<String, dynamic> _readJson(String path) {

@@ -3,13 +3,80 @@ import 'package:ffi/ffi.dart';
 import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
 import 'package:nirnay_flutter/src/core/math.dart';
 
+/// Julian day UT, including milliseconds and microseconds.
+double julianDayUt(JmeEph jme, DateTime time) {
+  final utc = time.toUtc();
+  final ut = utc.hour +
+      utc.minute / 60.0 +
+      (utc.second + utc.millisecond / 1000.0 + utc.microsecond / 1000000.0) /
+          3600.0;
+  return jme.bindings.jme_julian_day(
+    utc.year,
+    utc.month,
+    utc.day,
+    ut,
+    JME_CALENDAR_GREGORIAN,
+  );
+}
+
+/// True Citra (Spica at 180°) on the true equinox of date.
+double ayanamsaUt(
+  JmeEph jme,
+  double jdUt, {
+  int model = JME_SIDEREAL_TRUE_CITRA,
+  bool trueOfDate = true,
+}) {
+  final rc = jme.bindings.jme_get_ayanamsa_ex2_ut(
+    jdUt,
+    model,
+    trueOfDate ? JME_AYANAMSA_TRUE : JME_AYANAMSA_MEAN,
+    _ayanamsaBuffer,
+    _ayanamsaRateBuffer,
+    _ayanamsaErrorBuffer,
+  );
+  if (rc != 0) {
+    throw StateError(_cString(_ayanamsaErrorBuffer));
+  }
+  return _ayanamsaBuffer.value;
+}
+
+// JME calls are synchronous and PanchangService serializes native work, so
+// these isolate-local buffers can be reused without allocating on every probe.
+final Pointer<Double> _ayanamsaBuffer = calloc<Double>();
+final Pointer<Double> _ayanamsaRateBuffer = calloc<Double>();
+final Pointer<Char> _ayanamsaErrorBuffer = calloc<Char>(256);
+final Pointer<Double> _bodyResultsBuffer = calloc<Double>(6);
+final Pointer<Char> _bodyErrorBuffer = calloc<Char>(256);
+
 class SunService {
   SunService(this.jme);
   final JmeEph jme;
+  static bool _siderealModeSet = false;
+  static final Expando<Map<String, double>> _longitudeCaches =
+      Expando<Map<String, double>>('JME body longitudes');
+  static const int _longitudeCacheMax = 50000;
+  static const int _longitudeCacheTrimTo = 40000;
 
-  /// Sets the Ayanamsa to Lahiri (which is the standard for authentic Hindu Panchanga).
+  /// True Citra, Spica at 180°, true equinox of date.
   void setAyanamsa(double jd) {
-    jme.bindings.jme_set_sidereal_mode(JME_SIDEREAL_LAHIRI, 0, 0);
+    if (_siderealModeSet) {
+      return;
+    }
+    final err = calloc<Char>(256);
+    try {
+      final rc = jme.bindings.jme_set_sidereal_mode_checked(
+        JME_SIDEREAL_TRUE_CITRA,
+        0,
+        0,
+        err,
+      );
+      if (rc != 0) {
+        throw StateError(_serrMessage(err));
+      }
+      _siderealModeSet = true;
+    } finally {
+      calloc.free(err);
+    }
   }
 
   /// Safe decode of C serr buffers (may be empty or non-UTF8 on some failures).
@@ -288,23 +355,33 @@ class SunService {
           JME_CALC_NO_ABERRATION}) {
     setAyanamsa(jd);
 
-    final results = calloc<Double>(6);
-    final error = calloc<Char>(256);
+    final cache = _longitudeCaches[jme] ??= <String, double>{};
+    final cacheKey = '${jd.toStringAsPrecision(17)}|$planet|$flags';
+    final cached = cache[cacheKey];
+    if (cached != null) {
+      return cached;
+    }
 
-    final rc = jme.bindings.jme_calc_ut(jd, planet, flags, results, error);
+    _bodyErrorBuffer[0] = 0;
+    final rc = jme.bindings
+        .jme_calc_ut(jd, planet, flags, _bodyResultsBuffer, _bodyErrorBuffer);
 
     if (rc != JME_OK) {
-      final message = _cString(error);
-      calloc.free(results);
-      calloc.free(error);
+      final message = _cString(_bodyErrorBuffer);
       throw Exception('Body calc failed: $message');
     }
 
-    final lon = AstroMath.normalize(results[0]); // Normalize as per PHP
-    calloc.free(results);
-    calloc.free(error);
-
-    return lon;
+    final longitude = AstroMath.normalize(_bodyResultsBuffer[0]);
+    if (cache.length >= _longitudeCacheMax) {
+      final oldestKeys = cache.keys.take(
+        _longitudeCacheMax - _longitudeCacheTrimTo,
+      );
+      for (final key in oldestKeys.toList()) {
+        cache.remove(key);
+      }
+    }
+    cache[cacheKey] = longitude;
+    return longitude; // Normalize as per PHP
   }
 }
 

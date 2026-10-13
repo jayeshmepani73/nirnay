@@ -866,6 +866,7 @@ class PanchangService {
     double lon, {
     bool lightweight = false,
     String calendarType = 'amanta',
+    DateTime? moment,
   }) {
     final normalizedCalendarType =
         calendarType.toLowerCase() == 'purnimanta' ? 'purnimanta' : 'amanta';
@@ -1086,7 +1087,8 @@ class PanchangService {
     // Existing fields only: nirayana Ayana/Ritu from sidereal sunrise sun.
     final ayana = CivilCalendarService.getAyana(sunLonAtSunrise);
     final ritu = CivilCalendarService.getRitu(sunLonAtSunrise);
-    final ayanamsaDeg = jme.bindings.jme_get_ayanamsa(sunrise);
+    final ayanamsaDeg =
+        ayanamsaUt(jme, moment == null ? sunrise : _toJd(moment));
     final sayanaSunLon = AstroMath.normalize(sunLonAtSunrise + ayanamsaDeg);
     final sayanaAyana = CivilCalendarService.getAyana(sayanaSunLon);
     final sayanaRitu = CivilCalendarService.getRitu(sayanaSunLon);
@@ -1427,14 +1429,18 @@ class PanchangService {
     required double latitude,
     required double longitude,
   }) {
-    final snapshot =
-        _getDailySnapshot(date, latitude, longitude, lightweight: false);
-
     final hasExplicitTime = date.hour != 0 ||
         date.minute != 0 ||
         date.second != 0 ||
         date.millisecond != 0 ||
         date.microsecond != 0;
+    final snapshot = _getDailySnapshot(
+      date,
+      latitude,
+      longitude,
+      lightweight: false,
+      moment: hasExplicitTime ? date : null,
+    );
 
     final liveMomentJd = hasExplicitTime ? _toJd(date) : null;
     final liveSunSign = liveMomentJd != null
@@ -1477,7 +1483,7 @@ class PanchangService {
     final nextSunriseDt = jme.jdToUtcDateTime(resNextSunriseJd).toLocal();
     final weekday = sunriseDt.weekday % 7; // 0 = Sunday
     final muhurtaEngine = MuhurtaEngine(jme);
-    final ayanamsa = jme.bindings.jme_get_ayanamsa(resSunriseJd);
+    final ayanamsa = ayanamsaUt(jme, resSunriseJd);
     final classicalPeriodsEngine = ClassicalPeriodsEngine(jme);
     final nakshatraWindows = (snapshot['Nakshatra_Windows_Raw'] as List?)
             ?.cast<Map<String, dynamic>>() ??
@@ -3370,7 +3376,27 @@ class PanchangService {
       },
       'Ekadashi_Observance': snapshot['Ekadashi_Observance'],
       'Dharma_Sindhu': snapshot['Dharma_Sindhu'],
+      'twilight_phases': twilightPhases,
+      'solar_transits': solarTransits,
+      'classical_karmakala':
+          ClassicalPeriodsEngine(jme).calculateAllSpecialWindows(
+        _jdOrZero(snapshot, 'previous_sunset_jd'),
+        _jdOrZero(snapshot, 'sunrise_jd'),
+        _jdOrZero(snapshot, 'sunset_jd'),
+        _jdOrZero(snapshot, 'next_sunrise_jd'),
+        varaIndex,
+        ((snapshot['Tithi']?['index'] as num?) ?? 0).toInt(),
+        nakshatraWindows: (snapshot['Nakshatra_Windows_Raw'] as List?)
+                ?.cast<Map<String, dynamic>>() ??
+            const <Map<String, dynamic>>[],
+      ),
+      'classical_karmakala_details': classicalDetails,
+      'Brahma_Muhurta': classicalDetails['brahma_muhurta'],
+      'brahma_muhurta': classicalDetails['brahma_muhurta'],
+      ...almanac,
       'sunrise_panchang': {
+        ...((almanac['sunrise_panchang'] as Map?)?.cast<String, dynamic>() ??
+            const <String, dynamic>{}),
         'tithi': snapshot['Tithi']['index'],
         'tithi_name': snapshot['Tithi']['name'],
         'paksha': snapshot['Tithi']['paksha'],
@@ -3393,24 +3419,6 @@ class PanchangService {
         ...((almanac['sunrise_limbs'] as Map?)?.cast<String, dynamic>() ??
             const <String, dynamic>{}),
       },
-      'twilight_phases': twilightPhases,
-      'solar_transits': solarTransits,
-      'classical_karmakala':
-          ClassicalPeriodsEngine(jme).calculateAllSpecialWindows(
-        _jdOrZero(snapshot, 'previous_sunset_jd'),
-        _jdOrZero(snapshot, 'sunrise_jd'),
-        _jdOrZero(snapshot, 'sunset_jd'),
-        _jdOrZero(snapshot, 'next_sunrise_jd'),
-        varaIndex,
-        ((snapshot['Tithi']?['index'] as num?) ?? 0).toInt(),
-        nakshatraWindows: (snapshot['Nakshatra_Windows_Raw'] as List?)
-                ?.cast<Map<String, dynamic>>() ??
-            const <Map<String, dynamic>>[],
-      ),
-      'classical_karmakala_details': classicalDetails,
-      'Brahma_Muhurta': classicalDetails['brahma_muhurta'],
-      'brahma_muhurta': classicalDetails['brahma_muhurta'],
-      ...almanac,
     };
   }
 
@@ -4174,7 +4182,8 @@ class PanchangService {
               postEclipseRitual['ritual_completion_requirement_key'],
           'ritual_completion_requirement':
               postEclipseRitual['ritual_completion_requirement'],
-          'starts_after': postEclipseRitual['starts_after'],
+          'starts_after': postEclipseRitual['starts_after'] ??
+              postEclipseRitual['snana_homa_after'],
         },
       };
     }
@@ -4203,12 +4212,7 @@ class PanchangService {
     return '${parts[2].padLeft(4, '0')}-${parts[1].padLeft(2, '0')}-${parts[0].padLeft(2, '0')}';
   }
 
-  double _toJd(DateTime t) => jme.bindings.jme_julian_day(
-      t.toUtc().year,
-      t.toUtc().month,
-      t.toUtc().day,
-      t.toUtc().hour + t.toUtc().minute / 60.0 + t.toUtc().second / 3600.0,
-      JME_CALENDAR_GREGORIAN);
+  double _toJd(DateTime t) => julianDayUt(jme, t);
   double _toJdStartOfDay(DateTime t) {
     final localStart = DateTime(t.year, t.month, t.day);
     return _toJd(localStart);

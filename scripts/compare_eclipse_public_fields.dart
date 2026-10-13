@@ -5,7 +5,7 @@ import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
 import 'package:nirnay_flutter/src/services/panchang_service.dart';
 
 const _corePath =
-    '/home/shreesoftech/projects/test1/astro_packages/user-ffi-wrappers/panchang-core/scripts/output/amanta/en/eclipses_2026_2035.json';
+    '../panchang-core/scripts/output/amanta/en/eclipses_2026_2035.json';
 const _lat = 23.2472446;
 const _lon = 69.668339;
 
