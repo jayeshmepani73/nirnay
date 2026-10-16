@@ -26,7 +26,26 @@ class AppTheme {
         ? const Color(0xFFCDD4D0)
         : const Color(0xFF53605B);
 
-    return GoogleFonts.plusJakartaSansTextTheme(base).copyWith(
+    final jakartaTheme = base.copyWith(
+      displayLarge: GoogleFonts.plusJakartaSans(textStyle: base.displayLarge),
+      displayMedium: GoogleFonts.plusJakartaSans(textStyle: base.displayMedium),
+      displaySmall: GoogleFonts.plusJakartaSans(textStyle: base.displaySmall),
+      headlineLarge: GoogleFonts.plusJakartaSans(textStyle: base.headlineLarge),
+      headlineMedium:
+          GoogleFonts.plusJakartaSans(textStyle: base.headlineMedium),
+      headlineSmall: GoogleFonts.plusJakartaSans(textStyle: base.headlineSmall),
+      titleLarge: GoogleFonts.plusJakartaSans(textStyle: base.titleLarge),
+      titleMedium: GoogleFonts.plusJakartaSans(textStyle: base.titleMedium),
+      titleSmall: GoogleFonts.plusJakartaSans(textStyle: base.titleSmall),
+      bodyLarge: GoogleFonts.plusJakartaSans(textStyle: base.bodyLarge),
+      bodyMedium: GoogleFonts.plusJakartaSans(textStyle: base.bodyMedium),
+      bodySmall: GoogleFonts.plusJakartaSans(textStyle: base.bodySmall),
+      labelLarge: GoogleFonts.plusJakartaSans(textStyle: base.labelLarge),
+      labelMedium: GoogleFonts.plusJakartaSans(textStyle: base.labelMedium),
+      labelSmall: GoogleFonts.plusJakartaSans(textStyle: base.labelSmall),
+    );
+
+    return jakartaTheme.copyWith(
       displayLarge: GoogleFonts.dmSerifDisplay(
         color: textColor,
         fontWeight: FontWeight.w400,
