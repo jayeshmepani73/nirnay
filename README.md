@@ -19,7 +19,7 @@ samples, guidance on mobile development, and a full API reference.
 
 Built by [Jayesh Mepani (Jayesh Patel)](https://github.com/jayeshmepani).
 
-Astronomical calculations run on [JPL Moshier Ephemeris (JME)](https://github.com/jayeshmepani/jpl-ephemeris) through [jpl_moshier_ephemeris_dart](https://github.com/jayeshmepani/jpl-moshier-ephemeris-dart). This project does not use the Swiss Ephemeris.
+Astronomical calculations run on [JPL Moshier Ephemeris (JME)](https://github.com/jayeshmepani/jpl-ephemeris) through [jpl_moshier_ephemeris_dart](https://github.com/jayeshmepani/jpl-moshier-ephemeris-dart).
 
 JME and its bindings build on third-party work, credited here briefly:
 
