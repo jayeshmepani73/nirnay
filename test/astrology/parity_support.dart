@@ -11,7 +11,8 @@ Map<String, Object?>? _goldens;
 
 Map<String, Object?> goldens() => _goldens ??= (jsonDecode(
       File(
-        'test/fixtures/astrology/base_goldens.json',
+        Platform.environment['ASTROLOGY_GOLDENS'] ??
+            'test/fixtures/astrology/base_goldens.json',
       ).readAsStringSync(),
     ) as Map<String, Object?>)['cases']! as Map<String, Object?>;
 
@@ -79,6 +80,15 @@ String errorName(Object e) {
   if (e is JmeRuntimeError) {
     return 'RuntimeError';
   }
+  if (e is PyKeyError) {
+    return 'KeyError';
+  }
+  if (e is PyZeroDivisionError) {
+    return 'ZeroDivisionError';
+  }
+  if (e is RangeError) {
+    return 'IndexError';
+  }
   return e.runtimeType.toString();
 }
 
@@ -99,7 +109,14 @@ PyDateTime dt(Object? v) {
 }
 
 /// Canonicalise a Dart value to the Python fixture encoding.
+/// Extra encoders for port-specific types (e.g. LalKitabRemedy -> dict).
+Object? Function(Object? v)? encHook;
+
 Object? enc(Object? v) {
+  final hooked = encHook?.call(v);
+  if (hooked != null) {
+    return enc(hooked);
+  }
   if (v is double) {
     return {'f': pyReprFloat(v)};
   }
@@ -131,6 +148,11 @@ Object? enc(Object? v) {
       ],
     };
   }
+  if (v is Set) {
+    final items = [for (final x in v) enc(x)];
+    items.sort((a, b) => _canon(a).compareTo(_canon(b)));
+    return {'set': items};
+  }
   if (v is Record) {
     return enc(recordToList(v));
   }
@@ -146,6 +168,14 @@ List<Object?> recordToList(Record r) => switch (r) {
           c,
           d,
         ],
+      (
+        final Object? a,
+        final Object? b,
+        final Object? c,
+        final Object? d,
+        final Object? e,
+      ) =>
+        [a, b, c, d, e],
       (
         final Object? a,
         final Object? b,
@@ -171,9 +201,14 @@ void expectSame(Object? expected, Object? Function() actualFn, String where) {
     expect(error, isNotNull,
         reason: '$where: Python raised, Dart returned $actual');
     final name = (expected! as Map)['error'];
-    if (name == 'ValueError' ||
-        name == 'SystemExit' ||
-        name == 'RuntimeError') {
+    if (const {
+      'ValueError',
+      'SystemExit',
+      'RuntimeError',
+      'KeyError',
+      'ZeroDivisionError',
+      'IndexError',
+    }.contains(name)) {
       expect(errorName(error!), name, reason: where);
     }
     return;
@@ -219,4 +254,17 @@ void _cmp(Object? e, Object? a, String where) {
     return;
   }
   expect(a, e, reason: where);
+}
+
+/// Python `json.dumps(x, sort_keys=True)` with default separators, for the
+/// encoded fixture values used as set sort keys.
+String _canon(Object? v) {
+  if (v is Map) {
+    final keys = v.keys.map((k) => k as String).toList()..sort();
+    return '{${keys.map((k) => '${jsonEncode(k)}: ${_canon(v[k])}').join(', ')}}';
+  }
+  if (v is List) {
+    return '[${v.map(_canon).join(', ')}]';
+  }
+  return jsonEncode(v);
 }

@@ -30,8 +30,9 @@ from astrology import core, enums, runtime_clock  # noqa: E402
 from astronomy import ephemeris  # noqa: E402
 from astronomy import jme_compat as jme  # noqa: E402
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
-                   "test", "fixtures", "astrology", "base_goldens.json")
+OUT = os.environ.get("GOLDENS_OUT") or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "..",
+    "test", "fixtures", "astrology", "base_goldens.json")
 
 rng = random.Random(20261020)
 

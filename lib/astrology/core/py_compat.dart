@@ -811,3 +811,56 @@ double pyMax(double a, double b) => b > a ? b : a;
 
 /// Python `math.fmod`.
 double pyFmod(double a, double b) => _fmod(a, b);
+
+/// Python `list[i]`: negative indices count from the end; out of range
+/// raises `IndexError` (here [RangeError]).
+T pyListIndex<T>(List<T> list, int i) {
+  final j = i < 0 ? list.length + i : i;
+  if (j < 0 || j >= list.length) {
+    throw RangeError('list index out of range');
+  }
+  return list[j];
+}
+
+/// Python `d[key]`: raises `KeyError` (here [PyKeyError]) when missing.
+V pyMapGet<K, V>(Map<K, V> map, K key) {
+  if (!map.containsKey(key)) {
+    throw PyKeyError('$key');
+  }
+  return map[key] as V;
+}
+
+/// Python `KeyError`.
+class PyKeyError implements Exception {
+  PyKeyError(this.key);
+  final String key;
+  @override
+  String toString() => 'KeyError: $key';
+}
+
+/// Python `str.split()` with no separator: split on runs of whitespace,
+/// dropping empty pieces.
+List<String> pySplit(String s) =>
+    s.trim().isEmpty ? <String>[] : s.trim().split(RegExp(r'\s+'));
+
+/// Python `str` ordering: by Unicode code point (Dart's `compareTo` orders
+/// by UTF-16 code unit, which differs above U+FFFF).
+int pyStrCompare(String a, String b) {
+  final ra = a.runes.toList();
+  final rb = b.runes.toList();
+  final n = ra.length < rb.length ? ra.length : rb.length;
+  for (var i = 0; i < n; i++) {
+    if (ra[i] != rb[i]) {
+      return ra[i] - rb[i];
+    }
+  }
+  return ra.length - rb.length;
+}
+
+/// Python `ZeroDivisionError`.
+class PyZeroDivisionError implements Exception {
+  PyZeroDivisionError(this.message);
+  final String message;
+  @override
+  String toString() => 'ZeroDivisionError: $message';
+}

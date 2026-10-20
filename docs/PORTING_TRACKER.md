@@ -14,8 +14,8 @@ Source: `jayeshmepani/astrology` at `5925275` (Python). Target: this app (Dart).
 ## Progress
 
 - Files in scope: 139 Python files, 95,299 lines (tests, scripts and outputs excluded).
-- Parity-verified: 6 files, 1,976 lines, plus 25 lines of `constants.py`.
-- Lines ported: 2,001 of 95,299 (2.10%).
+- Parity-verified: 14 files, 16,869 lines, plus 6,611 of the 6,654 lines of `constants.py`.
+- Lines ported: 23,480 of 95,299 (24.64%).
 
 ## How parity is checked
 
@@ -23,13 +23,29 @@ Source: `jayeshmepani/astrology` at `5925275` (Python). Target: this app (Dart).
 2. `test/astrology/base_parity_test.dart` runs the same inputs through Dart and compares doubles by their bit pattern, and strings, ints and structures (including dict key order) exactly. Where Python raises, Dart must throw.
 3. The JME group needs `de440.bsp`: it looks at `JME_KERNEL_PATH`, `../astrology/data/de440.bsp`, then `assets/kernels/de440.bsp`, and is skipped with a message when none exists.
 
+4. `tool/astrology_parity/gen_layer2_goldens.py` writes `test/fixtures/astrology/layer2_goldens.json` for `constants.py`, `utils.py`, `horoscope/divisional.py`, `horoscope/aspects.py` and `knowledge/*`, checked by `test/astrology/layer2_parity_test.dart`. Every data constant (247 names over 5 modules) is compared value for value, including dict key order.
+5. DE440s: `test/fixtures/astrology/base_goldens_de440s.json` is the base golden set produced by astrology running on `de440s.bsp` (see "DE440 vs DE440s" below). Run the base test against it with `ASTROLOGY_GOLDENS=test/fixtures/astrology/base_goldens_de440s.json JME_KERNEL_PATH=assets/kernels/de440s.bsp flutter test test/astrology/base_parity_test.dart`.
+
 Regenerate after changing astrology:
 
 ```sh
 ASTROLOGY_DIR=../astrology python tool/astrology_parity/gen_base_goldens.py
+ASTROLOGY_DIR=../astrology python tool/astrology_parity/gen_layer2_goldens.py
 python tool/astrology_parity/export_pytz_data.py > lib/astrology/core/pytz_data.dart && dart format lib/astrology/core/pytz_data.dart
 flutter test test/astrology
 ```
+
+## DE440 vs DE440s (measured)
+
+astrology refuses kernels under 100 MB, so the DE440s run used a throwaway copy of the astrology checkout with `_JPL_KERNEL_MIN_BYTES` lowered to 30 MB and the auto-download disabled. Nothing was committed to astrology. Kernel: NAIF `de440s.bsp`, 32,726,016 bytes, sha256 `c1c7feea…`. `tool/astrology_parity/compare_kernels.py` does the dense comparison.
+
+- Inside the DE440s span (about 1849-12-26 00:37 UT to 2150-01-21 23:26 UT) every output is bit-identical to DE440. That covers 180,000 `calc_ut` calls (9 bodies, 5 flag sets, 4,000 random dates 1850-2149, True Citra sidereal), 4,000 True Citra ayanamsas, 2,400 Sun and Moon rise and set times at Bhuj, and 1,500 `ephemeris.calculate_planets` charts. The base golden set also matches in every value whose date is in range. DE440s carries the same Chebyshev records as DE440, only cut to a shorter span.
+- Outside that span DE440s cannot answer, and astrology does not stop. `calc_ut` returns rc -1 with all six values 0.0, `ephemeris.calculate_planets` silently returns 0.0 for Sun to Saturn (Rahu and Ketu are unaffected), and the equation of time comes back NaN. In the base golden set this changed 147 `calc_ut` cases, 28 `calculate_planets` values and 12 `jme_misc` values, all dated before 1849 or after 2150.
+- The Dart port reproduces the DE440s behaviour too: `base_parity_test.dart` passes 16/16 against `base_goldens_de440s.json` with `de440s.bsp`.
+
+## Known limits
+
+- Longitudes with |lon| / 30 >= 2**63 (|lon| >= about 2.77e20 degrees). Python's `int()` gives an arbitrary-precision int there, but Dart's int is 64-bit, so `pyInt` throws `UnsupportedError` rather than saturating. In `divisional` this affects only the 1e22 test input; the test asserts the throw.
 
 ## Supporting Dart files (no Python counterpart)
 
@@ -48,20 +64,20 @@ flutter test test/astrology
 |---|---|---:|---|---|---|---|
 | 1 | `astrology/core.py` | 174 | - | `lib/astrology/core/core.dart` | parity-verified | `test/astrology/base_parity_test.dart` group "core.py" |
 | 2 | `astrology/enums.py` | 771 | - | `lib/astrology/core/enums.dart` | parity-verified | `test/astrology/base_parity_test.dart` group "enums.py" |
-| 3 | `astrology/horoscope/divisional.py` | 550 | - | `lib/astrology/horoscope/divisional.dart` | not started | - |
-| 4 | `astrology/knowledge/houses.py` | 3,005 | - | `lib/astrology/knowledge/houses.dart` | not started | - |
-| 5 | `astrology/knowledge/nakshatras.py` | 4,124 | - | `lib/astrology/knowledge/nakshatras.dart` | not started | - |
-| 6 | `astrology/knowledge/planets.py` | 3,262 | - | `lib/astrology/knowledge/planets.dart` | not started | - |
-| 7 | `astrology/knowledge/signs.py` | 2,555 | - | `lib/astrology/knowledge/signs.dart` | not started | - |
+| 3 | `astrology/horoscope/divisional.py` | 550 | - | `lib/astrology/horoscope/divisional.dart` | parity-verified | `test/astrology/layer2_parity_test.dart` "divisional" |
+| 4 | `astrology/knowledge/houses.py` | 3,005 | - | `lib/astrology/knowledge/houses.dart` | parity-verified | `test/astrology/layer2_parity_test.dart` "data constants" (generated by `tool/astrology_parity/py_to_dart_data.py`) |
+| 5 | `astrology/knowledge/nakshatras.py` | 4,124 | - | `lib/astrology/knowledge/nakshatras.dart` | parity-verified | `test/astrology/layer2_parity_test.dart` "data constants" (generated by `tool/astrology_parity/py_to_dart_data.py`) |
+| 6 | `astrology/knowledge/planets.py` | 3,262 | - | `lib/astrology/knowledge/planets.dart` | parity-verified | `test/astrology/layer2_parity_test.dart` "data constants" (generated by `tool/astrology_parity/py_to_dart_data.py`) |
+| 7 | `astrology/knowledge/signs.py` | 2,555 | - | `lib/astrology/knowledge/signs.dart` | parity-verified | `test/astrology/layer2_parity_test.dart` "data constants" (generated by `tool/astrology_parity/py_to_dart_data.py`) |
 | 8 | `astrology/runtime_clock.py` | 68 | - | `lib/astrology/core/runtime_clock.dart` | parity-verified | `test/astrology/base_parity_test.dart` group "runtime_clock.py" |
 | 9 | `astronomy/__init__.py` | 0 | - | `-` | n/a (package marker) | - |
 | 10 | `astronomy/jme_compat.py` | 731 | - | `lib/astrology/astronomy/jme_compat.dart` | parity-verified | `test/astrology/base_parity_test.dart` group "jme_compat.py + ephemeris.py + config.py" |
 | 11 | `astrology/__init__.py` | 33 | `astrology/core.py` | `-` | n/a (package marker) | - |
-| 12 | `astrology/divisional.py` | 3 | `astrology/horoscope/divisional.py` | `lib/astrology/divisional.dart` | not started | - |
+| 12 | `astrology/divisional.py` | 3 | `astrology/horoscope/divisional.py` | `lib/astrology/divisional.dart` | parity-verified | re-export of `horoscope/divisional.dart` |
 | 13 | `astrology/knowledge/__init__.py` | 6 | `astrology/knowledge/houses.py`, `astrology/knowledge/nakshatras.py`, `astrology/knowledge/planets.py`, `astrology/knowledge/signs.py` | `-` | n/a (package marker) | - |
 | 14 | `astronomy/ephemeris.py` | 146 | `astrology/constants.py`, `astrology/core.py`, `astronomy/__init__.py`, `astronomy/jme_compat.py`, `config.py` | `lib/astrology/astronomy/ephemeris.dart` | parity-verified | `test/astrology/base_parity_test.dart` group "jme_compat.py + ephemeris.py + config.py" |
-| 15 | `astrology/utils.py` | 1,183 | `astrology/constants.py`, `astrology/core.py`, `astrology/enums.py`, `astrology/horoscope/aspects.py`, `astrology/horoscope/divisional.py`, `astrology/panchanga/electional_evaluator.py`, `astrology/panchanga/kala_nirnaya.py` | `lib/astrology/utils.dart` | not started | - |
-| 16 | `astrology/constants.py` | 6,654 | `astrology/__init__.py`, `astrology/core.py`, `astrology/dasha/engine.py`, `astrology/horoscope/divisional.py`, `astrology/horoscope/points.py`, `astrology/utils.py`, `astronomy/__init__.py`, `astronomy/jme_compat.py` | `lib/astrology/core/constants.dart` | in progress (lines 408-432 of 6,654) | `test/astrology/base_parity_test.dart` group "jme_compat.py + ephemeris.py + config.py" |
+| 15 | `astrology/utils.py` | 1,183 | `astrology/constants.py`, `astrology/core.py`, `astrology/enums.py`, `astrology/horoscope/aspects.py`, `astrology/horoscope/divisional.py`, `astrology/panchanga/electional_evaluator.py`, `astrology/panchanga/kala_nirnaya.py` | `lib/astrology/utils.dart` | parity-verified | `test/astrology/layer2_parity_test.dart` "utils", "utils: panchanga and electional helpers" |
+| 16 | `astrology/constants.py` | 6,654 | `astrology/__init__.py`, `astrology/core.py`, `astrology/dasha/engine.py`, `astrology/horoscope/divisional.py`, `astrology/horoscope/points.py`, `astrology/utils.py`, `astronomy/__init__.py`, `astronomy/jme_compat.py` | `lib/astrology/core/constants.dart` | in progress (all except `calculate_varnada_dasha`, lines 5996-6038, which needs `horoscope/points.py`) | `test/astrology/layer2_parity_test.dart` "data constants", "constants.py dasha functions"; `base_parity_test.dart` (SIDM_MAP, JME_PLANET_IDS) |
 | 17 | `config.py` | 86 | `astrology/constants.py`, `astronomy/__init__.py`, `astronomy/ephemeris.py`, `astronomy/jme_compat.py` | `lib/astrology/core/config.dart` | parity-verified | `test/astrology/base_parity_test.dart` group "jme_compat.py + ephemeris.py + config.py" |
 
 ### Layer 2 Astronomy services
@@ -84,7 +100,7 @@ flutter test test/astrology
 |---|---|---:|---|---|---|---|
 | 27 | `astrology/panchanga/dharma_sindhu.py` | 697 | - | `lib/astrology/panchanga/dharma_sindhu.dart` | not started | - |
 | 28 | `astrology/panchanga/festival_rules.py` | 7,688 | - | `lib/src/engine/festival_data.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
-| 29 | `astrology/panchanga/kala_nirnaya.py` | 486 | - | `lib/src/engine/kala_nirnaya.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
+| 29 | `astrology/panchanga/kala_nirnaya.py` | 486 | - | `lib/src/engine/kala_nirnaya.dart (existing)`; class constants read by utils.py in `lib/astrology/panchanga/kala_nirnaya.dart` | existing nirnay port; parity vs astrology not yet checked (the 5 class constants used by utils.py are generated and parity-verified) | - |
 | 30 | `astrology/panchanga/mahadiksha_guidance.py` | 50 | - | `lib/astrology/panchanga/mahadiksha_guidance.dart` | not started | - |
 | 31 | `astrology/panchanga/muhurta_chintamani.py` | 889 | - | `lib/astrology/panchanga/muhurta_chintamani.dart` | not started | - |
 | 32 | `astrology/panchanga/pc_string_en.py` | 540 | - | `lib/astrology/panchanga/pc_string_en.dart` | not started | - |
@@ -92,7 +108,7 @@ flutter test test/astrology
 | 34 | `astrology/panchanga/shraddha/shannavati_tradition_profile.py` | 8 | - | `lib/astrology/panchanga/shraddha/shannavati_tradition_profile.dart` | not started | - |
 | 35 | `astrology/panchanga/shraddha/shraddha_kala_calculator.py` | 56 | - | `lib/astrology/panchanga/shraddha/shraddha_kala_calculator.dart` | not started | - |
 | 36 | `astrology/panchanga/doshas/bhadra_engine.py` | 132 | `astrology/core.py`, `astrology/enums.py` | `lib/src/engine/bhadra.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
-| 37 | `astrology/panchanga/electional_evaluator.py` | 467 | `astrology/constants.py`, `astrology/enums.py` | `lib/src/engine/almanac/electional_engine.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
+| 37 | `astrology/panchanga/electional_evaluator.py` | 467 | `astrology/constants.py`, `astrology/enums.py` | `lib/src/engine/almanac/electional_engine.dart (existing)`; class constants read by utils.py in `lib/astrology/panchanga/electional_evaluator.dart` | existing nirnay port; parity vs astrology not yet checked (the 3 class constants used by utils.py are generated and parity-verified) | - |
 | 38 | `astrology/panchanga/festival_engine.py` | 222 | `astrology/constants.py`, `astrology/enums.py` | `lib/astrology/panchanga/festival_engine.dart` | not started | - |
 | 39 | `astrology/panchanga/festival_family_orchestrator.py` | 583 | `astrology/runtime_clock.py` | `lib/astrology/panchanga/festival_family_orchestrator.dart` | not started | - |
 | 40 | `astrology/panchanga/muhurta/chogadiya_calculator.py` | 124 | `astrology/core.py`, `astrology/enums.py` | `lib/astrology/panchanga/muhurta/chogadiya_calculator.dart` | not started | - |
@@ -131,7 +147,7 @@ flutter test test/astrology
 | 68 | `astrology/horoscope/vastu_math.py` | 229 | `astrology/constants.py` | `lib/astrology/horoscope/vastu_math.dart` | not started | - |
 | 69 | `astrology/ashtakavarga/engine.py` | 364 | `astrology/constants.py`, `astrology/core.py` | `lib/astrology/ashtakavarga/engine.dart` | not started | - |
 | 70 | `astrology/doshas/__init__.py` | 9 | `astrology/doshas/engine.py` | `-` | n/a (package marker) | - |
-| 71 | `astrology/horoscope/aspects.py` | 211 | `astrology/constants.py`, `astrology/core.py` | `lib/astrology/horoscope/aspects.dart` | not started | - |
+| 71 | `astrology/horoscope/aspects.py` | 211 | `astrology/constants.py`, `astrology/core.py` | `lib/astrology/horoscope/aspects.dart` | parity-verified | `test/astrology/layer2_parity_test.dart` "aspects" |
 | 72 | `astrology/horoscope/bhava_chalit.py` | 435 | `astrology/constants.py`, `astrology/core.py`, `astronomy/__init__.py`, `astronomy/jme_compat.py` | `lib/astrology/horoscope/bhava_chalit.dart` | not started | - |
 | 73 | `astrology/horoscope/relationships.py` | 95 | `astrology/constants.py`, `astrology/core.py` | `lib/astrology/horoscope/relationships.dart` | not started | - |
 | 74 | `astrology/strengths/combustion.py` | 124 | `astrology/constants.py`, `astrology/core.py` | `lib/astrology/strengths/combustion.dart` | not started | - |
