@@ -69,6 +69,10 @@ const String PANCHANGA_LOCALE = 'en';
 /// without changing the astronomical/tithi engine.
 const String PANCHANG_SHANNAVATI_PROFILE = 'dharma_sindhu';
 
+/// Festival tradition used when a rule has tradition variants (panchang-core
+/// config('panchang.festivals.default_tradition')).
+const String PANCHANG_DEFAULT_TRADITION = 'Vaishnava';
+
 const List<int> DIVISIONS = [
   1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24, 27, 30, 40, 45, 60, //
   72, 81, 108, 144, 150, 300,
