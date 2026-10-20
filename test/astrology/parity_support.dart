@@ -77,6 +77,12 @@ String errorName(Object e) {
   if (e is PySystemExit) {
     return 'SystemExit';
   }
+  if (e is EphemerisRangeError) {
+    return 'EphemerisRangeError';
+  }
+  if (e is EphemerisError) {
+    return 'EphemerisError';
+  }
   if (e is JmeRuntimeError) {
     return 'RuntimeError';
   }
@@ -208,8 +214,14 @@ void expectSame(Object? expected, Object? Function() actualFn, String where) {
       'KeyError',
       'ZeroDivisionError',
       'IndexError',
+      'EphemerisError',
+      'EphemerisRangeError',
     }.contains(name)) {
       expect(errorName(error!), name, reason: where);
+    }
+    final message = (expected as Map)['message'];
+    if (message != null) {
+      expect((error! as JmeRuntimeError).message, message, reason: where);
     }
     return;
   }

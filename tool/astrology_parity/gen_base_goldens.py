@@ -62,6 +62,8 @@ def enc(v):
 def err(fn):
     try:
         return enc(fn())
+    except jme.EphemerisError as e:
+        return {"error": type(e).__name__, "message": str(e)}
     except (Exception, SystemExit) as e:  # noqa: BLE001
         return {"error": type(e).__name__}
 
@@ -250,26 +252,41 @@ for j in jds[:20]:
     for k, b in bodies.items():
         for fk, f in flagsets.items():
             with jme.sidereal_mode(jme.SIDM_TRUE_CITRA):
-                calc.append([enc(j), k, fk, "TRUE_CITRA", enc(jme.calc_ut(j, b, f))])
+                calc.append([enc(j), k, fk, "TRUE_CITRA", err(lambda: jme.calc_ut(j, b, f))])
     with jme.sidereal_mode(jme.SIDM_KRISHNAMURTI):
-        calc.append([enc(j), "MOON", "JME_SID", "KP", enc(jme.calc_ut(j, jme.MOON, flagsets["JME_SID"]))])
+        calc.append([enc(j), "MOON", "JME_SID", "KP", err(lambda: jme.calc_ut(j, jme.MOON, flagsets["JME_SID"]))])
 G["jme_calc_ut"] = calc
 G["jme_houses"] = [[enc(j), enc(lat), enc(lon), h, enc(jme.houses(j, lat, lon, h.encode() if isinstance(h, str) else h))]
                    for j in jds[:10] for lat, lon in [(23.25, 69.666667), (51.5, -0.12), (-33.9, 151.2), (66.0, 25.0)]
                    for h in ["P", "W", "E", "K", "Z"]]
 geo = [69.666667, 23.25, 110.0]
-G["jme_rise_trans"] = [[enc(j), b, r, f, enc(jme.rise_trans(j, bodies[b], r, geo, 0.0, 0.0, f))]
+G["jme_rise_trans"] = [[enc(j), b, r, f, err(lambda: jme.rise_trans(j, bodies[b], r, geo, 0.0, 0.0, f))]
                        for j in jds[:10] for b in ("SUN", "MOON") for r in (jme.CALC_RISE, jme.CALC_SET, jme.CALC_MTRANSIT)
                        for f in (jme.FLG_JME, jme.FLG_JME | jme.BIT_DISC_CENTER)]
-G["jme_misc"] = [[enc(j), enc(jme.time_equ(j)), jme.day_of_week(j), enc(jme.sidtime(j)),
+G["jme_misc"] = [[enc(j), err(lambda: jme.time_equ(j)), jme.day_of_week(j), enc(jme.sidtime(j)),
                   enc(jme.sidereal_time_ex(j, True)), enc(jme.sidereal_time_ex(j, False))] for j in jds]
 G["jme_eclipse"] = [
-    [enc(j), enc(jme.lun_eclipse_when(j, jme.FLG_JME, False)),
-     enc(jme.sol_eclipse_when_glob(j, jme.FLG_JME, 0, False)),
-     enc(jme.lun_eclipse_when_loc(j, jme.FLG_JME, geo, False)),
-     enc(jme.sol_eclipse_when_loc(j, jme.FLG_JME, geo, False)),
-     enc(jme.lun_eclipse_how(j, jme.FLG_JME, geo)), enc(jme.sol_eclipse_how(j, jme.FLG_JME, geo))]
+    [enc(j), err(lambda: jme.lun_eclipse_when(j, jme.FLG_JME, False)),
+     err(lambda: jme.sol_eclipse_when_glob(j, jme.FLG_JME, 0, False)),
+     err(lambda: jme.lun_eclipse_when_loc(j, jme.FLG_JME, geo, False)),
+     err(lambda: jme.sol_eclipse_when_loc(j, jme.FLG_JME, geo, False)),
+     err(lambda: jme.lun_eclipse_how(j, jme.FLG_JME, geo)), err(lambda: jme.sol_eclipse_how(j, jme.FLG_JME, geo))]
     for j in jds[:6]]
+# Dates around both kernels' edges: DE440 1550-2650, DE440s 1849-2150.
+edge_jds = [jme.julday(y, m, d, h) for y, m, d, h in [
+    (1500, 6, 1, 6.0), (1549, 6, 1, 0.0), (1551, 1, 1, 0.0), (1800, 6, 1, 6.0),
+    (1849, 6, 1, 0.0), (1850, 6, 1, 0.0), (2149, 6, 1, 0.0), (2150, 6, 1, 0.0),
+    (2200, 6, 1, 6.0), (2649, 6, 1, 0.0), (2651, 1, 1, 0.0), (2700, 6, 1, 6.0)]]
+G["jme_kernel_edges"] = [
+    [enc(j), err(lambda: jme.kernel_coverage()),
+     err(lambda: jme.calc_ut(j, jme.SUN, jme.FLG_JME | jme.FLG_SIDEREAL)),
+     err(lambda: jme.calc_ut(j, jme.MOON, jme.FLG_JME | jme.FLG_SPEED)),
+     err(lambda: jme.calc_ut(j, jme.MEAN_NODE, jme.FLG_JME | jme.FLG_SIDEREAL)),
+     err(lambda: jme.time_equ(j)),
+     err(lambda: jme.rise_trans(j, jme.SUN, jme.CALC_RISE, geo, 0.0, 0.0, jme.FLG_JME)),
+     err(lambda: jme.lun_eclipse_when(j, jme.FLG_JME, False)),
+     err(lambda: jme.sol_eclipse_when_loc(j, jme.FLG_JME, geo, False))]
+    for j in edge_jds]
 G["jme_tables"] = [enc(jme.leap_second_table_info()), enc(jme.delta_t_iers_table_info()),
                    jme.get_jpl_center_policy()]
 G["jme_time_scale"] = [[enc(j), a, b, err(lambda: jme.time_scale_convert(j, 0.0, a, b))]
@@ -294,8 +311,12 @@ for b in births:
                 "get_julian_day": err(lambda: ephemeris.get_julian_day(b))})
 G["ephemeris"] = eph
 G["ephemeris_ayanamsa"] = [[enc(j), enc(ephemeris.get_ayanamsa(j))] for j in jds]
-G["ephemeris_bridges"] = [[enc(d), enc(ephemeris.calculate_planets(d, 23.25, 69.666667)),
-                           enc(ephemeris.calculate_houses(d, 23.25, 69.666667))] for d in dts[:10] + adts[:10]]
+G["ephemeris_bridges"] = [[enc(d), err(lambda: ephemeris.calculate_planets(d, 23.25, 69.666667)),
+                           err(lambda: ephemeris.calculate_houses(d, 23.25, 69.666667))] for d in dts[:10] + adts[:10]]
+G["ephemeris_kernel_edges"] = [
+    [enc(d), err(lambda: ephemeris.calculate_planets(d, 23.25, 69.666667))]
+    for d in [datetime.datetime(y, 6, 1, 6, 0, 0)
+              for y in (1500, 1800, 1850, 2149, 2200, 2700)]]
 G["config"] = {"AYANAMSA_DEG": enc(config.AYANAMSA_DEG), "AYANAMSA": config.AYANAMSA,
                "DIVISIONS": config.DIVISIONS, "BIRTH": enc(config.BIRTH), "CURRENT": enc(config.CURRENT),
                "PANCHANGA_CALENDAR_TYPE": config.PANCHANGA_CALENDAR_TYPE,

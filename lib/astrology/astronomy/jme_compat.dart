@@ -14,6 +14,8 @@ import 'dart:ffi';
 import 'package:ffi/ffi.dart';
 import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
 
+import '../core/py_compat.dart';
+
 JmeEph? _jmeInstance;
 
 JmeBindings get _jme {
@@ -118,7 +120,73 @@ class JmeRuntimeError implements Exception {
   String toString() => 'RuntimeError: $message';
 }
 
+/// Python `EphemerisError`: the engine rejected a calculation.
+class EphemerisError extends JmeRuntimeError {
+  EphemerisError(super.message);
+  @override
+  String toString() => 'EphemerisError: $message';
+}
+
+/// Python `EphemerisRangeError`: the instant is outside the loaded kernel.
+class EphemerisRangeError extends EphemerisError {
+  EphemerisRangeError(super.message);
+  @override
+  String toString() => 'EphemerisRangeError: $message';
+}
+
 String _decode(Pointer<Char> err) => err.cast<Utf8>().toDartString();
+
+/// Loaded JPL kernel name and its first/last JD (TDB), or null without JPL.
+(String, double, double)? kernelCoverage() => using((a) {
+      final first = a<Double>();
+      final last = a<Double>();
+      final continuous = a<Int>();
+      if (_jme.jme_jpl_coverage(first, last, continuous, a<Char>(256)) != 0) {
+        return null;
+      }
+      final raw = _jme.jme_jpl_file();
+      var name = 'JPL kernel';
+      if (raw != nullptr) {
+        final path = raw.cast<Utf8>().toDartString();
+        if (path.isNotEmpty) {
+          name = path.substring(path.lastIndexOf('/') + 1);
+        }
+      }
+      return (name, first.value, last.value);
+    });
+
+String _jdLabel(double jd) {
+  final (y, m, d, _) = revjul(jd);
+  String two(int v) => v.toString().padLeft(2, '0');
+  return '${y.toString().padLeft(4, '0')}-${two(m)}-${two(d)}';
+}
+
+EphemerisError _ephemerisFailure(double jdUt, String what, String detail) {
+  final coverage = kernelCoverage();
+  final engine = detail.trim().isEmpty ? 'no engine message' : detail.trim();
+  if (coverage != null) {
+    final (name, first, last) = coverage;
+    final jdTdb = jdUt + _jme.jme_delta_t(jdUt);
+    if (!(first <= jdTdb && jdTdb <= last)) {
+      return EphemerisRangeError(
+        '$what: JD ${pyReprFloat(jdUt)} UT (${_jdLabel(jdUt)}) is outside the '
+        'coverage of ephemeris kernel $name: JD ${pyReprFloat(first)} to '
+        '${pyReprFloat(last)} TDB (${_jdLabel(first)} to ${_jdLabel(last)}). '
+        'Engine: $engine',
+      );
+    }
+  }
+  return EphemerisError('$what failed at JD ${pyReprFloat(jdUt)} UT: $engine');
+}
+
+/// Throws unless the engine can serve the geocentric Sun at [jdUt].
+void _requireKernelTime(double jdUt, String what) => using((a) {
+      final err = a<Char>(256);
+      final rc = _jme.jme_calc_ut(jdUt, SUN, JME_CALC_NONE, a<Double>(6), err);
+      if (rc < 0) {
+        throw _ephemerisFailure(jdUt, what, _decode(err));
+      }
+    });
 
 int _houseSystem(Object value) {
   if (value is int) {
@@ -460,6 +528,17 @@ final Pointer<Char> _calcUtSerr = malloc<Char>(256);
 (List<double>, int) calcUt(double jd, int planet, [int flags = FLG_JME]) {
   final f = _compensateFlagsForJplApparentPosition(flags);
   final retflag = _jme.jme_calc_ut(jd, planet, f, _calcUtBuf, _calcUtSerr);
+  if (retflag < 0) {
+    throw _ephemerisFailure(jd, 'calc_ut(body=$planet)', _decode(_calcUtSerr));
+  }
+  for (var i = 0; i < 6; i++) {
+    if (!_calcUtBuf[i].isFinite) {
+      throw EphemerisError(
+        'calc_ut(body=$planet) returned a non-finite value at JD '
+        '${pyReprFloat(jd)} UT',
+      );
+    }
+  }
   return (
     List<double>.unmodifiable([for (var i = 0; i < 6; i++) _calcUtBuf[i]]),
     retflag,
@@ -486,8 +565,12 @@ int _compensateFlagsForJplApparentPosition(int flags) {
     using((a) {
       final cusps = a<Double>(13);
       final ascmc = a<Double>(10);
-      _jme.jme_houses(
+      final rc = _jme.jme_houses(
           jd, latitude, longitude, _houseSystem(hsys), cusps, ascmc);
+      if (rc < 0) {
+        throw EphemerisError(
+            'houses failed at JD ${pyReprFloat(jd)} UT (code $rc)');
+      }
       return (
         List<double>.unmodifiable([for (var i = 1; i < 13; i++) cusps[i]]),
         List<double>.unmodifiable([for (var i = 0; i < 10; i++) ascmc[i]]),
@@ -502,6 +585,9 @@ Pointer<Double> _geopos(Arena a, List<double> values) {
   return p;
 }
 
+/// Rise/set/transit search from [jd]. A negative return with the kernel
+/// covering the search window means the event does not occur and is
+/// returned; a window outside the kernel throws [EphemerisRangeError].
 (int, List<double>) riseTrans(
   double jd,
   int body,
@@ -525,6 +611,10 @@ Pointer<Double> _geopos(Arena a, List<double> values) {
         tret,
         a<Char>(256),
       );
+      if (ret < 0) {
+        _requireKernelTime(jd, 'rise_trans');
+        _requireKernelTime(jd + 1.0, 'rise_trans');
+      }
       return (
         ret,
         List<double>.unmodifiable([for (var i = 0; i < 10; i++) tret[i]])
@@ -534,13 +624,36 @@ Pointer<Double> _geopos(Arena a, List<double> values) {
 double timeEqu(double jd) => using((a) {
       final v = a<Double>();
       v.value = 0.0;
-      _jme.jme_time_equ(jd, v, a<Char>(256));
+      final err = a<Char>(256);
+      final rc = _jme.jme_time_equ(jd, v, err);
+      if (rc < 0) {
+        throw _ephemerisFailure(jd, 'time_equ', _decode(err));
+      }
+      if (!v.value.isFinite) {
+        throw EphemerisError(
+            'time_equ returned a non-finite value at JD ${pyReprFloat(jd)} UT');
+      }
       return v.value;
     });
 
 int dayOfWeek(double jd) => _jme.jme_day_of_week(jd);
 
 double sidtime(double jd) => _jme.jme_sidereal_time(jd);
+
+const String _JPL_STATE_FAILURE = 'JPL body state computation failed';
+
+/// "No eclipse found" is returned unchanged; a start outside the kernel, or a
+/// search that ran into a body-state failure, throws.
+void _checkEclipse(double jd, int ret, Pointer<Char> serr) {
+  if (ret >= 0) {
+    return;
+  }
+  _requireKernelTime(jd, 'eclipse search');
+  final detail = _decode(serr);
+  if (detail.contains(_JPL_STATE_FAILURE)) {
+    throw _ephemerisFailure(jd, 'eclipse search', detail);
+  }
+}
 
 List<double> _list(Pointer<Double> p, int n) =>
     List<double>.unmodifiable([for (var i = 0; i < n; i++) p[i]]);
@@ -552,6 +665,7 @@ List<double> _list(Pointer<Double> p, int n) =>
       final serr = a<Char>(256);
       final ret =
           _jme.jme_lun_eclipse_when(jd, flags, 0, tret, backward ? 1 : 0, serr);
+      _checkEclipse(jd, ret, serr);
       return (ret, _list(tret, 10), _decode(serr));
     });
 
@@ -565,6 +679,7 @@ List<double> _list(Pointer<Double> p, int n) =>
       final serr = a<Char>(256);
       final ret =
           _jme.jme_lun_eclipse_how(jd, flags, _geopos(a, geopos), attr, serr);
+      _checkEclipse(jd, ret, serr);
       return (ret, _list(attr, 20), _decode(serr));
     });
 
@@ -587,6 +702,7 @@ List<double> _list(Pointer<Double> p, int n) =>
         backward ? 1 : 0,
         serr,
       );
+      _checkEclipse(jd, ret, serr);
       return (ret, _list(tret, 10), _list(attr, 20), _decode(serr));
     });
 
@@ -608,6 +724,7 @@ List<double> _list(Pointer<Double> p, int n) =>
         backward ? 1 : 0,
         serr,
       );
+      _checkEclipse(jd, ret, serr);
       return (ret, _list(tret, 10), _decode(serr));
     });
 
@@ -621,6 +738,7 @@ List<double> _list(Pointer<Double> p, int n) =>
       final serr = a<Char>(256);
       final ret =
           _jme.jme_sol_eclipse_how(jd, flags, _geopos(a, geopos), attr, serr);
+      _checkEclipse(jd, ret, serr);
       return (ret, _list(attr, 20), _decode(serr));
     });
 
@@ -643,5 +761,6 @@ List<double> _list(Pointer<Double> p, int n) =>
         backward ? 1 : 0,
         serr,
       );
+      _checkEclipse(jd, ret, serr);
       return (ret, _list(tret, 10), _list(attr, 20), _decode(serr));
     });

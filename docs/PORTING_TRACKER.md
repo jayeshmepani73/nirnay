@@ -1,6 +1,6 @@
 # Astrology to nirnay porting tracker
 
-Source: `jayeshmepani/astrology` at `5925275` (Python). Target: this app (Dart). The port is 1:1: same logic, conditions, formulas, constants and outputs, with Python semantics reproduced exactly (see `lib/astrology/core/py_compat.dart`).
+Source: `jayeshmepani/astrology` at `2cc66e4` (Python). Target: this app (Dart). The port is 1:1: same logic, conditions, formulas, constants and outputs, with Python semantics reproduced exactly (see `lib/astrology/core/py_compat.dart`).
 
 ## Status values
 
@@ -13,9 +13,9 @@ Source: `jayeshmepani/astrology` at `5925275` (Python). Target: this app (Dart).
 
 ## Progress
 
-- Files in scope: 139 Python files, 95,299 lines (tests, scripts and outputs excluded).
-- Parity-verified: 14 files, 16,869 lines, plus 6,611 of the 6,654 lines of `constants.py`.
-- Lines ported: 23,480 of 95,299 (24.64%).
+- Files in scope: 139 Python files, 95,420 lines (tests, scripts and outputs excluded).
+- Parity-verified: 14 files, 16,975 lines, plus 6,611 of the 6,654 lines of `constants.py`.
+- Lines ported: 23,586 of 95,420 (24.72%).
 
 ## How parity is checked
 
@@ -24,12 +24,14 @@ Source: `jayeshmepani/astrology` at `5925275` (Python). Target: this app (Dart).
 3. The JME group needs `de440.bsp`: it looks at `JME_KERNEL_PATH`, `../astrology/data/de440.bsp`, then `assets/kernels/de440.bsp`, and is skipped with a message when none exists.
 
 4. `tool/astrology_parity/gen_layer2_goldens.py` writes `test/fixtures/astrology/layer2_goldens.json` for `constants.py`, `utils.py`, `horoscope/divisional.py`, `horoscope/aspects.py` and `knowledge/*`, checked by `test/astrology/layer2_parity_test.dart`. Every data constant (247 names over 5 modules) is compared value for value, including dict key order.
-5. DE440s: `test/fixtures/astrology/base_goldens_de440s.json` is the base golden set produced by astrology running on `de440s.bsp` (see "DE440 vs DE440s" below). Run the base test against it with `ASTROLOGY_GOLDENS=test/fixtures/astrology/base_goldens_de440s.json JME_KERNEL_PATH=assets/kernels/de440s.bsp flutter test test/astrology/base_parity_test.dart`.
+5. DE440s: `test/fixtures/astrology/base_goldens_de440s.json` is the base golden set produced by astrology running on `de440s.bsp` (`JME_KERNEL_PATH=.../de440s.bsp`, see "DE440 vs DE440s" below).
+6. Kernel edges: the `jme_kernel_edges` and `ephemeris_kernel_edges` cases sample dates on both sides of DE440 (1550-2650) and DE440s (1849-2150). Out of range, Python raises `EphemerisRangeError` and Dart must throw `EphemerisRangeError` with the identical message (kernel name, JD and calendar coverage, engine text). Run the base test against it with `ASTROLOGY_GOLDENS=test/fixtures/astrology/base_goldens_de440s.json JME_KERNEL_PATH=assets/kernels/de440s.bsp flutter test test/astrology/base_parity_test.dart`.
 
 Regenerate after changing astrology:
 
 ```sh
 ASTROLOGY_DIR=../astrology python tool/astrology_parity/gen_base_goldens.py
+ASTROLOGY_DIR=../astrology JME_KERNEL_PATH=$PWD/assets/kernels/de440s.bsp GOLDENS_OUT=test/fixtures/astrology/base_goldens_de440s.json python tool/astrology_parity/gen_base_goldens.py
 ASTROLOGY_DIR=../astrology python tool/astrology_parity/gen_layer2_goldens.py
 python tool/astrology_parity/export_pytz_data.py > lib/astrology/core/pytz_data.dart && dart format lib/astrology/core/pytz_data.dart
 flutter test test/astrology
@@ -37,11 +39,12 @@ flutter test test/astrology
 
 ## DE440 vs DE440s (measured)
 
-astrology refuses kernels under 100 MB, so the DE440s run used a throwaway copy of the astrology checkout with `_JPL_KERNEL_MIN_BYTES` lowered to 30 MB and the auto-download disabled. Nothing was committed to astrology. Kernel: NAIF `de440s.bsp`, 32,726,016 bytes, sha256 `c1c7feea…`. `tool/astrology_parity/compare_kernels.py` does the dense comparison.
+astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per kernel: 100 MB for `de440.bsp`, 30 MB for `de440s.bsp`). Kernel: NAIF `de440s.bsp`, 32,726,016 bytes, sha256 `c1c7feea…`. `tool/astrology_parity/compare_kernels.py` does the dense comparison.
 
 - Inside the DE440s span (about 1849-12-26 00:37 UT to 2150-01-21 23:26 UT) every output is bit-identical to DE440. That covers 180,000 `calc_ut` calls (9 bodies, 5 flag sets, 4,000 random dates 1850-2149, True Citra sidereal), 4,000 True Citra ayanamsas, 2,400 Sun and Moon rise and set times at Bhuj, and 1,500 `ephemeris.calculate_planets` charts. The base golden set also matches in every value whose date is in range. DE440s carries the same Chebyshev records as DE440, only cut to a shorter span.
-- Outside that span DE440s cannot answer, and astrology does not stop. `calc_ut` returns rc -1 with all six values 0.0, `ephemeris.calculate_planets` silently returns 0.0 for Sun to Saturn (Rahu and Ketu are unaffected), and the equation of time comes back NaN. In the base golden set this changed 147 `calc_ut` cases, 28 `calculate_planets` values and 12 `jme_misc` values, all dated before 1849 or after 2150.
-- The Dart port reproduces the DE440s behaviour too: `base_parity_test.dart` passes 16/16 against `base_goldens_de440s.json` with `de440s.bsp`.
+- Outside the loaded kernel's span the engine returns an error, and both astrology and the port raise `EphemerisRangeError` naming the kernel and its coverage. This covers `calc_ut` (so `ephemeris.calculate_planets`, `get_planets` and every other caller), `time_equ`, rise/set and transit searches, and eclipse searches. No 0.0 longitude or NaN is returned. A rise/set or eclipse search with the kernel in range that finds no event (polar day or night, no visible eclipse) still returns its negative code, as before. Mean and true nodes, houses and ayanamsas do not read the kernel and still answer out of range.
+- `calc_ut` errors that are not range errors raise `EphemerisError` (for example the heliocentric Sun, which previously came back as six 0.0 values).
+- The Dart port reproduces the DE440s behaviour too: `base_parity_test.dart` passes 17/17 against `base_goldens_de440s.json` with `de440s.bsp`.
 
 ## Known limits
 
@@ -71,7 +74,7 @@ astrology refuses kernels under 100 MB, so the DE440s run used a throwaway copy 
 | 7 | `astrology/knowledge/signs.py` | 2,555 | - | `lib/astrology/knowledge/signs.dart` | parity-verified | `test/astrology/layer2_parity_test.dart` "data constants" (generated by `tool/astrology_parity/py_to_dart_data.py`) |
 | 8 | `astrology/runtime_clock.py` | 68 | - | `lib/astrology/core/runtime_clock.dart` | parity-verified | `test/astrology/base_parity_test.dart` group "runtime_clock.py" |
 | 9 | `astronomy/__init__.py` | 0 | - | `-` | n/a (package marker) | - |
-| 10 | `astronomy/jme_compat.py` | 731 | - | `lib/astrology/astronomy/jme_compat.dart` | parity-verified | `test/astrology/base_parity_test.dart` group "jme_compat.py + ephemeris.py + config.py" |
+| 10 | `astronomy/jme_compat.py` | 837 | - | `lib/astrology/astronomy/jme_compat.dart` | parity-verified | `test/astrology/base_parity_test.dart` group "jme_compat.py + ephemeris.py + config.py" |
 | 11 | `astrology/__init__.py` | 33 | `astrology/core.py` | `-` | n/a (package marker) | - |
 | 12 | `astrology/divisional.py` | 3 | `astrology/horoscope/divisional.py` | `lib/astrology/divisional.dart` | parity-verified | re-export of `horoscope/divisional.dart` |
 | 13 | `astrology/knowledge/__init__.py` | 6 | `astrology/knowledge/houses.py`, `astrology/knowledge/nakshatras.py`, `astrology/knowledge/planets.py`, `astrology/knowledge/signs.py` | `-` | n/a (package marker) | - |
@@ -85,7 +88,7 @@ astrology refuses kernels under 100 MB, so the DE440s run used a throwaway copy 
 | # | Python file | Lines | Imports (in-project) | Target Dart file | Status | Parity test |
 |---|---|---:|---|---|---|---|
 | 18 | `astrology/astronomy/surya_siddhanta.py` | 543 | `astrology/runtime_clock.py` | `lib/astrology/astronomy/surya_siddhanta.dart` | not started | - |
-| 19 | `astronomy/chandra_yallop.py` | 501 | `astronomy/jme_compat.py` | `lib/src/engine/chandra_yallop.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
+| 19 | `astronomy/chandra_yallop.py` | 507 | `astronomy/jme_compat.py` | `lib/src/engine/chandra_yallop.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
 | 20 | `astronomy/service.py` | 237 | `astrology/constants.py`, `astrology/core.py`, `astronomy/jme_compat.py` | `lib/astrology/astronomy/service.dart` | not started | - |
 | 21 | `astronomy/sun_service.py` | 230 | `astrology/core.py`, `astronomy/jme_compat.py` | `lib/src/engine/sun.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
 | 22 | `astronomy/transit.py` | 159 | `astrology/core.py`, `astronomy/jme_compat.py` | `lib/src/engine/transit_engine.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
@@ -155,7 +158,7 @@ astrology refuses kernels under 100 MB, so the DE440s run used a throwaway copy 
 | 76 | `astrology/horoscope/points.py` | 531 | `astrology/advanced_transit_dasha.py`, `astrology/constants.py`, `astrology/core.py`, `astronomy/__init__.py`, `astronomy/ephemeris.py`, `astronomy/jme_compat.py`, `astronomy/sun_times.py`, `config.py` | `lib/astrology/horoscope/points.dart` | not started | - |
 | 77 | `astrology/planetary_status.py` | 182 | `astrology/constants.py`, `astrology/horoscope/relationships.py`, `astrology/strengths/combustion.py`, `astrology/utils.py` | `lib/astrology/planetary_status.dart` | not started | - |
 | 78 | `astrology/rashmi/engine.py` | 287 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/divisional.py`, `astrology/horoscope/relationships.py`, `astrology/utils.py` | `lib/astrology/rashmi/engine.dart` | not started | - |
-| 79 | `astrology/strengths/shadbala.py` | 1,036 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/bhava_chalit.py`, `astrology/horoscope/divisional.py`, `astrology/horoscope/relationships.py`, `astrology/utils.py`, `astronomy/__init__.py`, `astronomy/jme_compat.py` | `lib/astrology/strengths/shadbala.dart` | not started | - |
+| 79 | `astrology/strengths/shadbala.py` | 1,045 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/bhava_chalit.py`, `astrology/horoscope/divisional.py`, `astrology/horoscope/relationships.py`, `astrology/utils.py`, `astronomy/__init__.py`, `astronomy/jme_compat.py` | `lib/astrology/strengths/shadbala.dart` | not started | - |
 | 80 | `astrology/dasha/mudda.py` | 91 | `astrology/constants.py`, `astrology/panchanga/panchanga.py` | `lib/astrology/dasha/mudda.dart` | not started | - |
 | 81 | `astrology/points.py` | 3 | `astrology/horoscope/points.py` | `lib/astrology/points.dart` | not started | - |
 | 82 | `astrology/shadbala.py` | 3 | `astrology/strengths/shadbala.py` | `lib/astrology/shadbala.dart` | not started | - |

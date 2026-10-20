@@ -507,6 +507,54 @@ void main() {
       }
     }, skip: skip);
 
+    test('kernel edges raise instead of returning placeholders', () {
+      const geo = [69.666667, 23.25, 110.0];
+      for (final c in cases('jme_kernel_edges')) {
+        final r = l(c);
+        final j = f(r[0]);
+        expectSame(r[1], jme.kernelCoverage, 'coverage $j');
+        expectSame(
+          r[2],
+          () => jme.calcUt(j, jme.SUN, jme.FLG_JME | jme.FLG_SIDEREAL),
+          'sun $j',
+        );
+        expectSame(
+          r[3],
+          () => jme.calcUt(j, jme.MOON, jme.FLG_JME | jme.FLG_SPEED),
+          'moon $j',
+        );
+        expectSame(
+          r[4],
+          () => jme.calcUt(j, jme.MEAN_NODE, jme.FLG_JME | jme.FLG_SIDEREAL),
+          'node $j',
+        );
+        expectSame(r[5], () => jme.timeEqu(j), 'time_equ $j');
+        expectSame(
+          r[6],
+          () => jme.riseTrans(j, jme.SUN, jme.CALC_RISE, geo),
+          'rise $j',
+        );
+        expectSame(
+          r[7],
+          () => jme.lunEclipseWhen(j, jme.FLG_JME, false),
+          'lunar eclipse $j',
+        );
+        expectSame(
+          r[8],
+          () => jme.solEclipseWhenLoc(j, jme.FLG_JME, geo, false),
+          'solar eclipse $j',
+        );
+      }
+      for (final c in cases('ephemeris_kernel_edges')) {
+        final r = l(c);
+        expectSame(
+          r[1],
+          () => eph.calculatePlanets(dt(r[0]), 23.25, 69.666667),
+          'calculate_planets $r',
+        );
+      }
+    }, skip: skip);
+
     test('ephemeris.py and config.py', () {
       for (final c in cases('ephemeris')) {
         final row = c! as Map<String, Object?>;
