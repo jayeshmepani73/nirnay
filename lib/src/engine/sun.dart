@@ -350,9 +350,7 @@ class SunService {
 
   /// Get planet longitude (Ayanamsa-adjusted if needed).
   double getBodyLongitude(double jd, int planet,
-      {int flags = JME_CALC_HIGH_PRECISION |
-          JME_CALC_SIDEREAL |
-          JME_CALC_NO_ABERRATION}) {
+      {int flags = JME_CALC_HIGH_PRECISION | JME_CALC_SIDEREAL}) {
     setAyanamsa(jd);
 
     final cache = _longitudeCaches[jme] ??= <String, double>{};

@@ -402,7 +402,7 @@ class ClassicalPeriodsEngine {
     {
       'name': 'Mula',
       'amrita': [44],
-      'varjyam': [21]
+      'varjyam': [20, 56]
     },
     {
       'name': 'Purva Ashadha',
@@ -463,15 +463,18 @@ class ClassicalPeriodsEngine {
       if (nakshatraEndJd <= nakshatraStartJd) return;
       final config = _nakshatraAmritaVarjyam[idx];
       final nakDuration = nakshatraEndJd - nakshatraStartJd;
-      final periodDuration = nakDuration * 4.0 / 60.0;
 
       for (final off in offsets) {
         final offD = off.toDouble();
-        final wStart = nakshatraStartJd + (nakDuration * offD / 60.0);
-        final wEnd = wStart + periodDuration;
-        if (wEnd > nakshatraEndJd + 1e-6 || wStart < nakshatraStartJd - 1e-6) {
-          continue;
+        final endGhati = offD + 4.0;
+        if (offD < 0 || endGhati > 60) {
+          throw ArgumentError.value(off, 'offset',
+              'Nakshatra period must lie within the 60 ghatis of its Nakshatra');
         }
+        final wStart = nakshatraStartJd + (nakDuration * offD / 60.0);
+        final wEnd = endGhati == 60
+            ? nakshatraEndJd
+            : nakshatraStartJd + (nakDuration * endGhati / 60.0);
         if (wStart >= scopeEndJd || wEnd <= scopeStartJd) {
           continue;
         }
