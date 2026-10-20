@@ -1,0 +1,217 @@
+# Astrology to nirnay porting tracker
+
+Source: `jayeshmepani/astrology` at `5925275` (Python). Target: this app (Dart). The port is 1:1: same logic, conditions, formulas, constants and outputs, with Python semantics reproduced exactly (see `lib/astrology/core/py_compat.dart`).
+
+## Status values
+
+- **not started**
+- **in progress**: partly ported; the range is given
+- **ported**: complete, parity tests not yet passing
+- **parity-verified**: complete, and the parity tests match Python bit for bit
+- **existing nirnay port**: the panchanga side that nirnay already had before this port (ported from panchang-core). It is kept as is; its parity against astrology is checked file by file later
+- **not ported (UI/CLI)**: the command-line, exporters and web server, which the Flutter UI replaces
+
+## Progress
+
+- Files in scope: 139 Python files, 95,299 lines (tests, scripts and outputs excluded).
+- Parity-verified: 6 files, 1,976 lines, plus 25 lines of `constants.py`.
+- Lines ported: 2,001 of 95,299 (2.10%).
+
+## How parity is checked
+
+1. `tool/astrology_parity/gen_base_goldens.py` runs the real astrology code (jmeph-ffi 2.0.0, its default `data/de440.bsp`) and writes `test/fixtures/astrology/base_goldens.json`. Floats are stored as their Python `repr`, which round-trips exactly.
+2. `test/astrology/base_parity_test.dart` runs the same inputs through Dart and compares doubles by their bit pattern, and strings, ints and structures (including dict key order) exactly. Where Python raises, Dart must throw.
+3. The JME group needs `de440.bsp`: it looks at `JME_KERNEL_PATH`, `../astrology/data/de440.bsp`, then `assets/kernels/de440.bsp`, and is skipped with a message when none exists.
+
+Regenerate after changing astrology:
+
+```sh
+ASTROLOGY_DIR=../astrology python tool/astrology_parity/gen_base_goldens.py
+python tool/astrology_parity/export_pytz_data.py > lib/astrology/core/pytz_data.dart && dart format lib/astrology/core/pytz_data.dart
+flutter test test/astrology
+```
+
+## Supporting Dart files (no Python counterpart)
+
+| Dart file | Purpose |
+|---|---|
+| `lib/astrology/core/py_compat.dart` | Python semantics: float `%` and `//`, `int()`, `round()` (half to even), `int / int` correctly rounded, `repr(float)`, `.Nf`, `.Ne`, `.Ng`, `timedelta` construction from floats, naive and aware `datetime`, `strftime`, `isoformat` |
+| `lib/astrology/core/py_tz.dart` | pytz `localize` and `astimezone`, including its whole-minute rounding of historical offsets |
+| `lib/astrology/core/pytz_data.dart` | Generated: pytz 2026.5 transition tables (tzdata 2026e) |
+
+## Files
+
+
+### Layer 1 Base
+
+| # | Python file | Lines | Imports (in-project) | Target Dart file | Status | Parity test |
+|---|---|---:|---|---|---|---|
+| 1 | `astrology/core.py` | 174 | - | `lib/astrology/core/core.dart` | parity-verified | `test/astrology/base_parity_test.dart` group "core.py" |
+| 2 | `astrology/enums.py` | 771 | - | `lib/astrology/core/enums.dart` | parity-verified | `test/astrology/base_parity_test.dart` group "enums.py" |
+| 3 | `astrology/horoscope/divisional.py` | 550 | - | `lib/astrology/horoscope/divisional.dart` | not started | - |
+| 4 | `astrology/knowledge/houses.py` | 3,005 | - | `lib/astrology/knowledge/houses.dart` | not started | - |
+| 5 | `astrology/knowledge/nakshatras.py` | 4,124 | - | `lib/astrology/knowledge/nakshatras.dart` | not started | - |
+| 6 | `astrology/knowledge/planets.py` | 3,262 | - | `lib/astrology/knowledge/planets.dart` | not started | - |
+| 7 | `astrology/knowledge/signs.py` | 2,555 | - | `lib/astrology/knowledge/signs.dart` | not started | - |
+| 8 | `astrology/runtime_clock.py` | 68 | - | `lib/astrology/core/runtime_clock.dart` | parity-verified | `test/astrology/base_parity_test.dart` group "runtime_clock.py" |
+| 9 | `astronomy/__init__.py` | 0 | - | `-` | n/a (package marker) | - |
+| 10 | `astronomy/jme_compat.py` | 731 | - | `lib/astrology/astronomy/jme_compat.dart` | parity-verified | `test/astrology/base_parity_test.dart` group "jme_compat.py + ephemeris.py + config.py" |
+| 11 | `astrology/__init__.py` | 33 | `astrology/core.py` | `-` | n/a (package marker) | - |
+| 12 | `astrology/divisional.py` | 3 | `astrology/horoscope/divisional.py` | `lib/astrology/divisional.dart` | not started | - |
+| 13 | `astrology/knowledge/__init__.py` | 6 | `astrology/knowledge/houses.py`, `astrology/knowledge/nakshatras.py`, `astrology/knowledge/planets.py`, `astrology/knowledge/signs.py` | `-` | n/a (package marker) | - |
+| 14 | `astronomy/ephemeris.py` | 146 | `astrology/constants.py`, `astrology/core.py`, `astronomy/__init__.py`, `astronomy/jme_compat.py`, `config.py` | `lib/astrology/astronomy/ephemeris.dart` | parity-verified | `test/astrology/base_parity_test.dart` group "jme_compat.py + ephemeris.py + config.py" |
+| 15 | `astrology/utils.py` | 1,183 | `astrology/constants.py`, `astrology/core.py`, `astrology/enums.py`, `astrology/horoscope/aspects.py`, `astrology/horoscope/divisional.py`, `astrology/panchanga/electional_evaluator.py`, `astrology/panchanga/kala_nirnaya.py` | `lib/astrology/utils.dart` | not started | - |
+| 16 | `astrology/constants.py` | 6,654 | `astrology/__init__.py`, `astrology/core.py`, `astrology/dasha/engine.py`, `astrology/horoscope/divisional.py`, `astrology/horoscope/points.py`, `astrology/utils.py`, `astronomy/__init__.py`, `astronomy/jme_compat.py` | `lib/astrology/core/constants.dart` | in progress (lines 408-432 of 6,654) | `test/astrology/base_parity_test.dart` group "jme_compat.py + ephemeris.py + config.py" |
+| 17 | `config.py` | 86 | `astrology/constants.py`, `astronomy/__init__.py`, `astronomy/ephemeris.py`, `astronomy/jme_compat.py` | `lib/astrology/core/config.dart` | parity-verified | `test/astrology/base_parity_test.dart` group "jme_compat.py + ephemeris.py + config.py" |
+
+### Layer 2 Astronomy services
+
+| # | Python file | Lines | Imports (in-project) | Target Dart file | Status | Parity test |
+|---|---|---:|---|---|---|---|
+| 18 | `astrology/astronomy/surya_siddhanta.py` | 543 | `astrology/runtime_clock.py` | `lib/astrology/astronomy/surya_siddhanta.dart` | not started | - |
+| 19 | `astronomy/chandra_yallop.py` | 501 | `astronomy/jme_compat.py` | `lib/src/engine/chandra_yallop.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
+| 20 | `astronomy/service.py` | 237 | `astrology/constants.py`, `astrology/core.py`, `astronomy/jme_compat.py` | `lib/astrology/astronomy/service.dart` | not started | - |
+| 21 | `astronomy/sun_service.py` | 230 | `astrology/core.py`, `astronomy/jme_compat.py` | `lib/src/engine/sun.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
+| 22 | `astronomy/transit.py` | 159 | `astrology/core.py`, `astronomy/jme_compat.py` | `lib/src/engine/transit_engine.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
+| 23 | `astronomy/eclipse_service.py` | 1,442 | `astrology/core.py`, `astronomy/jme_compat.py`, `astronomy/sun_service.py` | `lib/src/engine/eclipse.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
+| 24 | `astronomy/interval_tracker.py` | 427 | `astrology/core.py`, `astrology/enums.py`, `astronomy/sun_service.py`, `astronomy/transit.py` | `lib/astrology/astronomy/interval_tracker.dart` | not started | - |
+| 25 | `astronomy/retro_combust.py` | 139 | `astrology/constants.py`, `astronomy/__init__.py`, `astronomy/ephemeris.py`, `astronomy/jme_compat.py` | `lib/astrology/astronomy/retro_combust.dart` | not started | - |
+| 26 | `astronomy/sun_times.py` | 161 | `astronomy/__init__.py`, `astronomy/ephemeris.py`, `astronomy/jme_compat.py` | `lib/astrology/astronomy/sun_times.dart` | not started | - |
+
+### Layer 3 Panchanga
+
+| # | Python file | Lines | Imports (in-project) | Target Dart file | Status | Parity test |
+|---|---|---:|---|---|---|---|
+| 27 | `astrology/panchanga/dharma_sindhu.py` | 697 | - | `lib/astrology/panchanga/dharma_sindhu.dart` | not started | - |
+| 28 | `astrology/panchanga/festival_rules.py` | 7,688 | - | `lib/src/engine/festival_data.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
+| 29 | `astrology/panchanga/kala_nirnaya.py` | 486 | - | `lib/src/engine/kala_nirnaya.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
+| 30 | `astrology/panchanga/mahadiksha_guidance.py` | 50 | - | `lib/astrology/panchanga/mahadiksha_guidance.dart` | not started | - |
+| 31 | `astrology/panchanga/muhurta_chintamani.py` | 889 | - | `lib/astrology/panchanga/muhurta_chintamani.dart` | not started | - |
+| 32 | `astrology/panchanga/pc_string_en.py` | 540 | - | `lib/astrology/panchanga/pc_string_en.dart` | not started | - |
+| 33 | `astrology/panchanga/shraddha/shannavati_category.py` | 14 | - | `lib/astrology/panchanga/shraddha/shannavati_category.dart` | not started | - |
+| 34 | `astrology/panchanga/shraddha/shannavati_tradition_profile.py` | 8 | - | `lib/astrology/panchanga/shraddha/shannavati_tradition_profile.dart` | not started | - |
+| 35 | `astrology/panchanga/shraddha/shraddha_kala_calculator.py` | 56 | - | `lib/astrology/panchanga/shraddha/shraddha_kala_calculator.dart` | not started | - |
+| 36 | `astrology/panchanga/doshas/bhadra_engine.py` | 132 | `astrology/core.py`, `astrology/enums.py` | `lib/src/engine/bhadra.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
+| 37 | `astrology/panchanga/electional_evaluator.py` | 467 | `astrology/constants.py`, `astrology/enums.py` | `lib/src/engine/almanac/electional_engine.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
+| 38 | `astrology/panchanga/festival_engine.py` | 222 | `astrology/constants.py`, `astrology/enums.py` | `lib/astrology/panchanga/festival_engine.dart` | not started | - |
+| 39 | `astrology/panchanga/festival_family_orchestrator.py` | 583 | `astrology/runtime_clock.py` | `lib/astrology/panchanga/festival_family_orchestrator.dart` | not started | - |
+| 40 | `astrology/panchanga/muhurta/chogadiya_calculator.py` | 124 | `astrology/core.py`, `astrology/enums.py` | `lib/astrology/panchanga/muhurta/chogadiya_calculator.dart` | not started | - |
+| 41 | `astrology/panchanga/muhurta/daily_periods_calculator.py` | 410 | `astrology/core.py`, `astrology/enums.py` | `lib/astrology/panchanga/muhurta/daily_periods_calculator.dart` | not started | - |
+| 42 | `astrology/panchanga/muhurta/gowri_panchangam_calculator.py` | 340 | `astrology/core.py` | `lib/src/engine/almanac/gowri_engine.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
+| 43 | `astrology/panchanga/muhurta/hora_calculator.py` | 96 | `astrology/core.py`, `astrology/enums.py` | `lib/astrology/panchanga/muhurta/hora_calculator.dart` | not started | - |
+| 44 | `astrology/panchanga/muhurta/inauspicious_periods_calculator.py` | 241 | `astrology/core.py`, `astrology/enums.py` | `lib/astrology/panchanga/muhurta/inauspicious_periods_calculator.dart` | not started | - |
+| 45 | `astrology/panchanga/muhurta/lagna_table_calculator.py` | 147 | `astrology/core.py`, `astrology/enums.py` | `lib/astrology/panchanga/muhurta/lagna_table_calculator.dart` | not started | - |
+| 46 | `astrology/panchanga/muhurta/panchaka_rahita_table_calculator.py` | 254 | `astrology/core.py`, `astrology/enums.py` | `lib/astrology/panchanga/muhurta/panchaka_rahita_table_calculator.dart` | not started | - |
+| 47 | `astrology/panchanga/parity_outputs.py` | 139 | `astrology/runtime_clock.py` | `lib/astrology/panchanga/parity_outputs.dart` | not started | - |
+| 48 | `astrology/panchanga/shraddha/shannavati_catalog.py` | 419 | `astrology/panchanga/shraddha/shannavati_tradition_profile.py` | `lib/astrology/panchanga/shraddha/shannavati_catalog.dart` | not started | - |
+| 49 | `astrology/panchanga/doshas/bhadra_calculator.py` | 81 | `astrology/panchanga/doshas/bhadra_engine.py`, `astronomy/transit.py` | `lib/astrology/panchanga/doshas/bhadra_calculator.dart` | not started | - |
+| 50 | `astrology/panchanga/muhurta/__init__.py` | 121 | `astrology/constants.py`, `astrology/panchanga/muhurta/chogadiya_calculator.py`, `astrology/panchanga/muhurta/daily_periods_calculator.py`, `astrology/panchanga/muhurta/gowri_panchangam_calculator.py`, `astrology/panchanga/muhurta/hora_calculator.py`, `astrology/panchanga/muhurta/inauspicious_periods_calculator.py`, `astrology/panchanga/muhurta/lagna_table_calculator.py` | `-` | not started | - |
+| 51 | `astrology/panchanga/muhurta/muhurta_service.py` | 142 | `astrology/panchanga/muhurta/chogadiya_calculator.py`, `astrology/panchanga/muhurta/daily_periods_calculator.py`, `astrology/panchanga/muhurta/gowri_panchangam_calculator.py`, `astrology/panchanga/muhurta/hora_calculator.py`, `astrology/panchanga/muhurta/inauspicious_periods_calculator.py`, `astrology/panchanga/muhurta/lagna_table_calculator.py`, `astrology/panchanga/muhurta/panchaka_rahita_table_calculator.py` | `lib/astrology/panchanga/muhurta/muhurta_service.dart` | not started | - |
+| 52 | `astrology/panchanga/residences/shoola_calculator.py` | 237 | `astrology/enums.py`, `astronomy/sun_service.py` | `lib/astrology/panchanga/residences/shoola_calculator.dart` | not started | - |
+| 53 | `astrology/panchanga/residences/vaasa_calculator.py` | 382 | `astrology/enums.py`, `astronomy/sun_service.py` | `lib/astrology/panchanga/residences/vaasa_calculator.dart` | not started | - |
+| 54 | `astrology/panchanga/doshas/panchak_calculator.py` | 73 | `astronomy/interval_tracker.py` | `lib/astrology/panchanga/doshas/panchak_calculator.dart` | not started | - |
+| 55 | `astrology/panchanga/panchanga.py` | 703 | `astrology/constants.py`, `astrology/core.py`, `astrology/enums.py`, `astronomy/ephemeris.py`, `astronomy/sun_times.py` | `lib/astrology/panchanga/panchanga.dart` | not started | - |
+| 56 | `astrology/panchanga/vrata/ekadashi_parana_calculator.py` | 584 | `astrology/core.py`, `astrology/panchanga/kala_nirnaya.py`, `astronomy/interval_tracker.py`, `astronomy/sun_service.py`, `astronomy/transit.py` | `lib/astrology/panchanga/vrata/ekadashi_parana_calculator.dart` | not started | - |
+| 57 | `astrology/panchanga/yogas/special_yoga_calculator.py` | 830 | `astrology/enums.py`, `astronomy/interval_tracker.py`, `astronomy/sun_service.py` | `lib/src/engine/almanac/special_yoga_engine.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
+| 58 | `astrology/panchanga/sankranti.py` | 344 | `astrology/constants.py`, `astrology/panchanga/panchanga.py`, `astronomy/ephemeris.py` | `lib/astrology/panchanga/sankranti.dart` | not started | - |
+| 59 | `astrology/panchanga/festival_rule_engine.py` | 4,831 | `astrology/enums.py`, `astrology/panchanga/kala_nirnaya.py`, `astrology/utils.py`, `astronomy/chandra_yallop.py`, `astronomy/jme_compat.py`, `config.py` | `lib/src/engine/festival_rule_engine.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
+| 60 | `astrology/panchanga/shraddha/shannavati_resolver.py` | 695 | `astrology/panchanga/festival_rule_engine.py`, `astrology/panchanga/shraddha/shannavati_catalog.py`, `astrology/panchanga/shraddha/shannavati_category.py`, `astrology/panchanga/shraddha/shannavati_tradition_profile.py`, `astrology/panchanga/shraddha/shraddha_kala_calculator.py` | `lib/astrology/panchanga/shraddha/shannavati_resolver.dart` | not started | - |
+| 61 | `astrology/panchanga/festival_service.py` | 3,003 | `astrology/core.py`, `astrology/enums.py`, `astrology/panchanga/festival_rule_engine.py`, `astrology/panchanga/festival_rules.py`, `astrology/panchanga/pc_string_en.py`, `astrology/panchanga/shraddha/shannavati_catalog.py`, `astrology/panchanga/shraddha/shannavati_resolver.py`, `astrology/panchanga/shraddha/shannavati_tradition_profile.py`, `astrology/runtime_clock.py`, `config.py` | `lib/astrology/panchanga/festival_service.dart` | not started | - |
+| 62 | `astrology/panchanga/shraddha/__init__.py` | 17 | `astrology/panchanga/shraddha/shannavati_catalog.py`, `astrology/panchanga/shraddha/shannavati_category.py`, `astrology/panchanga/shraddha/shannavati_resolver.py`, `astrology/panchanga/shraddha/shannavati_tradition_profile.py`, `astrology/panchanga/shraddha/shraddha_kala_calculator.py` | `-` | n/a (package marker) | - |
+| 63 | `astrology/panchanga/panchang_service.py` | 4,669 | `astrology/core.py`, `astrology/enums.py`, `astrology/panchanga/doshas/bhadra_calculator.py`, `astrology/panchanga/doshas/bhadra_engine.py`, `astrology/panchanga/doshas/panchak_calculator.py`, `astrology/panchanga/electional_evaluator.py`, `astrology/panchanga/festival_rule_engine.py`, `astrology/panchanga/festival_service.py`, `astrology/panchanga/kala_nirnaya.py`, `astrology/panchanga/mahadiksha_guidance.py`, `astrology/panchanga/muhurta/muhurta_service.py`, `astrology/panchanga/panchanga.py`, `astrology/panchanga/residences/shoola_calculator.py`, `astrology/panchanga/residences/vaasa_calculator.py`, `astrology/panchanga/vrata/ekadashi_parana_calculator.py`, `astrology/panchanga/yogas/special_yoga_calculator.py`, `astrology/runtime_clock.py`, `astrology/utils.py`, `astronomy/interval_tracker.py`, `astronomy/jme_compat.py`, `astronomy/service.py`, `astronomy/sun_service.py`, `astronomy/transit.py`, `config.py` | `lib/src/services/panchang_service.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
+| 64 | `astrology/panchanga/output_generator.py` | 712 | `astrology/core.py`, `astrology/enums.py`, `astrology/panchanga/festival_rules.py`, `astrology/panchanga/panchang_service.py`, `astrology/runtime_clock.py`, `astronomy/eclipse_service.py`, `config.py` | `lib/astrology/panchanga/output_generator.dart` | not started | - |
+
+### Layer 4 Horoscope core
+
+| # | Python file | Lines | Imports (in-project) | Target Dart file | Status | Parity test |
+|---|---|---:|---|---|---|---|
+| 65 | `astrology/dasha_transit_integration.py` | 242 | `astrology/constants.py` | `lib/astrology/dasha_transit_integration.dart` | not started | - |
+| 66 | `astrology/doshas/engine.py` | 115 | `astrology/constants.py` | `lib/astrology/doshas/engine.dart` | not started | - |
+| 67 | `astrology/horoscope/varga_deities.py` | 237 | `astrology/constants.py` | `lib/astrology/horoscope/varga_deities.dart` | not started | - |
+| 68 | `astrology/horoscope/vastu_math.py` | 229 | `astrology/constants.py` | `lib/astrology/horoscope/vastu_math.dart` | not started | - |
+| 69 | `astrology/ashtakavarga/engine.py` | 364 | `astrology/constants.py`, `astrology/core.py` | `lib/astrology/ashtakavarga/engine.dart` | not started | - |
+| 70 | `astrology/doshas/__init__.py` | 9 | `astrology/doshas/engine.py` | `-` | n/a (package marker) | - |
+| 71 | `astrology/horoscope/aspects.py` | 211 | `astrology/constants.py`, `astrology/core.py` | `lib/astrology/horoscope/aspects.dart` | not started | - |
+| 72 | `astrology/horoscope/bhava_chalit.py` | 435 | `astrology/constants.py`, `astrology/core.py`, `astronomy/__init__.py`, `astronomy/jme_compat.py` | `lib/astrology/horoscope/bhava_chalit.dart` | not started | - |
+| 73 | `astrology/horoscope/relationships.py` | 95 | `astrology/constants.py`, `astrology/core.py` | `lib/astrology/horoscope/relationships.dart` | not started | - |
+| 74 | `astrology/strengths/combustion.py` | 124 | `astrology/constants.py`, `astrology/core.py` | `lib/astrology/strengths/combustion.dart` | not started | - |
+| 75 | `astrology/horoscope/horoscope.py` | 449 | `astrology/constants.py`, `astrology/utils.py` | `lib/astrology/horoscope/horoscope.dart` | not started | - |
+| 76 | `astrology/horoscope/points.py` | 531 | `astrology/advanced_transit_dasha.py`, `astrology/constants.py`, `astrology/core.py`, `astronomy/__init__.py`, `astronomy/ephemeris.py`, `astronomy/jme_compat.py`, `astronomy/sun_times.py`, `config.py` | `lib/astrology/horoscope/points.dart` | not started | - |
+| 77 | `astrology/planetary_status.py` | 182 | `astrology/constants.py`, `astrology/horoscope/relationships.py`, `astrology/strengths/combustion.py`, `astrology/utils.py` | `lib/astrology/planetary_status.dart` | not started | - |
+| 78 | `astrology/rashmi/engine.py` | 287 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/divisional.py`, `astrology/horoscope/relationships.py`, `astrology/utils.py` | `lib/astrology/rashmi/engine.dart` | not started | - |
+| 79 | `astrology/strengths/shadbala.py` | 1,036 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/bhava_chalit.py`, `astrology/horoscope/divisional.py`, `astrology/horoscope/relationships.py`, `astrology/utils.py`, `astronomy/__init__.py`, `astronomy/jme_compat.py` | `lib/astrology/strengths/shadbala.dart` | not started | - |
+| 80 | `astrology/dasha/mudda.py` | 91 | `astrology/constants.py`, `astrology/panchanga/panchanga.py` | `lib/astrology/dasha/mudda.dart` | not started | - |
+| 81 | `astrology/points.py` | 3 | `astrology/horoscope/points.py` | `lib/astrology/points.dart` | not started | - |
+| 82 | `astrology/shadbala.py` | 3 | `astrology/strengths/shadbala.py` | `lib/astrology/shadbala.dart` | not started | - |
+| 83 | `astrology/strengths/avasthas.py` | 560 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/relationships.py`, `astrology/panchanga/panchanga.py`, `astrology/utils.py`, `astronomy/sun_times.py` | `lib/astrology/strengths/avasthas.dart` | not started | - |
+| 84 | `astrology/yogas/engine.py` | 9,061 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/aspects.py`, `astrology/horoscope/divisional.py`, `astrology/jaimini/__init__.py`, `astrology/panchanga/panchanga.py`, `astrology/utils.py` | `lib/astrology/yogas/engine.dart` | not started | - |
+| 85 | `astrology/dasha/engine.py` | 2,420 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/divisional.py`, `astrology/horoscope/points.py`, `astrology/jaimini/engine.py`, `astrology/jaimini/longevity.py`, `astrology/utils.py` | `lib/astrology/dasha/engine.dart` | not started | - |
+| 86 | `astrology/dasha/__init__.py` | 115 | `astrology/dasha/engine.py`, `astrology/dasha/mudda.py` | `-` | not started | - |
+| 87 | `astrology/chart_generation.py` | 207 | `astrology/horoscope/bhava_chalit.py`, `astrology/horoscope/divisional.py`, `astrology/horoscope/points.py`, `astrology/planetary_status.py`, `astrology/yogas/engine.py`, `astronomy/ephemeris.py`, `astronomy/retro_combust.py`, `exporters/json_exporter.py` | `lib/astrology/chart_generation.dart` | not started | - |
+| 88 | `astrology/debug_set.py` | 37 | `main.py` | `lib/astrology/debug_set.dart` | not started | - |
+
+### Layer 5 Systems
+
+| # | Python file | Lines | Imports (in-project) | Target Dart file | Status | Parity test |
+|---|---|---:|---|---|---|---|
+| 89 | `astrology/bhrigu/__init__.py` | 0 | - | `-` | n/a (package marker) | - |
+| 90 | `astrology/jaimini/yogas.py` | 73 | `astrology/constants.py` | `lib/astrology/jaimini/yogas.dart` | not started | - |
+| 91 | `astrology/lalkitab/__init__.py` | 0 | - | `-` | n/a (package marker) | - |
+| 92 | `astrology/lalkitab/debts.py` | 198 | `astrology/constants.py` | `lib/astrology/lalkitab/debts.dart` | not started | - |
+| 93 | `astrology/nadi/panchapakshi.py` | 139 | `astrology/constants.py` | `lib/astrology/nadi/panchapakshi.dart` | not started | - |
+| 94 | `astrology/nadi_systems/core.py` | 70 | `astrology/constants.py` | `lib/astrology/nadi_systems/core.dart` | not started | - |
+| 95 | `astrology/satyacharya/__init__.py` | 0 | - | `-` | n/a (package marker) | - |
+| 96 | `astrology/tajika/patyayini.py` | 84 | - | `lib/astrology/tajika/patyayini.dart` | not started | - |
+| 97 | `astrology/tajika/sahams.py` | 150 | - | `lib/astrology/tajika/sahams.dart` | not started | - |
+| 98 | `astrology/tajika/yogas.py` | 613 | `astrology/constants.py` | `lib/astrology/tajika/yogas.dart` | not started | - |
+| 99 | `astrology/bhrigu/engine.py` | 136 | `astrology/constants.py`, `astrology/core.py` | `lib/astrology/bhrigu/engine.dart` | not started | - |
+| 100 | `astrology/jaimini/lagnas.py` | 212 | `astrology/constants.py`, `astrology/core.py` | `lib/astrology/jaimini/lagnas.dart` | not started | - |
+| 101 | `astrology/kp/aspects.py` | 79 | `astrology/core.py`, `astrology/horoscope/aspects.py` | `lib/astrology/kp/aspects.dart` | not started | - |
+| 102 | `astrology/nadi_systems/non_sage_nadi.py` | 84 | `astrology/constants.py`, `astrology/nadi_systems/core.py`, `astronomy/ephemeris.py` | `lib/astrology/nadi_systems/non_sage_nadi.dart` | not started | - |
+| 103 | `astrology/jaimini/engine.py` | 272 | `astrology/constants.py`, `astrology/utils.py`, `astronomy/ephemeris.py` | `lib/astrology/jaimini/engine.dart` | not started | - |
+| 104 | `astrology/nadi/transits.py` | 333 | `astrology/constants.py`, `astrology/utils.py` | `lib/astrology/nadi/transits.dart` | not started | - |
+| 105 | `astrology/jaimini/transits.py` | 393 | `astrology/constants.py`, `astrology/jaimini/engine.py`, `astrology/jaimini/longevity.py` | `lib/astrology/jaimini/transits.dart` | not started | - |
+| 106 | `astrology/nadi/engine.py` | 66 | `astrology/constants.py`, `astrology/nadi/transits.py` | `lib/astrology/nadi/engine.dart` | not started | - |
+| 107 | `astrology/satyacharya/engine.py` | 232 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/divisional.py`, `astrology/panchanga/panchanga.py`, `astrology/rashmi/engine.py`, `astrology/strengths/shadbala.py` | `lib/astrology/satyacharya/engine.dart` | not started | - |
+| 108 | `astrology/jaimini/__init__.py` | 54 | `astrology/jaimini/engine.py`, `astrology/jaimini/transits.py` | `-` | not started | - |
+| 109 | `astrology/nadi/__init__.py` | 27 | `astrology/nadi/engine.py`, `astrology/nadi/transits.py` | `-` | n/a (package marker) | - |
+| 110 | `astrology/jaimini/strength.py` | 156 | `astrology/constants.py`, `astrology/jaimini/__init__.py`, `astrology/utils.py` | `lib/astrology/jaimini/strength.dart` | not started | - |
+| 111 | `astrology/jaimini/longevity.py` | 269 | `astrology/constants.py`, `astrology/jaimini/__init__.py`, `astrology/jaimini/strength.py`, `astrology/utils.py` | `lib/astrology/jaimini/longevity.dart` | not started | - |
+| 112 | `astrology/kp/engine.py` | 519 | `astrology/constants.py`, `astrology/kp/aspects.py`, `astrology/panchanga/panchanga.py`, `astrology/utils.py`, `astronomy/__init__.py`, `astronomy/ephemeris.py`, `astronomy/jme_compat.py`, `astronomy/sun_times.py`, `config.py` | `lib/astrology/kp/engine.dart` | not started | - |
+| 113 | `astrology/nadi/timing.py` | 132 | `astrology/constants.py`, `astronomy/__init__.py`, `astronomy/ephemeris.py`, `astronomy/jme_compat.py`, `config.py` | `lib/astrology/nadi/timing.dart` | not started | - |
+| 114 | `astrology/nadi_systems/sage_nadi.py` | 308 | `astrology/constants.py`, `astrology/horoscope/divisional.py`, `astrology/nadi_systems/core.py`, `astrology/panchanga/panchanga.py`, `astrology/utils.py`, `astronomy/ephemeris.py`, `config.py` | `lib/astrology/nadi_systems/sage_nadi.dart` | not started | - |
+| 115 | `astrology/tajika/engine.py` | 544 | `astrology/constants.py`, `astrology/core.py`, `astronomy/__init__.py`, `astronomy/jme_compat.py`, `astronomy/sun_times.py`, `config.py` | `lib/astrology/tajika/engine.dart` | not started | - |
+| 116 | `astrology/kp/__init__.py` | 24 | `astrology/kp/engine.py` | `-` | n/a (package marker) | - |
+| 117 | `astrology/lalkitab/engine.py` | 221 | `astrology/constants.py`, `astrology/core.py`, `astrology/tajika/engine.py`, `astronomy/ephemeris.py` | `lib/astrology/lalkitab/engine.dart` | not started | - |
+| 118 | `astrology/nadi_systems/__init__.py` | 85 | `astrology/constants.py`, `astrology/nadi_systems/non_sage_nadi.py`, `astrology/nadi_systems/sage_nadi.py` | `-` | not started | - |
+| 119 | `astrology/tajika/__init__.py` | 24 | `astrology/tajika/engine.py` | `-` | n/a (package marker) | - |
+
+### Layer 6 Reports and advanced
+
+| # | Python file | Lines | Imports (in-project) | Target Dart file | Status | Parity test |
+|---|---|---:|---|---|---|---|
+| 120 | `astrology/advanced_transit_dasha.py` | 1,105 | `astrology/constants.py` | `lib/astrology/advanced_transit_dasha.dart` | not started | - |
+| 121 | `astrology/divination/anka_yantra.py` | 330 | `astrology/constants.py` | `lib/astrology/divination/anka_yantra.dart` | not started | - |
+| 122 | `astrology/divination/numerology.py` | 112 | - | `lib/astrology/divination/numerology.dart` | not started | - |
+| 123 | `astrology/divination/prashna.py` | 242 | `astrology/constants.py` | `lib/astrology/divination/prashna.dart` | not started | - |
+| 124 | `astrology/medical/samudrika.py` | 132 | `astrology/constants.py` | `lib/astrology/medical/samudrika.dart` | not started | - |
+| 125 | `astrology/medical/svara.py` | 262 | `astrology/constants.py` | `lib/astrology/medical/svara.dart` | not started | - |
+| 126 | `astrology/mundane/vastu.py` | 200 | `astrology/constants.py` | `lib/astrology/mundane/vastu.dart` | not started | - |
+| 127 | `astrology/transit_vedha.py` | 376 | `astrology/constants.py` | `lib/astrology/transit_vedha.dart` | not started | - |
+| 128 | `astrology/mundane/samhita.py` | 424 | `astrology/constants.py`, `astrology/runtime_clock.py` | `lib/astrology/mundane/samhita.dart` | not started | - |
+| 129 | `astrology/medical/ayurveda.py` | 360 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/aspects.py`, `astrology/horoscope/divisional.py`, `astrology/strengths/combustion.py`, `astrology/utils.py` | `lib/astrology/medical/ayurveda.dart` | not started | - |
+| 130 | `astrology/medical/gemology.py` | 216 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/aspects.py`, `astrology/strengths/combustion.py`, `astrology/utils.py` | `lib/astrology/medical/gemology.dart` | not started | - |
+| 131 | `astrology/medical/longevity.py` | 577 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/divisional.py`, `astrology/utils.py` | `lib/astrology/medical/longevity.dart` | not started | - |
+| 132 | `astrology/mundane/sakuna.py` | 201 | `astrology/constants.py`, `astrology/panchanga/muhurta/__init__.py`, `astrology/panchanga/panchanga.py`, `astronomy/ephemeris.py`, `astronomy/sun_times.py` | `lib/astrology/mundane/sakuna.dart` | not started | - |
+| 133 | `astrology/medical/death_prediction.py` | 1,303 | `astrology/constants.py`, `astrology/core.py`, `astrology/doshas/engine.py`, `astrology/horoscope/divisional.py`, `astrology/horoscope/points.py`, `astrology/strengths/avasthas.py`, `astrology/strengths/combustion.py` | `lib/astrology/medical/death_prediction.dart` | not started | - |
+| 134 | `astrology/relationship/master_engine.py` | 4,660 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/divisional.py`, `astrology/jaimini/engine.py`, `astrology/knowledge/houses.py`, `astrology/knowledge/nakshatras.py`, `astrology/knowledge/planets.py`, `astrology/knowledge/signs.py`, `astrology/runtime_clock.py`, `astrology/strengths/combustion.py`, `astrology/tajika/engine.py`, `astrology/utils.py`, `astrology/yogas/engine.py`, `astronomy/__init__.py`, `astronomy/jme_compat.py` | `lib/astrology/relationship/master_engine.dart` | not started | - |
+| 135 | `astrology/relationship/__init__.py` | 28 | `astrology/relationship/master_engine.py` | `-` | n/a (package marker) | - |
+
+### Layer 7 App shell (replaced by the Flutter UI)
+
+| # | Python file | Lines | Imports (in-project) | Target Dart file | Status | Parity test |
+|---|---|---:|---|---|---|---|
+| 136 | `exporters/__init__.py` | 0 | - | `-` | n/a (package marker) | - |
+| 137 | `exporters/json_exporter.py` | 405 | `astrology/constants.py`, `astrology/horoscope/bhava_chalit.py`, `astrology/horoscope/divisional.py`, `astrology/knowledge/planets.py`, `astrology/panchanga/panchanga.py`, `astrology/planetary_status.py`, `astronomy/ephemeris.py`, `config.py` | `lib/astrology/exporters/json_exporter.dart` | not ported (UI/CLI) | - |
+| 138 | `web_ui/server.py` | 331 | `astrology/chart_generation.py`, `astrology/constants.py`, `astronomy/__init__.py`, `astronomy/jme_compat.py`, `config.py` | `lib/astrology/web_ui/server.dart` | not ported (UI/CLI) | - |
+| 139 | `main.py` | 2,879 | `astrology/ashtakavarga/engine.py`, `astrology/astronomy/surya_siddhanta.py`, `astrology/bhrigu/engine.py`, `astrology/constants.py`, `astrology/core.py`, `astrology/dasha/__init__.py`, `astrology/dasha/engine.py`, `astrology/divination/anka_yantra.py`, `astrology/divination/numerology.py`, `astrology/divination/prashna.py`, `astrology/doshas/__init__.py`, `astrology/horoscope/aspects.py`, `astrology/horoscope/bhava_chalit.py`, `astrology/horoscope/divisional.py`, `astrology/horoscope/horoscope.py`, `astrology/horoscope/points.py`, `astrology/horoscope/varga_deities.py`, `astrology/horoscope/vastu_math.py`, `astrology/jaimini/__init__.py`, `astrology/jaimini/engine.py`, `astrology/jaimini/lagnas.py`, `astrology/jaimini/longevity.py`, `astrology/jaimini/yogas.py`, `astrology/kp/__init__.py`, `astrology/kp/aspects.py`, `astrology/kp/engine.py`, `astrology/lalkitab/debts.py`, `astrology/lalkitab/engine.py`, `astrology/medical/ayurveda.py`, `astrology/medical/death_prediction.py`, `astrology/medical/gemology.py`, `astrology/medical/longevity.py`, `astrology/medical/samudrika.py`, `astrology/medical/svara.py`, `astrology/mundane/sakuna.py`, `astrology/mundane/samhita.py`, `astrology/mundane/vastu.py`, `astrology/nadi/__init__.py`, `astrology/nadi/panchapakshi.py`, `astrology/nadi/timing.py`, `astrology/nadi_systems/__init__.py`, `astrology/nadi_systems/core.py`, `astrology/panchanga/dharma_sindhu.py`, `astrology/panchanga/muhurta/__init__.py`, `astrology/panchanga/muhurta_chintamani.py`, `astrology/panchanga/output_generator.py`, `astrology/panchanga/panchang_service.py`, `astrology/panchanga/panchanga.py`, `astrology/panchanga/parity_outputs.py`, `astrology/panchanga/sankranti.py`, `astrology/planetary_status.py`, `astrology/relationship/master_engine.py`, `astrology/runtime_clock.py`, `astrology/satyacharya/engine.py`, `astrology/strengths/avasthas.py`, `astrology/strengths/combustion.py`, `astrology/strengths/shadbala.py`, `astrology/tajika/engine.py`, `astrology/tajika/patyayini.py`, `astrology/tajika/yogas.py`, `astrology/transit_vedha.py`, `astrology/utils.py`, `astrology/yogas/engine.py`, `astronomy/__init__.py`, `astronomy/eclipse_service.py`, `astronomy/ephemeris.py`, `astronomy/jme_compat.py`, `astronomy/retro_combust.py`, `astronomy/sun_times.py`, `config.py`, `exporters/json_exporter.py` | `lib/astrology/main.dart` | not ported (UI/CLI) | - |

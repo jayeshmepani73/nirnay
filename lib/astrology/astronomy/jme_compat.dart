@@ -1,0 +1,647 @@
+/// Port of `astronomy/jme_compat.py`: the small call surface the astrology
+/// code uses on top of the JME engine.
+///
+/// Python configures the engine at import time from `JME_RUNTIME_ENGINE` and
+/// `JME_KERNEL_PATH` and downloads `de440.bsp` when it is missing. A mobile
+/// app cannot download a 114 MiB kernel at start-up, so here the caller passes
+/// the engine name and kernel path to [configureJmeCompat] once, before any
+/// other call. Everything after configuration matches Python call for call.
+// ignore_for_file: constant_identifier_names, non_constant_identifier_names
+library;
+
+import 'dart:ffi';
+
+import 'package:ffi/ffi.dart';
+import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
+
+JmeEph? _jmeInstance;
+
+JmeBindings get _jme {
+  final j = _jmeInstance;
+  if (j == null) {
+    throw StateError('configureJmeCompat() must be called first');
+  }
+  return j.bindings;
+}
+
+/// The underlying engine, for code that needs the raw wrapper.
+JmeEph get jmeInstance {
+  final j = _jmeInstance;
+  if (j == null) {
+    throw StateError('configureJmeCompat() must be called first');
+  }
+  return j;
+}
+
+(int, double, double) _sidMode = (JME_SIDEREAL_TRUE_CITRA, 0.0, 0.0);
+
+const double _JPL_PROBE_JD = 2451545;
+
+const int GREG_CAL = JME_CALENDAR_GREGORIAN;
+const int JUL_CAL = JME_CALENDAR_JULIAN;
+const int CALENDAR_GREGORIAN = JME_CALENDAR_GREGORIAN;
+const int CALENDAR_JULIAN = JME_CALENDAR_JULIAN;
+
+const int SUN = JME_BODY_SUN;
+const int MOON = JME_BODY_MOON;
+const int MERCURY = JME_BODY_MERCURY;
+const int VENUS = JME_BODY_VENUS;
+const int MARS = JME_BODY_MARS_BARYCENTER;
+const int JUPITER = JME_BODY_JUPITER_BARYCENTER;
+const int SATURN = JME_BODY_SATURN_BARYCENTER;
+const int MEAN_NODE = JME_BODY_MEAN_NODE;
+const int TRUE_NODE = JME_BODY_TRUE_NODE;
+
+const int FLG_JME = JME_CALC_HIGH_PRECISION;
+const int FLG_SIDEREAL = JME_CALC_SIDEREAL;
+const int FLG_SPEED = JME_CALC_SPEED;
+const int FLG_TRUE_POSITION = JME_CALC_TRUE_POSITION;
+const int FLG_NO_ABERRATION = JME_CALC_NO_ABERRATION;
+const int FLG_HELCTR = JME_CALC_HELIOCENTRIC;
+const int FLG_EQUATORIAL = JME_CALC_EQUATORIAL;
+const int HELIO = JME_CALC_HELIOCENTRIC;
+const int _FLG_BARYCENTRIC = JME_CALC_BARYCENTRIC;
+
+const int SIDM_LAHIRI = JME_SIDEREAL_LAHIRI;
+const int SIDM_FAGAN_BRADLEY = JME_SIDEREAL_FAGAN_BRADLEY;
+const int SIDM_RAMAN = JME_SIDEREAL_RAMAN;
+const int SIDM_KRISHNAMURTI = JME_SIDEREAL_KRISHNAMURTI;
+const int SIDM_SS_CITRA = JME_SIDEREAL_SS_CITRA;
+const int SIDM_SS_REVATI = JME_SIDEREAL_SS_REVATI;
+const int SIDM_SURYASIDDHANTA = JME_SIDEREAL_SURYASIDDHANTA;
+const int SIDM_TRUE_CITRA = JME_SIDEREAL_TRUE_CITRA;
+const int SIDM_TRUE_REVATI = JME_SIDEREAL_TRUE_REVATI;
+const int SIDM_USER = JME_SIDEREAL_USER;
+
+const int CALC_RISE = JME_RISE_RISE;
+const int CALC_SET = JME_RISE_SET;
+const int CALC_MTRANSIT = JME_RISE_MERIDIAN_TRANSIT;
+const int CALC_ITRANSIT = JME_RISE_ANTI_MERIDIAN_TRANSIT;
+const int BIT_DISC_CENTER = JME_RISE_DISC_CENTER;
+const int BIT_CIVIL_TWILIGHT = JME_RISE_CIVIL_TWILIGHT;
+const int BIT_NAUTIC_TWILIGHT = JME_RISE_NAUTICAL_TWILIGHT;
+const int BIT_ASTRO_TWILIGHT = JME_RISE_ASTRONOMICAL_TWILIGHT;
+
+const Map<String, int> _HOUSE_SYSTEMS = {
+  'A': JME_HOUSE_EQUAL,
+  'B': JME_HOUSE_ALCABITIUS,
+  'C': JME_HOUSE_CAMPANUS,
+  'E': JME_HOUSE_EQUAL,
+  'G': JME_HOUSE_GAUQUELIN,
+  'H': JME_HOUSE_AZIMUTHAL,
+  'K': JME_HOUSE_KOCH,
+  'M': JME_HOUSE_MORINUS,
+  'O': JME_HOUSE_PORPHYRIUS,
+  'P': JME_HOUSE_PLACIDUS,
+  'R': JME_HOUSE_REGIOMONTANUS,
+  'T': JME_HOUSE_POLICH_PAGE,
+  'U': JME_HOUSE_KRUSINSKI,
+  'V': JME_HOUSE_VEHLOW_EQUAL,
+  'W': JME_HOUSE_WHOLE_SIGN,
+  'X': JME_HOUSE_MERIDIAN,
+};
+
+const int CALC_HIGH_PRECISION = JME_CALC_HIGH_PRECISION;
+const int OK = JME_OK;
+const int ECLIPSE_VISIBLE = JME_ECLIPSE_VISIBLE;
+const int ECLIPSE_LUNAR_TOTAL = JME_ECLIPSE_LUNAR_TOTAL;
+const int ECLIPSE_LUNAR_PARTIAL = JME_ECLIPSE_LUNAR_PARTIAL;
+const int ECLIPSE_SOLAR_TOTAL = JME_ECLIPSE_SOLAR_TOTAL;
+const int ECLIPSE_SOLAR_ANNULAR = JME_ECLIPSE_SOLAR_ANNULAR;
+const int ECLIPSE_SOLAR_HYBRID = JME_ECLIPSE_SOLAR_HYBRID;
+
+/// Python `RuntimeError`.
+class JmeRuntimeError implements Exception {
+  JmeRuntimeError(this.message);
+  final String message;
+  @override
+  String toString() => 'RuntimeError: $message';
+}
+
+String _decode(Pointer<Char> err) => err.cast<Utf8>().toDartString();
+
+int _houseSystem(Object value) {
+  if (value is int) {
+    return value;
+  }
+  final key = (value as String)[0].toUpperCase();
+  return _HOUSE_SYSTEMS[key] ?? JME_HOUSE_PLACIDUS;
+}
+
+void _setAstroModels(String models) {
+  using((a) {
+    final err = a<Char>(256);
+    final rc = _jme.jme_set_astro_models_checked(
+      models.toNativeUtf8(allocator: a).cast(),
+      err,
+    );
+    if (rc != 0) {
+      final m = _decode(err);
+      throw JmeRuntimeError(m.isEmpty ? 'astro models were rejected' : m);
+    }
+  });
+}
+
+bool _activateJplIfUsable(String kernelPath) => using((a) {
+      final error = a<Char>(256);
+      final dir = kernelPath.contains('/')
+          ? kernelPath.substring(0, kernelPath.lastIndexOf('/'))
+          : '.';
+      _jme.jme_set_ephemeris_path(dir.toNativeUtf8(allocator: a).cast());
+      if (_jme.jme_jpl_open(
+              kernelPath.toNativeUtf8(allocator: a).cast(), error) !=
+          JME_OK) {
+        return false;
+      }
+      for (final body in [SUN, MOON, MERCURY, VENUS, MARS, JUPITER, SATURN]) {
+        final values = a<Double>(6);
+        if (_jme.jme_calc_ut(
+              _JPL_PROBE_JD,
+              body,
+              JME_CALC_NONE,
+              values,
+              a<Char>(256),
+            ) !=
+            JME_OK) {
+          _jme.jme_jpl_close();
+          return false;
+        }
+      }
+      _setAstroModels('ENGINE=JPL');
+      return true;
+    });
+
+Map<String, Object> _resolveSunMoonEngine(String requested) {
+  final expected = const {
+    'JPL': JME_ENGINE_ID_JPL,
+    'MOSHIER': JME_ENGINE_ID_MOSHIER,
+    'VSOP_ELP_MEEUS': JME_ENGINE_ID_VSOP87_ELP82B,
+  }[requested];
+  const names = {1: 'JPL', 2: 'MOSHIER', 3: 'VSOP_ELP_MEEUS'};
+  final resolved = <String, Object>{'requested': requested};
+  using((a) {
+    final err = a<Char>(256);
+    for (final (label, body) in [('sun', SUN), ('moon', MOON)]) {
+      final engineId = a<Int>();
+      final substituted = a<Int>();
+      final rc = _jme.jme_calc_resolve_engine(
+        _JPL_PROBE_JD,
+        body,
+        engineId,
+        substituted,
+        err,
+      );
+      if (rc != 0) {
+        final m = _decode(err);
+        throw JmeRuntimeError(
+          m.isEmpty ? 'unable to resolve the $label engine' : m,
+        );
+      }
+      if (substituted.value != 0) {
+        throw JmeRuntimeError(
+          'JME substituted a different center for the $label',
+        );
+      }
+      final found = engineId.value;
+      if (expected != null && found != expected) {
+        throw JmeRuntimeError(
+          'Configured JME engine $requested expects id $expected, '
+          'but the $label resolves to id $found',
+        );
+      }
+      resolved[label] = found;
+      resolved['${label}_name'] = names[found] ?? '$found';
+    }
+  });
+  return resolved;
+}
+
+/// Engine resolution recorded at configuration (Python `RESOLVED_ENGINE`).
+Map<String, Object> RESOLVED_ENGINE = const {};
+
+/// Python's import-time set-up: True Citra sidereal mode, then the engine.
+///
+/// [engine] is Python's `JME_RUNTIME_ENGINE` (default `JPL`); [kernelPath] is
+/// `JME_KERNEL_PATH`. With `JPL` an unusable kernel raises, as in Python.
+void configureJmeCompat({
+  String engine = 'JPL',
+  String? kernelPath,
+  JmeEph? instance,
+}) {
+  _jmeInstance = instance ?? JmeEph();
+  using((a) {
+    _jme.jme_set_sidereal_mode_checked(
+      JME_SIDEREAL_TRUE_CITRA,
+      0,
+      0,
+      a<Char>(256),
+    );
+  });
+  _sidMode = (JME_SIDEREAL_TRUE_CITRA, 0.0, 0.0);
+  final requested = engine.trim().toUpperCase();
+  if (requested == 'AUTO') {
+    _setAstroModels('ENGINE=AUTO');
+  } else if (requested == 'VSOP_ELP_MEEUS') {
+    _setAstroModels('ENGINE=VSOP_ELP_MEEUS');
+  } else if (requested == 'MOSHIER') {
+    _setAstroModels('ENGINE=MOSHIER');
+  } else if (requested == 'JPL') {
+    if (kernelPath == null || !_activateJplIfUsable(kernelPath)) {
+      throw JmeRuntimeError(
+        'ENGINE=JPL requested but kernel is unusable: $kernelPath',
+      );
+    }
+  } else {
+    _setAstroModels('ENGINE=MOSHIER');
+  }
+  RESOLVED_ENGINE = _resolveSunMoonEngine(
+    requested.isEmpty ? 'JPL' : requested,
+  );
+}
+
+/// Julian day UT from wall-clock UTC fields (Python `jd_from_datetime` after
+/// converting an aware value to UTC).
+double jdFromUtcFields(
+  int year,
+  int month,
+  int day,
+  int hour,
+  int minute,
+  int second,
+  int microsecond,
+) {
+  final h = hour + minute / 60.0 + (second + microsecond / 1000000.0) / 3600.0;
+  return julday(year, month, day, h);
+}
+
+double julday(int year, int month, int day, double hour,
+        [int gregflag = GREG_CAL]) =>
+    _jme.jme_julian_day(year, month, day, hour, gregflag);
+
+(int, int, int, double) revjul(double jd, [int gregflag = GREG_CAL]) =>
+    using((a) {
+      final y = a<Int>();
+      final m = a<Int>();
+      final d = a<Int>();
+      final h = a<Double>();
+      _jme.jme_reverse_julian_day(jd, gregflag, y, m, d, h);
+      return (y.value, m.value, d.value, h.value);
+    });
+
+(int, int, int, int, int, double) jdToUtc(double jd,
+        [int gregflag = GREG_CAL]) =>
+    using((a) {
+      final y = a<Int>();
+      final mo = a<Int>();
+      final d = a<Int>();
+      final h = a<Int>();
+      final mi = a<Int>();
+      final s = a<Double>();
+      _jme.jme_jd_to_utc(jd, gregflag, y, mo, d, h, mi, s);
+      return (y.value, mo.value, d.value, h.value, mi.value, s.value);
+    });
+
+void setEphePath(String path) => using((a) {
+      _jme.jme_set_ephemeris_path(path.toNativeUtf8(allocator: a).cast());
+    });
+
+void setSidMode(int mode, [double t0 = 0.0, double ayanT0 = 0.0]) {
+  final target = (mode, t0, ayanT0);
+  if (_sidMode == target) {
+    return;
+  }
+  using((a) {
+    final err = a<Char>(256);
+    final rc = _jme.jme_set_sidereal_mode_checked(mode, t0, ayanT0, err);
+    if (rc != 0) {
+      final m = _decode(err);
+      throw JmeRuntimeError(m.isEmpty ? 'sidereal mode was rejected' : m);
+    }
+  });
+  _sidMode = target;
+}
+
+/// Python `with sidereal_mode(...)`: set a mode for [body], then restore.
+T withSiderealMode<T>(
+  int mode,
+  T Function() body, [
+  double t0 = 0.0,
+  double ayanT0 = 0.0,
+]) {
+  final previous = getSidMode();
+  final target = (mode, t0, ayanT0);
+  if (previous == target) {
+    return body();
+  }
+  setSidMode(mode, t0, ayanT0);
+  try {
+    return body();
+  } finally {
+    setSidMode(previous.$1, previous.$2, previous.$3);
+  }
+}
+
+(int, double, double) getSidMode() => _sidMode;
+
+/// True-of-date ayanamsa for the active sidereal model (default) or [model].
+double getAyanamsaUt(double jd, {int? model, bool trueOfDate = true}) {
+  final chosen = model ?? _sidMode.$1;
+  final flags = trueOfDate ? JME_AYANAMSA_TRUE : JME_AYANAMSA_MEAN;
+  return using((a) {
+    final val = a<Double>();
+    final err = a<Char>(256);
+    final rc =
+        _jme.jme_get_ayanamsa_ex2_ut(jd, chosen, flags, val, nullptr, err);
+    if (rc != 0) {
+      final m = _decode(err);
+      throw JmeRuntimeError(m.isEmpty ? 'ayanamsa calculation failed' : m);
+    }
+    return val.value;
+  });
+}
+
+/// Checked topocentric observer position. Rejects NaN and |lat| > 90.
+void setTopoChecked(double lon, double lat, [double alt = 0.0]) => using((a) {
+      final err = a<Char>(256);
+      final rc = _jme.jme_set_topo_checked(lon, lat, alt, err);
+      if (rc != 0) {
+        final m = _decode(err);
+        throw JmeRuntimeError(
+            m.isEmpty ? 'topocentric position was rejected' : m);
+      }
+    });
+
+const setTopo = setTopoChecked;
+
+(double, double) timeScaleConvert(
+  double jd1,
+  double jd2,
+  int fromScale,
+  int toScale,
+) =>
+    using((a) {
+      final o1 = a<Double>();
+      final o2 = a<Double>();
+      final err = a<Char>(256);
+      final rc = _jme.jme_time_scale_convert(
+          jd1, jd2, fromScale, toScale, o1, o2, err);
+      if (rc != 0) {
+        final m = _decode(err);
+        throw JmeRuntimeError(m.isEmpty ? 'time scale conversion failed' : m);
+      }
+      return (o1.value, o2.value);
+    });
+
+double siderealTimeEx(double jdUt, {bool apparent = true}) => using((a) {
+      final hours = a<Double>();
+      final err = a<Char>(256);
+      final rc = _jme.jme_sidereal_time_ex(jdUt, apparent ? 1 : 0, hours, err);
+      if (rc != 0) {
+        final m = _decode(err);
+        throw JmeRuntimeError(m.isEmpty ? 'sidereal time failed' : m);
+      }
+      return hours.value;
+    });
+
+void setJplCenterPolicy(int policy) => using((a) {
+      final err = a<Char>(256);
+      final rc = _jme.jme_set_jpl_center_policy(policy, err);
+      if (rc != 0) {
+        final m = _decode(err);
+        throw JmeRuntimeError(m.isEmpty ? 'JPL center policy was rejected' : m);
+      }
+    });
+
+int getJplCenterPolicy() => _jme.jme_get_jpl_center_policy();
+
+(double, double) leapSecondTableInfo() => using((a) {
+      final v = a<Double>();
+      final l = a<Double>();
+      final err = a<Char>(256);
+      final rc = _jme.jme_leap_second_table_info(v, l, err);
+      if (rc != 0) {
+        final m = _decode(err);
+        throw JmeRuntimeError(m.isEmpty ? 'leap second table info failed' : m);
+      }
+      return (v.value, l.value);
+    });
+
+(double, double, double) deltaTIersTableInfo() => using((a) {
+      final f = a<Double>();
+      final lo = a<Double>();
+      final l = a<Double>();
+      final err = a<Char>(256);
+      final rc = _jme.jme_delta_t_iers_table_info(f, lo, l, err);
+      if (rc != 0) {
+        final m = _decode(err);
+        throw JmeRuntimeError(m.isEmpty ? 'Delta-T IERS table info failed' : m);
+      }
+      return (f.value, lo.value, l.value);
+    });
+
+/// Which engine computes a body; substituted=true means a silent fallback.
+(int, bool) resolveEngine(double jdEt, int body) => using((a) {
+      final e = a<Int>();
+      final s = a<Int>();
+      final err = a<Char>(256);
+      final rc = _jme.jme_calc_resolve_engine(jdEt, body, e, s, err);
+      if (rc != 0) {
+        final m = _decode(err);
+        throw JmeRuntimeError(m.isEmpty ? 'engine resolution failed' : m);
+      }
+      return (e.value, s.value != 0);
+    });
+
+// Python reuses one module-level result buffer for calc_ut.
+final Pointer<Double> _calcUtBuf = malloc<Double>(6);
+final Pointer<Char> _calcUtSerr = malloc<Char>(256);
+
+/// Returns ((lon, lat, dist, speedLon, speedLat, speedDist), retflag).
+(List<double>, int) calcUt(double jd, int planet, [int flags = FLG_JME]) {
+  final f = _compensateFlagsForJplApparentPosition(flags);
+  final retflag = _jme.jme_calc_ut(jd, planet, f, _calcUtBuf, _calcUtSerr);
+  return (
+    List<double>.unmodifiable([for (var i = 0; i < 6; i++) _calcUtBuf[i]]),
+    retflag,
+  );
+}
+
+int _compensateFlagsForJplApparentPosition(int flags) {
+  if (flags & FLG_JME == 0) {
+    return flags;
+  }
+  if (flags & (FLG_TRUE_POSITION | FLG_HELCTR | _FLG_BARYCENTRIC) != 0) {
+    return flags;
+  }
+  return flags | FLG_NO_ABERRATION;
+}
+
+/// Returns (cusps 1..12, ascmc 0..9).
+(List<double>, List<double>) houses(
+  double jd,
+  double latitude,
+  double longitude, [
+  Object hsys = 'P',
+]) =>
+    using((a) {
+      final cusps = a<Double>(13);
+      final ascmc = a<Double>(10);
+      _jme.jme_houses(
+          jd, latitude, longitude, _houseSystem(hsys), cusps, ascmc);
+      return (
+        List<double>.unmodifiable([for (var i = 1; i < 13; i++) cusps[i]]),
+        List<double>.unmodifiable([for (var i = 0; i < 10; i++) ascmc[i]]),
+      );
+    });
+
+Pointer<Double> _geopos(Arena a, List<double> values) {
+  final p = a<Double>(3);
+  p[0] = values[0];
+  p[1] = values[1];
+  p[2] = values.length > 2 ? values[2] : 0.0;
+  return p;
+}
+
+(int, List<double>) riseTrans(
+  double jd,
+  int body,
+  int rsmi,
+  List<double> geopos, {
+  double atpress = 0.0,
+  double attemp = 0.0,
+  int flags = FLG_JME,
+}) =>
+    using((a) {
+      final tret = a<Double>(10);
+      final ret = _jme.jme_rise_trans(
+        jd,
+        body,
+        nullptr,
+        flags,
+        rsmi,
+        _geopos(a, geopos),
+        atpress,
+        attemp,
+        tret,
+        a<Char>(256),
+      );
+      return (
+        ret,
+        List<double>.unmodifiable([for (var i = 0; i < 10; i++) tret[i]])
+      );
+    });
+
+double timeEqu(double jd) => using((a) {
+      final v = a<Double>();
+      v.value = 0.0;
+      _jme.jme_time_equ(jd, v, a<Char>(256));
+      return v.value;
+    });
+
+int dayOfWeek(double jd) => _jme.jme_day_of_week(jd);
+
+double sidtime(double jd) => _jme.jme_sidereal_time(jd);
+
+List<double> _list(Pointer<Double> p, int n) =>
+    List<double>.unmodifiable([for (var i = 0; i < n; i++) p[i]]);
+
+(int, List<double>, String) lunEclipseWhen(
+        double jd, int flags, bool backward) =>
+    using((a) {
+      final tret = a<Double>(10);
+      final serr = a<Char>(256);
+      final ret =
+          _jme.jme_lun_eclipse_when(jd, flags, 0, tret, backward ? 1 : 0, serr);
+      return (ret, _list(tret, 10), _decode(serr));
+    });
+
+(int, List<double>, String) lunEclipseHow(
+  double jd,
+  int flags,
+  List<double> geopos,
+) =>
+    using((a) {
+      final attr = a<Double>(20);
+      final serr = a<Char>(256);
+      final ret =
+          _jme.jme_lun_eclipse_how(jd, flags, _geopos(a, geopos), attr, serr);
+      return (ret, _list(attr, 20), _decode(serr));
+    });
+
+(int, List<double>, List<double>, String) lunEclipseWhenLoc(
+  double jd,
+  int flags,
+  List<double> geopos,
+  bool backward,
+) =>
+    using((a) {
+      final tret = a<Double>(10);
+      final attr = a<Double>(20);
+      final serr = a<Char>(256);
+      final ret = _jme.jme_lun_eclipse_when_loc(
+        jd,
+        flags,
+        _geopos(a, geopos),
+        tret,
+        attr,
+        backward ? 1 : 0,
+        serr,
+      );
+      return (ret, _list(tret, 10), _list(attr, 20), _decode(serr));
+    });
+
+/// Python passes [body] in the native `epheflag` slot; kept identical.
+(int, List<double>, String) solEclipseWhenGlob(
+  double jd,
+  int flags,
+  int body,
+  bool backward,
+) =>
+    using((a) {
+      final tret = a<Double>(10);
+      final serr = a<Char>(256);
+      final ret = _jme.jme_sol_eclipse_when_glob(
+        jd,
+        flags,
+        body,
+        tret,
+        backward ? 1 : 0,
+        serr,
+      );
+      return (ret, _list(tret, 10), _decode(serr));
+    });
+
+(int, List<double>, String) solEclipseHow(
+  double jd,
+  int flags,
+  List<double> geopos,
+) =>
+    using((a) {
+      final attr = a<Double>(20);
+      final serr = a<Char>(256);
+      final ret =
+          _jme.jme_sol_eclipse_how(jd, flags, _geopos(a, geopos), attr, serr);
+      return (ret, _list(attr, 20), _decode(serr));
+    });
+
+(int, List<double>, List<double>, String) solEclipseWhenLoc(
+  double jd,
+  int flags,
+  List<double> geopos,
+  bool backward,
+) =>
+    using((a) {
+      final tret = a<Double>(10);
+      final attr = a<Double>(20);
+      final serr = a<Char>(256);
+      final ret = _jme.jme_sol_eclipse_when_loc(
+        jd,
+        flags,
+        _geopos(a, geopos),
+        tret,
+        attr,
+        backward ? 1 : 0,
+        serr,
+      );
+      return (ret, _list(tret, 10), _list(attr, 20), _decode(serr));
+    });

@@ -1,0 +1,813 @@
+/// Python numeric, formatting and datetime semantics reproduced in Dart.
+///
+/// Every helper here mirrors a specific CPython behaviour so that ported
+/// astrology code gives bit-identical doubles and identical strings.
+library;
+
+import 'package:flutter/foundation.dart' show immutable;
+
+import 'dart:typed_data';
+
+/// Python `ValueError`.
+class PyValueError implements Exception {
+  PyValueError(this.message);
+  final String message;
+  @override
+  String toString() => 'ValueError: $message';
+}
+
+/// Python float `a % b` (CPython `float_rem`): the result takes the sign of
+/// the divisor, and a zero result is `copysign(0.0, b)`.
+double pyMod(double a, double b) {
+  if (b == 0.0) {
+    throw UnsupportedError('float modulo by zero');
+  }
+  var mod = _fmod(a, b);
+  if (mod != 0.0) {
+    if ((b < 0) != (mod < 0)) {
+      mod += b;
+    }
+  } else {
+    mod = b.isNegative ? -0.0 : 0.0;
+  }
+  return mod;
+}
+
+/// Python float `a // b` (CPython `float_floor_div` via `_float_div_mod`).
+double pyFloorDiv(double a, double b) {
+  if (b == 0.0) {
+    throw UnsupportedError('float floor division by zero');
+  }
+  var mod = _fmod(a, b);
+  var div = (a - mod) / b;
+  if (mod != 0.0) {
+    if ((b < 0) != (mod < 0)) {
+      mod += b;
+      div -= 1.0;
+    }
+  }
+  double floordiv;
+  if (div != 0.0) {
+    floordiv = div.floorToDouble();
+    if (div - floordiv > 0.5) {
+      floordiv += 1.0;
+    }
+  } else {
+    final q = a / b;
+    floordiv = q.isNegative ? -0.0 : 0.0;
+  }
+  return floordiv;
+}
+
+/// Python int `a // b`: floor division.
+int pyIntFloorDiv(int a, int b) {
+  if (b == 0) {
+    throw UnsupportedError('integer division by zero');
+  }
+  final q = a ~/ b;
+  if ((a % b != 0) && ((a < 0) != (b < 0))) {
+    return q - 1;
+  }
+  return q;
+}
+
+/// Python int `a % b`: result takes the sign of the divisor.
+int pyIntMod(int a, int b) {
+  if (b == 0) {
+    throw UnsupportedError('integer modulo by zero');
+  }
+  final r = a.remainder(b);
+  if (r != 0 && ((r < 0) != (b < 0))) {
+    return r + b;
+  }
+  return r;
+}
+
+/// C `fmod`, exact (Dart `remainder` on doubles is the IEEE fmod).
+double _fmod(double a, double b) => a.remainder(b);
+
+/// Python `int(x)` on a float: truncation toward zero.
+int pyInt(double x) {
+  if (x.isNaN) {
+    throw PyValueError('cannot convert float NaN to integer');
+  }
+  if (x.isInfinite) {
+    throw UnsupportedError('cannot convert float infinity to integer');
+  }
+  if (x.abs() >= 9223372036854775808.0) {
+    // Python returns an arbitrary-precision int here; a Dart int would
+    // saturate silently, so refuse instead of returning a wrong value.
+    throw UnsupportedError('int($x) exceeds 64 bits');
+  }
+  return x.truncate();
+}
+
+/// Python `a / b` for two ints: the exact quotient correctly rounded to the
+/// nearest double (half to even), even when |a| or |b| exceed 2**53.
+double pyIntTrueDiv(int a, int b) {
+  if (b == 0) {
+    throw UnsupportedError('division by zero');
+  }
+  const limit = 9007199254740992; // 2**53
+  if (a.abs() <= limit && b.abs() <= limit) {
+    return a / b;
+  }
+  final neg = (a < 0) != (b < 0);
+  var n = BigInt.from(a).abs();
+  var d = BigInt.from(b).abs();
+  if (n == BigInt.zero) {
+    return neg ? -0.0 : 0.0;
+  }
+  // Scale so the integer quotient has exactly 55 bits (53 + guard + 1).
+  var shift = 55 - (n.bitLength - d.bitLength);
+  if (shift > 0) {
+    n <<= shift;
+  } else {
+    d <<= -shift;
+  }
+  var q = n ~/ d;
+  var r = n - q * d;
+  if (q.bitLength > 55) {
+    // One bit too many: fold the low bit into the remainder sticky.
+    r = r + (q & BigInt.one) * d;
+    q >>= 1;
+    shift -= 1;
+  } else if (q.bitLength < 55) {
+    n <<= 1;
+    shift += 1;
+    q = n ~/ d;
+    r = n - q * d;
+  }
+  // q has 55 bits: keep 53, round on the 2 low bits plus the sticky remainder.
+  final low = (q & BigInt.from(3)).toInt();
+  var m = q >> 2;
+  final sticky = r != BigInt.zero;
+  if (low > 2 || (low == 2 && (sticky || m.isOdd))) {
+    m += BigInt.one;
+  }
+  final value = m.toDouble() * _pow2(2 - shift);
+  return neg ? -value : value;
+}
+
+double _pow2(int e) {
+  var r = 1.0;
+  if (e >= 0) {
+    for (var i = 0; i < e; i++) {
+      r *= 2.0;
+    }
+  } else {
+    for (var i = 0; i < -e; i++) {
+      r /= 2.0;
+    }
+  }
+  return r;
+}
+
+/// Python `round(x)` with no digits: round half to even, returns int.
+int pyRound(double x) {
+  if (x.isNaN) {
+    throw PyValueError('cannot convert float NaN to integer');
+  }
+  final f = x.floorToDouble();
+  final diff = x - f;
+  if (diff > 0.5) {
+    return f.toInt() + 1;
+  }
+  if (diff < 0.5) {
+    return f.toInt();
+  }
+  final fi = f.toInt();
+  return fi.isEven ? fi : fi + 1;
+}
+
+/// Python `round(x, ndigits)` for floats: correctly rounded through the
+/// exact decimal value, half to even, as CPython `double_round` does.
+double pyRoundDigits(double x, int ndigits) {
+  if (x.isNaN || x.isInfinite || x == 0.0) {
+    return x;
+  }
+  final s = _formatFixedExact(x, ndigits);
+  final r = double.parse(s);
+  if (r == 0.0) {
+    return x.isNegative ? -0.0 : 0.0;
+  }
+  return r;
+}
+
+// ---------------------------------------------------------------------------
+// Exact decimal expansion of a double.
+// ---------------------------------------------------------------------------
+
+/// Returns (negative, digits, exp10) with value == digits * 10^exp10 exactly.
+(bool, BigInt, int) _exactDecimal(double x) {
+  final bd = ByteData(8)..setFloat64(0, x);
+  final bits = bd.getUint64(0);
+  final neg = (bits >> 63) != 0;
+  final expBits = (bits >> 52) & 0x7ff;
+  final frac = bits & 0xfffffffffffff;
+  BigInt mant;
+  int e2;
+  if (expBits == 0) {
+    mant = BigInt.from(frac);
+    e2 = -1074;
+  } else {
+    mant = BigInt.from(frac) + (BigInt.one << 52);
+    e2 = expBits - 1075;
+  }
+  if (e2 >= 0) {
+    return (neg, mant << e2, 0);
+  }
+  // mant / 2^k == mant * 5^k / 10^k
+  final k = -e2;
+  return (neg, mant * BigInt.from(5).pow(k), -k);
+}
+
+/// Rounds digits*10^exp10 to an integer multiple of 10^target, half-even.
+BigInt _roundToExp(BigInt digits, int exp10, int target) {
+  if (exp10 >= target) {
+    return digits * BigInt.from(10).pow(exp10 - target);
+  }
+  final div = BigInt.from(10).pow(target - exp10);
+  var q = digits ~/ div;
+  final r = digits - q * div;
+  final twice = r * BigInt.two;
+  if (twice > div || (twice == div && q.isOdd)) {
+    q += BigInt.one;
+  }
+  return q;
+}
+
+String _formatFixedExact(double x, int prec) {
+  final (neg, digits, exp10) = _exactDecimal(x);
+  final q = _roundToExp(digits, exp10, -prec);
+  var s = q.toString();
+  if (prec > 0) {
+    if (s.length <= prec) {
+      s = s.padLeft(prec + 1, '0');
+    }
+    s = '${s.substring(0, s.length - prec)}.${s.substring(s.length - prec)}';
+  }
+  return neg ? '-$s' : s;
+}
+
+/// Python `f'{x:.{prec}f}'`.
+String pyFormatF(double x, int prec) {
+  if (x.isNaN) {
+    return 'nan';
+  }
+  if (x.isInfinite) {
+    return x > 0 ? 'inf' : '-inf';
+  }
+  return _formatFixedExact(x, prec);
+}
+
+/// Python `f'{x:.{prec}e}'`.
+String pyFormatE(double x, int prec) {
+  if (x.isNaN) {
+    return 'nan';
+  }
+  if (x.isInfinite) {
+    return x > 0 ? 'inf' : '-inf';
+  }
+  final (mant, exp, neg) = _sciDigits(x, prec + 1);
+  var s = mant.substring(0, 1);
+  if (prec > 0) {
+    s = '$s.${mant.substring(1)}';
+  }
+  return '${neg ? '-' : ''}${s}e${_expStr(exp)}';
+}
+
+/// Significant digits (exactly [sig] of them, half-even) and decimal exponent
+/// such that value = d.ddd * 10^exp.
+(String, int, bool) _sciDigits(double x, int sig) {
+  final (neg, digits, exp10) = _exactDecimal(x);
+  if (digits == BigInt.zero) {
+    return ('0' * sig, 0, neg);
+  }
+  final len = digits.toString().length;
+  var exp = len - 1 + exp10;
+  var q = _roundToExp(digits, exp10, exp - sig + 1);
+  if (q.toString().length > sig) {
+    exp += 1;
+    q = _roundToExp(digits, exp10, exp - sig + 1);
+  }
+  return (q.toString(), exp, neg);
+}
+
+String _expStr(int exp) {
+  final sign = exp < 0 ? '-' : '+';
+  return '$sign${exp.abs().toString().padLeft(2, '0')}';
+}
+
+/// Python `f'{x:.{prec}g}'` (no `#` flag).
+String pyFormatG(double x, int prec) {
+  if (x.isNaN) {
+    return 'nan';
+  }
+  if (x.isInfinite) {
+    return x > 0 ? 'inf' : '-inf';
+  }
+  final p = prec == 0 ? 1 : prec;
+  if (x == 0.0) {
+    return x.isNegative ? '-0' : '0';
+  }
+  final (mant, exp, neg) = _sciDigits(x, p);
+  String body;
+  if (-4 <= exp && exp < p) {
+    // fixed with p - 1 - exp decimals, then strip trailing zeros
+    if (exp >= 0) {
+      final intPart = mant.substring(0, exp + 1);
+      final fracPart = mant.substring(exp + 1);
+      body = fracPart.isEmpty ? intPart : '$intPart.$fracPart';
+    } else {
+      body = '0.${'0' * (-exp - 1)}$mant';
+    }
+    if (body.contains('.')) {
+      body = body.replaceFirst(RegExp(r'0+$'), '');
+      body = body.replaceFirst(RegExp(r'\.$'), '');
+    }
+  } else {
+    var m = mant.substring(0, 1);
+    final rest = mant.substring(1).replaceFirst(RegExp(r'0+$'), '');
+    if (rest.isNotEmpty) {
+      m = '$m.$rest';
+    }
+    body = '${m}e${_expStr(exp)}';
+  }
+  return neg ? '-$body' : body;
+}
+
+/// Python `repr(float)` / `str(float)`: shortest round-trip digits, with
+/// scientific notation when the decimal exponent is < -4 or >= 16.
+String pyReprFloat(double x) {
+  if (x.isNaN) {
+    return 'nan';
+  }
+  if (x.isInfinite) {
+    return x > 0 ? 'inf' : '-inf';
+  }
+  if (x == 0.0) {
+    return x.isNegative ? '-0.0' : '0.0';
+  }
+  final neg = x < 0;
+  // Dart's toStringAsExponential() yields the shortest round-trip digits.
+  final e = x.abs().toStringAsExponential();
+  final parts = e.split('e');
+  final digits = parts[0].replaceAll('.', '');
+  final exp = int.parse(parts[1]);
+  String body;
+  if (exp < -4 || exp >= 16) {
+    final m =
+        digits.length > 1 ? '${digits[0]}.${digits.substring(1)}' : digits;
+    body = '${m}e${_expStr(exp)}';
+  } else if (exp >= 0) {
+    if (digits.length <= exp + 1) {
+      body = '${digits.padRight(exp + 1, '0')}.0';
+    } else {
+      body = '${digits.substring(0, exp + 1)}.${digits.substring(exp + 1)}';
+    }
+  } else {
+    body = '0.${'0' * (-exp - 1)}$digits';
+  }
+  return neg ? '-$body' : body;
+}
+
+// ---------------------------------------------------------------------------
+// datetime.timedelta / datetime arithmetic
+// ---------------------------------------------------------------------------
+
+/// `datetime.timedelta(...)` as integer microseconds, following CPython's
+/// `_pydatetime.timedelta.__new__` exactly. Pass Dart `int` where Python
+/// passes an `int` and `double` where Python passes a `float`; the two take
+/// different branches, as they do in CPython.
+int pyTimedeltaMicros({
+  num days = 0,
+  num seconds = 0,
+  num microseconds = 0,
+  num milliseconds = 0,
+  num minutes = 0,
+  num hours = 0,
+  num weeks = 0,
+}) {
+  var d = 0;
+  var s = 0;
+  final daysN = days + weeks * 7;
+  final secondsN = seconds + minutes * 60 + hours * 3600;
+  final microsN = microseconds + milliseconds * 1000;
+
+  double daysecondsfrac;
+  if (daysN is double) {
+    final (dayfrac, wholeDays) = _modf(daysN);
+    final (dsf, dsw) = _modf(dayfrac * (24.0 * 3600.0));
+    daysecondsfrac = dsf;
+    s = dsw.toInt();
+    d = wholeDays.toInt();
+  } else {
+    daysecondsfrac = 0.0;
+    d = daysN as int;
+  }
+
+  double secondsfrac;
+  int secondsI;
+  if (secondsN is double) {
+    final (sf, sw) = _modf(secondsN);
+    secondsI = sw.toInt();
+    secondsfrac = sf + daysecondsfrac;
+  } else {
+    secondsI = secondsN as int;
+    secondsfrac = daysecondsfrac;
+  }
+  d += pyIntFloorDiv(secondsI, 86400);
+  s += pyIntMod(secondsI, 86400);
+
+  final usdouble = secondsfrac * 1e6;
+  int us;
+  if (microsN is double) {
+    us = pyRound(microsN + usdouble);
+    final sec = pyIntFloorDiv(us, 1000000);
+    us = pyIntMod(us, 1000000);
+    d += pyIntFloorDiv(sec, 86400);
+    s += pyIntMod(sec, 86400);
+  } else {
+    var mi = microsN as int;
+    final sec = pyIntFloorDiv(mi, 1000000);
+    mi = pyIntMod(mi, 1000000);
+    d += pyIntFloorDiv(sec, 86400);
+    s += pyIntMod(sec, 86400);
+    us = pyRound(mi + usdouble);
+  }
+  s += pyIntFloorDiv(us, 1000000);
+  us = pyIntMod(us, 1000000);
+  d += pyIntFloorDiv(s, 86400);
+  s = pyIntMod(s, 86400);
+  if (d.abs() > 999999999) {
+    throw UnsupportedError('timedelta # of days is too large: $d');
+  }
+  return (d * 86400 + s) * 1000000 + us;
+}
+
+/// C `modf`: (fractional part, integral part), both carrying the sign of x.
+(double, double) _modf(double x) {
+  if (x.isInfinite) {
+    return (x.isNegative ? -0.0 : 0.0, x);
+  }
+  final whole = x.truncateToDouble();
+  var frac = x - whole;
+  if (frac == 0.0 && x.isNegative) {
+    frac = -0.0;
+  }
+  return (frac, whole);
+}
+
+/// `timedelta.total_seconds()` for an integer microsecond count.
+double pyTotalSeconds(int micros) => pyIntTrueDiv(micros, 1000000);
+
+/// `calendar.monthrange(year, month)[1]`.
+int pyDaysInMonth(int year, int month) {
+  const days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (month == 2 && _isLeap(year)) {
+    return 29;
+  }
+  return days[month - 1];
+}
+
+bool _isLeap(int y) => y % 4 == 0 && (y % 100 != 0 || y % 400 == 0);
+
+/// Python naive or aware `datetime` value. Fields are the wall-clock fields;
+/// [utcOffsetMicros] is null for a naive value.
+@immutable
+class PyDateTime {
+  PyDateTime(
+    this.year,
+    this.month,
+    this.day, [
+    this.hour = 0,
+    this.minute = 0,
+    this.second = 0,
+    this.microsecond = 0,
+    this.utcOffsetMicros,
+    this.tzName,
+  ]) {
+    if (year < 1 || year > 9999) {
+      throw PyValueError('year $year is out of range');
+    }
+    if (month < 1 || month > 12) {
+      throw PyValueError('month must be in 1..12');
+    }
+    if (day < 1 || day > pyDaysInMonth(year, month)) {
+      throw PyValueError('day is out of range for month');
+    }
+    if (hour < 0 || hour > 23) {
+      throw PyValueError('hour must be in 0..23');
+    }
+    if (minute < 0 || minute > 59) {
+      throw PyValueError('minute must be in 0..59');
+    }
+    if (second < 0 || second > 59) {
+      throw PyValueError('second must be in 0..59');
+    }
+    if (microsecond < 0 || microsecond > 999999) {
+      throw PyValueError('microsecond must be in 0..999999');
+    }
+  }
+
+  /// Build from microseconds since 0001-01-01T00:00 (proleptic Gregorian).
+  factory PyDateTime.fromOrdinalMicros(
+    int micros, [
+    int? utcOffsetMicros,
+    String? tzName,
+  ]) {
+    final days = pyIntFloorDiv(micros, 86400000000);
+    var rem = pyIntMod(micros, 86400000000);
+    final ymd = _ordToYmd(days + 1);
+    final h = rem ~/ 3600000000;
+    rem -= h * 3600000000;
+    final mi = rem ~/ 60000000;
+    rem -= mi * 60000000;
+    final s = rem ~/ 1000000;
+    final us = rem - s * 1000000;
+    return PyDateTime(
+      ymd.$1,
+      ymd.$2,
+      ymd.$3,
+      h,
+      mi,
+      s,
+      us,
+      utcOffsetMicros,
+      tzName,
+    );
+  }
+
+  final int year;
+  final int month;
+  final int day;
+  final int hour;
+  final int minute;
+  final int second;
+  final int microsecond;
+  final int? utcOffsetMicros;
+  final String? tzName;
+
+  bool get isAware => utcOffsetMicros != null;
+
+  /// `tzname()`: the zone name, or Python's `datetime.timezone` default.
+  String? tzname() =>
+      utcOffsetMicros == null ? null : (tzName ?? _utcName(utcOffsetMicros!));
+
+  /// Wall-clock microseconds since 0001-01-01.
+  int get wallMicros =>
+      (_ymdToOrd(year, month, day) - 1) * 86400000000 +
+      hour * 3600000000 +
+      minute * 60000000 +
+      second * 1000000 +
+      microsecond;
+
+  /// UTC microseconds since 0001-01-01 (aware values only).
+  int get utcMicros => wallMicros - (utcOffsetMicros ?? 0);
+
+  /// `datetime + timedelta`.
+  PyDateTime addMicros(int micros) => PyDateTime.fromOrdinalMicros(
+        wallMicros + micros,
+        utcOffsetMicros,
+        tzName,
+      );
+
+  /// `dt1 - dt2` as integer microseconds.
+  int differenceMicros(PyDateTime other) {
+    if (isAware != other.isAware) {
+      throw ArgumentError("can't subtract offset-naive and offset-aware");
+    }
+    if (isAware) {
+      return utcMicros - other.utcMicros;
+    }
+    return wallMicros - other.wallMicros;
+  }
+
+  /// `datetime.replace(...)`.
+  PyDateTime replace({
+    int? year,
+    int? month,
+    int? day,
+    int? hour,
+    int? minute,
+    int? second,
+    int? microsecond,
+  }) =>
+      PyDateTime(
+        year ?? this.year,
+        month ?? this.month,
+        day ?? this.day,
+        hour ?? this.hour,
+        minute ?? this.minute,
+        second ?? this.second,
+        microsecond ?? this.microsecond,
+        utcOffsetMicros,
+        tzName,
+      );
+
+  /// `astimezone(timezone(offset))`.
+  PyDateTime withOffset(int offsetMicros, [String? name]) {
+    final base = isAware ? utcMicros : wallMicros;
+    return PyDateTime.fromOrdinalMicros(
+        base + offsetMicros, offsetMicros, name);
+  }
+
+  /// `dt.replace(tzinfo=tz)` for a fixed offset: same wall fields.
+  PyDateTime withWallOffset(int offsetMicros, [String? name]) => PyDateTime(
+        year,
+        month,
+        day,
+        hour,
+        minute,
+        second,
+        microsecond,
+        offsetMicros,
+        name,
+      );
+
+  /// `astimezone(datetime.UTC)`.
+  PyDateTime toUtc() => withOffset(0, 'UTC');
+
+  /// `weekday()`: Monday == 0.
+  int weekday() => pyIntMod(_ymdToOrd(year, month, day) + 6, 7);
+
+  /// `strftime` for the directives used by the astrology code.
+  String strftime(String fmt) {
+    final b = StringBuffer();
+    for (var i = 0; i < fmt.length; i++) {
+      final c = fmt[i];
+      if (c != '%' || i + 1 >= fmt.length) {
+        b.write(c);
+        continue;
+      }
+      final d = fmt[++i];
+      switch (d) {
+        case 'Y':
+          b.write(year.toString().padLeft(4, '0'));
+        case 'm':
+          b.write(_two(month));
+        case 'd':
+          b.write(_two(day));
+        case 'H':
+          b.write(_two(hour));
+        case 'M':
+          b.write(_two(minute));
+        case 'S':
+          b.write(_two(second));
+        case 'f':
+          b.write(microsecond.toString().padLeft(6, '0'));
+        case 'I':
+          final h12 = hour % 12 == 0 ? 12 : hour % 12;
+          b.write(_two(h12));
+        case 'p':
+          b.write(hour < 12 ? 'AM' : 'PM');
+        case 'A':
+          b.write(_weekdayNames[weekday()]);
+        case 'a':
+          b.write(_weekdayNames[weekday()].substring(0, 3));
+        case 'B':
+          b.write(_monthNames[month - 1]);
+        case 'b':
+          b.write(_monthNames[month - 1].substring(0, 3));
+        case 'j':
+          b.write(
+            (_ymdToOrd(year, month, day) - _ymdToOrd(year, 1, 1) + 1)
+                .toString()
+                .padLeft(3, '0'),
+          );
+        case 'z':
+          if (utcOffsetMicros != null) {
+            b.write(_offsetStr(utcOffsetMicros!, ''));
+          }
+        case 'Z':
+          if (utcOffsetMicros != null) {
+            b.write(tzName ?? _utcName(utcOffsetMicros!));
+          }
+        case '%':
+          b.write('%');
+        default:
+          throw UnsupportedError('strftime directive %$d is not ported');
+      }
+    }
+    return b.toString();
+  }
+
+  /// `isoformat()` with the default separator and timespec.
+  String isoformat([String sep = 'T']) {
+    final b = StringBuffer()
+      ..write(year.toString().padLeft(4, '0'))
+      ..write('-${_two(month)}-${_two(day)}$sep')
+      ..write('${_two(hour)}:${_two(minute)}:${_two(second)}');
+    if (microsecond != 0) {
+      b.write('.${microsecond.toString().padLeft(6, '0')}');
+    }
+    if (utcOffsetMicros != null) {
+      b.write(_offsetStr(utcOffsetMicros!, ':'));
+    }
+    return b.toString();
+  }
+
+  @override
+  String toString() => isoformat(' ');
+
+  @override
+  bool operator ==(Object other) =>
+      other is PyDateTime &&
+      isAware == other.isAware &&
+      (isAware ? utcMicros == other.utcMicros : wallMicros == other.wallMicros);
+
+  @override
+  int get hashCode => isAware ? utcMicros.hashCode : wallMicros.hashCode;
+}
+
+String _two(int v) => v.toString().padLeft(2, '0');
+
+String _offsetStr(int micros, String sep) {
+  final sign = micros < 0 ? '-' : '+';
+  var m = micros.abs();
+  final h = m ~/ 3600000000;
+  m -= h * 3600000000;
+  final mi = m ~/ 60000000;
+  m -= mi * 60000000;
+  final s = m ~/ 1000000;
+  final us = m - s * 1000000;
+  var out = '$sign${_two(h)}$sep${_two(mi)}';
+  if (s != 0 || us != 0) {
+    out += '$sep${_two(s)}';
+  }
+  if (us != 0) {
+    out += '.${us.toString().padLeft(6, '0')}';
+  }
+  return out;
+}
+
+String _utcName(int micros) =>
+    micros == 0 ? 'UTC' : 'UTC${_offsetStr(micros, ':')}';
+
+const _weekdayNames = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
+const _monthNames = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+int _ymdToOrd(int y, int m, int d) {
+  final y1 = y - 1;
+  var days = y1 * 365 + y1 ~/ 4 - y1 ~/ 100 + y1 ~/ 400;
+  for (var i = 1; i < m; i++) {
+    days += pyDaysInMonth(y, i);
+  }
+  return days + d;
+}
+
+(int, int, int) _ordToYmd(int n) {
+  // CPython _ord2ymd.
+  n -= 1;
+  final n400 = n ~/ 146097;
+  n = n % 146097;
+  var year = n400 * 400 + 1;
+  final n100 = n ~/ 36524;
+  n = n % 36524;
+  final n4 = n ~/ 1461;
+  n = n % 1461;
+  final n1 = n ~/ 365;
+  n = n % 365;
+  year += n100 * 100 + n4 * 4 + n1;
+  if (n1 == 4 || n100 == 4) {
+    return (year - 1, 12, 31);
+  }
+  var month = 1;
+  while (n >= pyDaysInMonth(year, month)) {
+    n -= pyDaysInMonth(year, month);
+    month++;
+  }
+  return (year, month, n + 1);
+}
+
+/// `math.floor` returning an int, as Python's `math.floor` does.
+int pyFloor(double x) => x.floor();
+
+/// `min` / `max` on doubles following Python's first-wins comparison.
+double pyMin(double a, double b) => b < a ? b : a;
+double pyMax(double a, double b) => b > a ? b : a;
+
+/// Python `math.fmod`.
+double pyFmod(double a, double b) => _fmod(a, b);
