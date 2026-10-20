@@ -62,7 +62,6 @@ const int FLG_NO_ABERRATION = JME_CALC_NO_ABERRATION;
 const int FLG_HELCTR = JME_CALC_HELIOCENTRIC;
 const int FLG_EQUATORIAL = JME_CALC_EQUATORIAL;
 const int HELIO = JME_CALC_HELIOCENTRIC;
-const int _FLG_BARYCENTRIC = JME_CALC_BARYCENTRIC;
 
 const int SIDM_LAHIRI = JME_SIDEREAL_LAHIRI;
 const int SIDM_FAGAN_BRADLEY = JME_SIDEREAL_FAGAN_BRADLEY;
@@ -526,8 +525,7 @@ final Pointer<Char> _calcUtSerr = malloc<Char>(256);
 
 /// Returns ((lon, lat, dist, speedLon, speedLat, speedDist), retflag).
 (List<double>, int) calcUt(double jd, int planet, [int flags = FLG_JME]) {
-  final f = _compensateFlagsForJplApparentPosition(flags);
-  final retflag = _jme.jme_calc_ut(jd, planet, f, _calcUtBuf, _calcUtSerr);
+  final retflag = _jme.jme_calc_ut(jd, planet, flags, _calcUtBuf, _calcUtSerr);
   if (retflag < 0) {
     throw _ephemerisFailure(jd, 'calc_ut(body=$planet)', _decode(_calcUtSerr));
   }
@@ -543,16 +541,6 @@ final Pointer<Char> _calcUtSerr = malloc<Char>(256);
     List<double>.unmodifiable([for (var i = 0; i < 6; i++) _calcUtBuf[i]]),
     retflag,
   );
-}
-
-int _compensateFlagsForJplApparentPosition(int flags) {
-  if (flags & FLG_JME == 0) {
-    return flags;
-  }
-  if (flags & (FLG_TRUE_POSITION | FLG_HELCTR | _FLG_BARYCENTRIC) != 0) {
-    return flags;
-  }
-  return flags | FLG_NO_ABERRATION;
 }
 
 /// Returns (cusps 1..12, ascmc 0..9).
