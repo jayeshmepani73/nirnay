@@ -14,8 +14,8 @@ Source: `jayeshmepani/astrology` at `2cc66e4` (Python). Target: this app (Dart).
 ## Progress
 
 - Files in scope: 139 Python files, 95,420 lines (tests, scripts and outputs excluded).
-- Parity-verified: 20 files, 25,972 lines.
-- Lines ported: 25,972 of 95,420 (27.22%).
+- Parity-verified: 21 files, 26,209 lines.
+- Lines ported: 26,209 of 95,420 (27.47%).
 
 ## How parity is checked
 
@@ -25,7 +25,7 @@ Source: `jayeshmepani/astrology` at `2cc66e4` (Python). Target: this app (Dart).
 
 4. `tool/astrology_parity/gen_layer2_goldens.py` writes `test/fixtures/astrology/layer2_goldens.json` for `constants.py`, `utils.py`, `horoscope/divisional.py`, `horoscope/aspects.py` and `knowledge/*`, checked by `test/astrology/layer2_parity_test.dart`. Every data constant (247 names over 5 modules) is compared value for value, including dict key order.
 5. `tool/astrology_parity/gen_layer3_goldens.py` writes `test/fixtures/astrology/layer3_goldens.json` for `astronomy/sun_times.py`, `horoscope/points.py`, `advanced_transit_dasha.py` and `constants.calculate_varnada_dasha` (needs `de440.bsp`), checked by `test/astrology/layer3_parity_test.dart`. Births cover DST gaps and overlaps, LMT offsets, altitude and elevation, births before sunrise, polar day and night (the Sun event search raises), and dates whose previous sunrise falls outside the kernel.
-6. `tool/astrology_parity/gen_layer4_goldens.py` writes `test/fixtures/astrology/layer4_goldens.json` for `astronomy/surya_siddhanta.py` (no kernel needed), checked by `test/astrology/layer4_parity_test.dart`. Dates span years 1-9999, including January/February and years below 1000.
+6. `tool/astrology_parity/gen_layer4_goldens.py` writes `test/fixtures/astrology/layer4_goldens.json` for `astronomy/surya_siddhanta.py` (no kernel needed) and `astronomy/service.py` (needs `de440.bsp`), checked by `test/astrology/layer4_parity_test.dart`. Surya Siddhanta dates span years 1-9999, including January/February and years below 1000; service births mix int, float and text fields, DST gaps and overlaps, polar latitudes, invalid dates, a missing latitude, dates outside the kernel, and the cache trim at 2,000 entries.
 7. DE440s: `test/fixtures/astrology/base_goldens_de440s.json` is the base golden set produced by astrology running on `de440s.bsp` (`JME_KERNEL_PATH=.../de440s.bsp`, see "DE440 vs DE440s" below).
 8. Kernel edges: the `jme_kernel_edges` and `ephemeris_kernel_edges` cases sample dates on both sides of DE440 (1550-2650) and DE440s (1849-2150). Out of range, Python raises `EphemerisRangeError` and Dart must throw `EphemerisRangeError` with the identical message (kernel name, JD and calendar coverage, engine text). Run the base test against it with `ASTROLOGY_GOLDENS=test/fixtures/astrology/base_goldens_de440s.json JME_KERNEL_PATH=assets/kernels/de440s.bsp flutter test test/astrology/base_parity_test.dart`.
 
@@ -93,7 +93,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 |---|---|---:|---|---|---|---|
 | 18 | `astrology/astronomy/surya_siddhanta.py` | 543 | `astrology/runtime_clock.py` | `lib/astrology/astronomy/surya_siddhanta.dart` | parity-verified (the `__main__` CLI block is not ported) | `test/astrology/layer4_parity_test.dart` |
 | 19 | `astronomy/chandra_yallop.py` | 507 | `astronomy/jme_compat.py` | `lib/src/engine/chandra_yallop.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
-| 20 | `astronomy/service.py` | 237 | `astrology/constants.py`, `astrology/core.py`, `astronomy/jme_compat.py` | `lib/astrology/astronomy/service.dart` | not started | - |
+| 20 | `astronomy/service.py` | 237 | `astrology/constants.py`, `astrology/core.py`, `astronomy/jme_compat.py` | `lib/astrology/astronomy/service.dart` | parity-verified (the injectable `jme_lib` module argument is not ported; Dart always uses `jme_compat`) | `test/astrology/layer4_parity_test.dart` |
 | 21 | `astronomy/sun_service.py` | 230 | `astrology/core.py`, `astronomy/jme_compat.py` | `lib/src/engine/sun.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
 | 22 | `astronomy/transit.py` | 159 | `astrology/core.py`, `astronomy/jme_compat.py` | `lib/src/engine/transit_engine.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
 | 23 | `astronomy/eclipse_service.py` | 1,442 | `astrology/core.py`, `astronomy/jme_compat.py`, `astronomy/sun_service.py` | `lib/src/engine/eclipse.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |

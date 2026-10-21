@@ -1,9 +1,10 @@
-// Parity: astronomy/surya_siddhanta.py against Python goldens
+// Parity: astronomy/surya_siddhanta.py and astronomy/service.py against Python goldens
 // (tool/astrology_parity/gen_layer4_goldens.py).
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nirnay_flutter/astrology/astronomy/service.dart';
 import 'package:nirnay_flutter/astrology/astronomy/surya_siddhanta.dart';
 
 import 'parity_support.dart';
@@ -13,6 +14,11 @@ final Map<String, Object?> g = (jsonDecode(
 ) as Map<String, Object?>)['cases']! as Map<String, Object?>;
 
 List<Object?> _l(Object? v) => v! as List<Object?>;
+
+Map<String, Object> _birth(Object? v) => {
+      for (final e in _l((v! as Map)['map']))
+        _l(e)[0]! as String: isFloat(_l(e)[1]) ? f(_l(e)[1]) : _l(e)[1]!,
+    };
 
 void main() {
   test('surya_siddhanta', () {
@@ -75,5 +81,38 @@ void main() {
       final r = _l(c);
       expectSame(r[1], () => generateAncientEphemeris(dt(r[0])), 'eph ${r[0]}');
     }
+  });
+
+  final ready = ensureJme();
+  final skip =
+      ready ? false : 'de440.bsp not found; set JME_KERNEL_PATH to run';
+  test('astronomy/service.py', skip: skip, () {
+    for (final c in _l(g['svc'])) {
+      final r = _l(c);
+      final b = _birth(r[0]);
+      final mode = r[1]! as String;
+      final tol = f(r[2]);
+      final s = AstronomyService();
+      expectSame(r[3], () => s.toJulianDayUtc(b), 'jd $b');
+      expectSame(r[4], () => s.getPlanets(b), 'planets $b');
+      expectSame(
+        r[5],
+        () => s.getPlanetaryStates(b, nodeMode: mode, stationTolerance: tol),
+        'states $b $mode $tol',
+      );
+      expectSame(r[6], () => s.getAscendant(b), 'asc $b');
+      expectSame(r[7], () => s.birthCacheKey(b), 'key $b');
+      expectSame(r[8], () => s.planetaryStateCache.keys.toList(), 'pkeys $b');
+      expectSame(r[9], () => s.ayanamsaCache.keys.toList(), 'akeys $b');
+    }
+    final t = _l(g['svc_trim']);
+    final s = AstronomyService();
+    for (final b in _l(t[0])) {
+      s.toJulianDayUtc(_birth(b));
+    }
+    final keys = s.julianDayCache.keys.toList();
+    expect(keys.length, t[1]);
+    expect(keys.sublist(0, 3), t[2]);
+    expect(keys.last, t[3]);
   });
 }

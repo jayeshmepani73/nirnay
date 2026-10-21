@@ -1,5 +1,6 @@
 """Golden fixtures for astronomy-free modules ported after layer 3:
-astrology/astronomy/surya_siddhanta.py.
+astrology/astronomy/surya_siddhanta.py (no kernel) and astronomy/service.py
+(needs de440.bsp, astrology's default kernel).
 
     ASTROLOGY_DIR=/path/to/astrology python tool/astrology_parity/gen_layer4_goldens.py
 """
@@ -94,6 +95,67 @@ dts += [datetime.datetime(rng.randint(1, 9999), rng.randint(1, 12), rng.randint(
                           rng.randint(0, 23), rng.randint(0, 59), rng.randint(0, 59),
                           rng.choice([0, rng.randint(0, 999999)])) for _ in range(300)]
 G["ss_ephemeris"] = [[enc(d), err(lambda: ss.generate_ancient_ephemeris(d))] for d in dts]
+
+# ---- astronomy/service.py --------------------------------------------------
+from astronomy.service import AstronomyService  # noqa: E402
+
+ZONES = ["Asia/Kolkata", "UTC", "America/New_York", "Europe/London", "Australia/Lord_Howe",
+         "Asia/Kathmandu", "Pacific/Chatham", "America/St_Johns", "Europe/Moscow", "Asia/Calcutta"]
+
+
+def svc_birth():
+    y = rng.randint(1600, 2600)
+    b = {"year": y, "month": rng.randint(1, 12), "day": rng.randint(1, 28),
+         "hour": rng.randint(0, 23), "minute": rng.randint(0, 59), "second": rng.randint(0, 59),
+         "timezone": rng.choice(ZONES), "latitude": rng.uniform(-66, 66),
+         "longitude": rng.uniform(-180, 180)}
+    r = rng.random()
+    if r < 0.1:
+        b["year"] = str(b["year"])
+        b["latitude"] = repr(b["latitude"])
+    elif r < 0.2:
+        b["hour"] = float(b["hour"]) + 0.75
+        b["latitude"] = rng.randint(-60, 60)
+    return b
+
+
+svc = []
+fixed = [
+    {"year": 2002, "month": 9, "day": 16, "hour": 23, "minute": 55, "second": 40,
+     "timezone": "Asia/Kolkata", "latitude": 23.25, "longitude": 69.666667},
+    {"year": 2026, "month": 3, "day": 8, "hour": 2, "minute": 30, "second": 0,
+     "timezone": "America/New_York", "latitude": 40.7, "longitude": -74.0},
+    {"year": 2026, "month": 11, "day": 1, "hour": 1, "minute": 30, "second": 0,
+     "timezone": "America/New_York", "latitude": 40.7, "longitude": -74.0},
+    {"year": 2000, "month": 1, "day": 1, "hour": 12, "minute": 0, "second": 0,
+     "timezone": "UTC", "latitude": 78.2, "longitude": 15.6},
+    {"year": 2000, "month": 1, "day": 1, "hour": 12, "minute": 0, "second": 0,
+     "timezone": "UTC", "latitude": 89.9, "longitude": 0.0},
+    {"year": 1549, "month": 6, "day": 1, "hour": 0, "minute": 0, "second": 0,
+     "timezone": "UTC", "latitude": 0.0, "longitude": 0.0},
+    {"year": 2026, "month": 2, "day": 30, "hour": 0, "minute": 0, "second": 0,
+     "timezone": "UTC", "latitude": 0.0, "longitude": 0.0},
+    {"year": 2026, "month": 1, "day": 1, "hour": 0, "minute": 0, "second": 0,
+     "timezone": "UTC", "longitude": 0.0},
+]
+for b in fixed + [svc_birth() for _ in range(160)]:
+    s = AstronomyService()
+    mode = rng.choice(["mean", "MEAN", "true", "True", "other"])
+    tol = rng.choice([1e-6, 0.0, 0.5, 1.0, 1e-12, 0.1234567890123456])
+    svc.append([enc(b), mode, enc(tol), err(lambda: s.to_julian_day_utc(b)),
+                err(lambda: s.get_planets(b)), err(lambda: s.get_planetary_states(b, mode, tol)),
+                err(lambda: s.get_ascendant(b)), err(lambda: s._birth_cache_key(b)),
+                enc(list(s.planetary_state_cache.keys())), enc(list(s.ayanamsa_cache.keys()))])
+G["svc"] = svc
+s = AstronomyService()
+seq = []
+for i in range(2101):
+    b = {"year": 2000, "month": 1, "day": 1, "hour": 0, "minute": 0, "second": i % 60,
+         "timezone": "UTC", "latitude": float(i), "longitude": 0.0}
+    seq.append(enc(b))
+    s.to_julian_day_utc(b)
+G["svc_trim"] = [seq, len(s.julian_day_cache), list(s.julian_day_cache.keys())[:3],
+                 list(s.julian_day_cache.keys())[-1]]
 
 with open(OUT, "w") as fh:
     json.dump({"cases": G}, fh, separators=(",", ":"))
