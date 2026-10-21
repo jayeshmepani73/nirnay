@@ -237,6 +237,7 @@ void expectSame(Object? expected, Object? Function() actualFn, String where) {
         final PyTypeError e => e.message,
         final PyOSError e => '[Errno ${e.errno}] ${e.strerror}',
         final UnsupportedError e => e.message,
+        final RangeError e => '${e.message}',
         final PyOverflowError e => e.message,
         _ => '$error',
       };
@@ -298,4 +299,12 @@ String _canon(Object? v) {
     return '[${v.map(_canon).join(', ')}]';
   }
   return jsonEncode(v);
+}
+
+/// The `cases` map of a golden fixture; `.gz` files are gunzipped first.
+Map<String, Object?> loadCases(String path) {
+  final bytes = File(path).readAsBytesSync();
+  final text = utf8.decode(path.endsWith('.gz') ? gzip.decode(bytes) : bytes);
+  return (jsonDecode(text) as Map<String, Object?>)['cases']!
+      as Map<String, Object?>;
 }

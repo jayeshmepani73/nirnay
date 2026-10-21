@@ -25,9 +25,8 @@ import 'package:nirnay_flutter/astrology/panchanga/shraddha/shraddha_kala_calcul
 
 import 'parity_support.dart';
 
-final Map<String, Object?> g = (jsonDecode(
-  File('test/fixtures/astrology/layer4_goldens.json').readAsStringSync(),
-) as Map<String, Object?>)['cases']! as Map<String, Object?>;
+final Map<String, Object?> g =
+    loadCases('test/fixtures/astrology/layer4_goldens.json.gz');
 
 List<Object?> _l(Object? v) => v! as List<Object?>;
 

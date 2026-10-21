@@ -6,7 +6,9 @@ muhurta_chintamani.py, festival_engine.py, pc_string_en.py,
 festival_family_orchestrator.py and shraddha/shannavati_catalog.py (no kernel) and astronomy/service.py and
 astronomy/retro_combust.py (need de440.bsp, astrology's default kernel).
 
-The panchanga/muhurta/* calculators (no kernel) go to muhurta_goldens.json.
+The panchanga/muhurta/* calculators go to one gzip file per module under
+test/fixtures/astrology/muhurta/ (the lagna table needs de440.bsp); the rest
+goes to layer4_goldens.json.gz. gzip is lossless and written with mtime 0.
 
     ASTROLOGY_DIR=/path/to/astrology python tool/astrology_parity/gen_layer4_goldens.py
 """
@@ -14,6 +16,7 @@ The panchanga/muhurta/* calculators (no kernel) go to muhurta_goldens.json.
 from __future__ import annotations
 
 import datetime
+import gzip
 import json
 import os
 import random
@@ -26,7 +29,7 @@ os.chdir(os.path.abspath(ASTRO))
 from astrology.astronomy import surya_siddhanta as ss  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
-                   "test", "fixtures", "astrology", "layer4_goldens.json")
+                   "test", "fixtures", "astrology", "layer4_goldens.json.gz")
 rng = random.Random(20261021)
 
 
@@ -711,12 +714,37 @@ G["shannavati_catalog"] = [
                                          ShannavatiTraditionProfile.MODERN_NAMED, "other", None]],
 ]
 
-MUHURTA_KEYS = ["panchaka_rahita", "panchaka_consts", "lagna_table", "chogadiya", "daily_periods", "hora", "inauspicious_times", "inauspicious_windows",
-                "inauspicious_consts"]
-MUHURTA_OUT = os.path.join(os.path.dirname(OUT), "muhurta_goldens.json")
-with open(MUHURTA_OUT, "w") as fh:
-    json.dump({"cases": {k: G.pop(k) for k in MUHURTA_KEYS}}, fh, separators=(",", ":"))
-print(MUHURTA_OUT, os.path.getsize(MUHURTA_OUT))
-with open(OUT, "w") as fh:
-    json.dump({"cases": G}, fh, separators=(",", ":"))
-print(OUT, os.path.getsize(OUT))
+# ---- panchanga/muhurta/gowri_panchangam_calculator.py ------------------------
+from astrology.panchanga.muhurta.gowri_panchangam_calculator import GowriPanchangamCalculator  # noqa: E402
+
+gpc = GowriPanchangamCalculator()
+G["gowri"] = [[r[0], r[1], r[2], v,
+               errm(lambda r=r, v=v: gpc.calculate_gowri_panchangam(*[dec_dt(x) for x in r[:3]], v)),
+               errm(lambda r=r, v=v: gpc.calculate_kala_vela(*[dec_dt(x) for x in r[:3]], v))]
+              for r, v in ((r, rng.choice([r[4], -1, -7, -8, 7, 3])) for r in cc_rows[:700])]
+G["gowri_consts"] = GowriPanchangamCalculator.WEEKDAY_PLANET_ORDER
+
+MUHURTA_MODULES = {
+    "chogadiya_calculator": ["chogadiya"],
+    "daily_periods_calculator": ["daily_periods"],
+    "hora_calculator": ["hora"],
+    "inauspicious_periods_calculator": ["inauspicious_times", "inauspicious_windows", "inauspicious_consts"],
+    "lagna_table_calculator": ["lagna_table"],
+    "panchaka_rahita_table_calculator": ["panchaka_rahita", "panchaka_consts"],
+    "gowri_panchangam_calculator": ["gowri", "gowri_consts"],
+}
+
+
+def write_gz(path, cases):
+    raw = json.dumps({"cases": cases}, separators=(",", ":")).encode()
+    with open(path, "wb") as fh:
+        with gzip.GzipFile(fileobj=fh, mode="wb", mtime=0, filename="") as gz:
+            gz.write(raw)
+    print(path, len(raw), os.path.getsize(path))
+
+
+MUHURTA_DIR = os.path.join(os.path.dirname(OUT), "muhurta")
+os.makedirs(MUHURTA_DIR, exist_ok=True)
+for mod, keys in MUHURTA_MODULES.items():
+    write_gz(os.path.join(MUHURTA_DIR, mod + ".json.gz"), {k: G.pop(k) for k in keys})
+write_gz(OUT, G)

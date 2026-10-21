@@ -1,11 +1,13 @@
 // Parity of panchanga/muhurta/* calculators against Python goldens
-// (tool/astrology_parity/gen_layer4_goldens.py writes muhurta_goldens.json).
+// (tool/astrology_parity/gen_layer4_goldens.py writes one gzip fixture per
+// module under test/fixtures/astrology/muhurta/).
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta/chogadiya_calculator.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta/daily_periods_calculator.dart';
+import 'package:nirnay_flutter/astrology/panchanga/muhurta/gowri_panchangam_calculator.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta/hora_calculator.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta/inauspicious_periods_calculator.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta/lagna_table_calculator.dart';
@@ -15,9 +17,12 @@ import 'package:nirnay_flutter/astrology/core/py_tz.dart';
 
 import 'parity_support.dart';
 
-final Map<String, Object?> g = (jsonDecode(
-  File('test/fixtures/astrology/muhurta_goldens.json').readAsStringSync(),
-) as Map<String, Object?>)['cases']! as Map<String, Object?>;
+final Map<String, Object?> g = {
+  for (final f
+      in Directory('test/fixtures/astrology/muhurta').listSync()
+        ..sort((a, b) => a.path.compareTo(b.path)))
+    if (f.path.endsWith('.json.gz')) ...loadCases(f.path),
+};
 
 List<Object?> _l(Object? v) => v! as List<Object?>;
 
@@ -183,6 +188,32 @@ void main() {
           tz,
         ),
         'panchaka $r',
+      );
+    }
+  });
+
+  test('panchanga/muhurta/gowri_panchangam_calculator.py', () {
+    expectSame(
+      g['gowri_consts'],
+      () => GowriPanchangamCalculator.weekdayPlanetOrder,
+      'constants',
+    );
+    final gpc = GowriPanchangamCalculator();
+    for (final c in _l(g['gowri'])) {
+      final r = _l(c);
+      final sr = dt(r[0]);
+      final ss = dt(r[1]);
+      final nsr = dt(r[2]);
+      final vara = r[3]! as int;
+      expectSame(
+        r[4],
+        () => gpc.calculateGowriPanchangam(sr, ss, nsr, vara),
+        'gowri $r',
+      );
+      expectSame(
+        r[5],
+        () => gpc.calculateKalaVela(sr, ss, nsr, vara),
+        'kala vela $r',
       );
     }
   });
