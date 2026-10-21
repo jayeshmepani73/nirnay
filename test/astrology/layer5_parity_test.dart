@@ -9,6 +9,9 @@ import 'package:nirnay_flutter/astrology/astronomy/interval_tracker.dart';
 import 'package:nirnay_flutter/astrology/astronomy/jme_compat.dart' as jme;
 import 'package:nirnay_flutter/astrology/astronomy/sun_service.dart';
 import 'package:nirnay_flutter/astrology/astronomy/transit.dart';
+import 'package:nirnay_flutter/astrology/core/py_compat.dart';
+import 'package:nirnay_flutter/astrology/panchanga/doshas/bhadra_calculator.dart';
+import 'package:nirnay_flutter/astrology/panchanga/doshas/bhadra_engine.dart';
 
 import 'parity_support.dart';
 
@@ -150,6 +153,40 @@ void main() {
     for (final c in _l(g['n28_names'])) {
       final r = _l(c);
       expectSame(r[1], () => it.nakshatra28Name(r[0]! as int), 'n28 ${r[0]}');
+    }
+  });
+
+  String? Function(double)? iso(Object? k) => switch (k) {
+        'repr' => (jd) => 'iso${pyReprFloat(jd)}',
+        'empty' => (jd) => '',
+        _ => null,
+      };
+
+  test('panchanga/doshas/bhadra_engine.py', () {
+    final be = BhadraEngine();
+    for (final c in _l(g['bhadra_engine'])) {
+      final r = _l(c);
+      expectSame(
+        r[5],
+        () => be.calculateBhadra(
+            f(r[0]), f(r[1]), f(r[2]), r[3]! as int, 8, 'Shukla',
+            jdToIso: iso(r[4])),
+        'engine $r',
+      );
+    }
+  });
+
+  test('panchanga/doshas/bhadra_calculator.py', skip: skip, () {
+    for (final c in _l(g['bhadra_calculator'])) {
+      final r = _l(c);
+      jme.setSidMode(jme.sidmTrueCitra);
+      final bc = BhadraCalculator(TransitEngine(), BhadraEngine());
+      expectSame(
+        r[3],
+        () => bc.findBhadraPeriods(f(r[0]), f(r[1]), 8, 'Krishna',
+            jdToIso: iso(r[2])),
+        'calculator $r',
+      );
     }
   });
 }

@@ -173,6 +173,33 @@ for _ in range(120):
 G["interval"] = it_rows
 G["n28_names"] = [[i, err(lambda: IntervalTracker(None, None)._nakshatra_28_name(i))] for i in range(-2, 30)]
 
+# ---- panchanga/doshas/bhadra_engine.py and bhadra_calculator.py --------------
+from astrology.panchanga.doshas.bhadra_calculator import BhadraCalculator  # noqa: E402
+from astrology.panchanga.doshas.bhadra_engine import BhadraEngine  # noqa: E402
+
+ISO = {"none": None, "repr": lambda jd: "iso" + repr(jd), "empty": lambda jd: ""}
+be = BhadraEngine()
+be_rows = []
+for _ in range(800):
+    sr = rng.uniform(2400000.0, 2500000.0)
+    vs = sr + rng.uniform(-0.6, 0.9)
+    ve = vs + rng.choice([rng.uniform(0.0, 0.7), 0.0, 5.0 / 60.0, 8.0 / 60.0, 0.1, rng.uniform(-0.1, 0.0)])
+    rasi = rng.randint(-1, 12)
+    iso = rng.choice(list(ISO))
+    be_rows.append([enc(sr), enc(vs), enc(ve), rasi, iso,
+                    err(lambda: be.calculate_bhadra(sr, vs, ve, rasi, 8, "Shukla", jd_to_iso=ISO[iso]))])
+G["bhadra_engine"] = be_rows
+
+bc_rows = []
+for _ in range(60):
+    jmc.set_sid_mode(jmc.SIDM_TRUE_CITRA)
+    bc = BhadraCalculator(TransitEngine(jmc), BhadraEngine())
+    a = rng.uniform(2305448.0, 2670000.0)
+    b = a + rng.choice([0.0, 0.5, 1.0, 3.0, 8.0])
+    iso = rng.choice(list(ISO))
+    bc_rows.append([enc(a), enc(b), iso, err(lambda: bc.find_bhadra_periods(a, b, 8, "Krishna", ISO[iso]))])
+G["bhadra_calculator"] = bc_rows
+
 with open(OUT, "w") as fh:
     json.dump({"cases": G}, fh, separators=(",", ":"))
 print(OUT, os.path.getsize(OUT))

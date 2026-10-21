@@ -14,8 +14,8 @@ Source: `jayeshmepani/astrology` at `2cc66e4` (Python). Target: this app (Dart).
 ## Progress
 
 - Files in scope: 139 Python files, 95,420 lines (tests, scripts and outputs excluded).
-- Parity-verified: 41 files, 31,914 lines.
-- Lines ported: 31,914 of 95,420 (33.45%).
+- Parity-verified: 43 files, 32,127 lines.
+- Lines ported: 32,127 of 95,420 (33.67%).
 
 ## How parity is checked
 
@@ -116,7 +116,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | 33 | `astrology/panchanga/shraddha/shannavati_category.py` | 14 | - | `lib/astrology/panchanga/shraddha/shannavati_category.dart` | parity-verified | `test/astrology/layer4_parity_test.dart` |
 | 34 | `astrology/panchanga/shraddha/shannavati_tradition_profile.py` | 8 | - | `lib/astrology/panchanga/shraddha/shannavati_tradition_profile.dart` | parity-verified | `test/astrology/layer4_parity_test.dart` |
 | 35 | `astrology/panchanga/shraddha/shraddha_kala_calculator.py` | 56 | - | `lib/astrology/panchanga/shraddha/shraddha_kala_calculator.dart` | parity-verified | `test/astrology/layer4_parity_test.dart` |
-| 36 | `astrology/panchanga/doshas/bhadra_engine.py` | 132 | `astrology/core.py`, `astrology/enums.py` | `lib/src/engine/bhadra.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
+| 36 | `astrology/panchanga/doshas/bhadra_engine.py` | 132 | `astrology/core.py`, `astrology/enums.py` | `lib/astrology/panchanga/doshas/bhadra_engine.dart` (the app's `lib/src/engine/bhadra.dart` is left as is) | parity-verified | `test/astrology/layer5_parity_test.dart` |
 | 37 | `astrology/panchanga/electional_evaluator.py` | 467 | `astrology/constants.py`, `astrology/enums.py` | `lib/src/engine/almanac/electional_engine.dart (existing)`; class constants read by utils.py in `lib/astrology/panchanga/electional_evaluator.dart` | existing nirnay port; parity vs astrology not yet checked (the 3 class constants used by utils.py are generated and parity-verified) | - |
 | 38 | `astrology/panchanga/festival_engine.py` | 222 | `astrology/constants.py`, `astrology/enums.py` | `lib/astrology/panchanga/festival_engine.dart` | parity-verified | `test/astrology/layer4_parity_test.dart` |
 | 39 | `astrology/panchanga/festival_family_orchestrator.py` | 583 | `astrology/runtime_clock.py` | `lib/astrology/panchanga/festival_family_orchestrator.dart`, `lib/astrology/panchanga/festival_family_orchestrator_data.dart` (generated) | parity-verified | `test/astrology/layer4_parity_test.dart` |
@@ -129,7 +129,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | 46 | `astrology/panchanga/muhurta/panchaka_rahita_table_calculator.py` | 254 | `astrology/core.py`, `astrology/enums.py` | `lib/astrology/panchanga/muhurta/panchaka_rahita_table_calculator.dart`, `lib/astrology/panchanga/muhurta/panchaka_rahita_table_calculator_data.dart` (generated) | parity-verified | `test/astrology/muhurta_parity_test.dart` |
 | 47 | `astrology/panchanga/parity_outputs.py` | 139 | `astrology/runtime_clock.py` | `lib/astrology/panchanga/parity_outputs.dart` | not started | - |
 | 48 | `astrology/panchanga/shraddha/shannavati_catalog.py` | 419 | `astrology/panchanga/shraddha/shannavati_tradition_profile.py` | `lib/astrology/panchanga/shraddha/shannavati_catalog.dart`, `lib/astrology/panchanga/shraddha/shannavati_catalog_data.dart` (generated) | parity-verified | `test/astrology/layer4_parity_test.dart` |
-| 49 | `astrology/panchanga/doshas/bhadra_calculator.py` | 81 | `astrology/panchanga/doshas/bhadra_engine.py`, `astronomy/transit.py` | `lib/astrology/panchanga/doshas/bhadra_calculator.dart` | not started | - |
+| 49 | `astrology/panchanga/doshas/bhadra_calculator.py` | 81 | `astrology/panchanga/doshas/bhadra_engine.py`, `astronomy/transit.py` | `lib/astrology/panchanga/doshas/bhadra_calculator.dart` | parity-verified | `test/astrology/layer5_parity_test.dart` |
 | 50 | `astrology/panchanga/muhurta/__init__.py` | 121 | `astrology/constants.py`, `astrology/panchanga/muhurta/chogadiya_calculator.py`, `astrology/panchanga/muhurta/daily_periods_calculator.py`, `astrology/panchanga/muhurta/gowri_panchangam_calculator.py`, `astrology/panchanga/muhurta/hora_calculator.py`, `astrology/panchanga/muhurta/inauspicious_periods_calculator.py`, `astrology/panchanga/muhurta/lagna_table_calculator.py` | `-` | not started | - |
 | 51 | `astrology/panchanga/muhurta/muhurta_service.py` | 142 | `astrology/panchanga/muhurta/chogadiya_calculator.py`, `astrology/panchanga/muhurta/daily_periods_calculator.py`, `astrology/panchanga/muhurta/gowri_panchangam_calculator.py`, `astrology/panchanga/muhurta/hora_calculator.py`, `astrology/panchanga/muhurta/inauspicious_periods_calculator.py`, `astrology/panchanga/muhurta/lagna_table_calculator.py`, `astrology/panchanga/muhurta/panchaka_rahita_table_calculator.py` | `lib/astrology/panchanga/muhurta/muhurta_service.dart` | not started | - |
 | 52 | `astrology/panchanga/residences/shoola_calculator.py` | 237 | `astrology/enums.py`, `astronomy/sun_service.py` | `lib/astrology/panchanga/residences/shoola_calculator.dart` | not started | - |

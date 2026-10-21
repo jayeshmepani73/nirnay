@@ -983,6 +983,17 @@ int _ymdToOrd(int y, int m, int d) {
 /// `math.floor` returning an int, as Python's `math.floor` does.
 int pyFloor(double x) => x.floor();
 
+/// `math.ceil(x)` for a float, with Python's errors for NaN and infinity.
+int pyCeil(double x) {
+  if (x.isNaN) {
+    throw PyValueError('cannot convert float NaN to integer');
+  }
+  if (x.isInfinite) {
+    throw PyOverflowError('cannot convert float infinity to integer');
+  }
+  return x.ceil();
+}
+
 /// `min` / `max` on doubles following Python's first-wins comparison.
 double pyMin(double a, double b) => b < a ? b : a;
 double pyMax(double a, double b) => b > a ? b : a;
