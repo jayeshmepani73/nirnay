@@ -19,6 +19,42 @@ int _pySliceStart(int start, int n) {
 ///
 /// Python takes the `jme` module as an argument; Dart always uses
 /// `jme_compat`.
+const double crossingSettleHalfWidthDays = 1.0e-5;
+
+/// Settle a crossing estimate onto the first double at which the angle
+/// reached the target.
+///
+/// Searches started from different days stop their secant iterations at
+/// slightly different points; bisecting a fixed-width bracket down to
+/// adjacent doubles makes every caller land on the same instant for the same
+/// physical crossing.
+double settleAngleCrossing(
+  double estimate,
+  double targetAngle,
+  double Function(double) angleFn,
+) {
+  var low = estimate - crossingSettleHalfWidthDays;
+  var high = estimate + crossingSettleHalfWidthDays;
+  final lowBefore = signedDiff(angleFn(low), targetAngle) < 0.0;
+  final highBefore = signedDiff(angleFn(high), targetAngle) < 0.0;
+  if (lowBefore == highBefore) {
+    return estimate;
+  }
+  while (true) {
+    final mid = (low + high) / 2.0;
+    if (mid <= low || mid >= high) {
+      break;
+    }
+    final offset = signedDiff(angleFn(mid), targetAngle);
+    if ((offset < 0.0) == lowBefore && offset != 0.0) {
+      low = mid;
+    } else {
+      high = mid;
+    }
+  }
+  return high;
+}
+
 class TransitEngine {
   TransitEngine({
     int bodyLongitudeCacheMax = 5000,
@@ -74,7 +110,7 @@ class TransitEngine {
       jd2 = jd1 + step;
       final f1 = signedDiff(angleFn(jd2), targetAngle);
       if (f0 == 0.0) {
-        return jd1;
+        return settleAngleCrossing(jd1, targetAngle, angleFn);
       }
       if ((f1 - f0).abs() < 180.0 &&
           ((f0 < 0 && f1 > 0) || (f0 > 0 && f1 < 0))) {
@@ -106,7 +142,7 @@ class TransitEngine {
       }
       final fMid = signedDiff(angleFn(mid), targetAngle);
       if (fMid.abs() < 1e-6) {
-        return mid;
+        return settleAngleCrossing(mid, targetAngle, angleFn);
       }
       if ((fLow < 0 && fMid > 0) || (fLow > 0 && fMid < 0)) {
         high = mid;
@@ -116,7 +152,7 @@ class TransitEngine {
         fLow = fMid;
       }
     }
-    return (low + high) / 2.0;
+    return settleAngleCrossing((low + high) / 2.0, targetAngle, angleFn);
   }
 
   double calcBodyAtJd(double jd, int planet, int flags) {
