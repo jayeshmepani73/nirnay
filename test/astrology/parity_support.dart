@@ -89,6 +89,9 @@ String errorName(Object e) {
   if (e is PyKeyError) {
     return 'KeyError';
   }
+  if (e is PyTypeError) {
+    return 'TypeError';
+  }
   if (e is PyZeroDivisionError) {
     return 'ZeroDivisionError';
   }

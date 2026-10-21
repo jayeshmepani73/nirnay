@@ -865,3 +865,144 @@ class PyZeroDivisionError implements Exception {
   @override
   String toString() => 'ZeroDivisionError: $message';
 }
+
+/// Python `TypeError`.
+class PyTypeError implements Exception {
+  PyTypeError(this.message);
+  final String message;
+  @override
+  String toString() => 'TypeError: $message';
+}
+
+final RegExp _pyFloatText = RegExp(
+  r'^[+-]?(?:(?:[0-9](?:_?[0-9])*)?\.[0-9](?:_?[0-9])*|[0-9](?:_?[0-9])*\.?)'
+  r'(?:[eE][+-]?[0-9](?:_?[0-9])*)?$',
+);
+final RegExp _pyFloatSpecial =
+    RegExp(r'^([+-]?)(inf|infinity|nan)$', caseSensitive: false);
+
+bool _pyIsSpace(int r) =>
+    (r >= 0x09 && r <= 0x0d) ||
+    (r >= 0x1c && r <= 0x20) ||
+    r == 0x85 ||
+    r == 0xa0 ||
+    r == 0x1680 ||
+    (r >= 0x2000 && r <= 0x200a) ||
+    r == 0x2028 ||
+    r == 0x2029 ||
+    r == 0x202f ||
+    r == 0x205f ||
+    r == 0x3000;
+
+/// Python `str.strip()` (Unicode whitespace as CPython defines it).
+String pyStrip(String v) {
+  final r = v.runes.toList();
+  var a = 0;
+  var b = r.length;
+  while (a < b && _pyIsSpace(r[a])) {
+    a++;
+  }
+  while (b > a && _pyIsSpace(r[b - 1])) {
+    b--;
+  }
+  return String.fromCharCodes(r.sublist(a, b));
+}
+
+final RegExp _nd = RegExp(r'\p{Nd}', unicode: true);
+
+bool _isNd(int r) => _nd.hasMatch(String.fromCharCode(r));
+
+/// Unicode decimal digits (category Nd) to ASCII, as CPython's float() and
+/// int() accept them. Nd digits come in contiguous runs of ten from zero.
+String pyAsciiDigits(String s) {
+  final b = StringBuffer();
+  for (final r in s.runes) {
+    if (r < 0x80 || !_isNd(r)) {
+      b.writeCharCode(r);
+      continue;
+    }
+    var start = r;
+    while (_isNd(start - 1)) {
+      start--;
+    }
+    b.writeCharCode(0x30 + (r - start) % 10);
+  }
+  return b.toString();
+}
+
+/// Python `float(x)` for bool, int, float and str values; anything else
+/// raises [PyTypeError] as Python does.
+double pyFloatOf(Object? v) {
+  if (v is bool) {
+    return v ? 1.0 : 0.0;
+  }
+  if (v is double) {
+    return v;
+  }
+  if (v is int) {
+    return v.toDouble();
+  }
+  if (v is String) {
+    final s = pyAsciiDigits(pyStrip(v));
+    final special = _pyFloatSpecial.firstMatch(s);
+    if (special != null) {
+      final neg = special.group(1) == '-';
+      if (special.group(2)!.toLowerCase() == 'nan') {
+        return neg ? -double.nan : double.nan;
+      }
+      return neg ? double.negativeInfinity : double.infinity;
+    }
+    if (_pyFloatText.hasMatch(s)) {
+      // Dart needs a digit after the point ("1." / "1.e5").
+      return double.parse(
+        s.replaceAll('_', '').replaceFirstMapped(
+              RegExp(r'\.(?![0-9])'),
+              (_) => '.0',
+            ),
+      );
+    }
+    throw PyValueError('could not convert string to float: ${pyReprStr(v)}');
+  }
+  throw PyTypeError(
+    'float() argument must be a string or a real number, not '
+    "'${v == null ? 'NoneType' : v.runtimeType}'",
+  );
+}
+
+/// Python `repr(str)`: single quotes unless the text has a single and no
+/// double quote; backslash, quote and C0/C1 control characters escaped.
+String pyReprStr(String s) {
+  final q = s.contains("'") && !s.contains('"') ? '"' : "'";
+  final b = StringBuffer(q);
+  for (final r in s.runes) {
+    if (r == 0x5c) {
+      b.write(r'\\');
+    } else if (r == q.codeUnitAt(0)) {
+      b.write('\\$q');
+    } else if (r == 0x0a) {
+      b.write(r'\n');
+    } else if (r == 0x0d) {
+      b.write(r'\r');
+    } else if (r == 0x09) {
+      b.write(r'\t');
+    } else if (r < 0x20 || (r >= 0x7f && r < 0xa0)) {
+      b.write('\\x${r.toRadixString(16).padLeft(2, '0')}');
+    } else {
+      b.writeCharCode(r);
+    }
+  }
+  b.write(q);
+  return b.toString();
+}
+
+/// Python truthiness for the JSON-like values ported code passes around.
+bool pyTruthy(Object? v) => switch (v) {
+      null => false,
+      final bool b => b,
+      final int i => i != 0,
+      final double d => d != 0.0,
+      final String s => s.isNotEmpty,
+      final Iterable<Object?> it => it.isNotEmpty,
+      final Map<Object?, Object?> m => m.isNotEmpty,
+      _ => true,
+    };

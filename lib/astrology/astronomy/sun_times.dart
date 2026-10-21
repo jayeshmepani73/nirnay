@@ -2,27 +2,10 @@
 library;
 
 import '../core/py_compat.dart';
+export '../core/py_compat.dart' show pyFloatOf;
 import '../core/py_tz.dart';
 import 'ephemeris.dart' show getTzinfo;
 import 'jme_compat.dart' as jme;
-
-/// Python `float(x)` for the numeric and text values a birth map carries.
-double pyFloatOf(Object v) {
-  if (v is double) {
-    return v;
-  }
-  if (v is int) {
-    return v.toDouble();
-  }
-  if (v is String) {
-    final parsed = double.tryParse(v.trim());
-    if (parsed == null) {
-      throw PyValueError('could not convert string to float: ${v.trim()}');
-    }
-    return parsed;
-  }
-  throw ArgumentError('float() argument must be a string or a real number');
-}
 
 /// `datetime.date` as a validated (year, month, day).
 (int, int, int) pyDate(int year, int month, int day) {

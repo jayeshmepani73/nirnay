@@ -6,7 +6,6 @@ import '../core/core.dart' show minimalAngularSeparation, normalize;
 import '../core/py_compat.dart';
 import '../core/py_tz.dart';
 import 'jme_compat.dart' as jme;
-import 'sun_times.dart' show pyFloatOf;
 
 /// Python `int(x)` for the numeric and text values a birth map carries.
 int pyIntOf(Object v) {
@@ -20,13 +19,18 @@ int pyIntOf(Object v) {
     return pyInt(v);
   }
   if (v is String) {
-    final s = v.trim();
+    final s = pyAsciiDigits(pyStrip(v));
     if (RegExp(r'^[+-]?[0-9]+(_[0-9]+)*$').hasMatch(s)) {
       return int.parse(s.replaceAll('_', ''));
     }
-    throw PyValueError("invalid literal for int() with base 10: '$v'");
+    throw PyValueError(
+      'invalid literal for int() with base 10: ${pyReprStr(v)}',
+    );
   }
-  throw ArgumentError('int() argument must be a string or a real number');
+  throw PyTypeError(
+    'int() argument must be a string, a bytes-like object or a real number, '
+    "not '${v.runtimeType}'",
+  );
 }
 
 /// Python `str(x)` for the values a birth map carries.
