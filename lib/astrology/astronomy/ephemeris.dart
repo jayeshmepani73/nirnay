@@ -2,7 +2,7 @@
 library;
 
 import '../core/config.dart' as config;
-import '../core/constants.dart' show JME_PLANET_IDS, SIDM_MAP;
+import '../core/constants.dart' show jmePlanetIds, sidmMap;
 import '../core/core.dart' show normalize;
 import '../core/py_compat.dart';
 import '../core/py_tz.dart';
@@ -50,13 +50,13 @@ int pyIntOf(Object v) => v is int ? v : pyInt(v as double);
 
 void _setAyanamsa(double jd) {
   // USER keeps a fixed degree. Named modes, including True Citra, are computed.
-  if (config.AYANAMSA.toUpperCase() == 'USER') {
-    jme.setSidMode(jme.SIDM_USER, jd, config.AYANAMSA_DEG);
+  if (config.ayanamsa.toUpperCase() == 'USER') {
+    jme.setSidMode(jme.sidmUser, jd, config.ayanamsaDeg);
     return;
   }
-  final mode = SIDM_MAP[config.AYANAMSA.toUpperCase()];
+  final mode = sidmMap[config.ayanamsa.toUpperCase()];
   if (mode == null) {
-    throw PyValueError('Unknown ayanamsa: ${config.AYANAMSA}');
+    throw PyValueError('Unknown ayanamsa: ${config.ayanamsa}');
   }
   jme.setSidMode(mode);
 }
@@ -65,8 +65,8 @@ Map<String, double> getPlanets(Map<String, Object> birth) {
   final (jd, _) = toJdUtc(birth);
   _setAyanamsa(jd);
   final out = <String, double>{};
-  const flags = jme.FLG_JME | jme.FLG_SIDEREAL;
-  for (final MapEntry(key: p, value: pid) in JME_PLANET_IDS.entries) {
+  const flags = jme.flgJme | jme.flgSidereal;
+  for (final MapEntry(key: p, value: pid) in jmePlanetIds.entries) {
     final (res, _) = jme.calcUt(jd, pid, flags);
     out[p] = normalize(res[0]);
   }
@@ -82,8 +82,8 @@ Map<String, double> getPlanets(Map<String, Object> birth) {
   final longs = <String, double>{};
   final lats = <String, double>{};
   final speeds = <String, double>{};
-  const flags = jme.FLG_JME | jme.FLG_SIDEREAL;
-  for (final MapEntry(key: p, value: pid) in JME_PLANET_IDS.entries) {
+  const flags = jme.flgJme | jme.flgSidereal;
+  for (final MapEntry(key: p, value: pid) in jmePlanetIds.entries) {
     final (res, _) = jme.calcUt(jd, pid, flags);
     longs[p] = normalize(res[0]);
     lats[p] = res[1];
@@ -102,7 +102,7 @@ Map<String, double> getPlanets(Map<String, Object> birth) {
 double getAscendant(Map<String, Object> birth) {
   final (jd, _) = toJdUtc(birth);
   _setAyanamsa(jd);
-  final ayanamsa = jme.getAyanamsaUt(jd, model: jme.SIDM_TRUE_CITRA);
+  final ayanamsa = jme.getAyanamsaUt(jd, model: jme.sidmTrueCitra);
   final (_, ascmc) = jme.houses(
     jd,
     (birth['latitude']! as num).toDouble(),
@@ -118,7 +118,7 @@ double getJulianDay(Map<String, Object> birth) {
 
 double getAyanamsa(double jd) {
   _setAyanamsa(jd);
-  return jme.getAyanamsaUt(jd, model: jme.SIDM_TRUE_CITRA);
+  return jme.getAyanamsaUt(jd, model: jme.sidmTrueCitra);
 }
 
 double _jdFromDatetime(PyDateTime dt) {
@@ -139,8 +139,8 @@ Map<String, double> calculatePlanets(PyDateTime dt, double lat, double lon) {
   final jd = _jdFromDatetime(dt);
   _setAyanamsa(jd);
   final out = <String, double>{};
-  const flags = jme.FLG_JME | jme.FLG_SIDEREAL;
-  for (final MapEntry(key: p, value: pid) in JME_PLANET_IDS.entries) {
+  const flags = jme.flgJme | jme.flgSidereal;
+  for (final MapEntry(key: p, value: pid) in jmePlanetIds.entries) {
     out[p] = normalize(jme.calcUt(jd, pid, flags).$1[0]);
   }
   out['Ketu'] = normalize(out['Rahu']! + 180);
@@ -155,7 +155,7 @@ Map<String, double> calculatePlanets(PyDateTime dt, double lat, double lon) {
 ) {
   final jd = _jdFromDatetime(dt);
   _setAyanamsa(jd);
-  final ayan = jme.getAyanamsaUt(jd, model: jme.SIDM_TRUE_CITRA);
+  final ayan = jme.getAyanamsaUt(jd, model: jme.sidmTrueCitra);
   final (cusps, ascmc) = jme.houses(jd, lat, lon);
   return (
     [for (final c in cusps) normalize(c - ayan)],

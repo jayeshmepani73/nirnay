@@ -3,18 +3,16 @@
 library;
 
 import '../core/constants.dart'
-    show ASPECT_RULES, DUAL_SIGNS, FIXED_SIGNS, KP_ASPECTS, MOVABLE_SIGNS;
+    show aspectRules, dualSigns, fixedSigns, kpAspects, movableSigns;
 import '../core/core.dart' show getAngularDistance, getSign;
 import '../core/py_compat.dart';
 
-// ignore: constant_identifier_names
-const GRAHA_DRISHTI_RULES = ASPECT_RULES;
-// ignore: constant_identifier_names
-const WESTERN_ASPECTS = KP_ASPECTS;
+const grahaDrishtiRules = aspectRules;
+const westernAspects = kpAspects;
 
 /// Houses (1-based) a planet aspects via graha drishti.
 List<int> getGrahaDrishtiHouses(String planet) =>
-    GRAHA_DRISHTI_RULES[planet] ?? const [7];
+    grahaDrishtiRules[planet] ?? const [7];
 
 /// Planets aspecting a house via Parashara graha drishti.
 List<String> getAspectsToHouse(
@@ -26,12 +24,12 @@ List<String> getAspectsToHouse(
   final aspectingPlanets = <String>[];
 
   for (final MapEntry(key: p, value: lon) in planets.entries) {
-    if (!GRAHA_DRISHTI_RULES.containsKey(p)) {
+    if (!grahaDrishtiRules.containsKey(p)) {
       continue;
     }
     final pSign = getSign(lon);
     final count = pyIntMod(targetSign - pSign, 12) + 1;
-    if (GRAHA_DRISHTI_RULES[p]!.contains(count)) {
+    if (grahaDrishtiRules[p]!.contains(count)) {
       aspectingPlanets.add(p);
     }
   }
@@ -55,12 +53,12 @@ List<String> getAspectsToPlanet(
     if (p == targetPlanet) {
       continue;
     }
-    if (!GRAHA_DRISHTI_RULES.containsKey(p)) {
+    if (!grahaDrishtiRules.containsKey(p)) {
       continue;
     }
     final pSign = getSign(lon);
     final count = pyIntMod(targetSign - pSign, 12) + 1;
-    if (GRAHA_DRISHTI_RULES[p]!.contains(count)) {
+    if (grahaDrishtiRules[p]!.contains(count)) {
       aspecting.add(p);
     }
   }
@@ -110,9 +108,9 @@ bool checkAspectByPlanet(
 /// except adjacent, fixed aspect movable except adjacent, dual aspect the
 /// other duals.
 List<int> getRashiAspects(int signIdx) {
-  if (MOVABLE_SIGNS.contains(signIdx)) {
+  if (movableSigns.contains(signIdx)) {
     return [
-      for (final x in FIXED_SIGNS)
+      for (final x in fixedSigns)
         if (![
           pyIntMod(signIdx + 1, 12),
           pyIntMod(signIdx - 1, 12),
@@ -120,9 +118,9 @@ List<int> getRashiAspects(int signIdx) {
           x,
     ];
   }
-  if (FIXED_SIGNS.contains(signIdx)) {
+  if (fixedSigns.contains(signIdx)) {
     return [
-      for (final x in MOVABLE_SIGNS)
+      for (final x in movableSigns)
         if (![
           pyIntMod(signIdx + 1, 12),
           pyIntMod(signIdx - 1, 12),
@@ -131,7 +129,7 @@ List<int> getRashiAspects(int signIdx) {
     ];
   }
   return [
-    for (final x in DUAL_SIGNS)
+    for (final x in dualSigns)
       if (x != signIdx) x,
   ];
 }
@@ -145,7 +143,7 @@ List<int> getRashiAspects(int signIdx) {
   String? closestAspect;
   var minDev = double.infinity;
 
-  for (final MapEntry(key: name, value: angle) in WESTERN_ASPECTS.entries) {
+  for (final MapEntry(key: name, value: angle) in westernAspects.entries) {
     final dev = (diff - angle).abs();
     if (dev < minDev) {
       minDev = dev;

@@ -2,12 +2,11 @@
 /// Data port of `astrology.constants`.
 ///
 /// Centralized constants for the Astrology & Astronomy Engine.
-// ignore_for_file: constant_identifier_names, lines_longer_than_80_chars
 library;
 
 import 'constants.dart' show LalKitabRemedy;
 
-const List<String> ZODIAC_SIGNS = <String>[
+const List<String> zodiacSigns = <String>[
   'Aries',
   'Taurus',
   'Gemini',
@@ -22,7 +21,7 @@ const List<String> ZODIAC_SIGNS = <String>[
   'Pisces',
 ];
 
-const List<int> ODD_SIGNS = <int>[
+const List<int> oddSigns = <int>[
   0,
   2,
   4,
@@ -31,7 +30,7 @@ const List<int> ODD_SIGNS = <int>[
   10,
 ];
 
-const List<int> EVEN_SIGNS = <int>[
+const List<int> evenSigns = <int>[
   1,
   3,
   5,
@@ -40,28 +39,28 @@ const List<int> EVEN_SIGNS = <int>[
   11,
 ];
 
-const List<int> MOVABLE_SIGNS = <int>[
+const List<int> movableSigns = <int>[
   0,
   3,
   6,
   9,
 ];
 
-const List<int> FIXED_SIGNS = <int>[
+const List<int> fixedSigns = <int>[
   1,
   4,
   7,
   10,
 ];
 
-const List<int> DUAL_SIGNS = <int>[
+const List<int> dualSigns = <int>[
   2,
   5,
   8,
   11,
 ];
 
-const List<String> PLANETS_LIST = <String>[
+const List<String> planetsList = <String>[
   'Sun',
   'Moon',
   'Mars',
@@ -73,7 +72,7 @@ const List<String> PLANETS_LIST = <String>[
   'Ketu',
 ];
 
-const List<String> NAKSHATRA_LORDS = <String>[
+const List<String> nakshatraLords = <String>[
   'Ketu',
   'Venus',
   'Sun',
@@ -103,7 +102,7 @@ const List<String> NAKSHATRA_LORDS = <String>[
   'Mercury',
 ];
 
-const List<String> NAKSHATRAS_28 = <String>[
+const List<String> nakshatras28 = <String>[
   'Ashvini',
   'Bharani',
   'Krittika',
@@ -134,14 +133,14 @@ const List<String> NAKSHATRAS_28 = <String>[
   'Revati',
 ];
 
-const Map<String, String> SBC_VOWELS = <String, String>{
+const Map<String, String> sbcVowels = <String, String>{
   'NE': 'A',
   'SE': 'I',
   'SW': 'U',
   'NW': 'E',
 };
 
-const Map<String, List<String>> SBC_CONSONANTS = <String, List<String>>{
+const Map<String, List<String>> sbcConsonants = <String, List<String>>{
   'East': <String>[
     'Bha',
     'Ma',
@@ -172,7 +171,7 @@ const Map<String, List<String>> SBC_CONSONANTS = <String, List<String>>{
   ],
 };
 
-const Map<int, String> SIGN_LORDS = <int, String>{
+const Map<int, String> signLords = <int, String>{
   0: 'Mars',
   1: 'Venus',
   2: 'Mercury',
@@ -187,14 +186,14 @@ const Map<int, String> SIGN_LORDS = <int, String>{
   11: 'Jupiter',
 };
 
-const List<String> NATURAL_BENEFICS = <String>[
+const List<String> naturalBenefics = <String>[
   'Jupiter',
   'Venus',
   'Moon',
   'Mercury',
 ];
 
-const List<String> NATURAL_MALEFICS = <String>[
+const List<String> naturalMalefics = <String>[
   'Sun',
   'Mars',
   'Saturn',
@@ -202,13 +201,13 @@ const List<String> NATURAL_MALEFICS = <String>[
   'Ketu',
 ];
 
-const List<String> NATURAL_MALEFICS_WITHOUT_NODES = <String>[
+const List<String> naturalMaleficsWithoutNodes = <String>[
   'Sun',
   'Mars',
   'Saturn',
 ];
 
-const Map<String, int> PLANETARY_RAYS = <String, int>{
+const Map<String, int> planetaryRays = <String, int>{
   'Sun': 30,
   'Moon': 16,
   'Mars': 6,
@@ -218,7 +217,7 @@ const Map<String, int> PLANETARY_RAYS = <String, int>{
   'Saturn': 1,
 };
 
-const Map<String, double> COMBUSTION_ORBS = <String, double>{
+const Map<String, double> combustionOrbs = <String, double>{
   'Moon': 12.0,
   'Mars': 17.0,
   'Mercury': 14.0,
@@ -227,12 +226,12 @@ const Map<String, double> COMBUSTION_ORBS = <String, double>{
   'Saturn': 15.0,
 };
 
-const Map<String, double> COMBUSTION_ORBS_RETRO = <String, double>{
+const Map<String, double> combustionOrbsRetro = <String, double>{
   'Mercury': 12.0,
   'Venus': 8.0,
 };
 
-const Map<String, int> EXALTATION_SIGNS = <String, int>{
+const Map<String, int> exaltationSigns = <String, int>{
   'Sun': 0,
   'Moon': 1,
   'Mars': 9,
@@ -244,7 +243,7 @@ const Map<String, int> EXALTATION_SIGNS = <String, int>{
   'Ketu': 8,
 };
 
-const Map<String, int> DEBILITATION_SIGNS = <String, int>{
+const Map<String, int> debilitationSigns = <String, int>{
   'Sun': 6,
   'Moon': 7,
   'Mars': 3,
@@ -256,7 +255,7 @@ const Map<String, int> DEBILITATION_SIGNS = <String, int>{
   'Ketu': 1,
 };
 
-const Map<String, (int, int, int)> MOOLATRIKONA_RANGES =
+const Map<String, (int, int, int)> moolatrikonaRanges =
     <String, (int, int, int)>{
   'Sun': (4, 0, 20),
   'Moon': (1, 3, 30),
@@ -267,7 +266,7 @@ const Map<String, (int, int, int)> MOOLATRIKONA_RANGES =
   'Saturn': (10, 0, 20),
 };
 
-const List<int> MOOLATRIKONA_SIGNS = <int>[
+const List<int> moolatrikonaSigns = <int>[
   4,
   1,
   0,
@@ -277,7 +276,7 @@ const List<int> MOOLATRIKONA_SIGNS = <int>[
   10,
 ];
 
-const Map<String, List<int>> ASPECT_RULES = <String, List<int>>{
+const Map<String, List<int>> aspectRules = <String, List<int>>{
   'Sun': <int>[
     7,
   ],
@@ -317,7 +316,7 @@ const Map<String, List<int>> ASPECT_RULES = <String, List<int>>{
   ],
 };
 
-const Map<String, Map<String, List<String>>> PARASHARA_RELATIONSHIPS =
+const Map<String, Map<String, List<String>>> parasharaRelationships =
     <String, Map<String, List<String>>>{
   'Sun': <String, List<String>>{
     'friends': <String>[
@@ -433,7 +432,7 @@ const Map<String, Map<String, List<String>>> PARASHARA_RELATIONSHIPS =
   },
 };
 
-const Map<String, Map<String, Object>> NODE_RELATIONSHIPS =
+const Map<String, Map<String, Object>> nodeRelationships =
     <String, Map<String, Object>>{
   'Rahu': <String, Object>{
     'friends': <String>[
@@ -469,7 +468,7 @@ const Map<String, Map<String, Object>> NODE_RELATIONSHIPS =
   },
 };
 
-const Map<int, List<int>> JAIMINI_RASHI_ASPECTS = <int, List<int>>{
+const Map<int, List<int>> jaiminiRashiAspects = <int, List<int>>{
   0: <int>[
     4,
     7,
@@ -532,7 +531,7 @@ const Map<int, List<int>> JAIMINI_RASHI_ASPECTS = <int, List<int>>{
   ],
 };
 
-const List<String> NAKSHATRA_NAMES = <String>[
+const List<String> nakshatraNames = <String>[
   'Ashwini',
   'Bharani',
   'Krittika',
@@ -562,7 +561,7 @@ const List<String> NAKSHATRA_NAMES = <String>[
   'Revati',
 ];
 
-const List<String> NAKSHATRAS = <String>[
+const List<String> nakshatras = <String>[
   'Ashwini',
   'Bharani',
   'Krittika',
@@ -592,7 +591,7 @@ const List<String> NAKSHATRAS = <String>[
   'Revati',
 ];
 
-const List<String> VIMSHOTTARI_ORDER = <String>[
+const List<String> vimshottariOrder = <String>[
   'Ketu',
   'Venus',
   'Sun',
@@ -604,7 +603,7 @@ const List<String> VIMSHOTTARI_ORDER = <String>[
   'Mercury',
 ];
 
-const Map<String, int> DASHA_YEARS = <String, int>{
+const Map<String, int> dashaYears = <String, int>{
   'Ketu': 7,
   'Venus': 20,
   'Sun': 6,
@@ -616,58 +615,58 @@ const Map<String, int> DASHA_YEARS = <String, int>{
   'Mercury': 17,
 };
 
-const List<int> KENDRA_HOUSES = <int>[
+const List<int> kendraHouses = <int>[
   1,
   4,
   7,
   10,
 ];
 
-const List<int> TRIKONA_HOUSES = <int>[
+const List<int> trikonaHouses = <int>[
   1,
   5,
   9,
 ];
 
-const List<int> PANAPARA_HOUSES = <int>[
+const List<int> panaparaHouses = <int>[
   2,
   5,
   8,
   11,
 ];
 
-const List<int> APOKLIMA_HOUSES = <int>[
+const List<int> apoklimaHouses = <int>[
   3,
   6,
   9,
   12,
 ];
 
-const List<int> DUSTHANA_HOUSES = <int>[
+const List<int> dusthanaHouses = <int>[
   6,
   8,
   12,
 ];
 
-const List<int> UPACHAYA_HOUSES = <int>[
+const List<int> upachayaHouses = <int>[
   3,
   6,
   10,
   11,
 ];
 
-const List<int> TRISHADAYA_HOUSES = <int>[
+const List<int> trishadayaHouses = <int>[
   3,
   6,
   11,
 ];
 
-const List<int> MARAKA_HOUSES = <int>[
+const List<int> marakaHouses = <int>[
   2,
   7,
 ];
 
-const Map<int, int> MANDI_GHATI_DAY = <int, int>{
+const Map<int, int> mandiGhatiDay = <int, int>{
   0: 26,
   1: 22,
   2: 18,
@@ -677,7 +676,7 @@ const Map<int, int> MANDI_GHATI_DAY = <int, int>{
   6: 2,
 };
 
-const Map<int, int> MANDI_GHATI_NIGHT = <int, int>{
+const Map<int, int> mandiGhatiNight = <int, int>{
   0: 10,
   1: 6,
   2: 2,
@@ -687,7 +686,7 @@ const Map<int, int> MANDI_GHATI_NIGHT = <int, int>{
   6: 14,
 };
 
-const Map<String, Map<String, Object>> RAHU_KETU_DIGNITIES_BPHS =
+const Map<String, Map<String, Object>> rahuKetuDignitiesBphs =
     <String, Map<String, Object>>{
   'Rahu': <String, Object>{
     'exaltation_sign': 1,
@@ -713,7 +712,7 @@ const Map<String, Map<String, Object>> RAHU_KETU_DIGNITIES_BPHS =
   },
 };
 
-const Map<String, int> SIDM_MAP = <String, int>{
+const Map<String, int> sidmMap = <String, int>{
   'LAHIRI': 1,
   'KP': 377,
   'RAMAN': 378,
@@ -728,7 +727,7 @@ const Map<String, int> SIDM_MAP = <String, int>{
   'TRUE_REVATI': 386,
 };
 
-const Map<String, int> JME_PLANET_IDS = <String, int>{
+const Map<String, int> jmePlanetIds = <String, int>{
   'Sun': 0,
   'Moon': 1,
   'Mars': 15,
@@ -739,7 +738,7 @@ const Map<String, int> JME_PLANET_IDS = <String, int>{
   'Rahu': 21,
 };
 
-const List<String> CHARA_KARANAS = <String>[
+const List<String> charaKaranas = <String>[
   'Bava',
   'Balava',
   'Kaulava',
@@ -749,31 +748,30 @@ const List<String> CHARA_KARANAS = <String>[
   'Vishti',
 ];
 
-const Map<int, String> STHIRA_KARANAS = <int, String>{
+const Map<int, String> sthiraKaranas = <int, String>{
   1: 'Kintughna',
   58: 'Shakuni',
   59: 'Chatushpada',
   60: 'Naga',
 };
 
-const double NAK_SPAN_DEG = 13.333333333333334;
+const double nakSpanDeg = 13.333333333333334;
 
-const double NAK_SPAN_MIN = 800;
+const double nakSpanMin = 800;
 
-const double TOTAL_DASHA_YEARS = 120;
+const double totalDashaYears = 120;
 
-const double KP_EPS = 1e-09;
+const double kpEps = 1e-09;
 
-const List<int> ENEMY_HOUSES = <int>[
+const List<int> enemyHouses = <int>[
   6,
   8,
   12,
 ];
 
-const double CONJUNCTION_ORB_STRICT = 8;
+const double conjunctionOrbStrict = 8;
 
-const Map<String, List<int>> RAHU_KETU_4RASI_OWNERSHIP_BPHS =
-    <String, List<int>>{
+const Map<String, List<int>> rahuKetu4rasiOwnershipBphs = <String, List<int>>{
   'Rahu': <int>[
     10,
     11,
@@ -788,7 +786,7 @@ const Map<String, List<int>> RAHU_KETU_4RASI_OWNERSHIP_BPHS =
   ],
 };
 
-const Map<String, double> NAISARGIKA_BALA_VALUES = <String, double>{
+const Map<String, double> naisargikaBalaValues = <String, double>{
   'Sun': 60.0,
   'Moon': 51.428571429,
   'Venus': 42.857142857,
@@ -800,7 +798,7 @@ const Map<String, double> NAISARGIKA_BALA_VALUES = <String, double>{
   'Ketu': 17.142857143,
 };
 
-const Map<String, double> MINIMUM_SHADBALA_REQUIREMENTS = <String, double>{
+const Map<String, double> minimumShadbalaRequirements = <String, double>{
   'Sun': 390.0,
   'Moon': 360.0,
   'Mars': 300.0,
@@ -810,7 +808,7 @@ const Map<String, double> MINIMUM_SHADBALA_REQUIREMENTS = <String, double>{
   'Saturn': 300.0,
 };
 
-const Map<String, double> DIG_BALA_ANGLES = <String, double>{
+const Map<String, double> digBalaAngles = <String, double>{
   'Sun': 270.0,
   'Mars': 270.0,
   'Moon': 90.0,
@@ -822,7 +820,7 @@ const Map<String, double> DIG_BALA_ANGLES = <String, double>{
   'Ketu': 90.0,
 };
 
-const Map<String, double> STHANA_BALA_POINTS = <String, double>{
+const Map<String, double> sthanaBalaPoints = <String, double>{
   'Moolatrikona': 45.0,
   'Own': 30.0,
   'GreatFriend': 20.0,
@@ -833,7 +831,7 @@ const Map<String, double> STHANA_BALA_POINTS = <String, double>{
   'Debilitated': 0.0,
 };
 
-const Map<String, double> VARGA_BALA_SCORE = <String, double>{
+const Map<String, double> vargaBalaScore = <String, double>{
   'Moolatrikona': 45.0,
   'Own': 30.0,
   'GreatFriend': 20.0,
@@ -844,7 +842,7 @@ const Map<String, double> VARGA_BALA_SCORE = <String, double>{
   'Debilitated': 0.0,
 };
 
-const Map<String, double> MEAN_DAILY_MOTION = <String, double>{
+const Map<String, double> meanDailyMotion = <String, double>{
   'Sun': 0.985555556,
   'Moon': 13.176666667,
   'Mars': 0.524166667,
@@ -856,7 +854,7 @@ const Map<String, double> MEAN_DAILY_MOTION = <String, double>{
   'Ketu': 0.052992484,
 };
 
-const List<String> D60_DEITIES = <String>[
+const List<String> d60Deities = <String>[
   'Ghora',
   'Rakshasa',
   'Deva',
@@ -919,7 +917,7 @@ const List<String> D60_DEITIES = <String>[
   'Chandrarekha',
 ];
 
-const Map<int, String> DAY_TRI_RASHI_LORDS = <int, String>{
+const Map<int, String> dayTriRashiLords = <int, String>{
   0: 'Sun',
   1: 'Venus',
   2: 'Mercury',
@@ -934,7 +932,7 @@ const Map<int, String> DAY_TRI_RASHI_LORDS = <int, String>{
   11: 'Saturn',
 };
 
-const Map<int, String> NIGHT_TRI_RASHI_LORDS = <int, String>{
+const Map<int, String> nightTriRashiLords = <int, String>{
   0: 'Jupiter',
   1: 'Moon',
   2: 'Venus',
@@ -949,7 +947,7 @@ const Map<int, String> NIGHT_TRI_RASHI_LORDS = <int, String>{
   11: 'Sun',
 };
 
-const Map<int, List<(int, String)>> HADDA_TERMS = <int, List<(int, String)>>{
+const Map<int, List<(int, String)>> haddaTerms = <int, List<(int, String)>>{
   0: <(int, String)>[
     (6, 'Mars'),
     (12, 'Venus'),
@@ -1036,7 +1034,7 @@ const Map<int, List<(int, String)>> HADDA_TERMS = <int, List<(int, String)>>{
   ],
 };
 
-const Map<String, List<int>> TAJIKA_ASPECTS = <String, List<int>>{
+const Map<String, List<int>> tajikaAspects = <String, List<int>>{
   'Friendly': <int>[
     5,
     9,
@@ -1057,7 +1055,7 @@ const Map<String, List<int>> TAJIKA_ASPECTS = <String, List<int>>{
   ],
 };
 
-const Map<String, Map<String, (String, String, String)>> SAHAMS =
+const Map<String, Map<String, (String, String, String)>> sahams =
     <String, Map<String, (String, String, String)>>{
   'Punya': <String, (String, String, String)>{
     'Day': ('Moon', 'Sun', 'Ascendant'),
@@ -1153,7 +1151,7 @@ const Map<String, Map<String, (String, String, String)>> SAHAMS =
   },
 };
 
-const Map<String, int> DEEPATAMSA = <String, int>{
+const Map<String, int> deepatamsa = <String, int>{
   'Sun': 15,
   'Moon': 12,
   'Mars': 8,
@@ -1165,7 +1163,7 @@ const Map<String, int> DEEPATAMSA = <String, int>{
   'Ketu': 0,
 };
 
-const Map<(String, String), String> ARTIFICIAL_PLANETS =
+const Map<(String, String), String> artificialPlanets =
     <(String, String), String>{
   ('Sun', 'Venus'): 'Moon',
   ('Mercury', 'Venus'): 'Sun',
@@ -1181,7 +1179,7 @@ const Map<(String, String), String> ARTIFICIAL_PLANETS =
   ('Moon', 'Saturn'): 'Ketu',
 };
 
-const Map<int, List<String>> HOUSE_SIGNIFICATORS_LK = <int, List<String>>{
+const Map<int, List<String>> houseSignificatorsLk = <int, List<String>>{
   1: <String>[
     'Mars',
     'Sun',
@@ -1229,7 +1227,7 @@ const Map<int, List<String>> HOUSE_SIGNIFICATORS_LK = <int, List<String>>{
   ],
 };
 
-const Map<String, Map<String, List<int>>> BAV_POINTS =
+const Map<String, Map<String, List<int>>> bavPoints =
     <String, Map<String, List<int>>>{
   'Sun': <String, List<int>>{
     'Sun': <int>[
@@ -1698,7 +1696,7 @@ const Map<String, Map<String, List<int>>> BAV_POINTS =
   },
 };
 
-const List<String> TITHI_NAMES = <String>[
+const List<String> tithiNames = <String>[
   'Pratipada',
   'Dwitiya',
   'Tritiya',
@@ -1731,7 +1729,7 @@ const List<String> TITHI_NAMES = <String>[
   'Amavasya',
 ];
 
-const List<String> YOGA_NAMES = <String>[
+const List<String> yogaNames = <String>[
   'Vishkumbha',
   'Priti',
   'Ayushman',
@@ -1761,7 +1759,7 @@ const List<String> YOGA_NAMES = <String>[
   'Vaidhriti',
 ];
 
-const List<String> VARA_NAMES = <String>[
+const List<String> varaNames = <String>[
   'Ravivara',
   'Somavara',
   'Mangalvara',
@@ -1771,7 +1769,7 @@ const List<String> VARA_NAMES = <String>[
   'Shanivara',
 ];
 
-const List<String> RITU_NAMES = <String>[
+const List<String> rituNames = <String>[
   'Vasant (Spring)',
   'Grishma (Summer)',
   'Varsha (Monsoon)',
@@ -1780,7 +1778,7 @@ const List<String> RITU_NAMES = <String>[
   'Shishir (Winter)',
 ];
 
-const List<String> HINDU_MONTHS = <String>[
+const List<String> hinduMonths = <String>[
   'Chaitra',
   'Vaisakha',
   'Jyeshtha',
@@ -1795,7 +1793,7 @@ const List<String> HINDU_MONTHS = <String>[
   'Phalguna',
 ];
 
-const List<String> SAMVATSARA_NAMES = <String>[
+const List<String> samvatsaraNames = <String>[
   'Prabhava',
   'Vibhava',
   'Shukla',
@@ -1858,8 +1856,7 @@ const List<String> SAMVATSARA_NAMES = <String>[
   'Kshaya',
 ];
 
-const Map<int, Map<String, String>> NAKSHATRA_ATTRS =
-    <int, Map<String, String>>{
+const Map<int, Map<String, String>> nakshatraAttrs = <int, Map<String, String>>{
   0: <String, String>{
     'gana': 'Deva',
     'yoni': 'Horse',
@@ -2024,7 +2021,7 @@ const Map<int, Map<String, String>> NAKSHATRA_ATTRS =
   },
 };
 
-const List<List<String>> NAKSHATRA_SOUNDS = <List<String>>[
+const List<List<String>> nakshatraSounds = <List<String>>[
   <String>[
     'Chu',
     'Che',
@@ -2189,7 +2186,7 @@ const List<List<String>> NAKSHATRA_SOUNDS = <List<String>>[
   ],
 ];
 
-const Map<int, Map<String, String>> GHATAK_TABLE = <int, Map<String, String>>{
+const Map<int, Map<String, String>> ghatakTable = <int, Map<String, String>>{
   0: <String, String>{
     'Bad_Month': 'Kartik',
     'Bad_Tithi': '1, 6, 11',
@@ -2324,7 +2321,7 @@ const Map<int, Map<String, String>> GHATAK_TABLE = <int, Map<String, String>>{
   },
 };
 
-const Map<String, String> GEMSTONE_MAPPING = <String, String>{
+const Map<String, String> gemstoneMapping = <String, String>{
   'Sun': 'Ruby',
   'Moon': 'Pearl',
   'Mars': 'Red Coral',
@@ -2336,7 +2333,7 @@ const Map<String, String> GEMSTONE_MAPPING = <String, String>{
   'Ketu': 'Cat\'s Eye',
 };
 
-const Map<String, String> METAL_MAPPING = <String, String>{
+const Map<String, String> metalMapping = <String, String>{
   'Sun': 'Gold',
   'Moon': 'Silver',
   'Mars': 'Copper',
@@ -2348,7 +2345,7 @@ const Map<String, String> METAL_MAPPING = <String, String>{
   'Ketu': 'Lead',
 };
 
-const Map<String, String> FINGER_MAPPING = <String, String>{
+const Map<String, String> fingerMapping = <String, String>{
   'Sun': 'Ring Finger',
   'Moon': 'Little Finger',
   'Mars': 'Ring Finger',
@@ -2358,7 +2355,7 @@ const Map<String, String> FINGER_MAPPING = <String, String>{
   'Saturn': 'Middle Finger',
 };
 
-const Map<int, Object> YOGAKARAKA_MAPPING = <int, Object>{
+const Map<int, Object> yogakarakaMapping = <int, Object>{
   1: 'Saturn',
   3: 'Mars',
   4: 'Mars',
@@ -2371,7 +2368,7 @@ const Map<int, Object> YOGAKARAKA_MAPPING = <int, Object>{
   ],
 };
 
-const Map<int, String> FUNCTIONAL_BENEFICS_MAPPING = <int, String>{
+const Map<int, String> functionalBeneficsMapping = <int, String>{
   0: 'Sun',
   2: 'Venus',
   5: 'Venus',
@@ -2379,7 +2376,7 @@ const Map<int, String> FUNCTIONAL_BENEFICS_MAPPING = <int, String>{
   8: 'Sun',
 };
 
-const Map<int, Map<String, String>> VEDIC_NUMEROLOGY_RELATIONSHIPS =
+const Map<int, Map<String, String>> vedicNumerologyRelationships =
     <int, Map<String, String>>{
   1: <String, String>{
     'Friends': '1, 2, 3, 9',
@@ -2428,7 +2425,7 @@ const Map<int, Map<String, String>> VEDIC_NUMEROLOGY_RELATIONSHIPS =
   },
 };
 
-const Map<String, int> CHALDEAN_CHARMAP = <String, int>{
+const Map<String, int> chaldeanCharmap = <String, int>{
   'A': 1,
   'I': 1,
   'J': 1,
@@ -2457,7 +2454,7 @@ const Map<String, int> CHALDEAN_CHARMAP = <String, int>{
   'P': 8,
 };
 
-const Map<int, String> VARNA_MAPPING = <int, String>{
+const Map<int, String> varnaMapping = <int, String>{
   0: 'Kshatriya',
   4: 'Kshatriya',
   8: 'Kshatriya',
@@ -2472,7 +2469,7 @@ const Map<int, String> VARNA_MAPPING = <int, String>{
   11: 'Brahmin',
 };
 
-const Map<int, String> VASHYA_MAPPING = <int, String>{
+const Map<int, String> vashyaMapping = <int, String>{
   0: 'Chatushpad',
   1: 'Chatushpad',
   2: 'Manav',
@@ -2487,7 +2484,7 @@ const Map<int, String> VASHYA_MAPPING = <int, String>{
   11: 'Jalchar',
 };
 
-const Map<int, String> TATVA_MAPPING = <int, String>{
+const Map<int, String> tatvaMapping = <int, String>{
   0: 'Fire',
   4: 'Fire',
   8: 'Fire',
@@ -2502,7 +2499,7 @@ const Map<int, String> TATVA_MAPPING = <int, String>{
   11: 'Water',
 };
 
-const Map<int, String> PAYA_NAKSHATRA_MAPPING = <int, String>{
+const Map<int, String> payaNakshatraMapping = <int, String>{
   0: 'Gold',
   1: 'Gold',
   26: 'Gold',
@@ -2511,7 +2508,7 @@ const Map<int, String> PAYA_NAKSHATRA_MAPPING = <int, String>{
   4: 'Iron',
 };
 
-const Map<int, String> LUCKY_NUMBERS_MAPPING = <int, String>{
+const Map<int, String> luckyNumbersMapping = <int, String>{
   0: '1, 9, 18, 27',
   1: '6, 15, 24, 33',
   2: '5, 14, 23, 6',
@@ -2526,7 +2523,7 @@ const Map<int, String> LUCKY_NUMBERS_MAPPING = <int, String>{
   11: '3, 12, 21, 7',
 };
 
-const Map<int, String> FRIENDLY_SIGNS_MAPPING = <int, String>{
+const Map<int, String> friendlySignsMapping = <int, String>{
   0: 'Ari,Sco,Leo,Sag,Pis,Cap,Aqu',
   1: 'Cap,Aqu,Tau,Lib,Gem,Vir,Can,Leo',
   2: 'Gem,Vir,Tau,Lib,Sag,Pis,Cap,Aqu',
@@ -2541,7 +2538,7 @@ const Map<int, String> FRIENDLY_SIGNS_MAPPING = <int, String>{
   11: 'Sag,Pis,Ari,Sco,Can',
 };
 
-const Map<String, int> PYTHAGOREAN_CHARMAP = <String, int>{
+const Map<String, int> pythagoreanCharmap = <String, int>{
   'A': 1,
   'B': 2,
   'C': 3,
@@ -2570,7 +2567,7 @@ const Map<String, int> PYTHAGOREAN_CHARMAP = <String, int>{
   'Z': 8,
 };
 
-const Map<int, int> RITU_MONTH_MAPPING = <int, int>{
+const Map<int, int> rituMonthMapping = <int, int>{
   11: 0,
   0: 0,
   1: 1,
@@ -2585,7 +2582,7 @@ const Map<int, int> RITU_MONTH_MAPPING = <int, int>{
   10: 5,
 };
 
-const List<String> SIGNS_EN = <String>[
+const List<String> signsEn = <String>[
   'Aries',
   'Taurus',
   'Gemini',
@@ -2600,7 +2597,7 @@ const List<String> SIGNS_EN = <String>[
   'Pisces',
 ];
 
-const Map<int, String> KAALSARP_TYPES = <int, String>{
+const Map<int, String> kaalsarpTypes = <int, String>{
   1: 'Anant',
   2: 'Kulik',
   3: 'Vasuki',
@@ -2615,7 +2612,7 @@ const Map<int, String> KAALSARP_TYPES = <int, String>{
   12: 'Sheshnag',
 };
 
-const Map<int, int> RASHI_GUNAKARAS = <int, int>{
+const Map<int, int> rashiGunakaras = <int, int>{
   0: 7,
   1: 10,
   2: 8,
@@ -2630,7 +2627,7 @@ const Map<int, int> RASHI_GUNAKARAS = <int, int>{
   11: 12,
 };
 
-const Map<String, int> GRAHA_GUNAKARAS = <String, int>{
+const Map<String, int> grahaGunakaras = <String, int>{
   'Sun': 5,
   'Moon': 5,
   'Mars': 8,
@@ -2640,7 +2637,7 @@ const Map<String, int> GRAHA_GUNAKARAS = <String, int>{
   'Saturn': 5,
 };
 
-const List<String> SAYANAADI_AVASTHAS_LIST = <String>[
+const List<String> sayanaadiAvasthasList = <String>[
   'Sayana (Lying Down)',
   'Upavesana (Sitting)',
   'Netrapani (Hand on Eye)',
@@ -2655,7 +2652,7 @@ const List<String> SAYANAADI_AVASTHAS_LIST = <String>[
   'Nidra (Sleeping)',
 ];
 
-const Map<String, int> PLANET_INDICES = <String, int>{
+const Map<String, int> planetIndices = <String, int>{
   'Sun': 1,
   'Moon': 2,
   'Mars': 3,
@@ -2667,7 +2664,7 @@ const Map<String, int> PLANET_INDICES = <String, int>{
   'Ketu': 9,
 };
 
-const Map<String, int> PLANET_ADD_CONSTANTS = <String, int>{
+const Map<String, int> planetAddConstants = <String, int>{
   'Sun': 5,
   'Moon': 2,
   'Mars': 2,
@@ -2679,7 +2676,7 @@ const Map<String, int> PLANET_ADD_CONSTANTS = <String, int>{
   'Ketu': 4,
 };
 
-const List<String> YOGINI_ORDER = <String>[
+const List<String> yoginiOrder = <String>[
   'Mangala',
   'Pingala',
   'Dhanya',
@@ -2690,7 +2687,7 @@ const List<String> YOGINI_ORDER = <String>[
   'Sankata',
 ];
 
-const Map<String, int> YOGINI_YEARS = <String, int>{
+const Map<String, int> yoginiYears = <String, int>{
   'Mangala': 1,
   'Pingala': 2,
   'Dhanya': 3,
@@ -2701,7 +2698,7 @@ const Map<String, int> YOGINI_YEARS = <String, int>{
   'Sankata': 8,
 };
 
-const Map<int, List<String>> KALACHAKRA_DUAL_LORDS = <int, List<String>>{
+const Map<int, List<String>> kalachakraDualLords = <int, List<String>>{
   0: <String>[
     'Mars',
     'Venus',
@@ -2752,7 +2749,7 @@ const Map<int, List<String>> KALACHAKRA_DUAL_LORDS = <int, List<String>>{
   ],
 };
 
-const List<int> ODD_FOOTED = <int>[
+const List<int> oddFooted = <int>[
   0,
   1,
   2,
@@ -2761,7 +2758,7 @@ const List<int> ODD_FOOTED = <int>[
   8,
 ];
 
-const Map<int, int> KCD_YEARS = <int, int>{
+const Map<int, int> kcdYears = <int, int>{
   0: 7,
   1: 16,
   2: 9,
@@ -2776,7 +2773,7 @@ const Map<int, int> KCD_YEARS = <int, int>{
   11: 10,
 };
 
-const List<int> SAVYA_NAKS = <int>[
+const List<int> savyaNaks = <int>[
   0,
   1,
   2,
@@ -2794,7 +2791,7 @@ const List<int> SAVYA_NAKS = <int>[
   26,
 ];
 
-const Map<int, List<int>> SAVYA_SEQS = <int, List<int>>{
+const Map<int, List<int>> savyaSeqs = <int, List<int>>{
   1: <int>[
     0,
     1,
@@ -2841,7 +2838,7 @@ const Map<int, List<int>> SAVYA_SEQS = <int, List<int>>{
   ],
 };
 
-const Map<int, List<int>> AP_SEQS = <int, List<int>>{
+const Map<int, List<int>> apSeqs = <int, List<int>>{
   1: <int>[
     8,
     7,
@@ -2888,7 +2885,7 @@ const Map<int, List<int>> AP_SEQS = <int, List<int>>{
   ],
 };
 
-const Map<String, double> TAJIKA_DEEPTAMSHA = <String, double>{
+const Map<String, double> tajikaDeeptamsha = <String, double>{
   'Sun': 15.0,
   'Moon': 12.0,
   'Mars': 8.0,
@@ -2900,7 +2897,7 @@ const Map<String, double> TAJIKA_DEEPTAMSHA = <String, double>{
   'Ketu': 0.0,
 };
 
-const List<String> TAJIKA_SPEED_ORDER = <String>[
+const List<String> tajikaSpeedOrder = <String>[
   'Moon',
   'Mercury',
   'Venus',
@@ -2910,7 +2907,7 @@ const List<String> TAJIKA_SPEED_ORDER = <String>[
   'Saturn',
 ];
 
-const Map<int, List<int>> MOON_LAGNA_VEDHA = <int, List<int>>{
+const Map<int, List<int>> moonLagnaVedha = <int, List<int>>{
   1: <int>[
     12,
   ],
@@ -2949,7 +2946,7 @@ const Map<int, List<int>> MOON_LAGNA_VEDHA = <int, List<int>>{
   ],
 };
 
-const Map<int, List<int>> LAGNA_VEDHA = <int, List<int>>{
+const Map<int, List<int>> lagnaVedha = <int, List<int>>{
   1: <int>[
     12,
     8,
@@ -3000,7 +2997,7 @@ const Map<int, List<int>> LAGNA_VEDHA = <int, List<int>>{
   ],
 };
 
-const Map<(String, String), String> VIPREET_VEDHA_PAIRS =
+const Map<(String, String), String> vipreetVedhaPairs =
     <(String, String), String>{
   ('Saturn', 'Mars'):
       'Vipreet Vedha - Saturn transit benefits despite Mars vedha',
@@ -3010,7 +3007,7 @@ const Map<(String, String), String> VIPREET_VEDHA_PAIRS =
   ('Ketu', 'Rahu'): 'Vipreet Vedha - Ketu transit benefits despite Rahu vedha',
 };
 
-const Map<String, List<String>> TRANSIT_MOORTHY = <String, List<String>>{
+const Map<String, List<String>> transitMoorthy = <String, List<String>>{
   'Divya': <String>[
     'Ashwini',
     'Mrigashirsha',
@@ -3050,7 +3047,7 @@ const Map<String, List<String>> TRANSIT_MOORTHY = <String, List<String>>{
   ],
 };
 
-const List<String> KAKSHYA_LORDS_SEQUENCE = <String>[
+const List<String> kakshyaLordsSequence = <String>[
   'Saturn',
   'Jupiter',
   'Mars',
@@ -3061,9 +3058,9 @@ const List<String> KAKSHYA_LORDS_SEQUENCE = <String>[
   'Lagna',
 ];
 
-const double KAKSHYA_SPAN_DEGREES = 3.75;
+const double kakshyaSpanDegrees = 3.75;
 
-const Map<String, int> ASHTAKAVARGA_TRANSIT_THRESHOLDS = <String, int>{
+const Map<String, int> ashtakavargaTransitThresholds = <String, int>{
   'excellent': 8,
   'good': 6,
   'average': 4,
@@ -3071,7 +3068,7 @@ const Map<String, int> ASHTAKAVARGA_TRANSIT_THRESHOLDS = <String, int>{
   'bad': 0,
 };
 
-const Map<String, String> SATURN_DESTRUCTION_RULES = <String, String>{
+const Map<String, String> saturnDestructionRules = <String, String>{
   '6th_lord_house':
       'Saturn transiting 6th lord\'s sign destroys that house\'s significations',
   '8th_lord_house':
@@ -3082,7 +3079,7 @@ const Map<String, String> SATURN_DESTRUCTION_RULES = <String, String>{
       'Saturn in trine (5/9) from 8th lord destroys significations',
 };
 
-const List<(String, int)> LK_DASHA_SEQ = <(String, int)>[
+const List<(String, int)> lkDashaSeq = <(String, int)>[
   ('Jupiter', 6),
   ('Sun', 2),
   ('Moon', 1),
@@ -3094,7 +3091,7 @@ const List<(String, int)> LK_DASHA_SEQ = <(String, int)>[
   ('Ketu', 3),
 ];
 
-const Map<String, int> KP_ASPECTS = <String, int>{
+const Map<String, int> kpAspects = <String, int>{
   'Conjunction': 0,
   'Opposition': 180,
   'Trine': 120,
@@ -3108,7 +3105,7 @@ const Map<String, int> KP_ASPECTS = <String, int>{
   'Biquintile': 144,
 };
 
-const List<String> SHADBALA_GRAHAS = <String>[
+const List<String> shadbalaGrahas = <String>[
   'Sun',
   'Moon',
   'Mars',
@@ -3118,7 +3115,7 @@ const List<String> SHADBALA_GRAHAS = <String>[
   'Saturn',
 ];
 
-const List<String> CHALDEAN_ORDER = <String>[
+const List<String> chaldeanOrder = <String>[
   'Sun',
   'Venus',
   'Mercury',
@@ -3128,7 +3125,7 @@ const List<String> CHALDEAN_ORDER = <String>[
   'Mars',
 ];
 
-const Map<String, double> BIMBA_MANA = <String, double>{
+const Map<String, double> bimbaMana = <String, double>{
   'Jupiter': 190.4,
   'Saturn': 158.0,
   'Venus': 16.6,
@@ -3136,7 +3133,7 @@ const Map<String, double> BIMBA_MANA = <String, double>{
   'Mercury': 6.6,
 };
 
-const Map<String, double> DEEP_EXALTATION_DEGREES = <String, double>{
+const Map<String, double> deepExaltationDegrees = <String, double>{
   'Sun': 10.0,
   'Moon': 3.0,
   'Mars': 28.0,
@@ -3146,7 +3143,7 @@ const Map<String, double> DEEP_EXALTATION_DEGREES = <String, double>{
   'Saturn': 20.0,
 };
 
-const Map<String, String> LAL_KITAB_DEBT_REMEDIES = <String, String>{
+const Map<String, String> lalKitabDebtRemedies = <String, String>{
   'Pitra Rin':
       'Collect money from all family members (blood relatives) and donate the sum to a temple/religious place on the same day.',
   'Matru Rin':
@@ -3163,7 +3160,7 @@ const Map<String, String> LAL_KITAB_DEBT_REMEDIES = <String, String>{
       'Donate a coconut in a temple or running water on behalf of others.',
 };
 
-const Map<String, int> VARGA_VISWA_POINTS = <String, int>{
+const Map<String, int> vargaViswaPoints = <String, int>{
   'Own': 20,
   'GreatFriend': 18,
   'Friend': 15,
@@ -3173,7 +3170,7 @@ const Map<String, int> VARGA_VISWA_POINTS = <String, int>{
   'Debilitated': 5,
 };
 
-const Map<String, Object> VIMSHOPAKA_WEIGHTS = <String, Object>{
+const Map<String, Object> vimshopakaWeights = <String, Object>{
   'Shadvarga': <int, int>{
     1: 6,
     2: 2,
@@ -3223,7 +3220,7 @@ const Map<String, Object> VIMSHOPAKA_WEIGHTS = <String, Object>{
   },
 };
 
-const List<(String, int)> ASHTOTTARI_ORDER = <(String, int)>[
+const List<(String, int)> ashtottariOrder = <(String, int)>[
   ('Sun', 6),
   ('Moon', 15),
   ('Mars', 8),
@@ -3234,7 +3231,7 @@ const List<(String, int)> ASHTOTTARI_ORDER = <(String, int)>[
   ('Venus', 21),
 ];
 
-const List<(String, int)> SHODASHOTTARI_ORDER = <(String, int)>[
+const List<(String, int)> shodashottariOrder = <(String, int)>[
   ('Sun', 11),
   ('Mars', 12),
   ('Jupiter', 13),
@@ -3245,7 +3242,7 @@ const List<(String, int)> SHODASHOTTARI_ORDER = <(String, int)>[
   ('Venus', 18),
 ];
 
-const List<(String, int)> DWISAPTATI_ORDER = <(String, int)>[
+const List<(String, int)> dwisaptatiOrder = <(String, int)>[
   ('Sun', 9),
   ('Moon', 9),
   ('Mars', 9),
@@ -3256,7 +3253,7 @@ const List<(String, int)> DWISAPTATI_ORDER = <(String, int)>[
   ('Rahu', 9),
 ];
 
-const List<(String, int)> DWADASHOTTARI_ORDER = <(String, int)>[
+const List<(String, int)> dwadashottariOrder = <(String, int)>[
   ('Sun', 7),
   ('Jupiter', 9),
   ('Ketu', 11),
@@ -3267,7 +3264,7 @@ const List<(String, int)> DWADASHOTTARI_ORDER = <(String, int)>[
   ('Moon', 21),
 ];
 
-const List<(String, int)> SHAT_TRIMSHAT_ORDER = <(String, int)>[
+const List<(String, int)> shatTrimshatOrder = <(String, int)>[
   ('Moon', 1),
   ('Sun', 2),
   ('Jupiter', 3),
@@ -3278,7 +3275,7 @@ const List<(String, int)> SHAT_TRIMSHAT_ORDER = <(String, int)>[
   ('Rahu', 8),
 ];
 
-const List<(String, int)> PANCHOTTARI_ORDER = <(String, int)>[
+const List<(String, int)> panchottariOrder = <(String, int)>[
   ('Sun', 12),
   ('Mercury', 13),
   ('Saturn', 14),
@@ -3288,7 +3285,7 @@ const List<(String, int)> PANCHOTTARI_ORDER = <(String, int)>[
   ('Jupiter', 18),
 ];
 
-const List<(String, int)> SHATABDIKA_ORDER = <(String, int)>[
+const List<(String, int)> shatabdikaOrder = <(String, int)>[
   ('Sun', 5),
   ('Moon', 5),
   ('Venus', 10),
@@ -3298,7 +3295,7 @@ const List<(String, int)> SHATABDIKA_ORDER = <(String, int)>[
   ('Saturn', 30),
 ];
 
-const List<(String, int)> CHATURASHITI_ORDER = <(String, int)>[
+const List<(String, int)> chaturashitiOrder = <(String, int)>[
   ('Sun', 12),
   ('Moon', 12),
   ('Mars', 12),
@@ -3308,7 +3305,7 @@ const List<(String, int)> CHATURASHITI_ORDER = <(String, int)>[
   ('Saturn', 12),
 ];
 
-const Map<String, List<String>> VARGA_DEITIES = <String, List<String>>{
+const Map<String, List<String>> vargaDeities = <String, List<String>>{
   'D2': <String>[
     'Deva',
     'Pitri',
@@ -3499,7 +3496,7 @@ const Map<String, List<String>> VARGA_DEITIES = <String, List<String>>{
   ],
 };
 
-const Map<int, Map<String, int>> MRITYU_BHAGA_TABLE = <int, Map<String, int>>{
+const Map<int, Map<String, int>> mrityuBhagaTable = <int, Map<String, int>>{
   0: <String, int>{
     'Lagna': 1,
     'Sun': 20,
@@ -3658,7 +3655,7 @@ const Map<int, Map<String, int>> MRITYU_BHAGA_TABLE = <int, Map<String, int>>{
   },
 };
 
-const Map<int, int> PUSHKARA_BHAGA_SIGNS = <int, int>{
+const Map<int, int> pushkaraBhagaSigns = <int, int>{
   0: 21,
   1: 14,
   2: 24,
@@ -3673,7 +3670,7 @@ const Map<int, int> PUSHKARA_BHAGA_SIGNS = <int, int>{
   11: 27,
 };
 
-const Map<String, List<int>> PUSHKARA_NAVAMSA_PARTS = <String, List<int>>{
+const Map<String, List<int>> pushkaraNavamsaParts = <String, List<int>>{
   'Fire': <int>[
     7,
     9,
@@ -3692,7 +3689,7 @@ const Map<String, List<int>> PUSHKARA_NAVAMSA_PARTS = <String, List<int>>{
   ],
 };
 
-const List<String> GRAHA_SAMAYA_NAMES = <String>[
+const List<String> grahaSamayaNames = <String>[
   'Snana',
   'Vastradharana',
   'Pundradharana',
@@ -3722,7 +3719,7 @@ const List<String> GRAHA_SAMAYA_NAMES = <String>[
   'Santosha',
 ];
 
-const List<String> NADI_AMSA_NAMES = <String>[
+const List<String> nadiAmsaNames = <String>[
   'Vasudha',
   'Vaishnavi',
   'Brahmi',
@@ -3875,7 +3872,7 @@ const List<String> NADI_AMSA_NAMES = <String>[
   'Parameshwari',
 ];
 
-const List<String> SAGE_NADI_LIST = <String>[
+const List<String> sageNadiList = <String>[
   'Agastya',
   'Angirasa',
   'Atri',
@@ -3904,7 +3901,7 @@ const List<String> SAGE_NADI_LIST = <String>[
   'Durvasa',
 ];
 
-const List<String> NON_SAGE_NADI_LIST = <String>[
+const List<String> nonSageNadiList = <String>[
   'Shiva',
   'Ganesha',
   'Skanda',
@@ -3924,7 +3921,7 @@ const List<String> NON_SAGE_NADI_LIST = <String>[
   'Chandra_Kala',
 ];
 
-const Map<String, Map<String, String>> WEARING_RITUALS =
+const Map<String, Map<String, String>> wearingRituals =
     <String, Map<String, String>>{
   'Sun': <String, String>{
     'Day': 'Sunday',
@@ -3982,7 +3979,7 @@ const Map<String, Map<String, String>> WEARING_RITUALS =
   },
 };
 
-const Map<String, List<String>> UPARATNAS = <String, List<String>>{
+const Map<String, List<String>> uparatnas = <String, List<String>>{
   'Sun': <String>[
     'Red Spinel',
     'Red Garnet',
@@ -4033,7 +4030,7 @@ const Map<String, List<String>> UPARATNAS = <String, List<String>>{
   ],
 };
 
-const Map<String, List<String>> ANTAGONISTIC_GEMS = <String, List<String>>{
+const Map<String, List<String>> antagonisticGems = <String, List<String>>{
   'Ruby (Manikya)': <String>[
     'Diamond (Heera) or White Sapphire',
     'Blue Sapphire (Neelam)',
@@ -4084,7 +4081,7 @@ const Map<String, List<String>> ANTAGONISTIC_GEMS = <String, List<String>>{
   ],
 };
 
-const Map<String, String> GEMSTONES = <String, String>{
+const Map<String, String> gemstones = <String, String>{
   'Sun': 'Ruby (Manikya)',
   'Moon': 'Natural Pearl (Moti)',
   'Mars': 'Red Coral (Moonga)',
@@ -4096,7 +4093,7 @@ const Map<String, String> GEMSTONES = <String, String>{
   'Ketu': 'Cat\'s Eye (Lehsuniya)',
 };
 
-const Map<int, Map<String, Object>> CHANDRABALA_HOUSES =
+const Map<int, Map<String, Object>> chandrabalaHouses =
     <int, Map<String, Object>>{
   1: <String, Object>{
     'nature': 'Auspicious',
@@ -4160,7 +4157,7 @@ const Map<int, Map<String, Object>> CHANDRABALA_HOUSES =
   },
 };
 
-const Map<int, Map<String, Object>> NAVATARA_NAMES = <int, Map<String, Object>>{
+const Map<int, Map<String, Object>> navataraNames = <int, Map<String, Object>>{
   1: <String, Object>{
     'name': 'Janma',
     'english': 'Birth Star',
@@ -4217,7 +4214,7 @@ const Map<int, Map<String, Object>> NAVATARA_NAMES = <int, Map<String, Object>>{
   },
 };
 
-const Map<int, String> PRASHNA_HOUSE_MEANINGS = <int, String>{
+const Map<int, String> prashnaHouseMeanings = <int, String>{
   1: 'Self, body, health, appearance, character of querent',
   2: 'Wealth, family, speech, food, possessions',
   3: 'Siblings, courage, communication, short travel',
@@ -4232,7 +4229,7 @@ const Map<int, String> PRASHNA_HOUSE_MEANINGS = <int, String>{
   12: 'Loss, expenditure, imprisonment, moksha, foreign lands',
 };
 
-const Map<String, String> PRASHNA_TIMING_DOSHAS = <String, String>{
+const Map<String, String> prashnaTimingDoshas = <String, String>{
   'rahu_kaal': 'Question asked during Rahu Kaal — answer unreliable',
   'gulika_kaal': 'Question asked during Gulika Kaal — inauspicious, deceived',
   'yamaganda': 'Question asked during Yamaganda — delays & obstacles in result',
@@ -4241,7 +4238,7 @@ const Map<String, String> PRASHNA_TIMING_DOSHAS = <String, String>{
   'naidhana_tara': 'Transit in Naidhana Tara — destructive forces active',
 };
 
-const Map<String, Map<String, String>> MOOK_PRASHNA_RULES =
+const Map<String, Map<String, String>> mookPrashnaRules =
     <String, Map<String, String>>{
   'Left (Ida)': <String, String>{
     'answer_tendency': 'YES — favorable outcome',
@@ -4262,7 +4259,7 @@ const Map<String, Map<String, String>> MOOK_PRASHNA_RULES =
   },
 };
 
-const Map<String, Map<String, String>> DIRECTIONAL_SIGNIFICATORS =
+const Map<String, Map<String, String>> directionalSignificators =
     <String, Map<String, String>>{
   'E': <String, String>{
     'planet': 'Sun',
@@ -4306,7 +4303,7 @@ const Map<String, Map<String, String>> DIRECTIONAL_SIGNIFICATORS =
   },
 };
 
-const Map<int, Map<String, String>> RASHI_NATURE = <int, Map<String, String>>{
+const Map<int, Map<String, String>> rashiNature = <int, Map<String, String>>{
   0: <String, String>{
     'mobility': 'Chara (Movable)',
     'element': 'Fire',
@@ -4369,7 +4366,7 @@ const Map<int, Map<String, String>> RASHI_NATURE = <int, Map<String, String>>{
   },
 };
 
-const List<String> RASHI_NAMES = <String>[
+const List<String> rashiNames = <String>[
   'Mesha (Aries)',
   'Vrishabha (Taurus)',
   'Mithuna (Gemini)',
@@ -4384,7 +4381,7 @@ const List<String> RASHI_NAMES = <String>[
   'Meena (Pisces)',
 ];
 
-const List<int> MALEFIC_TITHIS = <int>[
+const List<int> maleficTithis = <int>[
   4,
   9,
   14,
@@ -4393,7 +4390,7 @@ const List<int> MALEFIC_TITHIS = <int>[
   29,
 ];
 
-const Map<String, (List<String>, List<String>)> DIRECTIONAL_OMENS =
+const Map<String, (List<String>, List<String>)> directionalOmens =
     <String, (List<String>, List<String>)>{
   'East': (
     <String>[
@@ -4469,7 +4466,7 @@ const Map<String, (List<String>, List<String>)> DIRECTIONAL_OMENS =
   ),
 };
 
-const Map<String, Map<String, Object>> COMMODITY_RULES =
+const Map<String, Map<String, Object>> commodityRules =
     <String, Map<String, Object>>{
   'Gold': <String, Object>{
     'rulers': <String>[
@@ -4617,7 +4614,7 @@ const Map<String, Map<String, Object>> COMMODITY_RULES =
   },
 };
 
-const Map<String, Map<String, Object>> BHUKAMPA_MANDALAS =
+const Map<String, Map<String, Object>> bhukampaMandalas =
     <String, Map<String, Object>>{
   'Vāyu': <String, Object>{
     'nak_indices': <int>[
@@ -4673,7 +4670,7 @@ const Map<String, Map<String, Object>> BHUKAMPA_MANDALAS =
   },
 };
 
-const Map<String, Map<String, Object>> KURMA_CHAKRA_MAPPINGS =
+const Map<String, Map<String, Object>> kurmaChakraMappings =
     <String, Map<String, Object>>{
   'Central (Madhyadeśa)': <String, Object>{
     'nak_indices': <int>[
@@ -4769,7 +4766,7 @@ const Map<String, Map<String, Object>> KURMA_CHAKRA_MAPPINGS =
   },
 };
 
-const Map<String, Map<String, List<String>>> KURMA_CHAKRA_PLANETARY_EFFECTS =
+const Map<String, Map<String, List<String>>> kurmaChakraPlanetaryEffects =
     <String, Map<String, List<String>>>{
   'Malefics': <String, List<String>>{
     'planets': <String>[
@@ -4806,7 +4803,7 @@ const Map<String, Map<String, List<String>>> KURMA_CHAKRA_PLANETARY_EFFECTS =
   },
 };
 
-const Map<int, Map<String, Object>> ECLIPSE_EFFECTS_BY_SIGN =
+const Map<int, Map<String, Object>> eclipseEffectsBySign =
     <int, Map<String, Object>>{
   0: <String, Object>{
     'sign': 'Mesha',
@@ -4994,7 +4991,7 @@ const Map<int, Map<String, Object>> ECLIPSE_EFFECTS_BY_SIGN =
   },
 };
 
-const Map<String, double> IDEAL_PROPORTIONS = <String, double>{
+const Map<String, double> idealProportions = <String, double>{
   'face_length_angulas': 12.0,
   'forehead_height_angulas': 4.0,
   'nose_length_angulas': 4.0,
@@ -5004,14 +5001,14 @@ const Map<String, double> IDEAL_PROPORTIONS = <String, double>{
   'mouth_width_angulas': 4.0,
 };
 
-const Map<String, String> DEATH_SIGNS = <String, String>{
+const Map<String, String> deathSigns = <String, String>{
   'cannot_see_eyebrow_shadow': 'Death predicted in 9 days',
   'cannot_hear_sound_when_ears_closed': 'Death predicted in 7 days',
   'tongue_appears_black': 'Death predicted in 6 months',
   'note': 'These are observational signs, not chart-computed',
 };
 
-const Map<String, String> GENDER_PREDICTION = <String, String>{
+const Map<String, String> genderPrediction = <String, String>{
   'ida_dominant': 'Female child predicted',
   'pingala_dominant': 'Male child predicted',
   'sushumna_dominant': 'Indeterminate / Napumsaka (neither) / miscarriage risk',
@@ -5019,7 +5016,7 @@ const Map<String, String> GENDER_PREDICTION = <String, String>{
       'Requires observation of active Nadi at the exact moment of conception',
 };
 
-const Map<String, String> LONGEVITY_RULES = <String, String>{
+const Map<String, String> longevityRules = <String, String>{
   'continuous_pingala_16_prahars':
       'Life expectancy: approximately 2 more years',
   'continuous_pingala_3_days_nights':
@@ -5035,7 +5032,7 @@ const Map<String, String> LONGEVITY_RULES = <String, String>{
       'These rules require real-time breath observation and cannot be computed from a birth chart',
 };
 
-const Map<String, Object> PRASHNA_RULES = <String, Object>{
+const Map<String, Object> prashnaRules = <String, Object>{
   'question_from_active_side':
       'YES — The desired object/outcome will be attained (Siddhi)',
   'question_from_inactive_side':
@@ -5054,7 +5051,7 @@ const Map<String, Object> PRASHNA_RULES = <String, Object>{
   },
 };
 
-const Map<String, Map<String, Object>> NADI_ACTIVITY_MATRIX =
+const Map<String, Map<String, Object>> nadiActivityMatrix =
     <String, Map<String, Object>>{
   'Left (Ida)': <String, Object>{
     'nature': 'Lunar/Chandra Swara — gentle, creative, nurturing',
@@ -5107,7 +5104,7 @@ const Map<String, Map<String, Object>> NADI_ACTIVITY_MATRIX =
   },
 };
 
-const Map<String, Map<String, Object>> TATTVA_ACTIVITY_MATRIX =
+const Map<String, Map<String, Object>> tattvaActivityMatrix =
     <String, Map<String, Object>>{
   'Vayu (Air)': <String, Object>{
     'nature': 'Inauspicious for material work',
@@ -5194,7 +5191,7 @@ const Map<String, Map<String, Object>> TATTVA_ACTIVITY_MATRIX =
   },
 };
 
-const Map<String, Map<String, Object>> NADI_AUSPICIOUS_DIRECTIONS =
+const Map<String, Map<String, Object>> nadiAuspiciousDirections =
     <String, Map<String, Object>>{
   'Left (Ida)': <String, Object>{
     'auspicious': <String>[
@@ -5222,7 +5219,7 @@ const Map<String, Map<String, Object>> NADI_AUSPICIOUS_DIRECTIONS =
   },
 };
 
-const Map<String, Map<String, Object>> TATTVA_BREATH_LENGTH =
+const Map<String, Map<String, Object>> tattvaBreathLength =
     <String, Map<String, Object>>{
   'Vayu (Air)': <String, Object>{
     'fingers': 8,
@@ -5251,7 +5248,7 @@ const Map<String, Map<String, Object>> TATTVA_BREATH_LENGTH =
   },
 };
 
-const Map<String, Map<String, Object>> ENTRANCE_AUSPICIOUSNESS =
+const Map<String, Map<String, Object>> entranceAuspiciousness =
     <String, Map<String, Object>>{
   'N': <String, Object>{
     'overall': 'Auspicious',
@@ -5312,7 +5309,7 @@ const Map<String, Map<String, Object>> ENTRANCE_AUSPICIOUSNESS =
   },
 };
 
-const Map<String, Map<String, Object>> ROOM_PLACEMENT_RULES =
+const Map<String, Map<String, Object>> roomPlacementRules =
     <String, Map<String, Object>>{
   'NE (Ishanya)': <String, Object>{
     'recommended': <String>[
@@ -5424,7 +5421,7 @@ const Map<String, Map<String, Object>> ROOM_PLACEMENT_RULES =
   },
 };
 
-const Map<String, Map<String, Object>> MARMA_POINTS =
+const Map<String, Map<String, Object>> marmaPoints =
     <String, Map<String, Object>>{
   'Brahma_Marma': <String, Object>{
     'location': 'Center of plot',
@@ -5473,7 +5470,7 @@ const Map<String, Map<String, Object>> MARMA_POINTS =
   },
 };
 
-const Map<String, Map<String, String>> VASTU_PURUSHA_GRID_ZONES =
+const Map<String, Map<String, String>> vastuPurushaGridZones =
     <String, Map<String, String>>{
   'NE (Ishanya)': <String, String>{
     'deity': 'Isha / Parjanya',
@@ -5522,9 +5519,9 @@ const Map<String, Map<String, String>> VASTU_PURUSHA_GRID_ZONES =
   },
 };
 
-const String BRAHMA_CENTER = 'Brahma (Brahmasthan — 9 central padas)';
+const String brahmaCenter = 'Brahma (Brahmasthan — 9 central padas)';
 
-const List<String> INNER_DEITIES_13 = <String>[
+const List<String> innerDeities13 = <String>[
   'Apa (Water)',
   'Apavatsa',
   'Savitra',
@@ -5540,7 +5537,7 @@ const List<String> INNER_DEITIES_13 = <String>[
   'Isha (Inner)',
 ];
 
-const List<String> OUTER_DEITIES_32 = <String>[
+const List<String> outerDeities32 = <String>[
   'Shikhi (Isha)',
   'Parjanya',
   'Jayanta',
@@ -5575,7 +5572,7 @@ const List<String> OUTER_DEITIES_32 = <String>[
   'Diti',
 ];
 
-const Map<int, Map<String, String>> SANKRANTI_NAMES_VARA =
+const Map<int, Map<String, String>> sankrantiNamesVara =
     <int, Map<String, String>>{
   0: <String, String>{
     'name': 'Ghora',
@@ -5614,7 +5611,7 @@ const Map<int, Map<String, String>> SANKRANTI_NAMES_VARA =
   },
 };
 
-const Map<String, Map<String, String>> SANKRANTI_VEHICLE_KARANA =
+const Map<String, Map<String, String>> sankrantiVehicleKarana =
     <String, Map<String, String>>{
   'Bava': <String, String>{
     'name': 'Simha (Lion)',
@@ -5673,7 +5670,7 @@ const Map<String, Map<String, String>> SANKRANTI_VEHICLE_KARANA =
   },
 };
 
-const Map<int, Map<String, String>> SANKRANTI_VASTRA_VARA =
+const Map<int, Map<String, String>> sankrantiVastraVara =
     <int, Map<String, String>>{
   0: <String, String>{
     'name': 'Rakta (Red)',
@@ -5712,7 +5709,7 @@ const Map<int, Map<String, String>> SANKRANTI_VASTRA_VARA =
   },
 };
 
-const Map<int, Map<String, String>> SANKRANTI_BHAKSHANA_NAK_CATEGORY =
+const Map<int, Map<String, String>> sankrantiBhakshanaNakCategory =
     <int, Map<String, String>>{
   1: <String, String>{
     'name': 'Apupa (Pua/Sweets)',
@@ -5751,7 +5748,7 @@ const Map<int, Map<String, String>> SANKRANTI_BHAKSHANA_NAK_CATEGORY =
   },
 };
 
-const Map<String, Map<String, String>> SANKRANTI_CASTE_NAVAMSHA =
+const Map<String, Map<String, String>> sankrantiCasteNavamsha =
     <String, Map<String, String>>{
   'Water': <String, String>{
     'name': 'Brahmin',
@@ -5775,7 +5772,7 @@ const Map<String, Map<String, String>> SANKRANTI_CASTE_NAVAMSHA =
   },
 };
 
-const Map<String, Map<String, String>> SANKRANTI_AVASTHA_TITHI =
+const Map<String, Map<String, String>> sankrantiAvasthaTithi =
     <String, Map<String, String>>{
   'Nanda': <String, String>{
     'name': 'Sitting (Upavishta)',
@@ -5804,7 +5801,7 @@ const Map<String, Map<String, String>> SANKRANTI_AVASTHA_TITHI =
   },
 };
 
-const Map<int, Map<String, String>> SANKRANTI_AYUDHA_VARA =
+const Map<int, Map<String, String>> sankrantiAyudhaVara =
     <int, Map<String, String>>{
   0: <String, String>{
     'name': 'Khadga (Sword)',
@@ -5843,7 +5840,7 @@ const Map<int, Map<String, String>> SANKRANTI_AYUDHA_VARA =
   },
 };
 
-const Map<int, Map<String, String>> SANKRANTI_LEPANA_VARA =
+const Map<int, Map<String, String>> sankrantiLepanaVara =
     <int, Map<String, String>>{
   0: <String, String>{
     'name': 'Raktachandana (Red Sandal)',
@@ -5882,7 +5879,7 @@ const Map<int, Map<String, String>> SANKRANTI_LEPANA_VARA =
   },
 };
 
-const Map<int, Map<String, String>> SANKRANTI_BHUSHANA_VARA =
+const Map<int, Map<String, String>> sankrantiBhushanaVara =
     <int, Map<String, String>>{
   0: <String, String>{
     'name': 'Manikya (Ruby)',
@@ -5921,7 +5918,7 @@ const Map<int, Map<String, String>> SANKRANTI_BHUSHANA_VARA =
   },
 };
 
-const Map<int, Map<String, String>> SANKRANTI_PUSHPA_VARA =
+const Map<int, Map<String, String>> sankrantiPushpaVara =
     <int, Map<String, String>>{
   0: <String, String>{
     'name': 'Padma (Lotus)',
@@ -5960,7 +5957,7 @@ const Map<int, Map<String, String>> SANKRANTI_PUSHPA_VARA =
   },
 };
 
-const Map<int, Map<String, String>> SANKRANTI_PATRA_VARA =
+const Map<int, Map<String, String>> sankrantiPatraVara =
     <int, Map<String, String>>{
   0: <String, String>{
     'name': 'Tamra (Copper)',
@@ -5999,7 +5996,7 @@ const Map<int, Map<String, String>> SANKRANTI_PATRA_VARA =
   },
 };
 
-const Map<int, Map<String, String>> SANKRANTI_PAANA_VARA =
+const Map<int, Map<String, String>> sankrantiPaanaVara =
     <int, Map<String, String>>{
   0: <String, String>{
     'name': 'Jala (Water)',
@@ -6038,7 +6035,7 @@ const Map<int, Map<String, String>> SANKRANTI_PAANA_VARA =
   },
 };
 
-const Map<int, Map<String, String>> SANKRANTI_CHATRA_VARA =
+const Map<int, Map<String, String>> sankrantiChatraVara =
     <int, Map<String, String>>{
   0: <String, String>{
     'name': 'Tamra (Copper)',
@@ -6077,7 +6074,7 @@ const Map<int, Map<String, String>> SANKRANTI_CHATRA_VARA =
   },
 };
 
-const Map<int, Map<String, String>> SANKRANTI_GAMAN_VARA =
+const Map<int, Map<String, String>> sankrantiGamanVara =
     <int, Map<String, String>>{
   0: <String, String>{
     'name': 'East',
@@ -6116,7 +6113,7 @@ const Map<int, Map<String, String>> SANKRANTI_GAMAN_VARA =
   },
 };
 
-const Map<int, Map<String, String>> SANKRANTI_DRISHTI_VARA =
+const Map<int, Map<String, String>> sankrantiDrishtiVara =
     <int, Map<String, String>>{
   0: <String, String>{
     'name': 'North-West',
@@ -6155,7 +6152,7 @@ const Map<int, Map<String, String>> SANKRANTI_DRISHTI_VARA =
   },
 };
 
-const List<String> BHRIGU_PLANETS = <String>[
+const List<String> bhriguPlanets = <String>[
   'Sun',
   'Moon',
   'Mars',
@@ -6167,7 +6164,7 @@ const List<String> BHRIGU_PLANETS = <String>[
   'Ketu',
 ];
 
-const Map<int, Map<String, String>> BPHS_FUNCTIONAL_NATURE =
+const Map<int, Map<String, String>> bphsFunctionalNature =
     <int, Map<String, String>>{
   0: <String, String>{
     'Sun': 'Benefic',
@@ -6279,7 +6276,7 @@ const Map<int, Map<String, String>> BPHS_FUNCTIONAL_NATURE =
   },
 };
 
-const Map<String, List<LalKitabRemedy>> COMMON_REMEDIES =
+const Map<String, List<LalKitabRemedy>> commonRemedies =
     <String, List<LalKitabRemedy>>{
   'Sun': <LalKitabRemedy>[
     LalKitabRemedy('Throw wheat/copper coin in running water.', 'General',
@@ -6301,7 +6298,7 @@ const Map<String, List<LalKitabRemedy>> COMMON_REMEDIES =
   ],
 };
 
-const Map<String, double> DEEP_EXALTATION = <String, double>{
+const Map<String, double> deepExaltation = <String, double>{
   'Sun': 10.0,
   'Moon': 3.0,
   'Mars': 28.0,
@@ -6311,7 +6308,7 @@ const Map<String, double> DEEP_EXALTATION = <String, double>{
   'Saturn': 20.0,
 };
 
-const Map<String, double> DEEP_DEBILITATION = <String, double>{
+const Map<String, double> deepDebilitation = <String, double>{
   'Sun': 190.0,
   'Moon': 183.0,
   'Mars': 208.0,
@@ -6321,7 +6318,7 @@ const Map<String, double> DEEP_DEBILITATION = <String, double>{
   'Saturn': 200.0,
 };
 
-const Map<String, double> MAX_RAYS = <String, double>{
+const Map<String, double> maxRays = <String, double>{
   'Sun': 10.0,
   'Moon': 9.0,
   'Mars': 5.0,
@@ -6331,7 +6328,7 @@ const Map<String, double> MAX_RAYS = <String, double>{
   'Saturn': 5.0,
 };
 
-const Map<String, String> PLANET_DOSHAS = <String, String>{
+const Map<String, String> planetDoshas = <String, String>{
   'Sun': 'Pitta (Fire/Bile)',
   'Moon': 'Kapha (Water/Phlegm)',
   'Mars': 'Pitta (Fire/Bile)',
@@ -6343,7 +6340,7 @@ const Map<String, String> PLANET_DOSHAS = <String, String>{
   'Ketu': 'Vata (Air/Wind)',
 };
 
-const Map<int, Map<String, String>> KALA_PURUSHA = <int, Map<String, String>>{
+const Map<int, Map<String, String>> kalaPurusha = <int, Map<String, String>>{
   0: <String, String>{
     'body_region': 'Head, Brain, Cranium',
     'sign': 'Aries',
@@ -6395,7 +6392,7 @@ const Map<int, Map<String, String>> KALA_PURUSHA = <int, Map<String, String>>{
   },
 };
 
-const Map<String, Map<String, String>> SAPTA_DHATUS =
+const Map<String, Map<String, String>> saptaDhatus =
     <String, Map<String, String>>{
   'Sun': <String, String>{
     'dhatu': 'Asthi (Bones)',
@@ -6434,7 +6431,7 @@ const Map<String, Map<String, String>> SAPTA_DHATUS =
   },
 };
 
-const Map<String, Map<String, Object>> PLANETARY_PATHOLOGIES =
+const Map<String, Map<String, Object>> planetaryPathologies =
     <String, Map<String, Object>>{
   'Sun': <String, Object>{
     'afflicted_diseases': <String>[
@@ -6576,7 +6573,7 @@ const Map<String, Map<String, Object>> PLANETARY_PATHOLOGIES =
   },
 };
 
-const Map<int, String> HOUSE_HEALTH_SIGNIFICATIONS = <int, String>{
+const Map<int, String> houseHealthSignifications = <int, String>{
   1: 'Overall constitution, head, brain, vitality, physical appearance',
   2: 'Face, right eye, teeth, mouth, speech disorders, food poisoning',
   3: 'Shoulders, arms, ears, throat, upper respiratory system, courage',
@@ -6591,7 +6588,7 @@ const Map<int, String> HOUSE_HEALTH_SIGNIFICATIONS = <int, String>{
   12: 'Feet, left eye, hospitalization, confinement, sleep disorders, spiritual problems, bed pleasures',
 };
 
-const List<List<String>> BPHS_DREKKANA_MATRIX = <List<String>>[
+const List<List<String>> bphsDrekkanaMatrix = <List<String>>[
   <String>[
     'Head',
     'Neck',
@@ -6654,7 +6651,7 @@ const List<List<String>> BPHS_DREKKANA_MATRIX = <List<String>>[
   ],
 ];
 
-const Map<int, List<String>> DUAL_LORDS = <int, List<String>>{
+const Map<int, List<String>> dualLords = <int, List<String>>{
   7: <String>[
     'Mars',
     'Ketu',
@@ -6665,7 +6662,7 @@ const Map<int, List<String>> DUAL_LORDS = <int, List<String>>{
   ],
 };
 
-const Map<String, int> KATAPAYADI_MAP = <String, int>{
+const Map<String, int> katapayadiMap = <String, int>{
   'क': 1,
   'ख': 2,
   'ग': 3,
@@ -6729,7 +6726,7 @@ const Map<String, int> KATAPAYADI_MAP = <String, int>{
   'ha': 8,
 };
 
-const Map<String, int> PLANET_ORDERS = <String, int>{
+const Map<String, int> planetOrders = <String, int>{
   'Sun': 6,
   'Moon': 9,
   'Mars': 5,
@@ -6741,9 +6738,9 @@ const Map<String, int> PLANET_ORDERS = <String, int>{
   'Ketu': 9,
 };
 
-const double ANGULA_PER_HASTA = 24;
+const double angulaPerHasta = 24;
 
-const Map<int, Map<String, Object>> AAYA_RESULTS = <int, Map<String, Object>>{
+const Map<int, Map<String, Object>> aayaResults = <int, Map<String, Object>>{
   0: <String, Object>{
     'name': 'Dhvaja',
     'effect': 'Victory, Fame',
@@ -6806,7 +6803,7 @@ const Map<int, Map<String, Object>> AAYA_RESULTS = <int, Map<String, Object>>{
   },
 };
 
-const Map<int, Map<String, Object>> YONI_RESULTS = <int, Map<String, Object>>{
+const Map<int, Map<String, Object>> yoniResults = <int, Map<String, Object>>{
   0: <String, Object>{
     'name': 'Kita',
     'direction': 'None',
@@ -6849,7 +6846,7 @@ const Map<int, Map<String, Object>> YONI_RESULTS = <int, Map<String, Object>>{
   },
 };
 
-const Map<int, Object> VARA_RESULTS = <int, Object>{
+const Map<int, Object> varaResults = <int, Object>{
   0: <String, Object>{
     'name': 'Ravivara',
     'weekday': 'Sunday',
@@ -6894,7 +6891,7 @@ const Map<int, Object> VARA_RESULTS = <int, Object>{
   },
 };
 
-const Map<int, Map<String, Object>> AMSHA_RESULTS = <int, Map<String, Object>>{
+const Map<int, Map<String, Object>> amshaResults = <int, Map<String, Object>>{
   0: <String, Object>{
     'name': 'Indra',
     'quality': 'Power',
@@ -6942,7 +6939,7 @@ const Map<int, Map<String, Object>> AMSHA_RESULTS = <int, Map<String, Object>>{
   },
 };
 
-const List<String> PAKSHI_NAMES = <String>[
+const List<String> pakshiNames = <String>[
   'Vulture',
   'Owl',
   'Crow',
@@ -6950,7 +6947,7 @@ const List<String> PAKSHI_NAMES = <String>[
   'Peacock',
 ];
 
-const List<String> ACTIVITY_NAMES = <String>[
+const List<String> activityNames = <String>[
   'Rule',
   'Eat',
   'Walk',
@@ -6958,7 +6955,7 @@ const List<String> ACTIVITY_NAMES = <String>[
   'Die',
 ];
 
-const List<(int, int, int)> SHUKLA_PAKSHI_RANGES = <(int, int, int)>[
+const List<(int, int, int)> shuklaPakshiRanges = <(int, int, int)>[
   (1, 5, 0),
   (6, 11, 1),
   (12, 17, 2),
@@ -6966,7 +6963,7 @@ const List<(int, int, int)> SHUKLA_PAKSHI_RANGES = <(int, int, int)>[
   (23, 27, 4),
 ];
 
-const List<(int, int, int)> KRISHNA_PAKSHI_RANGES = <(int, int, int)>[
+const List<(int, int, int)> krishnaPakshiRanges = <(int, int, int)>[
   (1, 5, 4),
   (6, 11, 3),
   (12, 17, 2),
@@ -6974,7 +6971,7 @@ const List<(int, int, int)> KRISHNA_PAKSHI_RANGES = <(int, int, int)>[
   (23, 27, 0),
 ];
 
-const Map<int, List<int>> SHUKLA_DAY_MATRIX = <int, List<int>>{
+const Map<int, List<int>> shuklaDayMatrix = <int, List<int>>{
   0: <int>[
     0,
     1,
@@ -7012,7 +7009,7 @@ const Map<int, List<int>> SHUKLA_DAY_MATRIX = <int, List<int>>{
   ],
 };
 
-const Map<int, List<int>> SHUKLA_DAY_MATRIX_MON = <int, List<int>>{
+const Map<int, List<int>> shuklaDayMatrixMon = <int, List<int>>{
   0: <int>[
     1,
     2,
@@ -7050,7 +7047,7 @@ const Map<int, List<int>> SHUKLA_DAY_MATRIX_MON = <int, List<int>>{
   ],
 };
 
-const Map<int, List<int>> SHUKLA_DAY_MATRIX_TUE = <int, List<int>>{
+const Map<int, List<int>> shuklaDayMatrixTue = <int, List<int>>{
   0: <int>[
     2,
     3,
@@ -7088,7 +7085,7 @@ const Map<int, List<int>> SHUKLA_DAY_MATRIX_TUE = <int, List<int>>{
   ],
 };
 
-const Map<int, List<int>> SHUKLA_DAY_MATRIX_WED = <int, List<int>>{
+const Map<int, List<int>> shuklaDayMatrixWed = <int, List<int>>{
   0: <int>[
     4,
     0,
@@ -7126,7 +7123,7 @@ const Map<int, List<int>> SHUKLA_DAY_MATRIX_WED = <int, List<int>>{
   ],
 };
 
-const Map<int, List<int>> SHUKLA_DAY_MATRIX_THU = <int, List<int>>{
+const Map<int, List<int>> shuklaDayMatrixThu = <int, List<int>>{
   0: <int>[
     3,
     4,
@@ -7164,7 +7161,7 @@ const Map<int, List<int>> SHUKLA_DAY_MATRIX_THU = <int, List<int>>{
   ],
 };
 
-const Map<int, List<int>> SHUKLA_DAY_MATRIX_FRI = <int, List<int>>{
+const Map<int, List<int>> shuklaDayMatrixFri = <int, List<int>>{
   0: <int>[
     4,
     0,
@@ -7202,7 +7199,7 @@ const Map<int, List<int>> SHUKLA_DAY_MATRIX_FRI = <int, List<int>>{
   ],
 };
 
-const Map<int, List<int>> SHUKLA_DAY_MATRIX_SAT = <int, List<int>>{
+const Map<int, List<int>> shuklaDayMatrixSat = <int, List<int>>{
   0: <int>[
     3,
     4,
@@ -7240,7 +7237,7 @@ const Map<int, List<int>> SHUKLA_DAY_MATRIX_SAT = <int, List<int>>{
   ],
 };
 
-const Map<String, String> FATAL_DISEASES_D30 = <String, String>{
+const Map<String, String> fatalDiseasesD30 = <String, String>{
   'Sun':
       'Heart failure, severe fever, sudden cardiac arrest, or fire-related accidents (Pitta/Fiery).',
   'Moon':
@@ -7261,14 +7258,14 @@ const Map<String, String> FATAL_DISEASES_D30 = <String, String>{
       'Assassination, mysterious epidemics, fatal diagnostic errors, or decapitation/amputation shock.',
 };
 
-const Map<String, String> ACUTE_DEATH_MODIFIERS = <String, String>{
+const Map<String, String> acuteDeathModifiers = <String, String>{
   'D11_8th_Malefic':
       'Indicates a high probability of an unnatural, violent, or sudden destructive end.',
   'D16_8th_Afflicted_4th_Lord':
       'Strongly points towards fatal vehicular accidents or extreme blunt trauma.',
 };
 
-const Map<String, String> DEATH_LOCATIONS = <String, String>{
+const Map<String, String> deathLocations = <String, String>{
   'Movable':
       'Death occurs in a foreign land, in transit, or far away from the ancestral home.',
   'Fixed':
@@ -7283,7 +7280,7 @@ const Map<String, String> DEATH_LOCATIONS = <String, String>{
       'In a forest, garden, basement, or directly connected to the ground.',
 };
 
-const Map<int, Map<String, String>> D60_KARMA_DEITIES =
+const Map<int, Map<String, String>> d60KarmaDeities =
     <int, Map<String, String>>{
   1: <String, String>{
     'name': 'Ghoraya',
@@ -7586,42 +7583,41 @@ const Map<int, Map<String, String>> D60_KARMA_DEITIES =
   },
 };
 
-const int SCORE_TITHI_AT_KARMAKALA = 1000;
+const int scoreTithiAtKarmakala = 1000;
 
-const int SCORE_TITHI_DURING_DAY = 750;
+const int scoreTithiDuringDay = 750;
 
-const int SCORE_TITHI_DURING_NIGHT = 250;
+const int scoreTithiDuringNight = 250;
 
-const int SCORE_TITHI_AT_SUNRISE = 500;
+const int scoreTithiAtSunrise = 500;
 
-const int SCORE_TITHI_END_AT_SUNRISE = 100;
+const int scoreTithiEndAtSunrise = 100;
 
-const int SCORE_WEEKDAY_MATCH = 300;
+const int scoreWeekdayMatch = 300;
 
-const int SCORE_NAKSHATRA_MATCH = 400;
+const int scoreNakshatraMatch = 400;
 
-const int SCORE_VRIDDHI_FIRST_DAY = 50;
+const int scoreVriddhiFirstDay = 50;
 
-const int SCORE_KSHAYA_PENALTY = -100;
+const int scoreKshayaPenalty = -100;
 
-const int GHATIKA_IN_MINUTES = 24;
+const int ghatikaInMinutes = 24;
 
-const int PALA_IN_SECONDS = 24;
+const int palaInSeconds = 24;
 
-const double SECONDS_PER_HOUR = 3600;
+const double secondsPerHour = 3600;
 
-const int PRADOSHA_MINUTES = 144;
+const int pradoshaMinutes = 144;
 
-const int ARUNODAYA_MINUTES = 96;
+const int arunodayaMinutes = 96;
 
-const List<int> UNIVERSAL_BAD_TITHIS = <int>[
+const List<int> universalBadTithis = <int>[
   4,
   9,
   14,
 ];
 
-const Map<String, Map<String, int>> VARA_TITHI_YOGAS =
-    <String, Map<String, int>>{
+const Map<String, Map<String, int>> varaTithiYogas = <String, Map<String, int>>{
   'Mrityu': <String, int>{
     'Sunday': 1,
     'Monday': 6,

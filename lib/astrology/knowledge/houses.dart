@@ -21,10 +21,9 @@
 /// This file contains an extremely detailed knowledge base for the 12 Astrological Houses,
 /// including significations, classical descriptions, psychological/physical attributes,
 /// and karmic indicators.
-// ignore_for_file: constant_identifier_names, lines_longer_than_80_chars
 library;
 
-const Map<int, Map<String, Object>> HOUSES = <int, Map<String, Object>>{
+const Map<int, Map<String, Object>> houses = <int, Map<String, Object>>{
   1: <String, Object>{
     'name': 'Ascendant / Lagna',
     'sanskrit_name': 'Tanu Bhava',
@@ -38,10 +37,7 @@ const Map<int, Map<String, Object>> HOUSES = <int, Map<String, Object>>{
       'Anga / Aṅga',
     ],
     'classifications': <String, Object>{
-      'primary': <String>[
-        'Kendra (Angular House)',
-        'Trikona (Trine House)',
-      ],
+      'primary': <String>['Kendra (Angular House)', 'Trikona (Trine House)'],
       'secondary': <String>[
         'Dharma Bhava (House of Righteousness)',
         'Dharma Trikona (member of 1-5-9 Trine)',
@@ -63,11 +59,7 @@ const Map<int, Map<String, Object>> HOUSES = <int, Map<String, Object>>{
         'Venus',
       ],
       'neutral_planets': <Object?>[],
-      'unfavorable_planets': <String>[
-        'Saturn',
-        'Rahu',
-        'Ketu',
-      ],
+      'unfavorable_planets': <String>['Saturn', 'Rahu', 'Ketu'],
       'note':
           'Benefics in or aspecting Lagna confer Rajayoga; malefics cause Arishta (afflictions) unless canceled',
     },
@@ -350,21 +342,9 @@ const Map<int, Map<String, Object>> HOUSES = <int, Map<String, Object>>{
           'The storehouse of resources; interface between self and sustenance',
     },
     'planetary_relations': <String, Object>{
-      'favorable_planets': <String>[
-        'Moon',
-        'Mercury',
-        'Jupiter',
-        'Venus',
-      ],
-      'neutral_planets': <String>[
-        'Sun',
-        'Saturn',
-      ],
-      'unfavorable_planets': <String>[
-        'Mars',
-        'Rahu',
-        'Ketu',
-      ],
+      'favorable_planets': <String>['Moon', 'Mercury', 'Jupiter', 'Venus'],
+      'neutral_planets': <String>['Sun', 'Saturn'],
+      'unfavorable_planets': <String>['Mars', 'Rahu', 'Ketu'],
       'note':
           'Benefics strengthen wealth and speech; malefics cause financial loss, family discord, or speech defects',
     },
@@ -680,10 +660,7 @@ const Map<int, Map<String, Object>> HOUSES = <int, Map<String, Object>>{
         'Rahu',
         'Ketu',
       ],
-      'neutral_planets': <String>[
-        'Mercury',
-        'Jupiter',
-      ],
+      'neutral_planets': <String>['Mercury', 'Jupiter'],
       'unfavorable_planets': <Object?>[],
       'note':
           'Malefics here strengthen courage (Upachaya principle) but may harm siblings; benefics give timidity but support siblings',
@@ -963,9 +940,7 @@ const Map<int, Map<String, Object>> HOUSES = <int, Map<String, Object>>{
       'Jalarashi',
     ],
     'classifications': <String, Object>{
-      'primary': <String>[
-        'Kendra (Angular House)',
-      ],
+      'primary': <String>['Kendra (Angular House)'],
       'secondary': <String>[
         'Moksha Bhava (House of Liberation)',
         'Bandhu Bhava (House of Relatives)',
@@ -977,20 +952,9 @@ const Map<int, Map<String, Object>> HOUSES = <int, Map<String, Object>>{
           'The heart-center; foundation of emotional security and domestic fulfillment',
     },
     'planetary_relations': <String, Object>{
-      'favorable_planets': <String>[
-        'Moon',
-        'Mercury',
-        'Jupiter',
-        'Venus',
-      ],
+      'favorable_planets': <String>['Moon', 'Mercury', 'Jupiter', 'Venus'],
       'neutral_planets': <Object?>[],
-      'unfavorable_planets': <String>[
-        'Sun',
-        'Mars',
-        'Saturn',
-        'Rahu',
-        'Ketu',
-      ],
+      'unfavorable_planets': <String>['Sun', 'Mars', 'Saturn', 'Rahu', 'Ketu'],
       'note':
           'Benefics here give comfort, happiness, and good relations with mother; malefics cause mental anguish and domestic disturbance',
     },
@@ -1268,10 +1232,7 @@ const Map<int, Map<String, Object>> HOUSES = <int, Map<String, Object>>{
       'Smriti',
     ],
     'classifications': <String, Object>{
-      'primary': <String>[
-        'Trikona (Trine House)',
-        'Panapara (Succedent)',
-      ],
+      'primary': <String>['Trikona (Trine House)', 'Panapara (Succedent)'],
       'secondary': <String>[
         'Dharma Bhava (House of Righteousness)',
         'Dharma Trikona (member of 1-5-9 Trine)',
@@ -1291,14 +1252,8 @@ const Map<int, Map<String, Object>> HOUSES = <int, Map<String, Object>>{
         'Jupiter',
         'Venus',
       ],
-      'neutral_planets': <String>[
-        'Mars',
-      ],
-      'unfavorable_planets': <String>[
-        'Saturn',
-        'Rahu',
-        'Ketu',
-      ],
+      'neutral_planets': <String>['Mars'],
+      'unfavorable_planets': <String>['Saturn', 'Rahu', 'Ketu'],
       'note':
           'Benefics here give intelligence and good progeny; malefics cause loss of children, mental aberration, or karmic debt',
     },
@@ -1587,20 +1542,9 @@ const Map<int, Map<String, Object>> HOUSES = <int, Map<String, Object>>{
           'The arena of conflict and transformation; where enemies become teachers',
     },
     'planetary_relations': <String, Object>{
-      'favorable_planets': <String>[
-        'Sun',
-        'Mars',
-        'Saturn',
-        'Rahu',
-        'Ketu',
-      ],
+      'favorable_planets': <String>['Sun', 'Mars', 'Saturn', 'Rahu', 'Ketu'],
       'neutral_planets': <Object?>[],
-      'unfavorable_planets': <String>[
-        'Moon',
-        'Mercury',
-        'Jupiter',
-        'Venus',
-      ],
+      'unfavorable_planets': <String>['Moon', 'Mercury', 'Jupiter', 'Venus'],
       'note':
           'Malefics here are strong (Upachaya) and destroy enemies; benefics may give poor health or debts but indicate good nature',
     },
@@ -1892,16 +1836,8 @@ const Map<int, Map<String, Object>> HOUSES = <int, Map<String, Object>>{
         'Moon (when strong)',
         'Jupiter (natural benefic)',
       ],
-      'neutral_planets': <String>[
-        'Mercury',
-        'Saturn (in some cases)',
-      ],
-      'unfavorable_planets': <String>[
-        'Sun',
-        'Mars',
-        'Rahu',
-        'Ketu',
-      ],
+      'neutral_planets': <String>['Mercury', 'Saturn (in some cases)'],
+      'unfavorable_planets': <String>['Sun', 'Mars', 'Rahu', 'Ketu'],
       'note':
           'Benefics here give attractive spouse and marital happiness; malefics cause discord, separation, or loss of spouse',
     },
@@ -2193,9 +2129,7 @@ const Map<int, Map<String, Object>> HOUSES = <int, Map<String, Object>>{
         'Ketu (liberation)',
         'Saturn (when strong—longevity)',
       ],
-      'neutral_planets': <String>[
-        'Venus',
-      ],
+      'neutral_planets': <String>['Venus'],
       'unfavorable_planets': <String>[
         'Sun',
         'Moon',
@@ -2474,10 +2408,7 @@ const Map<int, Map<String, Object>> HOUSES = <int, Map<String, Object>>{
       'Acharya',
     ],
     'classifications': <String, Object>{
-      'primary': <String>[
-        'Trikona (Trine House)',
-        'Apoklima (Cadent House)',
-      ],
+      'primary': <String>['Trikona (Trine House)', 'Apoklima (Cadent House)'],
       'secondary': <String>[
         'Dharma Bhava (House of Righteousness)',
         'Dharma Trikona (member of 1-5-9 trine)',
@@ -2496,14 +2427,8 @@ const Map<int, Map<String, Object>> HOUSES = <int, Map<String, Object>>{
         'Jupiter',
         'Venus',
       ],
-      'neutral_planets': <String>[
-        'Mars',
-      ],
-      'unfavorable_planets': <String>[
-        'Saturn',
-        'Rahu',
-        'Ketu',
-      ],
+      'neutral_planets': <String>['Mars'],
+      'unfavorable_planets': <String>['Saturn', 'Rahu', 'Ketu'],
       'note':
           'Benefics here make native fortunate and religious; malefics can afflict luck, father, or spiritual path',
     },
@@ -2764,9 +2689,7 @@ const Map<int, Map<String, Object>> HOUSES = <int, Map<String, Object>>{
       'Dasama',
     ],
     'classifications': <String, Object>{
-      'primary': <String>[
-        'Kendra (Angular House; Vishnu Sthana)',
-      ],
+      'primary': <String>['Kendra (Angular House; Vishnu Sthana)'],
       'secondary': <String>[
         'Artha Bhava (Wealth House)',
         'Artha Trikona (member of 2-6-10 wealth trine)',
@@ -2785,13 +2708,8 @@ const Map<int, Map<String, Object>> HOUSES = <int, Map<String, Object>>{
         'Saturn',
         'Rahu',
       ],
-      'neutral_planets': <String>[
-        'Moon',
-        'Venus',
-      ],
-      'unfavorable_planets': <String>[
-        'Ketu',
-      ],
+      'neutral_planets': <String>['Moon', 'Venus'],
+      'unfavorable_planets': <String>['Ketu'],
       'note':
           'Planets here are strong at the zenith; benefics give success effortlessly, malefics give success through hard work',
     },
@@ -2907,10 +2825,7 @@ const Map<int, Map<String, Object>> HOUSES = <int, Map<String, Object>>{
         'Middle Spine',
         'Weight-bearing Bones',
       ],
-      'systems': <String>[
-        'Skeletal System (Structure)',
-        'Joint System',
-      ],
+      'systems': <String>['Skeletal System (Structure)', 'Joint System'],
       'potential_diseases': <String>[
         'Arthritis',
         'Knee Injuries/Surgery',
@@ -3085,12 +3000,7 @@ const Map<int, Map<String, Object>> HOUSES = <int, Map<String, Object>>{
       'Saturn': 'Persistent gains through effort, long-term rewards',
     },
     'significations': <String, List<String>>{
-      'physical': <String>[
-        'Calves (Jangha)',
-        'Shins',
-        'Ankles',
-        'Left Ear',
-      ],
+      'physical': <String>['Calves (Jangha)', 'Shins', 'Ankles', 'Left Ear'],
       'psychological': <String>[
         'Hope & Aspirations',
         'Goal-orientation',
@@ -3472,16 +3382,8 @@ const Map<int, Map<String, Object>> HOUSES = <int, Map<String, Object>>{
       ],
     },
     'physiodynamics': <String, List<String>>{
-      'body_parts': <String>[
-        'Feet',
-        'Toes',
-        'Left Eye',
-        'Lymphatic Vessels',
-      ],
-      'systems': <String>[
-        'Lymphatic System',
-        'Sleep/Dream Cycle',
-      ],
+      'body_parts': <String>['Feet', 'Toes', 'Left Eye', 'Lymphatic Vessels'],
+      'systems': <String>['Lymphatic System', 'Sleep/Dream Cycle'],
       'potential_diseases': <String>[
         'Insomnia/Sleep Disorders',
         'Foot Injuries/Diseases',

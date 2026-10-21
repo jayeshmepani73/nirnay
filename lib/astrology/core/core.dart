@@ -4,8 +4,7 @@ library;
 import 'py_compat.dart';
 import 'zodiac_division.dart';
 
-// ignore: constant_identifier_names
-const double SECONDS_PER_HOUR = 3600;
+const double secondsPerHour = 3600;
 
 /// Converts decimal degrees to (Degrees, Minutes, Seconds) tuple.
 (int, int, double) toDms(double deg) {

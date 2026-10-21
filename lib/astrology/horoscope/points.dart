@@ -14,19 +14,19 @@ import '../astronomy/sun_times.dart'
         pyDateOf,
         pyDateTimeCompare,
         pyFloatOf;
-import '../core/config.dart' show AYANAMSA;
+import '../core/config.dart' show ayanamsa;
 import '../core/constants_data.dart'
     show
-        MANDI_GHATI_DAY,
-        MANDI_GHATI_NIGHT,
-        MRITYU_BHAGA_TABLE,
-        NAKSHATRAS_28,
-        ODD_SIGNS,
-        PLANETARY_RAYS,
-        PUSHKARA_BHAGA_SIGNS,
-        PUSHKARA_NAVAMSA_PARTS,
-        SIDM_MAP,
-        SIGN_LORDS;
+        mandiGhatiDay,
+        mandiGhatiNight,
+        mrityuBhagaTable,
+        nakshatras28,
+        oddSigns,
+        planetaryRays,
+        pushkaraBhagaSigns,
+        pushkaraNavamsaParts,
+        sidmMap,
+        signLords;
 import '../core/core.dart' show getHouseNumFromLagna, getSign, normalize, toDms;
 import '../core/py_compat.dart';
 
@@ -35,9 +35,9 @@ import '../core/py_compat.dart';
 // ==============================================================================
 
 void _ensureSidereal() {
-  final sidMode = SIDM_MAP[AYANAMSA.toUpperCase()];
+  final sidMode = sidmMap[ayanamsa.toUpperCase()];
   if (sidMode == null) {
-    throw PyValueError('Unknown ayanamsa: $AYANAMSA');
+    throw PyValueError('Unknown ayanamsa: $ayanamsa');
   }
   jme.setSidMode(sidMode);
 }
@@ -124,11 +124,11 @@ double induLagna(double ascLon, double moonLon) {
   final ascSign = pyInt(ascLon / 30);
   final monSign = pyInt(moonLon / 30);
   final ninthAsc = pyIntMod(ascSign + 8, 12);
-  final lordAsc = pyMapGet(SIGN_LORDS, ninthAsc);
+  final lordAsc = pyMapGet(signLords, ninthAsc);
   final ninthMon = pyIntMod(monSign + 8, 12);
-  final lordMon = pyMapGet(SIGN_LORDS, ninthMon);
-  final totalRays = pyMapGet<String, int>(PLANETARY_RAYS, lordAsc) +
-      pyMapGet<String, int>(PLANETARY_RAYS, lordMon);
+  final lordMon = pyMapGet(signLords, ninthMon);
+  final totalRays = pyMapGet<String, int>(planetaryRays, lordAsc) +
+      pyMapGet<String, int>(planetaryRays, lordMon);
   var remainder = pyIntMod(totalRays, 12);
   if (remainder == 0) {
     remainder = 12;
@@ -144,7 +144,7 @@ double varnadaLagna(double ascLon, double horaLagnaLon) {
   final hlSign = pyInt(horaLagnaLon / 30);
 
   int getCount(int signIdx) {
-    if (ODD_SIGNS.contains(signIdx)) {
+    if (oddSigns.contains(signIdx)) {
       return signIdx + 1; // Aries(0) -> 1
     } else {
       return 12 - signIdx; // Pisces(11) -> 1
@@ -154,7 +154,7 @@ double varnadaLagna(double ascLon, double horaLagnaLon) {
   final lCount = getCount(ascSign);
   final hCount = getCount(hlSign);
 
-  final sameParity = ODD_SIGNS.contains(ascSign) == ODD_SIGNS.contains(hlSign);
+  final sameParity = oddSigns.contains(ascSign) == oddSigns.contains(hlSign);
 
   int val;
   if (sameParity) {
@@ -205,7 +205,7 @@ Map<String, Object> computePranapada(
   } else {
     // Sunrise sun
     final jdSr = _dtToJdUt(sunriseRef);
-    sunLon = jme.calcUt(jdSr, jme.SUN, jme.FLG_JME | jme.FLG_SIDEREAL).$1[0];
+    sunLon = jme.calcUt(jdSr, jme.sun, jme.flgJme | jme.flgSidereal).$1[0];
   }
 
   final sunSign = pyFloor(sunLon / 30.0);
@@ -243,7 +243,7 @@ Map<String, double> computeAllUpagrahas(
   double ascAt(PyDateTime dt) {
     _ensureSidereal();
     final jd = _dtToJdUt(dt);
-    final ayan = jme.getAyanamsaUt(jd, model: jme.SIDM_TRUE_CITRA);
+    final ayan = jme.getAyanamsaUt(jd, model: jme.sidmTrueCitra);
     final (_, ascmc) = jme.houses(
       jd,
       pyFloatOf(pyMapGet(birth, 'latitude')),
@@ -274,8 +274,8 @@ Map<String, double> computeAllUpagrahas(
   final yama = ascAt(getTime(4));
 
   final mGhati = isDay
-      ? pyMapGet(MANDI_GHATI_DAY, weekday)
-      : pyMapGet(MANDI_GHATI_NIGHT, weekday);
+      ? pyMapGet(mandiGhatiDay, weekday)
+      : pyMapGet(mandiGhatiNight, weekday);
   final mandi = ascAt(
     start.addMicros(
       pyTimedeltaMicros(seconds: idx * pyIntTrueDiv(mGhati, 30)),
@@ -404,7 +404,7 @@ Map<String, Object> checkMrityuBhaga(String pName, double lon, [int? signIdx]) {
   signIdx ??= pyInt(lon / 30);
   final degIn = pyMod(lon, 30);
 
-  final signData = MRITYU_BHAGA_TABLE[signIdx] ?? const <String, int>{};
+  final signData = mrityuBhagaTable[signIdx] ?? const <String, int>{};
   final targetDeg = signData[pName];
 
   if (targetDeg != null) {
@@ -425,7 +425,7 @@ Map<String, bool> checkPushkaraStatus(double lon) {
 
   // 1. Bhaga
   var isBhaga = false;
-  final targetBhaga = PUSHKARA_BHAGA_SIGNS[signIdx];
+  final targetBhaga = pushkaraBhagaSigns[signIdx];
   if (targetBhaga != null) {
     if ((degIn - targetBhaga).abs() < 1.0) {
       isBhaga = true;
@@ -439,7 +439,7 @@ Map<String, bool> checkPushkaraStatus(double lon) {
   final elem = pyListIndex(elements, pyIntMod(signIdx, 4));
 
   final navPart = pyInt(degIn / (30 / 9.0)) + 1; // 1-9
-  if (pyMapGet(PUSHKARA_NAVAMSA_PARTS, elem).contains(navPart)) {
+  if (pyMapGet(pushkaraNavamsaParts, elem).contains(navPart)) {
     isNavamsa = true;
   }
 
@@ -473,7 +473,7 @@ Map<String, Object> get28Nakshatra(double longitude) {
     } else {
       idx = standardIdx;
     }
-    nk = pyListIndex(NAKSHATRAS_28, idx);
+    nk = pyListIndex(nakshatras28, idx);
   }
 
   return {'index': idx, 'name': nk, 'longitude': lon};

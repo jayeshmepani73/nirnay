@@ -1,9 +1,8 @@
 // GENERATED from astrology `astrology/knowledge/planets.py` by tool/astrology_parity/py_to_dart_data.py. Do not edit.
 /// Data port of `astrology.knowledge.planets`.
-// ignore_for_file: constant_identifier_names, lines_longer_than_80_chars
 library;
 
-const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
+const Map<String, Map<String, Object>> planets = <String, Map<String, Object>>{
   'Sun': <String, Object>{
     'name': 'Sun',
     'sanskrit_name': 'Sūrya',
@@ -295,43 +294,18 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
           'Dissolving ego, spiritual liberation, high intuition, non-attachment.',
     },
     'favorable_placement': <String, Object>{
-      'houses': <int>[
-        10,
-        3,
-        6,
-        11,
-      ],
-      'signs': <String>[
-        'Aries',
-        'Leo',
-        'Scorpio',
-        'Sagittarius',
-      ],
+      'houses': <int>[10, 3, 6, 11],
+      'signs': <String>['Aries', 'Leo', 'Scorpio', 'Sagittarius'],
       'detailed_effects': 'Royal status, health, fame, government jobs.',
     },
     'unfavorable_placement': <String, Object>{
-      'signs': <String>[
-        'Libra',
-        'Taurus',
-        'Capricorn',
-        'Aquarius',
-      ],
-      'houses': <int>[
-        4,
-        12,
-      ],
+      'signs': <String>['Libra', 'Taurus', 'Capricorn', 'Aquarius'],
+      'houses': <int>[4, 12],
       'detailed_effects': 'Ego issues, paternal loss, health decline.',
     },
     'neutral_placement': <String, Object>{
-      'signs': <String>[
-        'Gemini',
-        'Virgo',
-        'Cancer',
-      ],
-      'houses': <int>[
-        2,
-        8,
-      ],
+      'signs': <String>['Gemini', 'Virgo', 'Cancer'],
+      'houses': <int>[2, 8],
       'detailed_effects': 'Moderate vitality.',
     },
     'retrograde_effects': 'N/A',
@@ -366,20 +340,9 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
       'neutral_sign': 'Balanced vitality.',
     },
     'relationships': <String, List<String>>{
-      'friends': <String>[
-        'Moon',
-        'Mars',
-        'Jupiter',
-      ],
-      'neutrals': <String>[
-        'Mercury',
-      ],
-      'enemies': <String>[
-        'Venus',
-        'Saturn',
-        'Rahu',
-        'Ketu',
-      ],
+      'friends': <String>['Moon', 'Mars', 'Jupiter'],
+      'neutrals': <String>['Mercury'],
+      'enemies': <String>['Venus', 'Saturn', 'Rahu', 'Ketu'],
     },
     'avasthas': <String, Map<String, String>>{
       'baladi': <String, String>{
@@ -697,45 +660,20 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
           'Detached mind, spiritual intuition, scattered focus, dissolution of desire.',
     },
     'favorable_placement': <String, Object>{
-      'houses': <int>[
-        1,
-        4,
-        9,
-        10,
-        11,
-      ],
-      'signs': <String>[
-        'Taurus',
-        'Cancer',
-        'Pisces',
-      ],
+      'houses': <int>[1, 4, 9, 10, 11],
+      'signs': <String>['Taurus', 'Cancer', 'Pisces'],
       'detailed_effects':
           'Mental peace, popularity, verified wealth, happiness.',
     },
     'unfavorable_placement': <String, Object>{
-      'signs': <String>[
-        'Scorpio',
-      ],
-      'houses': <int>[
-        6,
-        8,
-        12,
-      ],
+      'signs': <String>['Scorpio'],
+      'houses': <int>[6, 8, 12],
       'detailed_effects':
           'Mental illness, water-phobia, emotional isolation, conflict with mother.',
     },
     'neutral_placement': <String, Object>{
-      'signs': <String>[
-        'Gemini',
-        'Virgo',
-        'Leo',
-      ],
-      'houses': <int>[
-        2,
-        3,
-        5,
-        7,
-      ],
+      'signs': <String>['Gemini', 'Virgo', 'Leo'],
+      'houses': <int>[2, 3, 5, 7],
       'detailed_effects': 'Average results, mixed emotions.',
     },
     'retrograde_effects': 'N/A (Moon does not retrograde)',
@@ -772,19 +710,9 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
       'neutral_sign': 'Moderate emotional stability.',
     },
     'relationships': <String, List<String>>{
-      'friends': <String>[
-        'Sun',
-        'Mercury',
-      ],
-      'neutrals': <String>[
-        'Mars',
-        'Jupiter',
-        'Venus',
-        'Saturn',
-      ],
-      'enemies': <String>[
-        'None (Moon has no enemies)',
-      ],
+      'friends': <String>['Sun', 'Mercury'],
+      'neutrals': <String>['Mars', 'Jupiter', 'Venus', 'Saturn'],
+      'enemies': <String>['None (Moon has no enemies)'],
     },
     'remedies': <String, String>{
       'mantra':
@@ -1101,50 +1029,20 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
           'Pishacha Yoga. Volatile but technical genius, mastery over fires/engineering.',
     },
     'favorable_placement': <String, Object>{
-      'houses': <int>[
-        3,
-        6,
-        10,
-        11,
-      ],
-      'signs': <String>[
-        'Aries',
-        'Scorpio',
-        'Capricorn',
-        'Leo',
-        'Sagittarius',
-      ],
+      'houses': <int>[3, 6, 10, 11],
+      'signs': <String>['Aries', 'Scorpio', 'Capricorn', 'Leo', 'Sagittarius'],
       'detailed_effects':
           'Victory over enemies, property gains, high status in police/army, strong siblings.',
     },
     'unfavorable_placement': <String, Object>{
-      'signs': <String>[
-        'Cancer',
-        'Pisces',
-      ],
-      'houses': <int>[
-        4,
-        8,
-        12,
-      ],
+      'signs': <String>['Cancer', 'Pisces'],
+      'houses': <int>[4, 8, 12],
       'detailed_effects':
           'Accidents, surgery, debt, loss of property, marital strife.',
     },
     'neutral_placement': <String, Object>{
-      'signs': <String>[
-        'Gemini',
-        'Virgo',
-        'Libra',
-        'Aquarius',
-        'Taurus',
-      ],
-      'houses': <int>[
-        1,
-        2,
-        5,
-        7,
-        9,
-      ],
+      'signs': <String>['Gemini', 'Virgo', 'Libra', 'Aquarius', 'Taurus'],
+      'houses': <int>[1, 2, 5, 7, 9],
       'detailed_effects': 'Mixed results, moderate energy.',
     },
     'retrograde_effects':
@@ -1182,18 +1080,9 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
       'neutral_sign': 'Average energy, sporadic action.',
     },
     'relationships': <String, List<String>>{
-      'friends': <String>[
-        'Sun',
-        'Moon',
-        'Jupiter',
-      ],
-      'neutrals': <String>[
-        'Venus',
-        'Saturn',
-      ],
-      'enemies': <String>[
-        'Mercury',
-      ],
+      'friends': <String>['Sun', 'Moon', 'Jupiter'],
+      'neutrals': <String>['Venus', 'Saturn'],
+      'enemies': <String>['Mercury'],
     },
     'remedies': <String, String>{
       'mantra':
@@ -1510,49 +1399,19 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
           'Introverted Genius. Inner silence, mathematical intuition, detached communication.',
     },
     'favorable_placement': <String, Object>{
-      'houses': <int>[
-        1,
-        4,
-        5,
-        10,
-      ],
-      'signs': <String>[
-        'Gemini',
-        'Virgo',
-        'Libra',
-        'Aquarius',
-        'Taurus',
-      ],
+      'houses': <int>[1, 4, 5, 10],
+      'signs': <String>['Gemini', 'Virgo', 'Libra', 'Aquarius', 'Taurus'],
       'detailed_effects':
           'Academic success, oratorical skills, business acumen.',
     },
     'unfavorable_placement': <String, Object>{
-      'signs': <String>[
-        'Pisces',
-        'Cancer',
-      ],
-      'houses': <int>[
-        6,
-        8,
-        12,
-      ],
+      'signs': <String>['Pisces', 'Cancer'],
+      'houses': <int>[6, 8, 12],
       'detailed_effects': 'Nervous disorders, skin diseases, speech defects.',
     },
     'neutral_placement': <String, Object>{
-      'signs': <String>[
-        'Aries',
-        'Leo',
-        'Sagittarius',
-        'Capricorn',
-        'Scorpio',
-      ],
-      'houses': <int>[
-        2,
-        3,
-        7,
-        9,
-        11,
-      ],
+      'signs': <String>['Aries', 'Leo', 'Sagittarius', 'Capricorn', 'Scorpio'],
+      'houses': <int>[2, 3, 7, 9, 11],
       'detailed_effects': 'Mixed results.',
     },
     'retrograde_effects':
@@ -1584,18 +1443,9 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
       'enemy_sign': 'Nervous, prone to mistakes.',
     },
     'relationships': <String, List<String>>{
-      'friends': <String>[
-        'Sun',
-        'Venus',
-      ],
-      'neutrals': <String>[
-        'Mars',
-        'Jupiter',
-        'Saturn',
-      ],
-      'enemies': <String>[
-        'Moon',
-      ],
+      'friends': <String>['Sun', 'Venus'],
+      'neutrals': <String>['Mars', 'Jupiter', 'Saturn'],
+      'enemies': <String>['Moon'],
     },
     'remedies': <String, String>{
       'mantra': 'Om Bram Breem Braum Sah Budhaya Namah / Om Bum Budhaya Namah',
@@ -1967,15 +1817,7 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
           'Ganesha Yoga. High intuition, spiritual mastery, detached wisdom, search for Moksha.',
     },
     'favorable_placement': <String, Object>{
-      'houses': <int>[
-        1,
-        5,
-        9,
-        2,
-        11,
-        4,
-        10,
-      ],
+      'houses': <int>[1, 5, 9, 2, 11, 4, 10],
       'signs': <String>[
         'Sagittarius',
         'Pisces',
@@ -1988,28 +1830,14 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
           'Wisdom, wealth, good children, high status, spiritual progress.',
     },
     'unfavorable_placement': <String, Object>{
-      'signs': <String>[
-        'Capricorn',
-        'Virgo',
-        'Gemini',
-      ],
-      'houses': <int>[
-        6,
-        8,
-        12,
-      ],
+      'signs': <String>['Capricorn', 'Virgo', 'Gemini'],
+      'houses': <int>[6, 8, 12],
       'detailed_effects':
           'Liver troubles, false gurus, financial mismanagement, diabetes.',
     },
     'neutral_placement': <String, Object>{
-      'signs': <String>[
-        'Aquarius',
-        'Libra',
-      ],
-      'houses': <int>[
-        3,
-        7,
-      ],
+      'signs': <String>['Aquarius', 'Libra'],
+      'houses': <int>[3, 7],
       'detailed_effects': 'Mixed results, average wealth.',
     },
     'retrograde_effects':
@@ -2044,18 +1872,9 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
       'neutral_sign': 'Mixed results, average wealth.',
     },
     'relationships': <String, List<String>>{
-      'friends': <String>[
-        'Sun',
-        'Moon',
-        'Mars',
-      ],
-      'neutrals': <String>[
-        'Saturn',
-      ],
-      'enemies': <String>[
-        'Mercury',
-        'Venus',
-      ],
+      'friends': <String>['Sun', 'Moon', 'Mars'],
+      'neutrals': <String>['Saturn'],
+      'enemies': <String>['Mercury', 'Venus'],
     },
     'remedies': <String, String>{
       'mantra': 'Om Gram Greem Graum Sah Gurave Namah / Om Grum Gurave Namah',
@@ -2411,18 +2230,7 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
           'Detached beauty, spiritual renunciation, introverted artist, search for moksha.',
     },
     'favorable_placement': <String, Object>{
-      'houses': <int>[
-        1,
-        2,
-        3,
-        4,
-        5,
-        7,
-        9,
-        10,
-        11,
-        12,
-      ],
+      'houses': <int>[1, 2, 3, 4, 5, 7, 9, 10, 11, 12],
       'signs': <String>[
         'Taurus',
         'Libra',
@@ -2436,30 +2244,14 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
           'Artistic success, happy marriage, vehicles, luxury, fame.',
     },
     'unfavorable_placement': <String, Object>{
-      'signs': <String>[
-        'Virgo',
-        'Scorpio',
-        'Leo',
-        'Cancer',
-      ],
-      'houses': <int>[
-        6,
-        8,
-      ],
+      'signs': <String>['Virgo', 'Scorpio', 'Leo', 'Cancer'],
+      'houses': <int>[6, 8],
       'detailed_effects':
           'Scandals, diabetes, urine trouble, marital discord, addiction.',
     },
     'neutral_placement': <String, Object>{
-      'signs': <String>[
-        'Aries',
-        'Sagittarius',
-        'Scorpio',
-      ],
-      'houses': <int>[
-        3,
-        10,
-        11,
-      ],
+      'signs': <String>['Aries', 'Sagittarius', 'Scorpio'],
+      'houses': <int>[3, 10, 11],
       'detailed_effects':
           'Mixed results, professional success in arts, gain from women.',
     },
@@ -2494,19 +2286,9 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
       'enemy_sign': 'Dissatisfied, forced aesthetic, relationship friction.',
     },
     'relationships': <String, List<String>>{
-      'friends': <String>[
-        'Mercury',
-        'Saturn',
-        'Rahu (Nadi friend)',
-      ],
-      'neutrals': <String>[
-        'Mars',
-        'Jupiter',
-      ],
-      'enemies': <String>[
-        'Sun',
-        'Moon',
-      ],
+      'friends': <String>['Mercury', 'Saturn', 'Rahu (Nadi friend)'],
+      'neutrals': <String>['Mars', 'Jupiter'],
+      'enemies': <String>['Sun', 'Moon'],
     },
     'remedies': <String, String>{
       'mantra':
@@ -2820,13 +2602,7 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
           'Ultimate ascetic, deep renunciation, search for absolute truth.',
     },
     'favorable_placement': <String, Object>{
-      'houses': <int>[
-        3,
-        6,
-        10,
-        11,
-        7,
-      ],
+      'houses': <int>[3, 6, 10, 11, 7],
       'signs': <String>[
         'Libra',
         'Capricorn',
@@ -2839,34 +2615,14 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
           'Mass leadership, high position through hard work, longevity, wealth from labor/mining.',
     },
     'unfavorable_placement': <String, Object>{
-      'signs': <String>[
-        'Aries',
-        'Leo',
-        'Cancer',
-        'Scorpio',
-      ],
-      'houses': <int>[
-        1,
-        4,
-        5,
-        7,
-        8,
-        12,
-        2,
-      ],
+      'signs': <String>['Aries', 'Leo', 'Cancer', 'Scorpio'],
+      'houses': <int>[1, 4, 5, 7, 8, 12, 2],
       'detailed_effects':
           'Poverty, chronic illness, delay in everything, sorrow.',
     },
     'neutral_placement': <String, Object>{
-      'signs': <String>[
-        'Sagittarius',
-        'Pisces',
-      ],
-      'houses': <int>[
-        2,
-        9,
-        5,
-      ],
+      'signs': <String>['Sagittarius', 'Pisces'],
+      'houses': <int>[2, 9, 5],
       'detailed_effects':
           'Mixed results, spiritual detachment, hard work in dharma/education.',
     },
@@ -2903,19 +2659,9 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
       'enemy_sign': 'Struggle, friction.',
     },
     'relationships': <String, List<String>>{
-      'friends': <String>[
-        'Mercury',
-        'Venus',
-        'Rahu',
-      ],
-      'neutrals': <String>[
-        'Jupiter',
-      ],
-      'enemies': <String>[
-        'Sun',
-        'Moon',
-        'Mars',
-      ],
+      'friends': <String>['Mercury', 'Venus', 'Rahu'],
+      'neutrals': <String>['Jupiter'],
+      'enemies': <String>['Sun', 'Moon', 'Mars'],
     },
     'remedies': <String, String>{
       'mantra':
@@ -3210,12 +2956,7 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
           'Shapit Yoga. Ancestral debt, technical structure, slow but massive breakthrough.',
     },
     'favorable_placement': <String, Object>{
-      'houses': <int>[
-        3,
-        6,
-        10,
-        11,
-      ],
+      'houses': <int>[3, 6, 10, 11],
       'signs': <String>[
         'Taurus',
         'Gemini',
@@ -3228,33 +2969,14 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
           'Victory over enemies, immense wealth, political success, foreign travel.',
     },
     'unfavorable_placement': <String, Object>{
-      'signs': <String>[
-        'Cancer',
-        'Leo',
-      ],
-      'houses': <int>[
-        1,
-        2,
-        4,
-        5,
-        7,
-        8,
-        9,
-        12,
-      ],
+      'signs': <String>['Cancer', 'Leo'],
+      'houses': <int>[1, 2, 4, 5, 7, 8, 9, 12],
       'detailed_effects':
           'Mental unrest, marital discord, sudden losses, phobias.',
     },
     'neutral_placement': <String, Object>{
-      'signs': <String>[
-        'Sagittarius',
-        'Pisces',
-      ],
-      'houses': <int>[
-        3,
-        6,
-        11,
-      ],
+      'signs': <String>['Sagittarius', 'Pisces'],
+      'houses': <int>[3, 6, 11],
       'detailed_effects': 'Mixed results, spiritual confusion or insight.',
     },
     'retrograde_effects':
@@ -3287,19 +3009,9 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
       'enemy_sign': 'Phobias, fraud, loss through gambling.',
     },
     'relationships': <String, List<String>>{
-      'friends': <String>[
-        'Venus',
-        'Saturn',
-        'Mercury',
-      ],
-      'neutrals': <String>[
-        'Mars',
-        'Jupiter',
-      ],
-      'enemies': <String>[
-        'Sun',
-        'Moon',
-      ],
+      'friends': <String>['Venus', 'Saturn', 'Mercury'],
+      'neutrals': <String>['Mars', 'Jupiter'],
+      'enemies': <String>['Sun', 'Moon'],
     },
     'remedies': <String, String>{
       'mantra':
@@ -3609,15 +3321,7 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
           'Disciplined detachment, past life clearing, mastery over old age, industrial secrets.',
     },
     'favorable_placement': <String, Object>{
-      'houses': <int>[
-        3,
-        6,
-        11,
-        10,
-        12,
-        8,
-        9,
-      ],
+      'houses': <int>[3, 6, 11, 10, 12, 8, 9],
       'signs': <String>[
         'Sagittarius',
         'Pisces',
@@ -3631,19 +3335,8 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
           'Spiritual height, sudden wealth, victory over obstacles, intuition, and occult mastery.',
     },
     'unfavorable_placement': <String, Object>{
-      'signs': <String>[
-        'Gemini',
-        'Taurus',
-      ],
-      'houses': <int>[
-        1,
-        2,
-        4,
-        5,
-        7,
-        8,
-        9,
-      ],
+      'signs': <String>['Gemini', 'Taurus'],
+      'houses': <int>[1, 2, 4, 5, 7, 8, 9],
       'detailed_effects':
           'Confusion, separation, mysterious health issues, financial loss, marital separation, mental instability.',
     },
@@ -3657,10 +3350,7 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
         'Capricorn',
         'Virgo',
       ],
-      'houses': <int>[
-        3,
-        10,
-      ],
+      'houses': <int>[3, 10],
       'detailed_effects': 'Mixed results, career breaks, spiritual pressure.',
     },
     'retrograde_effects':
@@ -3695,19 +3385,9 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
       'enemy_sign': 'Frustration, accidents.',
     },
     'relationships': <String, List<String>>{
-      'friends': <String>[
-        'Mars',
-        'Venus',
-        'Saturn',
-      ],
-      'neutrals': <String>[
-        'Jupiter',
-        'Mercury',
-      ],
-      'enemies': <String>[
-        'Sun',
-        'Moon',
-      ],
+      'friends': <String>['Mars', 'Venus', 'Saturn'],
+      'neutrals': <String>['Jupiter', 'Mercury'],
+      'enemies': <String>['Sun', 'Moon'],
     },
     'remedies': <String, String>{
       'mantra': 'Om Kem Ketave Namah / Om Stram Streem Straum Sah Ketave Namah',
@@ -3795,10 +3475,7 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
     'Mandi': <String, Object>{
       'name': 'Mandi',
       'sanskrit_name': 'Maṇḍi',
-      'aliases': <String>[
-        'Manda',
-        'Yamaputra',
-      ],
+      'aliases': <String>['Manda', 'Yamaputra'],
       'calculation':
           'Derived from Saturday, Rises at Specific Ghatika Day/Night (BPHS Ch. 25)',
       'nature': 'Highly Malefic (Param Krura; BPHS Ch. 25)',
@@ -3814,9 +3491,7 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
     'Gulika': <String, Object>{
       'name': 'Gulika',
       'sanskrit_name': 'Gulika',
-      'aliases': <String>[
-        'Kshana',
-      ],
+      'aliases': <String>['Kshana'],
       'calculation': 'Derived from Saturday (BPHS Ch. 25)',
       'nature': 'Highly Malefic (Krura)',
       'description': 'Son of Saturn. Causes sudden failures and obstacles.',
@@ -3848,9 +3523,7 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
     'Vyatipata': <String, Object>{
       'name': 'Vyatipata',
       'sanskrit_name': 'Vyatipāta',
-      'aliases': <String>[
-        'Pata',
-      ],
+      'aliases': <String>['Pata'],
       'calculation': '360° - (Dhuma + Signs) (BPHS Ch. 25)',
       'nature': 'Malefic (Falling)',
       'description':
@@ -3859,9 +3532,7 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
     'Parivesha': <String, Object>{
       'name': 'Parivesha',
       'sanskrit_name': 'Pariveṣa',
-      'aliases': <String>[
-        'Upaketu',
-      ],
+      'aliases': <String>['Upaketu'],
       'calculation': 'Vyatipata + 180° (BPHS Ch. 25)',
       'nature': 'Malefic (Halo/Mist)',
       'description': 'Represents fear, water diseases, and imprisonment.',
@@ -3869,10 +3540,7 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
     'Indrachapa': <String, Object>{
       'name': 'Indrachapa',
       'sanskrit_name': 'Indrachāpa',
-      'aliases': <String>[
-        'Kodanda',
-        'Rainbow',
-      ],
+      'aliases': <String>['Kodanda', 'Rainbow'],
       'calculation': '360° - Parivesha (BPHS Ch. 25)',
       'nature': 'Malefic (Rainbow - False Hope)',
       'description': 'Represents deceptive appearances and stone weapons.',
@@ -3880,9 +3548,7 @@ const Map<String, Map<String, Object>> PLANETS = <String, Map<String, Object>>{
     'Upaketu': <String, Object>{
       'name': 'Upaketu',
       'sanskrit_name': 'Upaketu',
-      'aliases': <String>[
-        'Sikhi',
-      ],
+      'aliases': <String>['Sikhi'],
       'calculation': 'Indrachapa + 16°40\' (BPHS Ch. 25)',
       'nature': 'Malefic (Mini-Ketu)',
       'description': 'Represents sudden events and detachments.',

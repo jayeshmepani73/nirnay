@@ -3,11 +3,10 @@
 /// Advanced transit and dasha systems: Sarvatobhadra Chakra (Phaladeepika
 /// Ch. 26), Kota Chakra, Sudarshana Chakra Dasha (BPHS Ch. 74), Niryana
 /// Shoola Dasha (Jaimini) and the Jupiter-Saturn double transit.
-// ignore_for_file: constant_identifier_names
 library;
 
 import 'core/constants_data.dart'
-    show NATURAL_BENEFICS, NATURAL_MALEFICS, ZODIAC_SIGNS;
+    show naturalBenefics, naturalMalefics, zodiacSigns;
 import 'core/py_compat.dart';
 
 /// Python `int(x)` / `x % m` / `x / m` for an `int` or `float` age, keeping
@@ -129,7 +128,7 @@ class SarvatobhadraChakra {
   }
 
   /// 28 Nakshatras in SBC order (including Abhijit).
-  static const List<String> SBC_NAKSHATRAS = [
+  static const List<String> sbcNakshatras = [
     'Ashwini',
     'Bharani',
     'Krittika',
@@ -161,7 +160,7 @@ class SarvatobhadraChakra {
   ];
 
   /// Vowels for corners (NE, SE, SW, NW).
-  static const Map<String, List<String>> SBC_VOWELS = {
+  static const Map<String, List<String>> sbcVowels = {
     'NE': ['A', 'AA', 'E', 'EE'],
     'SE': ['I', 'II', 'U', 'UU'],
     'SW': ['R', 'RI', 'L', 'LI'],
@@ -169,7 +168,7 @@ class SarvatobhadraChakra {
   };
 
   /// Consonants for sides.
-  static const Map<String, List<String>> SBC_CONSONANTS = {
+  static const Map<String, List<String>> sbcConsonants = {
     'East': ['Bha', 'Ma', 'Da', 'Tha', 'Ta', 'Pa', ' Pha'],
     'South': ['Na', 'Ya', 'Ra', 'La', 'Va', 'Sha', 'Sa'],
     'West': ['Ksha', 'Tra', 'Gya', 'Gha', 'Nya', 'Cha'],
@@ -177,7 +176,7 @@ class SarvatobhadraChakra {
   };
 
   /// Vedha relationships: {nakshatra_index: [front, left, right]}.
-  static const Map<int, List<int>> SBC_VEDHA_MAP = {
+  static const Map<int, List<int>> sbcVedhaMap = {
     0: [13, 6, 20], // Ashwini
     1: [14, 7, 21], // Bharani
     2: [15, 8, 22], // Krittika
@@ -224,7 +223,7 @@ class SarvatobhadraChakra {
         final (row, col) = positions[i];
         chakraGrid[row][col] = {
           'type': 'nakshatra',
-          'value': SBC_NAKSHATRAS[nakshatraIdx],
+          'value': sbcNakshatras[nakshatraIdx],
           'index': nakshatraIdx,
         };
       }
@@ -255,7 +254,7 @@ class SarvatobhadraChakra {
 
   /// Index of a nakshatra in the SBC system, or -1.
   int getNakshatraIndex(String nakshatraName) =>
-      SBC_NAKSHATRAS.indexOf(nakshatraName);
+      sbcNakshatras.indexOf(nakshatraName);
 
   /// Whether a transit causes Vedha to the natal nakshatra (Phaladeepika
   /// Ch. 26, verses 70-85): Across (14 ahead), Fore (7 ahead), Hind (7
@@ -271,13 +270,13 @@ class SarvatobhadraChakra {
     final result = <String, Object?>{
       'has_vedha': false,
       'vedha_type': null,
-      'transit_nakshatra': pyListIndex(SBC_NAKSHATRAS, transitNakshatraIdx),
-      'natal_nakshatra': pyListIndex(SBC_NAKSHATRAS, natalNakshatraIdx),
+      'transit_nakshatra': pyListIndex(sbcNakshatras, transitNakshatraIdx),
+      'natal_nakshatra': pyListIndex(sbcNakshatras, natalNakshatraIdx),
       'result': 'No Vedha',
       'vedha_vectors': {
-        'across': SBC_NAKSHATRAS[frontIdx],
-        'fore': SBC_NAKSHATRAS[leftIdx],
-        'hind': SBC_NAKSHATRAS[rightIdx],
+        'across': sbcNakshatras[frontIdx],
+        'fore': sbcNakshatras[leftIdx],
+        'hind': sbcNakshatras[rightIdx],
       },
     };
 
@@ -305,7 +304,7 @@ class SarvatobhadraChakra {
     int janmaNakshatraIdx,
   ) {
     final vedhaResult = checkVedha(transitNakshatraIdx, janmaNakshatraIdx);
-    final isBenefic = NATURAL_BENEFICS.contains(planet);
+    final isBenefic = naturalBenefics.contains(planet);
 
     String finalResult;
     if (vedhaResult['has_vedha']! as bool) {
@@ -327,8 +326,8 @@ class SarvatobhadraChakra {
 
     return {
       'planet': planet,
-      'transit_nakshatra': pyListIndex(SBC_NAKSHATRAS, transitNakshatraIdx),
-      'janma_nakshatra': pyListIndex(SBC_NAKSHATRAS, janmaNakshatraIdx),
+      'transit_nakshatra': pyListIndex(sbcNakshatras, transitNakshatraIdx),
+      'janma_nakshatra': pyListIndex(sbcNakshatras, janmaNakshatraIdx),
       'vedha_analysis': vedhaResult,
       'planet_nature': isBenefic ? 'Benefic' : 'Malefic',
       'final_result': finalResult,
@@ -350,7 +349,7 @@ class KotaChakra {
   }
 
   /// Zone definitions (counting from Janma Nakshatra).
-  static const Map<String, List<int>> ZONE_OFFSETS = {
+  static const Map<String, List<int>> zoneOffsets = {
     'Stambha': [1, 5, 8, 12, 15, 19, 22, 26], // Central Pillar
     'Durgantara': [2, 6, 9, 13, 16, 20, 23, 27], // Moat
     'Prakaara': [3, 7, 10, 14, 17, 21, 24, 0], // Fortress Wall
@@ -358,7 +357,7 @@ class KotaChakra {
   };
 
   /// Zone interpretations.
-  static const Map<String, Map<String, String>> ZONE_MEANINGS = {
+  static const Map<String, Map<String, String>> zoneMeanings = {
     'Stambha': {
       'nature': 'Central support',
       'transit_effect': 'Critical period, core life areas affected',
@@ -431,7 +430,7 @@ class KotaChakra {
   }) {
     final zone = getZone(transitNakshatraIdx);
     final zoneKey = !zone.contains('(') ? zone : zone.split(' (')[0];
-    final zoneInfo = ZONE_MEANINGS[zoneKey] ?? const <String, String>{};
+    final zoneInfo = zoneMeanings[zoneKey] ?? const <String, String>{};
 
     // Path: Ingress vs Egress
     final relIdx = pyIntMod(transitNakshatraIdx - janmaNakshatraIdx + 28, 28);
@@ -444,8 +443,8 @@ class KotaChakra {
 
     const fastPlanets = ['Moon', 'Mercury', 'Venus', 'Sun'];
     final isFast = fastPlanets.contains(planet);
-    final isBenefic = NATURAL_BENEFICS.contains(planet);
-    final isMalefic = NATURAL_MALEFICS.contains(planet);
+    final isBenefic = naturalBenefics.contains(planet);
+    final isMalefic = naturalMalefics.contains(planet);
 
     String severity;
     String result;
@@ -492,7 +491,7 @@ class KotaChakra {
     return {
       'planet': planet,
       'transit_nakshatra': pyListIndex(
-        SarvatobhadraChakra.SBC_NAKSHATRAS,
+        SarvatobhadraChakra.sbcNakshatras,
         transitNakshatraIdx,
       ),
       'zone': zone,
@@ -513,11 +512,11 @@ class KotaChakra {
       'kota_paala_zone': 'Prakaara',
       'swami_nakshatras': [
         for (final i in swamiZone)
-          pyListIndex(SarvatobhadraChakra.SBC_NAKSHATRAS, i),
+          pyListIndex(SarvatobhadraChakra.sbcNakshatras, i),
       ],
       'paala_nakshatras': [
         for (final i in paalaZone)
-          pyListIndex(SarvatobhadraChakra.SBC_NAKSHATRAS, i),
+          pyListIndex(SarvatobhadraChakra.sbcNakshatras, i),
       ],
     };
   }
@@ -574,7 +573,7 @@ class SudarshanaChakraDasha {
   Map<String, Object> _wheel(int house, int sign, num remaining) => {
         'house': house,
         'sign_idx': sign,
-        'sign_name': ZODIAC_SIGNS[sign],
+        'sign_name': zodiacSigns[sign],
         'lord': _getSignLord(sign),
         'remaining_years': remaining,
       };
@@ -719,10 +718,10 @@ class NiryanaShoolaDasha {
   }
 
   /// Shoola Dasha sequence from Lagna (house offsets).
-  static const List<int> SHOOLA_SEQUENCE = [0, 3, 6, 7, 9, 10, 11, 1];
+  static const List<int> shoolaSequence = [0, 3, 6, 7, 9, 10, 11, 1];
 
-  static const int DASHA_LENGTH_YEARS = 4;
-  static const int TOTAL_CYCLE_YEARS = 32;
+  static const int dashaLengthYears = 4;
+  static const int totalCycleYears = 32;
 
   final int lagnaIdx;
   final int seventhHouseIdx;
@@ -731,22 +730,22 @@ class NiryanaShoolaDasha {
 
   void _buildDashaSequence() {
     dashaSequence = [
-      for (final houseOffset in SHOOLA_SEQUENCE)
+      for (final houseOffset in shoolaSequence)
         pyIntMod(startingHouse + houseOffset, 12),
     ];
   }
 
   /// Current Shoola Dasha for an age in years (int or float).
   Map<String, Object> getCurrentDasha(num ageYears) {
-    final cyclePosition = _pyNumMod(ageYears, TOTAL_CYCLE_YEARS);
-    final completedCycles = _pyIntOfDiv(ageYears, TOTAL_CYCLE_YEARS);
+    final cyclePosition = _pyNumMod(ageYears, totalCycleYears);
+    final completedCycles = _pyIntOfDiv(ageYears, totalCycleYears);
 
-    var dashaIndex = _pyIntOfDiv(cyclePosition, DASHA_LENGTH_YEARS);
+    var dashaIndex = _pyIntOfDiv(cyclePosition, dashaLengthYears);
     dashaIndex = dashaIndex < 7 ? dashaIndex : 7;
 
     final currentSignIdx = pyListIndex(dashaSequence, dashaIndex);
-    final yearsInCurrentDasha = _pyNumMod(cyclePosition, DASHA_LENGTH_YEARS);
-    final remainingYears = _pyNumSub(DASHA_LENGTH_YEARS, yearsInCurrentDasha);
+    final yearsInCurrentDasha = _pyNumMod(cyclePosition, dashaLengthYears);
+    final remainingYears = _pyNumSub(dashaLengthYears, yearsInCurrentDasha);
 
     final houseFromLagna = pyIntMod(currentSignIdx - lagnaIdx + 12, 12) + 1;
 
@@ -755,7 +754,7 @@ class NiryanaShoolaDasha {
       'completed_cycles': completedCycles,
       'current_dasha_index': dashaIndex,
       'current_sign_idx': currentSignIdx,
-      'current_sign_name': ZODIAC_SIGNS[currentSignIdx],
+      'current_sign_name': zodiacSigns[currentSignIdx],
       'house_from_lagna': houseFromLagna,
       'years_in_dasha': yearsInCurrentDasha,
       'remaining_years': remainingYears,
@@ -812,9 +811,9 @@ class NiryanaShoolaDasha {
     ];
     return {
       'starting_sign_idx': startingHouse,
-      'starting_sign_name': ZODIAC_SIGNS[startingHouse],
-      'maraka_signs': [for (final i in marakaPositions) ZODIAC_SIGNS[i]],
-      'longevity_signs': [for (final i in longevityPositions) ZODIAC_SIGNS[i]],
+      'starting_sign_name': zodiacSigns[startingHouse],
+      'maraka_signs': [for (final i in marakaPositions) zodiacSigns[i]],
+      'longevity_signs': [for (final i in longevityPositions) zodiacSigns[i]],
       'note':
           'Full longevity calculation requires additional factors including Rudra determination, planetary aspects, and dasha-lord strength.',
     };
@@ -836,10 +835,10 @@ class DoubleTransitAnalyzer {
   }
 
   /// Jupiter's special aspects (5th, 7th, 9th) as house offsets.
-  static const List<int> JUPITER_ASPECTS = [4, 6, 8];
+  static const List<int> jupiterAspects = [4, 6, 8];
 
   /// Saturn's special aspects (3rd, 7th, 10th) as house offsets.
-  static const List<int> SATURN_ASPECTS = [2, 6, 9];
+  static const List<int> saturnAspects = [2, 6, 9];
 
   final int jupiterSign;
   final int saturnSign;
@@ -850,11 +849,11 @@ class DoubleTransitAnalyzer {
 
   void _calculateAspects() {
     jupiterAspectedHouses = [
-      for (final offset in JUPITER_ASPECTS) pyIntMod(jupiterSign + offset, 12),
+      for (final offset in jupiterAspects) pyIntMod(jupiterSign + offset, 12),
       jupiterSign, // 1st house (self)
     ];
     saturnAspectedHouses = [
-      for (final offset in SATURN_ASPECTS) pyIntMod(saturnSign + offset, 12),
+      for (final offset in saturnAspects) pyIntMod(saturnSign + offset, 12),
       saturnSign, // 1st house (self)
     ];
 
@@ -885,10 +884,10 @@ class DoubleTransitAnalyzer {
     String mainEffect;
     if (isConjunction) {
       mainEffect =
-          'JUPITER-SATURN CONJUNCTION in ${ZODIAC_SIGNS[jupiterSign]} - Extremely powerful karmic activation. Major life restructuring in ${jupiterHouse}th house matters.';
+          'JUPITER-SATURN CONJUNCTION in ${zodiacSigns[jupiterSign]} - Extremely powerful karmic activation. Major life restructuring in ${jupiterHouse}th house matters.';
     } else if (commonAspectedHouses.isNotEmpty) {
       mainEffect = 'Jupiter and Saturn aspecting common houses: ${_pyStrList([
-            for (final h in commonAspectedHouses) ZODIAC_SIGNS[h]
+            for (final h in commonAspectedHouses) zodiacSigns[h]
           ])}. These life areas activated for karmic resolution.';
     } else {
       mainEffect =
@@ -897,12 +896,12 @@ class DoubleTransitAnalyzer {
 
     return {
       'jupiter_position': {
-        'sign': ZODIAC_SIGNS[jupiterSign],
+        'sign': zodiacSigns[jupiterSign],
         'house_from_lagna': jupiterHouse,
         'aspects': fromLagna(jupiterAspectedHouses),
       },
       'saturn_position': {
-        'sign': ZODIAC_SIGNS[saturnSign],
+        'sign': zodiacSigns[saturnSign],
         'house_from_lagna': saturnHouse,
         'aspects': fromLagna(saturnAspectedHouses),
       },

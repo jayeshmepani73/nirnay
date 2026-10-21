@@ -2,11 +2,10 @@
 /// Port of `astrology/panchanga/electional_evaluator.py`, in progress: only the class constants that
 /// `astrology/utils.py` reads are ported so far. The rest of the class is
 /// tracked in docs/PORTING_TRACKER.md.
-// ignore_for_file: constant_identifier_names
 library;
 
 abstract final class ElectionalEvaluator {
-  static const Map<int, Map<String, String>> PANCHAKA_TYPES =
+  static const Map<int, Map<String, String>> panchakaTypes =
       <int, Map<String, String>>{
     1: <String, String>{
       'name': 'Mrityu',
@@ -60,7 +59,7 @@ abstract final class ElectionalEvaluator {
     },
   };
 
-  static const Map<int, List<int>> DAGDHA_TITHI_MAP = <int, List<int>>{
+  static const Map<int, List<int>> dagdhaTithiMap = <int, List<int>>{
     0: <int>[
       12,
       17,
@@ -117,7 +116,7 @@ abstract final class ElectionalEvaluator {
     ],
   };
 
-  static const Map<String, List<int>> BHADRA_ABODES = <String, List<int>>{
+  static const Map<String, List<int>> bhadraAbodes = <String, List<int>>{
     'earth': <int>[
       3,
       4,

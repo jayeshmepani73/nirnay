@@ -436,8 +436,7 @@ Division d300ArdhaNadiAmsha(double lon) {
 }
 
 // Map dispatch
-// ignore: constant_identifier_names
-const Map<int, Division Function(double)> DISPATCH = {
+const Map<int, Division Function(double)> dispatch = {
   1: d1Rasi,
   2: d2Hora,
   3: d3Drekkana,
@@ -467,7 +466,7 @@ const Map<int, Division Function(double)> DISPATCH = {
 };
 
 Division divisional(double longitude, int n) {
-  final fn = DISPATCH[n];
+  final fn = dispatch[n];
   if (fn != null) {
     return fn(longitude);
   }

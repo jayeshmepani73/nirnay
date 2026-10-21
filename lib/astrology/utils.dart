@@ -3,30 +3,30 @@ library;
 
 import 'core/constants.dart'
     show
-        APOKLIMA_HOUSES,
-        BPHS_FUNCTIONAL_NATURE,
-        CONJUNCTION_ORB_STRICT,
-        DEBILITATION_SIGNS,
-        DUAL_SIGNS,
-        DUSTHANA_HOUSES,
-        ENEMY_HOUSES,
-        EXALTATION_SIGNS,
-        FIXED_SIGNS,
-        JAIMINI_RASHI_ASPECTS,
-        KENDRA_HOUSES,
-        MARAKA_HOUSES,
-        MOOLATRIKONA_RANGES,
-        MOVABLE_SIGNS,
-        NAKSHATRA_LORDS,
-        PANAPARA_HOUSES,
-        PARASHARA_RELATIONSHIPS,
-        RAHU_KETU_DIGNITIES_BPHS,
-        SIGN_LORDS,
-        TAJIKA_DEEPTAMSHA,
-        TAJIKA_SPEED_ORDER,
-        TRIKONA_HOUSES,
-        TRISHADAYA_HOUSES,
-        UPACHAYA_HOUSES;
+        apoklimaHouses,
+        bphsFunctionalNature,
+        conjunctionOrbStrict,
+        debilitationSigns,
+        dualSigns,
+        dusthanaHouses,
+        enemyHouses,
+        exaltationSigns,
+        fixedSigns,
+        jaiminiRashiAspects,
+        kendraHouses,
+        marakaHouses,
+        moolatrikonaRanges,
+        movableSigns,
+        nakshatraLords,
+        panaparaHouses,
+        parasharaRelationships,
+        rahuKetuDignitiesBphs,
+        signLords,
+        tajikaDeeptamsha,
+        tajikaSpeedOrder,
+        trikonaHouses,
+        trishadayaHouses,
+        upachayaHouses;
 import 'core/core.dart' show getSign, normalize;
 import 'core/core.dart' as core show getSignLon;
 import 'core/enums.dart' show Nakshatra;
@@ -55,7 +55,7 @@ String? getPlanetaryRelationship(
   String system = 'parashara',
 ]) {
   if (system.toLowerCase() == 'parashara') {
-    final relations = PARASHARA_RELATIONSHIPS[planet] ?? const {};
+    final relations = parasharaRelationships[planet] ?? const {};
     if ((relations['friends'] ?? const []).contains(targetPlanet)) {
       return 'friend';
     }
@@ -75,11 +75,11 @@ String getNodeSignQualityBphs(
   int signIdx, {
   bool useSomeSages = false,
 }) {
-  if (!RAHU_KETU_DIGNITIES_BPHS.containsKey(node)) {
+  if (!rahuKetuDignitiesBphs.containsKey(node)) {
     return 'Neutral/Unspecified';
   }
 
-  final d = RAHU_KETU_DIGNITIES_BPHS[node]!;
+  final d = rahuKetuDignitiesBphs[node]!;
 
   if (signIdx == pyMapGet(d, 'exaltation_sign')) {
     return 'Exalted';
@@ -112,7 +112,7 @@ bool isEnemySign(String planet, int signIdx, [String text = 'BPHS']) {
     return false;
   }
 
-  final hostName = SIGN_LORDS[signIdx];
+  final hostName = signLords[signIdx];
   if (hostName == null || hostName.isEmpty) {
     return false;
   }
@@ -122,7 +122,7 @@ bool isEnemySign(String planet, int signIdx, [String text = 'BPHS']) {
   return relation == 'enemy';
 }
 
-bool isEnemyHouse(int houseNum) => ENEMY_HOUSES.contains(houseNum);
+bool isEnemyHouse(int houseNum) => enemyHouses.contains(houseNum);
 
 /// True if the condition allows a yoga (not in enemy sign/house).
 bool checkYogaCondition(
@@ -145,14 +145,14 @@ String? getSignRelationshipForPlanet(
   int signIdx, [
   String system = 'parashara',
 ]) {
-  final signLord = SIGN_LORDS[signIdx];
+  final signLord = signLords[signIdx];
   if (signLord == null || signLord.isEmpty) {
     return null;
   }
 
   // Check if it's the planet's own sign
   final ownedSigns = [
-    for (final MapEntry(key: s, value: lord) in SIGN_LORDS.entries)
+    for (final MapEntry(key: s, value: lord) in signLords.entries)
       if (lord == planet) s,
   ];
   if (ownedSigns.contains(signIdx)) {
@@ -169,31 +169,31 @@ String? getSignRelationshipForPlanet(
 // -----------------------------------------------------------------------------
 
 /// Kendra (Angular): 1, 4, 7, 10.
-bool checkKendra(int houseNum) => KENDRA_HOUSES.contains(houseNum);
+bool checkKendra(int houseNum) => kendraHouses.contains(houseNum);
 
 /// Trikona (Trinal): 1, 5, 9.
-bool checkTrikona(int houseNum) => TRIKONA_HOUSES.contains(houseNum);
+bool checkTrikona(int houseNum) => trikonaHouses.contains(houseNum);
 
 /// Panapara (Succedent): 2, 5, 8, 11.
-bool checkPanapara(int houseNum) => PANAPARA_HOUSES.contains(houseNum);
+bool checkPanapara(int houseNum) => panaparaHouses.contains(houseNum);
 
 /// Apoklima (Cadent): 3, 6, 9, 12.
-bool checkApoklima(int houseNum) => APOKLIMA_HOUSES.contains(houseNum);
+bool checkApoklima(int houseNum) => apoklimaHouses.contains(houseNum);
 
 /// Dusthana: 6, 8, 12.
-bool checkDusthana(int houseNum) => DUSTHANA_HOUSES.contains(houseNum);
+bool checkDusthana(int houseNum) => dusthanaHouses.contains(houseNum);
 
 /// Trik: 6, 8, 12. Same as Dusthana.
-bool checkTrik(int houseNum) => DUSTHANA_HOUSES.contains(houseNum);
+bool checkTrik(int houseNum) => dusthanaHouses.contains(houseNum);
 
 /// Upachaya (Growth): 3, 6, 10, 11.
-bool checkUpachaya(int houseNum) => UPACHAYA_HOUSES.contains(houseNum);
+bool checkUpachaya(int houseNum) => upachayaHouses.contains(houseNum);
 
 /// Trishadaya: 3, 6, 11.
-bool checkTrishadaya(int houseNum) => TRISHADAYA_HOUSES.contains(houseNum);
+bool checkTrishadaya(int houseNum) => trishadayaHouses.contains(houseNum);
 
 /// Maraka (Killer): 2, 7.
-bool checkMaraka(int houseNum) => MARAKA_HOUSES.contains(houseNum);
+bool checkMaraka(int houseNum) => marakaHouses.contains(houseNum);
 
 /// Badhaka sthana: movable lagna 11th, fixed 9th, dual 7th.
 bool checkBadhaka(int houseNum, int lagnaSignIdx) {
@@ -208,18 +208,18 @@ bool checkBadhaka(int houseNum, int lagnaSignIdx) {
 }
 
 /// Chara (Movable) Signs: Aries, Cancer, Libra, Capricorn (0, 3, 6, 9).
-bool checkCharaRashi(int signIdx) => MOVABLE_SIGNS.contains(signIdx);
+bool checkCharaRashi(int signIdx) => movableSigns.contains(signIdx);
 
 const checkCardinal = checkCharaRashi; // Alias
 const checkMovable = checkCharaRashi; // Alias for engine
 
 /// Sthira (Fixed) Signs: Taurus, Leo, Scorpio, Aquarius (1, 4, 7, 10).
-bool checkSthiraRashi(int signIdx) => FIXED_SIGNS.contains(signIdx);
+bool checkSthiraRashi(int signIdx) => fixedSigns.contains(signIdx);
 
 const checkFixed = checkSthiraRashi; // Alias
 
 /// Dwiswabhava (Dual) Signs: Gemini, Virgo, Sagittarius, Pisces (2, 5, 8, 11).
-bool checkDwiswabhavaRashi(int signIdx) => DUAL_SIGNS.contains(signIdx);
+bool checkDwiswabhavaRashi(int signIdx) => dualSigns.contains(signIdx);
 
 const checkMutable = checkDwiswabhavaRashi; // Alias
 const checkDual = checkDwiswabhavaRashi; // Alias for engine
@@ -245,7 +245,7 @@ String? checkPurushartha(int houseNum) {
 // CORE HELPERS
 // -----------------------------------------------------------------------------
 
-String? getSignLord(int signIdx) => SIGN_LORDS[signIdx];
+String? getSignLord(int signIdx) => signLords[signIdx];
 
 /// Nakshatra index (0-26) for a longitude.
 int getNakshatra(double lon) => nakshatraIndex(lon);
@@ -254,7 +254,7 @@ int getNakshatra(double lon) => nakshatraIndex(lon);
 String? getNakshatraLord(double lon) {
   final idx = getNakshatra(lon);
   if (0 <= idx && idx < 27) {
-    return NAKSHATRA_LORDS[idx];
+    return nakshatraLords[idx];
   }
   return null;
 }
@@ -351,13 +351,13 @@ String getPlanetDignity(String planet, double lon, {bool isRetro = false}) {
   final sign = getSign(lon);
 
   // 1. Exaltation
-  final exSign = EXALTATION_SIGNS[planet];
+  final exSign = exaltationSigns[planet];
   if (exSign != null && sign == exSign) {
     return 'Exalted';
   }
 
   // 2. Debilitation
-  final debSign = DEBILITATION_SIGNS[planet];
+  final debSign = debilitationSigns[planet];
   if (debSign != null && sign == debSign) {
     return 'Debilitated';
   }
@@ -369,7 +369,7 @@ String getPlanetDignity(String planet, double lon, {bool isRetro = false}) {
 
   // 4. Own Sign
   final owned = [
-    for (final MapEntry(key: s, value: lord) in SIGN_LORDS.entries)
+    for (final MapEntry(key: s, value: lord) in signLords.entries)
       if (lord == planet) s,
   ];
   if (owned.contains(sign)) {
@@ -402,7 +402,7 @@ bool isConjunct(
 
   var orb = orbDeg;
   if (strict && orb == null) {
-    orb = CONJUNCTION_ORB_STRICT;
+    orb = conjunctionOrbStrict;
   }
 
   if (orb == null) {
@@ -433,11 +433,11 @@ List<String> getPlanetInHouse(
 
 /// Whether a planet is in its Moolatrikona range.
 bool getMoolatrikonaStatus(String planetName, double lon) {
-  if (!MOOLATRIKONA_RANGES.containsKey(planetName)) {
+  if (!moolatrikonaRanges.containsKey(planetName)) {
     return false;
   }
 
-  final (mtSign, start, end) = MOOLATRIKONA_RANGES[planetName]!;
+  final (mtSign, start, end) = moolatrikonaRanges[planetName]!;
   final currSign = getSign(lon);
   final currDeg = getDegreeInSign(lon);
 
@@ -455,7 +455,7 @@ String getFunctionalNature(String planetName, int ascSignIdx) {
     return 'Neutral';
   }
 
-  return (BPHS_FUNCTIONAL_NATURE[ascSignIdx] ?? const {})[planetName] ??
+  return (bphsFunctionalNature[ascSignIdx] ?? const {})[planetName] ??
       'Neutral';
 }
 
@@ -555,7 +555,7 @@ String? getHouseLord(int houseNum, int ascSign) {
 
 /// Signs aspected by a sign (Jaimini rashi drishti table).
 List<int> getRashiAspects(int signIdx) =>
-    JAIMINI_RASHI_ASPECTS[signIdx] ?? const <int>[];
+    jaiminiRashiAspects[signIdx] ?? const <int>[];
 
 /// Same sign in D1 and D9.
 bool isVargottama(
@@ -661,8 +661,8 @@ String getTajikaAspect(double lon1, double lon2) {
   String p2Name,
   double p2Lon,
 ) {
-  final orb1 = TAJIKA_DEEPTAMSHA[p1Name] ?? 0.0;
-  final orb2 = TAJIKA_DEEPTAMSHA[p2Name] ?? 0.0;
+  final orb1 = tajikaDeeptamsha[p1Name] ?? 0.0;
+  final orb2 = tajikaDeeptamsha[p2Name] ?? 0.0;
   final meanOrb = (orb1 + orb2) / 2.0;
 
   var diff = (p1Lon - p2Lon).abs();
@@ -679,8 +679,8 @@ String getTajikaAspect(double lon1, double lon2) {
   String p2Name,
   double degDiff,
 ) {
-  final orb1 = TAJIKA_DEEPTAMSHA[p1Name] ?? 0.0;
-  final orb2 = TAJIKA_DEEPTAMSHA[p2Name] ?? 0.0;
+  final orb1 = tajikaDeeptamsha[p1Name] ?? 0.0;
+  final orb2 = tajikaDeeptamsha[p2Name] ?? 0.0;
   final meanOrb = (orb1 + orb2) / 2.0;
   return (degDiff <= meanOrb, meanOrb);
 }
@@ -688,8 +688,8 @@ String getTajikaAspect(double lon1, double lon2) {
 /// Faster planet by Mo > Me > Ve > Su > Ma > Ju > Sa; p1 when either is
 /// not in the order.
 String getFasterPlanet(String p1, String p2) {
-  final idx1 = TAJIKA_SPEED_ORDER.indexOf(p1);
-  final idx2 = TAJIKA_SPEED_ORDER.indexOf(p2);
+  final idx1 = tajikaSpeedOrder.indexOf(p1);
+  final idx2 = tajikaSpeedOrder.indexOf(p2);
   if (idx1 < 0 || idx2 < 0) {
     return p1; // Default if one is Node/Unknown
   }
@@ -816,7 +816,7 @@ PyDict calculatePanchakaDosha(int tithi, int vara, int nak, int lagna) {
   final vNum = vara + 1;
   final total = tithi + vNum + nak + lagna;
   final remainder = pyIntMod(total, 9);
-  final info = pyMapGet(ElectionalEvaluator.PANCHAKA_TYPES, remainder);
+  final info = pyMapGet(ElectionalEvaluator.panchakaTypes, remainder);
   final hasDosha = [1, 2, 4, 6, 8].contains(remainder);
   return {
     'sum': total,
@@ -829,9 +829,8 @@ PyDict calculatePanchakaDosha(int tithi, int vara, int nak, int lagna) {
 }
 
 PyDict calculateDagdhaTithi(int tithiNum, int moonSignIdx) {
-  final isDagdha =
-      (ElectionalEvaluator.DAGDHA_TITHI_MAP[moonSignIdx] ?? const [])
-          .contains(tithiNum);
+  final isDagdha = (ElectionalEvaluator.dagdhaTithiMap[moonSignIdx] ?? const [])
+      .contains(tithiNum);
   return {
     'is_dagdha': isDagdha,
     'has_dosha': isDagdha,
@@ -841,16 +840,16 @@ PyDict calculateDagdhaTithi(int tithiNum, int moonSignIdx) {
 
 PyDict calculateBhadraStatus(int moonSignIdx) {
   var abode = 'unknown';
-  if (pyMapGet(ElectionalEvaluator.BHADRA_ABODES, 'earth')
+  if (pyMapGet(ElectionalEvaluator.bhadraAbodes, 'earth')
       .contains(moonSignIdx)) {
     abode = 'Earth';
   } else if (pyMapGet(
-    ElectionalEvaluator.BHADRA_ABODES,
+    ElectionalEvaluator.bhadraAbodes,
     'heaven',
   ).contains(moonSignIdx)) {
     abode = 'Heaven';
   } else if (pyMapGet(
-    ElectionalEvaluator.BHADRA_ABODES,
+    ElectionalEvaluator.bhadraAbodes,
     'underworld',
   ).contains(moonSignIdx)) {
     abode = 'Underworld';
@@ -899,13 +898,12 @@ PyDict determineEkadashi(
   double? dashamiStartJd,
   bool? followingPakshaEndVriddhi,
 }) {
-  const arunodayaGhatikas = KalaNirnayaEngine.ARUNODAYA_GHATIKAS;
-  const arunodayaMinutes =
-      arunodayaGhatikas * KalaNirnayaEngine.GHATI_IN_MINUTES;
+  const arunodayaGhatikas = KalaNirnayaEngine.arunodayaGhatikas;
+  const arunodayaMinutes = arunodayaGhatikas * KalaNirnayaEngine.ghatiInMinutes;
   final arun = sr - (arunodayaMinutes / 1440.0);
   final previousSunrise = previousSunriseJd ?? sr - 1.0;
   final dashamiVedhaThresholdJd = previousSunrise +
-      (KalaNirnayaEngine.DASHAMI_VEDHA_THRESHOLD_MINUTES_FROM_PREVIOUS_SUNRISE /
+      (KalaNirnayaEngine.dashamiVedhaThresholdMinutesFromPreviousSunrise /
           1440.0);
 
   final atSr = eStart <= sr && sr < eEnd;
@@ -943,10 +941,10 @@ PyDict determineEkadashi(
     'arunodaya_ghatikas': arunodayaGhatikas,
     'arunodaya_minutes': arunodayaMinutes,
     'arunodaya_basis': 'fixed_ghati_elapsed_before_dynamic_local_sunrise',
-    'fixed_ghati_minutes': KalaNirnayaEngine.GHATI_IN_MINUTES,
+    'fixed_ghati_minutes': KalaNirnayaEngine.ghatiInMinutes,
     'dashami_vedha_threshold_jd': dashamiVedhaThresholdJd,
-    'dashami_vedha_threshold_ghatikas_from_previous_sunrise': KalaNirnayaEngine
-        .DASHAMI_VEDHA_THRESHOLD_GHATIKAS_FROM_PREVIOUS_SUNRISE,
+    'dashami_vedha_threshold_ghatikas_from_previous_sunrise':
+        KalaNirnayaEngine.dashamiVedhaThresholdGhatikasFromPreviousSunrise,
     'dashami_vedha_threshold_basis': previousSunriseJd != null
         ? 'fixed_ghati_elapsed_from_previous_sunrise'
         : 'fixed_ghati_elapsed_before_sunrise',
@@ -1086,7 +1084,7 @@ PyDict determineEkadashi(
 
 /// Sankranti punya kaal window.
 PyDict calculatePunyaKaal(String name, double sJd, double sr, double ss) {
-  final cfg = KalaNirnayaEngine.SANKRANTI_PUNYA_KAAL[name] ??
+  final cfg = KalaNirnayaEngine.sankrantiPunyaKaal[name] ??
       const <String, Object>{'before': 7, 'after': 7, 'type': 'Punya_Kaal'};
   final before = cfg['before']! as num;
   final after = cfg['after']! as num;

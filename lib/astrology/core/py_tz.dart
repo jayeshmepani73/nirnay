@@ -1,5 +1,5 @@
 /// pytz `timezone(name).localize(dt)` and `astimezone` reproduced on pytz's
-/// own exported tables ([PYTZ_ZONES]), including its whole-minute rounding of
+/// own exported tables ([pytzZones]), including its whole-minute rounding of
 /// historical offsets.
 library;
 
@@ -15,7 +15,7 @@ class PyTzZone {
   /// `pytz.timezone(name)`; throws [PyValueError] for an unknown zone
   /// (pytz raises `UnknownTimeZoneError`, a `KeyError`).
   factory PyTzZone(String name) {
-    final z = PYTZ_ZONES[name];
+    final z = pytzZones[name];
     if (z == null) {
       throw PyValueError("UnknownTimeZoneError: '$name'");
     }

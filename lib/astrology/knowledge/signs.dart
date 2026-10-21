@@ -18,10 +18,9 @@
 /// - Saptarshi Nadi - Righteous paths and character traits
 ///
 /// This file contains an extremely detailed knowledge base for the 12 Zodiac Signs.
-// ignore_for_file: constant_identifier_names, lines_longer_than_80_chars
 library;
 
-const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
+const Map<int, Map<String, Object>> zodiacSigns = <int, Map<String, Object>>{
   0: <String, Object>{
     'name': 'Aries',
     'sanskrit_name': 'Meṣa',
@@ -209,17 +208,8 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
             'Gemini',
             'Aquarius',
           ],
-          'neutral_signs': <String>[
-            'Taurus',
-            'Virgo',
-            'Libra',
-            'Pisces',
-          ],
-          'enemy_signs': <String>[
-            'Cancer',
-            'Scorpio',
-            'Capricorn',
-          ],
+          'neutral_signs': <String>['Taurus', 'Virgo', 'Libra', 'Pisces'],
+          'enemy_signs': <String>['Cancer', 'Scorpio', 'Capricorn'],
         },
       },
     },
@@ -251,10 +241,7 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
           'Mercury (Neutral)',
           'Venus (Neutral)',
         ],
-        'unfavorable': <String>[
-          'Saturn (Enemy)',
-          'Rahu (Enemy)',
-        ],
+        'unfavorable': <String>['Saturn (Enemy)', 'Rahu (Enemy)'],
       },
     },
     'drekkanas': <String, Map<String, String>>{
@@ -477,23 +464,9 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
         'marriage':
             'Stable and devoted marriage. Values loyalty, comfort, and sensual connection. Possessiveness can be an issue.',
         'compatibility': <String, List<String>>{
-          'friendly_signs': <String>[
-            'Virgo',
-            'Capricorn',
-            'Cancer',
-            'Pisces',
-          ],
-          'neutral_signs': <String>[
-            'Gemini',
-            'Leo',
-            'Scorpio',
-            'Sagittarius',
-          ],
-          'enemy_signs': <String>[
-            'Aries',
-            'Libra',
-            'Aquarius',
-          ],
+          'friendly_signs': <String>['Virgo', 'Capricorn', 'Cancer', 'Pisces'],
+          'neutral_signs': <String>['Gemini', 'Leo', 'Scorpio', 'Sagittarius'],
+          'enemy_signs': <String>['Aries', 'Libra', 'Aquarius'],
         },
       },
     },
@@ -520,10 +493,7 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
           'Saturn (Friend)',
           'Mercury (Friend)',
         ],
-        'neutral': <String>[
-          'Mars (Neutral)',
-          'Jupiter (Neutral)',
-        ],
+        'neutral': <String>['Mars (Neutral)', 'Jupiter (Neutral)'],
         'unfavorable': <String>[
           'Sun (Enemy)',
           'Moon (Exalted but can be excessive)',
@@ -579,10 +549,7 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
       'primary': 'Mercury (Budha)',
       'citation': 'BPHS Ch. 4',
     },
-    'element': <String, String>{
-      'name': 'Air (Vayu)',
-      'citation': 'BPHS Ch. 4',
-    },
+    'element': <String, String>{'name': 'Air (Vayu)', 'citation': 'BPHS Ch. 4'},
     'modality': <String, String>{
       'name': 'Dual (Dvisvabhava)',
       'citation': 'BPHS Ch. 4',
@@ -744,23 +711,9 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
         'marriage':
             'Intellectual connection is key. Prone to multiple relationships or duality in partnership. Needs mental stimulation.',
         'compatibility': <String, List<String>>{
-          'friendly_signs': <String>[
-            'Libra',
-            'Aquarius',
-            'Leo',
-            'Aries',
-          ],
-          'neutral_signs': <String>[
-            'Taurus',
-            'Cancer',
-            'Scorpio',
-            'Capricorn',
-          ],
-          'enemy_signs': <String>[
-            'Virgo',
-            'Sagittarius',
-            'Pisces',
-          ],
+          'friendly_signs': <String>['Libra', 'Aquarius', 'Leo', 'Aries'],
+          'neutral_signs': <String>['Taurus', 'Cancer', 'Scorpio', 'Capricorn'],
+          'enemy_signs': <String>['Virgo', 'Sagittarius', 'Pisces'],
         },
       },
     },
@@ -787,14 +740,8 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
           'Venus (Friend)',
           'Saturn (Friend)',
         ],
-        'neutral': <String>[
-          'Mars (Neutral)',
-          'Jupiter (Neutral)',
-        ],
-        'unfavorable': <String>[
-          'Moon (Enemy)',
-          'Sun (Neutral-Enemy)',
-        ],
+        'neutral': <String>['Mars (Neutral)', 'Jupiter (Neutral)'],
+        'unfavorable': <String>['Moon (Enemy)', 'Sun (Neutral-Enemy)'],
       },
     },
     'drekkanas': <String, Map<String, String>>{
@@ -1017,12 +964,7 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
         'marriage':
             'Seeks emotional security and a nurturing partner. Deeply attached to family life. Can be possessive.',
         'compatibility': <String, List<String>>{
-          'friendly_signs': <String>[
-            'Scorpio',
-            'Pisces',
-            'Taurus',
-            'Virgo',
-          ],
+          'friendly_signs': <String>['Scorpio', 'Pisces', 'Taurus', 'Virgo'],
           'neutral_signs': <String>[
             'Aries',
             'Gemini',
@@ -1030,10 +972,7 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
             'Libra',
             'Sagittarius',
           ],
-          'enemy_signs': <String>[
-            'Capricorn',
-            'Aquarius',
-          ],
+          'enemy_signs': <String>['Capricorn', 'Aquarius'],
         },
       },
     },
@@ -1059,14 +998,8 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
           'Mars (Friend)',
           'Jupiter (Exalted)',
         ],
-        'neutral': <String>[
-          'Sun (Friend)',
-          'Venus (Neutral)',
-        ],
-        'unfavorable': <String>[
-          'Saturn (Enemy)',
-          'Mercury (Enemy)',
-        ],
+        'neutral': <String>['Sun (Friend)', 'Venus (Neutral)'],
+        'unfavorable': <String>['Saturn (Enemy)', 'Mercury (Enemy)'],
       },
     },
     'drekkanas': <String, Map<String, String>>{
@@ -1281,12 +1214,7 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
         'marriage':
             'Desires a partner they can be proud of. Loyal but demanding in relationships. Needs admiration.',
         'compatibility': <String, List<String>>{
-          'friendly_signs': <String>[
-            'Aries',
-            'Sagittarius',
-            'Gemini',
-            'Libra',
-          ],
+          'friendly_signs': <String>['Aries', 'Sagittarius', 'Gemini', 'Libra'],
           'neutral_signs': <String>[
             'Taurus',
             'Cancer',
@@ -1294,10 +1222,7 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
             'Scorpio',
             'Pisces',
           ],
-          'enemy_signs': <String>[
-            'Capricorn',
-            'Aquarius',
-          ],
+          'enemy_signs': <String>['Capricorn', 'Aquarius'],
         },
       },
     },
@@ -1319,14 +1244,8 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
         'effect': 'Supreme leadership, royal authority, strong vitality',
       },
       'planetary_relations': <String, List<String>>{
-        'favorable': <String>[
-          'Sun (Own)',
-          'Mars (Friend)',
-          'Jupiter (Friend)',
-        ],
-        'neutral': <String>[
-          'Moon (Friend)',
-        ],
+        'favorable': <String>['Sun (Own)', 'Mars (Friend)', 'Jupiter (Friend)'],
+        'neutral': <String>['Moon (Friend)'],
         'unfavorable': <String>[
           'Saturn (Enemy)',
           'Venus (Enemy)',
@@ -1565,10 +1484,7 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
             'Sagittarius',
             'Aquarius',
           ],
-          'enemy_signs': <String>[
-            'Gemini',
-            'Pisces',
-          ],
+          'enemy_signs': <String>['Gemini', 'Pisces'],
         },
       },
     },
@@ -1596,14 +1512,8 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
           'Venus (Friend)',
           'Saturn (Friend)',
         ],
-        'neutral': <String>[
-          'Mars (Neutral)',
-          'Jupiter (Neutral)',
-        ],
-        'unfavorable': <String>[
-          'Moon (Enemy)',
-          'Sun (Neutral-Enemy)',
-        ],
+        'neutral': <String>['Mars (Neutral)', 'Jupiter (Neutral)'],
+        'unfavorable': <String>['Moon (Enemy)', 'Sun (Neutral-Enemy)'],
       },
     },
     'drekkanas': <String, Map<String, String>>{
@@ -1654,10 +1564,7 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
       'primary': 'Venus (Shukra)',
       'citation': 'BPHS Ch. 4',
     },
-    'element': <String, String>{
-      'name': 'Air (Vayu)',
-      'citation': 'BPHS Ch. 4',
-    },
+    'element': <String, String>{'name': 'Air (Vayu)', 'citation': 'BPHS Ch. 4'},
     'modality': <String, String>{
       'name': 'Movable (Chara)',
       'citation': 'BPHS Ch. 4',
@@ -1833,10 +1740,7 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
             'Scorpio',
             'Pisces',
           ],
-          'enemy_signs': <String>[
-            'Cancer',
-            'Capricorn',
-          ],
+          'enemy_signs': <String>['Cancer', 'Capricorn'],
         },
       },
     },
@@ -1865,9 +1769,7 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
           'Saturn (Exalted/Friend)',
           'Mercury (Friend)',
         ],
-        'neutral': <String>[
-          'Jupiter (Neutral)',
-        ],
+        'neutral': <String>['Jupiter (Neutral)'],
         'unfavorable': <String>[
           'Sun (Debilitated/Enemy)',
           'Mars (Neutral-Enemy)',
@@ -2094,23 +1996,9 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
         'marriage':
             'Intense and passionate marriage. Deep loyalty but possessiveness can be an issue.',
         'compatibility': <String, List<String>>{
-          'friendly_signs': <String>[
-            'Cancer',
-            'Pisces',
-            'Capricorn',
-            'Virgo',
-          ],
-          'neutral_signs': <String>[
-            'Leo',
-            'Libra',
-            'Sagittarius',
-            'Aquarius',
-          ],
-          'enemy_signs': <String>[
-            'Aries',
-            'Taurus',
-            'Gemini',
-          ],
+          'friendly_signs': <String>['Cancer', 'Pisces', 'Capricorn', 'Virgo'],
+          'neutral_signs': <String>['Leo', 'Libra', 'Sagittarius', 'Aquarius'],
+          'enemy_signs': <String>['Aries', 'Taurus', 'Gemini'],
         },
       },
     },
@@ -2137,9 +2025,7 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
           'Moon (Friend)',
           'Ketu (Exalted)',
         ],
-        'neutral': <String>[
-          'Sun (Friend)',
-        ],
+        'neutral': <String>['Sun (Friend)'],
         'unfavorable': <String>[
           'Saturn (Neutral-Enemy)',
           'Venus (Neutral)',
@@ -2362,23 +2248,9 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
         'marriage':
             'Seeks an intellectual or spiritually-minded partner. Marriage often brings expansion and luck.',
         'compatibility': <String, List<String>>{
-          'friendly_signs': <String>[
-            'Aries',
-            'Leo',
-            'Libra',
-            'Aquarius',
-          ],
-          'neutral_signs': <String>[
-            'Scorpio',
-            'Capricorn',
-            'Cancer',
-            'Pisces',
-          ],
-          'enemy_signs': <String>[
-            'Taurus',
-            'Gemini',
-            'Virgo',
-          ],
+          'friendly_signs': <String>['Aries', 'Leo', 'Libra', 'Aquarius'],
+          'neutral_signs': <String>['Scorpio', 'Capricorn', 'Cancer', 'Pisces'],
+          'enemy_signs': <String>['Taurus', 'Gemini', 'Virgo'],
         },
       },
     },
@@ -2404,9 +2276,7 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
           'Sun (Friend)',
           'Mars (Friend)',
         ],
-        'neutral': <String>[
-          'Moon (Neutral)',
-        ],
+        'neutral': <String>['Moon (Neutral)'],
         'unfavorable': <String>[
           'Saturn (Neutral-Enemy)',
           'Venus (Neutral)',
@@ -2450,13 +2320,7 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
   9: <String, Object>{
     'name': 'Capricorn',
     'sanskrit_name': 'Makara',
-    'synonyms': <String>[
-      'Mriga',
-      'Nakra',
-      'Mrigasya',
-      'Panchama',
-      'Akokera',
-    ],
+    'synonyms': <String>['Mriga', 'Nakra', 'Mrigasya', 'Panchama', 'Akokera'],
     'ruler': <String, String>{
       'primary': 'Saturn (Shani)',
       'citation': 'BPHS Ch. 4',
@@ -2631,23 +2495,14 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
         'marriage':
             'Practical marriage, often late. Dutiful and traditional in partnership. Loyalty valued.',
         'compatibility': <String, List<String>>{
-          'friendly_signs': <String>[
-            'Taurus',
-            'Virgo',
-            'Libra',
-            'Aquarius',
-          ],
+          'friendly_signs': <String>['Taurus', 'Virgo', 'Libra', 'Aquarius'],
           'neutral_signs': <String>[
             'Aries',
             'Scorpio',
             'Sagittarius',
             'Pisces',
           ],
-          'enemy_signs': <String>[
-            'Gemini',
-            'Cancer',
-            'Leo',
-          ],
+          'enemy_signs': <String>['Gemini', 'Cancer', 'Leo'],
         },
       },
     },
@@ -2676,9 +2531,7 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
           'Mercury (Friend)',
           'Mars (Exalted)',
         ],
-        'neutral': <String>[
-          'Jupiter (Debilitated but Friend)',
-        ],
+        'neutral': <String>['Jupiter (Debilitated but Friend)'],
         'unfavorable': <String>[
           'Sun (Enemy)',
           'Moon (Neutral)',
@@ -2734,10 +2587,7 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
       'co_ruler': 'Rahu',
       'citation': 'BPHS Ch. 4',
     },
-    'element': <String, String>{
-      'name': 'Air (Vayu)',
-      'citation': 'BPHS Ch. 4',
-    },
+    'element': <String, String>{'name': 'Air (Vayu)', 'citation': 'BPHS Ch. 4'},
     'modality': <String, String>{
       'name': 'Fixed (Sthira)',
       'citation': 'BPHS Ch. 4',
@@ -2900,23 +2750,9 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
         'marriage':
             'Needs friendship in marriage. Partner should be intellectual and unconventional. Freedom valued.',
         'compatibility': <String, List<String>>{
-          'friendly_signs': <String>[
-            'Gemini',
-            'Libra',
-            'Aries',
-            'Sagittarius',
-          ],
-          'neutral_signs': <String>[
-            'Taurus',
-            'Leo',
-            'Scorpio',
-            'Pisces',
-          ],
-          'enemy_signs': <String>[
-            'Cancer',
-            'Virgo',
-            'Capricorn',
-          ],
+          'friendly_signs': <String>['Gemini', 'Libra', 'Aries', 'Sagittarius'],
+          'neutral_signs': <String>['Taurus', 'Leo', 'Scorpio', 'Pisces'],
+          'enemy_signs': <String>['Cancer', 'Virgo', 'Capricorn'],
         },
       },
     },
@@ -2943,14 +2779,8 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
           'Mercury (Friend)',
           'Rahu (Exalted)',
         ],
-        'neutral': <String>[
-          'Jupiter (Neutral)',
-          'Mars (Neutral)',
-        ],
-        'unfavorable': <String>[
-          'Sun (Enemy)',
-          'Moon (Enemy)',
-        ],
+        'neutral': <String>['Jupiter (Neutral)', 'Mars (Neutral)'],
+        'unfavorable': <String>['Sun (Enemy)', 'Moon (Enemy)'],
       },
     },
     'drekkanas': <String, Map<String, String>>{
@@ -3179,17 +3009,8 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
             'Taurus',
             'Capricorn',
           ],
-          'neutral_signs': <String>[
-            'Aries',
-            'Leo',
-            'Sagittarius',
-            'Aquarius',
-          ],
-          'enemy_signs': <String>[
-            'Gemini',
-            'Virgo',
-            'Libra',
-          ],
+          'neutral_signs': <String>['Aries', 'Leo', 'Sagittarius', 'Aquarius'],
+          'enemy_signs': <String>['Gemini', 'Virgo', 'Libra'],
         },
       },
     },
@@ -3218,9 +3039,7 @@ const Map<int, Map<String, Object>> ZODIAC_SIGNS = <int, Map<String, Object>>{
           'Moon (Friend)',
           'Venus (Exalted)',
         ],
-        'neutral': <String>[
-          'Sun (Friend)',
-        ],
+        'neutral': <String>['Sun (Friend)'],
         'unfavorable': <String>[
           'Saturn (Neutral-Enemy)',
           'Mercury (Debilitated/Enemy)',

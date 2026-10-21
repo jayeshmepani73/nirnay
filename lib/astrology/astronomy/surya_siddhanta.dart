@@ -2,7 +2,6 @@
 ///
 /// Surya Siddhanta planetary positions and the Vedanga Jyotisha five-year
 /// yuga, with no modern ephemeris.
-// ignore_for_file: constant_identifier_names, non_constant_identifier_names, prefer_int_literals
 library;
 
 import 'dart:math' as math;
@@ -23,7 +22,7 @@ double _asin(double x) {
 /// Surya Siddhanta algorithms for planetary positions.
 class SuryaSiddhantaEngine {
   /// Revolutions per Mahayuga (4,320,000 Earth years).
-  static const Map<String, int> REVOLUTIONS_MAHAYUGA = {
+  static const Map<String, int> revolutionsMahayuga = {
     'Sun': 4320000,
     'Moon': 57753336,
     'Mars': 2296832,
@@ -36,7 +35,7 @@ class SuryaSiddhantaEngine {
   };
 
   /// Mandocca (apogee) degrees at epoch 3102 BCE.
-  static const Map<String, double> MANDOCCA = {
+  static const Map<String, double> mandocca = {
     'Sun': 77.283333333,
     'Mars': 130.000000000,
     'Mercury': 220.450000000,
@@ -45,10 +44,10 @@ class SuryaSiddhantaEngine {
     'Saturn': 236.616666667,
   };
 
-  static const int DAYS_IN_MAHAYUGA = 1577917828;
+  static const int daysInMahayuga = 1577917828;
 
   /// Manda paridhi at the end of even and odd quadrants.
-  static const Map<String, (double, double)> MANDA_PARIDHI = {
+  static const Map<String, (double, double)> mandaParidhi = {
     'Sun': (13.666666667, 13.666666667), // 13 deg 40 min
     'Moon': (31.666666667, 31.833333333), // 31 deg 40 min, 31 deg 50 min
     'Mars': (75.0, 72.0),
@@ -59,7 +58,7 @@ class SuryaSiddhantaEngine {
   };
 
   /// Shighra paridhi (epicycle of the equation of anomaly).
-  static const Map<String, (double, double)> SHIGHRA_PARIDHI = {
+  static const Map<String, (double, double)> shighraParidhi = {
     'Mars': (235.0, 232.0),
     'Mercury': (133.0, 132.0),
     'Jupiter': (70.0, 72.0),
@@ -68,10 +67,10 @@ class SuryaSiddhantaEngine {
   };
 
   /// Epoch of Kali Yuga: midnight at Ujjain, Feb 17-18, 3102 BCE (Julian).
-  final double KALI_EPOCH_JD = 588465.500000000;
+  final double kaliEpochJd = 588465.500000000;
 
   /// 24 base Jya (sine) values (radius 3438).
-  final List<int> JYA_TABLE = const [
+  final List<int> jyaTable = const [
     225,
     449,
     671,
@@ -101,7 +100,7 @@ class SuryaSiddhantaEngine {
   /// Jya (sine, R = 3438) by linear interpolation on the 24-value table.
   double getJya(double angleDeg) {
     // Reduce to first quadrant (0-90)
-    var angle = pyMod(angleDeg, 360.0);
+    var angle = pyMod(angleDeg, 360);
     if (angle > 180.0) {
       angle -= 180.0;
     }
@@ -110,21 +109,21 @@ class SuryaSiddhantaEngine {
     }
 
     final minutes = angle * 60.0;
-    final index = pyInt(pyFloorDiv(minutes, 225.0));
-    final remainder = pyMod(minutes, 225.0);
+    final index = pyInt(pyFloorDiv(minutes, 225));
+    final remainder = pyMod(minutes, 225);
 
     double val1;
     if (index == 0) {
       val1 = 0.0;
     } else {
-      val1 = pyListIndex(JYA_TABLE, index - 1).toDouble();
+      val1 = pyListIndex(jyaTable, index - 1).toDouble();
     }
 
     if (index >= 24) {
-      return 3438.000000000;
+      return 3438;
     }
 
-    final val2 = pyListIndex(JYA_TABLE, index).toDouble();
+    final val2 = pyListIndex(jyaTable, index).toDouble();
 
     // Interpolate
     return val1 + (val2 - val1) * (remainder / 225.0);
@@ -134,16 +133,16 @@ class SuryaSiddhantaEngine {
   double calculateAhargana(double jdUtc) {
     // Ujjain Longitude = 75deg 46min E; time diff = +0.210462963 days
     final jdUjjain = jdUtc + 0.210462963;
-    return jdUjjain - KALI_EPOCH_JD;
+    return jdUjjain - kaliEpochJd;
   }
 
   /// Madhyama Graha: mean longitude in degrees.
   double calculateMeanLongitude(String planet, double ahargana) {
-    if (!REVOLUTIONS_MAHAYUGA.containsKey(planet)) {
-      return 0.000000000;
+    if (!revolutionsMahayuga.containsKey(planet)) {
+      return 0;
     }
-    final revs = REVOLUTIONS_MAHAYUGA[planet]!;
-    final total = (revs * ahargana) / DAYS_IN_MAHAYUGA;
+    final revs = revolutionsMahayuga[planet]!;
+    final total = (revs * ahargana) / daysInMahayuga;
     final fraction = total - pyFloor(total);
     return fraction * 360.0;
   }
@@ -157,11 +156,11 @@ class SuryaSiddhantaEngine {
 
   /// Manda Phala (equation of center) in degrees.
   double mandaEquation(String planet, double meanLon, double apogee) {
-    final mandaKendra = pyMod(meanLon - apogee, 360.0);
+    final mandaKendra = pyMod(meanLon - apogee, 360);
 
-    final par = MANDA_PARIDHI[planet];
+    final par = mandaParidhi[planet];
     if (par == null) {
-      return 0.000000000;
+      return 0;
     }
 
     final (pEven, pOdd) = par;
@@ -189,11 +188,11 @@ class SuryaSiddhantaEngine {
 
   /// Shighra Phala (equation of conjunction) in degrees.
   double shighraEquation(String planet, double meanLon, double shighrocca) {
-    final shighraKendra = pyMod(shighrocca - meanLon, 360.0);
+    final shighraKendra = pyMod(shighrocca - meanLon, 360);
 
-    final par = SHIGHRA_PARIDHI[planet];
+    final par = shighraParidhi[planet];
     if (par == null) {
-      return 0.000000000;
+      return 0;
     }
 
     final (pEven, pOdd) = par;
@@ -202,7 +201,7 @@ class SuryaSiddhantaEngine {
     final bhujaJya = getJya(shighraKendra);
 
     // Koti-jya is sine of the complementary angle
-    final kotiAngle = pyMod(shighraKendra + 90.0, 360.0);
+    final kotiAngle = pyMod(shighraKendra + 90.0, 360);
     final kotiJya = getJya(kotiAngle);
 
     final bhujaPhala = (bhujaJya * p) / 360.0;
@@ -251,16 +250,16 @@ class SuryaSiddhantaEngine {
       double apogee;
       if (planet == 'Sun') {
         // Apogee (Mandocca) for Sun slowly moves.
-        apogee = MANDOCCA['Sun']! + (ahargana * 0.000000001);
+        apogee = mandocca['Sun']! + (ahargana * 0.000000001);
       } else {
         apogee = calculateMeanLongitude('Moon_Apogee', ahargana);
       }
       final mandaPhala = mandaEquation(planet, baseMeanLon, apogee);
-      return pyMod(baseMeanLon + mandaPhala, 360.0);
+      return pyMod(baseMeanLon + mandaPhala, 360);
     }
 
     // Five visible planets: Shighra 1, Manda 1, Manda 2, Shighra 2.
-    final apogee = pyMapGet(MANDOCCA, planet);
+    final apogee = pyMapGet(mandocca, planet);
 
     double mLon;
     double sU;
@@ -274,47 +273,47 @@ class SuryaSiddhantaEngine {
 
     // Step 1: Shighra 1 (Half)
     final sPhala1 = shighraEquation(planet, mLon, sU);
-    final m1 = pyMod(mLon + (sPhala1 / 2.0), 360.0);
+    final m1 = pyMod(mLon + (sPhala1 / 2.0), 360);
 
     // Step 2: Manda 1 (Half)
     final mPhala1 = mandaEquation(planet, m1, apogee);
-    final m2 = pyMod(m1 + (mPhala1 / 2.0), 360.0);
+    final m2 = pyMod(m1 + (mPhala1 / 2.0), 360);
 
     // Step 3: Manda 2 (Full) applied to the original mean
     final mPhala2 = mandaEquation(planet, m2, apogee);
-    final m3 = pyMod(mLon + mPhala2, 360.0);
+    final m3 = pyMod(mLon + mPhala2, 360);
 
     // Step 4: Shighra 2 (Full) applied to the Manda Spashta
     final sPhala2 = shighraEquation(planet, m3, sU);
-    return pyMod(m3 + sPhala2, 360.0);
+    return pyMod(m3 + sPhala2, 360);
   }
 }
 
 /// Vedanga Jyotisha five-year yuga of Rishi Lagadha: Samvatsara,
 /// Parivatsara, Idavatsara, Anuvatsara, Idvatsara.
 class VedangaJyotishaEngine {
-  final int SOLAR_YEARS_PER_YUGA = 5;
-  final int CIVIL_DAYS_PER_YUGA = 1830; // Savana days
-  final int LUNAR_MONTHS_PER_YUGA = 62; // 60 regular + 2 Adhika
-  final int TITHIS_PER_YUGA = 1860; // 62 * 30
-  final int SIDEREAL_MONTHS_PER_YUGA = 67;
-  final int NAKSHATRA_SECTORS_MOON = 1809; // 67 * 27
-  final int NAKSHATRA_SECTORS_SUN = 135; // 5 * 27
-  final int ADHIKA_MASA_PER_YUGA = 2;
+  final int solarYearsPerYuga = 5;
+  final int civilDaysPerYuga = 1830; // Savana days
+  final int lunarMonthsPerYuga = 62; // 60 regular + 2 Adhika
+  final int tithisPerYuga = 1860; // 62 * 30
+  final int siderealMonthsPerYuga = 67;
+  final int nakshatraSectorsMoon = 1809; // 67 * 27
+  final int nakshatraSectorsSun = 135; // 5 * 27
+  final int adhikaMasaPerYuga = 2;
 
-  late final double TITHI_DURATION_DAYS =
-      pyIntTrueDiv(CIVIL_DAYS_PER_YUGA, TITHIS_PER_YUGA);
-  late final double KSHAYA_TITHI_INTERVAL = pyIntTrueDiv(
-    CIVIL_DAYS_PER_YUGA,
-    TITHIS_PER_YUGA - CIVIL_DAYS_PER_YUGA,
+  late final double tithiDurationDays =
+      pyIntTrueDiv(civilDaysPerYuga, tithisPerYuga);
+  late final double kshayaTithiInterval = pyIntTrueDiv(
+    civilDaysPerYuga,
+    tithisPerYuga - civilDaysPerYuga,
   );
-  late final double NAKSHATRA_DURATION_DAYS =
-      pyIntTrueDiv(CIVIL_DAYS_PER_YUGA, NAKSHATRA_SECTORS_MOON);
+  late final double nakshatraDurationDays =
+      pyIntTrueDiv(civilDaysPerYuga, nakshatraSectorsMoon);
 
   /// Year of the five-year yuga from days since the epoch.
   Map<String, Object> calculateYugaStatus(double ahargana) {
-    final cyclePosition = pyMod(ahargana, CIVIL_DAYS_PER_YUGA.toDouble());
-    final yearFraction = cyclePosition / (CIVIL_DAYS_PER_YUGA / 5.0);
+    final cyclePosition = pyMod(ahargana, civilDaysPerYuga.toDouble());
+    final yearFraction = cyclePosition / (civilDaysPerYuga / 5.0);
 
     var yearIdx = pyInt(yearFraction);
     if (yearIdx >= 5) {
@@ -338,11 +337,11 @@ class VedangaJyotishaEngine {
   /// Vedanga Jyotisha tithi from Ahargana, with Kshaya Tithi and Adhika
   /// Masa detection.
   Map<String, Object> calculateTithi(double ahargana) {
-    final cycleDays = pyMod(ahargana, CIVIL_DAYS_PER_YUGA.toDouble());
+    final cycleDays = pyMod(ahargana, civilDaysPerYuga.toDouble());
 
-    final elapsedTithis = (cycleDays * TITHIS_PER_YUGA) / CIVIL_DAYS_PER_YUGA;
+    final elapsedTithis = (cycleDays * tithisPerYuga) / civilDaysPerYuga;
 
-    final tithiInMonth = pyMod(elapsedTithis, 30.0);
+    final tithiInMonth = pyMod(elapsedTithis, 30);
     var tithiNumber = pyInt(tithiInMonth) + 1;
     if (tithiNumber > 30) {
       tithiNumber = 30;
@@ -354,7 +353,7 @@ class VedangaJyotishaEngine {
     }
 
     final prevDayTithis =
-        ((cycleDays - 1.0) * TITHIS_PER_YUGA) / CIVIL_DAYS_PER_YUGA;
+        ((cycleDays - 1.0) * tithisPerYuga) / civilDaysPerYuga;
     final tithisElapsedToday = elapsedTithis - prevDayTithis;
     final isKshayaTithi = tithisElapsedToday > 1.0;
 
@@ -373,17 +372,17 @@ class VedangaJyotishaEngine {
       'tithi_fraction_elapsed': tithiInMonth - pyInt(tithiInMonth),
       'is_kshaya_tithi': isKshayaTithi,
       'is_adhika_masa': isAdhikaMasa,
-      'tithi_duration_days': TITHI_DURATION_DAYS,
-      'kshaya_interval_days': KSHAYA_TITHI_INTERVAL,
+      'tithi_duration_days': tithiDurationDays,
+      'kshaya_interval_days': kshayaTithiInterval,
     };
   }
 
   /// Vedanga Jyotisha nakshatra from Ahargana.
   Map<String, Object> calculateNakshatra(double ahargana) {
-    final cycleDays = pyMod(ahargana, CIVIL_DAYS_PER_YUGA.toDouble());
+    final cycleDays = pyMod(ahargana, civilDaysPerYuga.toDouble());
 
     final elapsedNakshatras =
-        (cycleDays * NAKSHATRA_SECTORS_MOON) / CIVIL_DAYS_PER_YUGA;
+        (cycleDays * nakshatraSectorsMoon) / civilDaysPerYuga;
 
     const nakshatraNames = [
       'Ashvini',
@@ -415,14 +414,14 @@ class VedangaJyotishaEngine {
       'Revati',
     ];
 
-    final nakshatraIndex = pyInt(pyMod(elapsedNakshatras, 27.0));
+    final nakshatraIndex = pyInt(pyMod(elapsedNakshatras, 27));
 
     return {
       'elapsed_nakshatras_in_yuga': elapsedNakshatras,
       'nakshatra_index': nakshatraIndex,
       'nakshatra_name': pyListIndex(nakshatraNames, nakshatraIndex),
-      'nakshatra_fraction_elapsed': pyMod(elapsedNakshatras, 1.0),
-      'nakshatra_duration_days': NAKSHATRA_DURATION_DAYS,
+      'nakshatra_fraction_elapsed': pyMod(elapsedNakshatras, 1),
+      'nakshatra_duration_days': nakshatraDurationDays,
     };
   }
 
@@ -432,11 +431,11 @@ class VedangaJyotishaEngine {
         'tithi': calculateTithi(ahargana),
         'nakshatra': calculateNakshatra(ahargana),
         'constants': {
-          'civil_days_per_yuga': CIVIL_DAYS_PER_YUGA,
-          'tithis_per_yuga': TITHIS_PER_YUGA,
-          'lunar_months_per_yuga': LUNAR_MONTHS_PER_YUGA,
-          'sidereal_months_per_yuga': SIDEREAL_MONTHS_PER_YUGA,
-          'adhika_masa_per_yuga': ADHIKA_MASA_PER_YUGA,
+          'civil_days_per_yuga': civilDaysPerYuga,
+          'tithis_per_yuga': tithisPerYuga,
+          'lunar_months_per_yuga': lunarMonthsPerYuga,
+          'sidereal_months_per_yuga': siderealMonthsPerYuga,
+          'adhika_masa_per_yuga': adhikaMasaPerYuga,
         },
       };
 }

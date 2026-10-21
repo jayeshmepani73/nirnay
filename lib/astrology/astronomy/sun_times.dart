@@ -80,7 +80,7 @@ double _localMidnightJd((int, int, int) date, Object tz) {
 }
 
 PyDateTime _jdUtToDatetime(double jdUt, Object tz) {
-  final (year, month, day, hour) = jme.revjul(jdUt, jme.GREG_CAL);
+  final (year, month, day, hour) = jme.revjul(jdUt, jme.gregCal);
   final wholeHour = pyInt(hour);
   final minuteFloat = (hour - wholeHour) * 60.0;
   final minute = pyInt(minuteFloat);
@@ -121,12 +121,12 @@ PyDateTime sunEventForDate(
   for (final offset in const [-0.5, 0.0, 0.5]) {
     final (retflag, tret) = jme.riseTrans(
       localStartJd + offset,
-      jme.SUN,
+      jme.sun,
       eventFlag,
       geopos,
       atpress: 0,
       attemp: 0,
-      flags: jme.FLG_JME,
+      flags: jme.flgJme,
     );
     if (retflag < 0) {
       continue;
@@ -185,7 +185,7 @@ double _altitudeOf(Map<String, Object> birth) => pyFloatOf(
     tz,
     pyFloatOf(pyMapGet(birth, 'latitude')),
     pyFloatOf(pyMapGet(birth, 'longitude')),
-    jme.CALC_RISE,
+    jme.calcRise,
     altitude,
   );
   final sunset = sunEventForDate(
@@ -193,7 +193,7 @@ double _altitudeOf(Map<String, Object> birth) => pyFloatOf(
     tz,
     pyFloatOf(pyMapGet(birth, 'latitude')),
     pyFloatOf(pyMapGet(birth, 'longitude')),
-    jme.CALC_SET,
+    jme.calcSet,
     altitude,
   );
   return (sunrise, sunset);
@@ -247,7 +247,7 @@ bool isDayBirth(Map<String, Object> birth) {
       tz,
       pyFloatOf(pyMapGet(birth, 'latitude')),
       pyFloatOf(pyMapGet(birth, 'longitude')),
-      jme.CALC_RISE,
+      jme.calcRise,
       _altitudeOf(birth),
     );
     interval = pyTotalSeconds(nextSunrise.differenceMicros(sunset));

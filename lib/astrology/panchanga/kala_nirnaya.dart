@@ -2,21 +2,18 @@
 /// Port of `astrology/panchanga/kala_nirnaya.py`, in progress: only the class constants that
 /// `astrology/utils.py` reads are ported so far. The rest of the class is
 /// tracked in docs/PORTING_TRACKER.md.
-// ignore_for_file: constant_identifier_names
 library;
 
 abstract final class KalaNirnayaEngine {
-  static const double GHATI_IN_MINUTES = 24;
+  static const double ghatiInMinutes = 24;
 
-  static const double ARUNODAYA_GHATIKAS = 4;
+  static const double arunodayaGhatikas = 4;
 
-  static const double DASHAMI_VEDHA_THRESHOLD_GHATIKAS_FROM_PREVIOUS_SUNRISE =
-      55;
+  static const double dashamiVedhaThresholdGhatikasFromPreviousSunrise = 55;
 
-  static const double DASHAMI_VEDHA_THRESHOLD_MINUTES_FROM_PREVIOUS_SUNRISE =
-      1320;
+  static const double dashamiVedhaThresholdMinutesFromPreviousSunrise = 1320;
 
-  static const Map<String, Map<String, Object>> SANKRANTI_PUNYA_KAAL =
+  static const Map<String, Map<String, Object>> sankrantiPunyaKaal =
       <String, Map<String, Object>>{
     'Makara': <String, Object>{
       'before': 16,

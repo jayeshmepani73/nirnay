@@ -354,7 +354,7 @@ void main() {
         : 'de440.bsp not found; set JME_KERNEL_PATH to run the JME parity';
 
     test('engine and calendar', () {
-      expectSame(goldens()['jme_engine'], () => jme.RESOLVED_ENGINE, 'engine');
+      expectSame(goldens()['jme_engine'], () => jme.resolvedEngine, 'engine');
       for (final c in cases('jme_julday')) {
         final r = l(c);
         expectSame(
@@ -390,15 +390,15 @@ void main() {
 
     test('ayanamsa', () {
       const sid = <String, int>{
-        'SIDM_FAGAN_BRADLEY': jme.SIDM_FAGAN_BRADLEY,
-        'SIDM_KRISHNAMURTI': jme.SIDM_KRISHNAMURTI,
-        'SIDM_LAHIRI': jme.SIDM_LAHIRI,
-        'SIDM_RAMAN': jme.SIDM_RAMAN,
-        'SIDM_SS_CITRA': jme.SIDM_SS_CITRA,
-        'SIDM_SS_REVATI': jme.SIDM_SS_REVATI,
-        'SIDM_SURYASIDDHANTA': jme.SIDM_SURYASIDDHANTA,
-        'SIDM_TRUE_CITRA': jme.SIDM_TRUE_CITRA,
-        'SIDM_TRUE_REVATI': jme.SIDM_TRUE_REVATI,
+        'SIDM_FAGAN_BRADLEY': jme.sidmFaganBradley,
+        'SIDM_KRISHNAMURTI': jme.sidmKrishnamurti,
+        'SIDM_LAHIRI': jme.sidmLahiri,
+        'SIDM_RAMAN': jme.sidmRaman,
+        'SIDM_SS_CITRA': jme.sidmSsCitra,
+        'SIDM_SS_REVATI': jme.sidmSsRevati,
+        'SIDM_SURYASIDDHANTA': jme.sidmSuryasiddhanta,
+        'SIDM_TRUE_CITRA': jme.sidmTrueCitra,
+        'SIDM_TRUE_REVATI': jme.sidmTrueRevati,
       };
       for (final c in cases('jme_ayanamsa')) {
         final r = l(c);
@@ -416,28 +416,28 @@ void main() {
 
     test('calc_ut, houses, rise_trans, misc, eclipses', () {
       const bodies = {
-        'SUN': jme.SUN,
-        'MOON': jme.MOON,
-        'MERCURY': jme.MERCURY,
-        'VENUS': jme.VENUS,
-        'MARS': jme.MARS,
-        'JUPITER': jme.JUPITER,
-        'SATURN': jme.SATURN,
-        'MEAN_NODE': jme.MEAN_NODE,
-        'TRUE_NODE': jme.TRUE_NODE,
+        'SUN': jme.sun,
+        'MOON': jme.moon,
+        'MERCURY': jme.mercury,
+        'VENUS': jme.venus,
+        'MARS': jme.mars,
+        'JUPITER': jme.jupiter,
+        'SATURN': jme.saturn,
+        'MEAN_NODE': jme.meanNode,
+        'TRUE_NODE': jme.trueNode,
       };
       const flags = {
-        'JME': jme.FLG_JME,
-        'JME_SID': jme.FLG_JME | jme.FLG_SIDEREAL,
-        'JME_SPEED': jme.FLG_JME | jme.FLG_SPEED,
-        'JME_SID_SPEED': jme.FLG_JME | jme.FLG_SIDEREAL | jme.FLG_SPEED,
-        'TRUEPOS': jme.FLG_JME | jme.FLG_TRUE_POSITION,
-        'EQU': jme.FLG_JME | jme.FLG_EQUATORIAL | jme.FLG_SPEED,
-        'HELIO': jme.FLG_JME | jme.FLG_HELCTR,
+        'JME': jme.flgJme,
+        'JME_SID': jme.flgJme | jme.flgSidereal,
+        'JME_SPEED': jme.flgJme | jme.flgSpeed,
+        'JME_SID_SPEED': jme.flgJme | jme.flgSidereal | jme.flgSpeed,
+        'TRUEPOS': jme.flgJme | jme.flgTruePosition,
+        'EQU': jme.flgJme | jme.flgEquatorial | jme.flgSpeed,
+        'HELIO': jme.flgJme | jme.flgHelctr,
       };
       for (final c in cases('jme_calc_ut')) {
         final r = l(c);
-        final mode = r[3] == 'KP' ? jme.SIDM_KRISHNAMURTI : jme.SIDM_TRUE_CITRA;
+        final mode = r[3] == 'KP' ? jme.sidmKrishnamurti : jme.sidmTrueCitra;
         expectSame(
           r[4],
           () => jme.withSiderealMode(
@@ -486,24 +486,24 @@ void main() {
       for (final c in cases('jme_eclipse')) {
         final r = l(c);
         final j = f(r[0]);
-        expectSame(r[1], () => jme.lunEclipseWhen(j, jme.FLG_JME, false), 'l');
+        expectSame(r[1], () => jme.lunEclipseWhen(j, jme.flgJme, false), 'l');
         expectSame(
           r[2],
-          () => jme.solEclipseWhenGlob(j, jme.FLG_JME, 0, false),
+          () => jme.solEclipseWhenGlob(j, jme.flgJme, 0, false),
           's',
         );
         expectSame(
           r[3],
-          () => jme.lunEclipseWhenLoc(j, jme.FLG_JME, geo, false),
+          () => jme.lunEclipseWhenLoc(j, jme.flgJme, geo, false),
           'll',
         );
         expectSame(
           r[4],
-          () => jme.solEclipseWhenLoc(j, jme.FLG_JME, geo, false),
+          () => jme.solEclipseWhenLoc(j, jme.flgJme, geo, false),
           'sl',
         );
-        expectSame(r[5], () => jme.lunEclipseHow(j, jme.FLG_JME, geo), 'lh');
-        expectSame(r[6], () => jme.solEclipseHow(j, jme.FLG_JME, geo), 'sh');
+        expectSame(r[5], () => jme.lunEclipseHow(j, jme.flgJme, geo), 'lh');
+        expectSame(r[6], () => jme.solEclipseHow(j, jme.flgJme, geo), 'sh');
       }
     }, skip: skip);
 
@@ -515,33 +515,33 @@ void main() {
         expectSame(r[1], jme.kernelCoverage, 'coverage $j');
         expectSame(
           r[2],
-          () => jme.calcUt(j, jme.SUN, jme.FLG_JME | jme.FLG_SIDEREAL),
+          () => jme.calcUt(j, jme.sun, jme.flgJme | jme.flgSidereal),
           'sun $j',
         );
         expectSame(
           r[3],
-          () => jme.calcUt(j, jme.MOON, jme.FLG_JME | jme.FLG_SPEED),
+          () => jme.calcUt(j, jme.moon, jme.flgJme | jme.flgSpeed),
           'moon $j',
         );
         expectSame(
           r[4],
-          () => jme.calcUt(j, jme.MEAN_NODE, jme.FLG_JME | jme.FLG_SIDEREAL),
+          () => jme.calcUt(j, jme.meanNode, jme.flgJme | jme.flgSidereal),
           'node $j',
         );
         expectSame(r[5], () => jme.timeEqu(j), 'time_equ $j');
         expectSame(
           r[6],
-          () => jme.riseTrans(j, jme.SUN, jme.CALC_RISE, geo),
+          () => jme.riseTrans(j, jme.sun, jme.calcRise, geo),
           'rise $j',
         );
         expectSame(
           r[7],
-          () => jme.lunEclipseWhen(j, jme.FLG_JME, false),
+          () => jme.lunEclipseWhen(j, jme.flgJme, false),
           'lunar eclipse $j',
         );
         expectSame(
           r[8],
-          () => jme.solEclipseWhenLoc(j, jme.FLG_JME, geo, false),
+          () => jme.solEclipseWhenLoc(j, jme.flgJme, geo, false),
           'solar eclipse $j',
         );
       }
@@ -588,18 +588,18 @@ void main() {
         );
       }
       final cfg = goldens()['config']! as Map<String, Object?>;
-      expectSame(cfg['AYANAMSA_DEG'], () => config.AYANAMSA_DEG, 'ayan deg');
-      expect(config.AYANAMSA, cfg['AYANAMSA']);
-      expect(config.DIVISIONS, cfg['DIVISIONS']);
-      expectSame(cfg['BIRTH'], () => config.BIRTH, 'BIRTH');
-      expectSame(cfg['CURRENT'], () => config.CURRENT, 'CURRENT');
-      expect(config.PANCHANGA_CALENDAR_TYPE, cfg['PANCHANGA_CALENDAR_TYPE']);
-      expect(config.PANCHANGA_LOCALE, cfg['PANCHANGA_LOCALE']);
+      expectSame(cfg['AYANAMSA_DEG'], () => config.ayanamsaDeg, 'ayan deg');
+      expect(config.ayanamsa, cfg['AYANAMSA']);
+      expect(config.divisions, cfg['DIVISIONS']);
+      expectSame(cfg['BIRTH'], () => config.birth, 'BIRTH');
+      expectSame(cfg['CURRENT'], () => config.current, 'CURRENT');
+      expect(config.panchangaCalendarType, cfg['PANCHANGA_CALENDAR_TYPE']);
+      expect(config.panchangaLocale, cfg['PANCHANGA_LOCALE']);
       expect(
-        config.PANCHANG_SHANNAVATI_PROFILE,
+        config.panchangShannavatiProfile,
         cfg['PANCHANG_SHANNAVATI_PROFILE'],
       );
-      expect(config.NAME, cfg['NAME']);
+      expect(config.name, cfg['NAME']);
     }, skip: skip);
   });
 }

@@ -6,7 +6,6 @@
 /// app cannot download a 114 MiB kernel at start-up, so here the caller passes
 /// the engine name and kernel path to [configureJmeCompat] once, before any
 /// other call. Everything after configuration matches Python call for call.
-// ignore_for_file: constant_identifier_names, non_constant_identifier_names
 library;
 
 import 'dart:ffi';
@@ -37,53 +36,53 @@ JmeEph get jmeInstance {
 
 (int, double, double) _sidMode = (JME_SIDEREAL_TRUE_CITRA, 0.0, 0.0);
 
-const double _JPL_PROBE_JD = 2451545;
+const double _jplProbeJd = 2451545;
 
-const int GREG_CAL = JME_CALENDAR_GREGORIAN;
-const int JUL_CAL = JME_CALENDAR_JULIAN;
-const int CALENDAR_GREGORIAN = JME_CALENDAR_GREGORIAN;
-const int CALENDAR_JULIAN = JME_CALENDAR_JULIAN;
+const int gregCal = JME_CALENDAR_GREGORIAN;
+const int julCal = JME_CALENDAR_JULIAN;
+const int calendarGregorian = JME_CALENDAR_GREGORIAN;
+const int calendarJulian = JME_CALENDAR_JULIAN;
 
-const int SUN = JME_BODY_SUN;
-const int MOON = JME_BODY_MOON;
-const int MERCURY = JME_BODY_MERCURY;
-const int VENUS = JME_BODY_VENUS;
-const int MARS = JME_BODY_MARS_BARYCENTER;
-const int JUPITER = JME_BODY_JUPITER_BARYCENTER;
-const int SATURN = JME_BODY_SATURN_BARYCENTER;
-const int MEAN_NODE = JME_BODY_MEAN_NODE;
-const int TRUE_NODE = JME_BODY_TRUE_NODE;
+const int sun = JME_BODY_SUN;
+const int moon = JME_BODY_MOON;
+const int mercury = JME_BODY_MERCURY;
+const int venus = JME_BODY_VENUS;
+const int mars = JME_BODY_MARS_BARYCENTER;
+const int jupiter = JME_BODY_JUPITER_BARYCENTER;
+const int saturn = JME_BODY_SATURN_BARYCENTER;
+const int meanNode = JME_BODY_MEAN_NODE;
+const int trueNode = JME_BODY_TRUE_NODE;
 
-const int FLG_JME = JME_CALC_HIGH_PRECISION;
-const int FLG_SIDEREAL = JME_CALC_SIDEREAL;
-const int FLG_SPEED = JME_CALC_SPEED;
-const int FLG_TRUE_POSITION = JME_CALC_TRUE_POSITION;
-const int FLG_NO_ABERRATION = JME_CALC_NO_ABERRATION;
-const int FLG_HELCTR = JME_CALC_HELIOCENTRIC;
-const int FLG_EQUATORIAL = JME_CALC_EQUATORIAL;
-const int HELIO = JME_CALC_HELIOCENTRIC;
+const int flgJme = JME_CALC_HIGH_PRECISION;
+const int flgSidereal = JME_CALC_SIDEREAL;
+const int flgSpeed = JME_CALC_SPEED;
+const int flgTruePosition = JME_CALC_TRUE_POSITION;
+const int flgNoAberration = JME_CALC_NO_ABERRATION;
+const int flgHelctr = JME_CALC_HELIOCENTRIC;
+const int flgEquatorial = JME_CALC_EQUATORIAL;
+const int helio = JME_CALC_HELIOCENTRIC;
 
-const int SIDM_LAHIRI = JME_SIDEREAL_LAHIRI;
-const int SIDM_FAGAN_BRADLEY = JME_SIDEREAL_FAGAN_BRADLEY;
-const int SIDM_RAMAN = JME_SIDEREAL_RAMAN;
-const int SIDM_KRISHNAMURTI = JME_SIDEREAL_KRISHNAMURTI;
-const int SIDM_SS_CITRA = JME_SIDEREAL_SS_CITRA;
-const int SIDM_SS_REVATI = JME_SIDEREAL_SS_REVATI;
-const int SIDM_SURYASIDDHANTA = JME_SIDEREAL_SURYASIDDHANTA;
-const int SIDM_TRUE_CITRA = JME_SIDEREAL_TRUE_CITRA;
-const int SIDM_TRUE_REVATI = JME_SIDEREAL_TRUE_REVATI;
-const int SIDM_USER = JME_SIDEREAL_USER;
+const int sidmLahiri = JME_SIDEREAL_LAHIRI;
+const int sidmFaganBradley = JME_SIDEREAL_FAGAN_BRADLEY;
+const int sidmRaman = JME_SIDEREAL_RAMAN;
+const int sidmKrishnamurti = JME_SIDEREAL_KRISHNAMURTI;
+const int sidmSsCitra = JME_SIDEREAL_SS_CITRA;
+const int sidmSsRevati = JME_SIDEREAL_SS_REVATI;
+const int sidmSuryasiddhanta = JME_SIDEREAL_SURYASIDDHANTA;
+const int sidmTrueCitra = JME_SIDEREAL_TRUE_CITRA;
+const int sidmTrueRevati = JME_SIDEREAL_TRUE_REVATI;
+const int sidmUser = JME_SIDEREAL_USER;
 
-const int CALC_RISE = JME_RISE_RISE;
-const int CALC_SET = JME_RISE_SET;
-const int CALC_MTRANSIT = JME_RISE_MERIDIAN_TRANSIT;
-const int CALC_ITRANSIT = JME_RISE_ANTI_MERIDIAN_TRANSIT;
-const int BIT_DISC_CENTER = JME_RISE_DISC_CENTER;
-const int BIT_CIVIL_TWILIGHT = JME_RISE_CIVIL_TWILIGHT;
-const int BIT_NAUTIC_TWILIGHT = JME_RISE_NAUTICAL_TWILIGHT;
-const int BIT_ASTRO_TWILIGHT = JME_RISE_ASTRONOMICAL_TWILIGHT;
+const int calcRise = JME_RISE_RISE;
+const int calcSet = JME_RISE_SET;
+const int calcMtransit = JME_RISE_MERIDIAN_TRANSIT;
+const int calcItransit = JME_RISE_ANTI_MERIDIAN_TRANSIT;
+const int bitDiscCenter = JME_RISE_DISC_CENTER;
+const int bitCivilTwilight = JME_RISE_CIVIL_TWILIGHT;
+const int bitNauticTwilight = JME_RISE_NAUTICAL_TWILIGHT;
+const int bitAstroTwilight = JME_RISE_ASTRONOMICAL_TWILIGHT;
 
-const Map<String, int> _HOUSE_SYSTEMS = {
+const Map<String, int> _houseSystems = {
   'A': JME_HOUSE_EQUAL,
   'B': JME_HOUSE_ALCABITIUS,
   'C': JME_HOUSE_CAMPANUS,
@@ -102,14 +101,14 @@ const Map<String, int> _HOUSE_SYSTEMS = {
   'X': JME_HOUSE_MERIDIAN,
 };
 
-const int CALC_HIGH_PRECISION = JME_CALC_HIGH_PRECISION;
-const int OK = JME_OK;
-const int ECLIPSE_VISIBLE = JME_ECLIPSE_VISIBLE;
-const int ECLIPSE_LUNAR_TOTAL = JME_ECLIPSE_LUNAR_TOTAL;
-const int ECLIPSE_LUNAR_PARTIAL = JME_ECLIPSE_LUNAR_PARTIAL;
-const int ECLIPSE_SOLAR_TOTAL = JME_ECLIPSE_SOLAR_TOTAL;
-const int ECLIPSE_SOLAR_ANNULAR = JME_ECLIPSE_SOLAR_ANNULAR;
-const int ECLIPSE_SOLAR_HYBRID = JME_ECLIPSE_SOLAR_HYBRID;
+const int calcHighPrecision = JME_CALC_HIGH_PRECISION;
+const int ok = JME_OK;
+const int eclipseVisible = JME_ECLIPSE_VISIBLE;
+const int eclipseLunarTotal = JME_ECLIPSE_LUNAR_TOTAL;
+const int eclipseLunarPartial = JME_ECLIPSE_LUNAR_PARTIAL;
+const int eclipseSolarTotal = JME_ECLIPSE_SOLAR_TOTAL;
+const int eclipseSolarAnnular = JME_ECLIPSE_SOLAR_ANNULAR;
+const int eclipseSolarHybrid = JME_ECLIPSE_SOLAR_HYBRID;
 
 /// Python `RuntimeError`.
 class JmeRuntimeError implements Exception {
@@ -181,7 +180,7 @@ EphemerisError _ephemerisFailure(double jdUt, String what, String detail) {
 /// Throws unless the engine can serve the geocentric Sun at [jdUt].
 void _requireKernelTime(double jdUt, String what) => using((a) {
       final err = a<Char>(256);
-      final rc = _jme.jme_calc_ut(jdUt, SUN, JME_CALC_NONE, a<Double>(6), err);
+      final rc = _jme.jme_calc_ut(jdUt, sun, JME_CALC_NONE, a<Double>(6), err);
       if (rc < 0) {
         throw _ephemerisFailure(jdUt, what, _decode(err));
       }
@@ -192,7 +191,7 @@ int _houseSystem(Object value) {
     return value;
   }
   final key = (value as String)[0].toUpperCase();
-  return _HOUSE_SYSTEMS[key] ?? JME_HOUSE_PLACIDUS;
+  return _houseSystems[key] ?? JME_HOUSE_PLACIDUS;
 }
 
 void _setAstroModels(String models) {
@@ -220,10 +219,10 @@ bool _activateJplIfUsable(String kernelPath) => using((a) {
           JME_OK) {
         return false;
       }
-      for (final body in [SUN, MOON, MERCURY, VENUS, MARS, JUPITER, SATURN]) {
+      for (final body in [sun, moon, mercury, venus, mars, jupiter, saturn]) {
         final values = a<Double>(6);
         if (_jme.jme_calc_ut(
-              _JPL_PROBE_JD,
+              _jplProbeJd,
               body,
               JME_CALC_NONE,
               values,
@@ -248,11 +247,11 @@ Map<String, Object> _resolveSunMoonEngine(String requested) {
   final resolved = <String, Object>{'requested': requested};
   using((a) {
     final err = a<Char>(256);
-    for (final (label, body) in [('sun', SUN), ('moon', MOON)]) {
+    for (final (label, body) in [('sun', sun), ('moon', moon)]) {
       final engineId = a<Int>();
       final substituted = a<Int>();
       final rc = _jme.jme_calc_resolve_engine(
-        _JPL_PROBE_JD,
+        _jplProbeJd,
         body,
         engineId,
         substituted,
@@ -284,7 +283,7 @@ Map<String, Object> _resolveSunMoonEngine(String requested) {
 }
 
 /// Engine resolution recorded at configuration (Python `RESOLVED_ENGINE`).
-Map<String, Object> RESOLVED_ENGINE = const {};
+Map<String, Object> resolvedEngine = const {};
 
 /// Python's import-time set-up: True Citra sidereal mode, then the engine.
 ///
@@ -321,7 +320,7 @@ void configureJmeCompat({
   } else {
     _setAstroModels('ENGINE=MOSHIER');
   }
-  RESOLVED_ENGINE = _resolveSunMoonEngine(
+  resolvedEngine = _resolveSunMoonEngine(
     requested.isEmpty ? 'JPL' : requested,
   );
 }
@@ -342,10 +341,10 @@ double jdFromUtcFields(
 }
 
 double julday(int year, int month, int day, double hour,
-        [int gregflag = GREG_CAL]) =>
+        [int gregflag = gregCal]) =>
     _jme.jme_julian_day(year, month, day, hour, gregflag);
 
-(int, int, int, double) revjul(double jd, [int gregflag = GREG_CAL]) =>
+(int, int, int, double) revjul(double jd, [int gregflag = gregCal]) =>
     using((a) {
       final y = a<Int>();
       final m = a<Int>();
@@ -356,7 +355,7 @@ double julday(int year, int month, int day, double hour,
     });
 
 (int, int, int, int, int, double) jdToUtc(double jd,
-        [int gregflag = GREG_CAL]) =>
+        [int gregflag = gregCal]) =>
     using((a) {
       final y = a<Int>();
       final mo = a<Int>();
@@ -524,7 +523,7 @@ final Pointer<Double> _calcUtBuf = malloc<Double>(6);
 final Pointer<Char> _calcUtSerr = malloc<Char>(256);
 
 /// Returns ((lon, lat, dist, speedLon, speedLat, speedDist), retflag).
-(List<double>, int) calcUt(double jd, int planet, [int flags = FLG_JME]) {
+(List<double>, int) calcUt(double jd, int planet, [int flags = flgJme]) {
   final retflag = _jme.jme_calc_ut(jd, planet, flags, _calcUtBuf, _calcUtSerr);
   if (retflag < 0) {
     throw _ephemerisFailure(jd, 'calc_ut(body=$planet)', _decode(_calcUtSerr));
@@ -583,7 +582,7 @@ Pointer<Double> _geopos(Arena a, List<double> values) {
   List<double> geopos, {
   double atpress = 0.0,
   double attemp = 0.0,
-  int flags = FLG_JME,
+  int flags = flgJme,
 }) =>
     using((a) {
       final tret = a<Double>(10);
@@ -628,7 +627,7 @@ int dayOfWeek(double jd) => _jme.jme_day_of_week(jd);
 
 double sidtime(double jd) => _jme.jme_sidereal_time(jd);
 
-const String _JPL_STATE_FAILURE = 'JPL body state computation failed';
+const String _jplStateFailure = 'JPL body state computation failed';
 
 /// "No eclipse found" is returned unchanged; a start outside the kernel, or a
 /// search that ran into a body-state failure, throws.
@@ -638,7 +637,7 @@ void _checkEclipse(double jd, int ret, Pointer<Char> serr) {
   }
   _requireKernelTime(jd, 'eclipse search');
   final detail = _decode(serr);
-  if (detail.contains(_JPL_STATE_FAILURE)) {
+  if (detail.contains(_jplStateFailure)) {
     throw _ephemerisFailure(jd, 'eclipse search', detail);
   }
 }

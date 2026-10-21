@@ -3,7 +3,6 @@
 /// The data (243 module-level constants) is generated verbatim into
 /// `constants_data.dart` and re-exported here. This file holds the
 /// `LalKitabRemedy` class and the dasha functions defined in constants.py.
-// ignore_for_file: constant_identifier_names
 library;
 
 import '../horoscope/divisional.dart' show divisional;
@@ -76,13 +75,13 @@ num getPlanetStrengthScore(
   Map<String, double> planets,
   Map<int, List<String>> signsOccupants,
 ) {
-  if (!DUAL_LORDS.containsKey(signIdx)) {
-    final lord = pyMapGet(SIGN_LORDS, signIdx);
+  if (!dualLords.containsKey(signIdx)) {
+    final lord = pyMapGet(signLords, signIdx);
     return (planets[lord], lord);
   }
 
   // Dual Case
-  final pair = DUAL_LORDS[signIdx]!;
+  final pair = dualLords[signIdx]!;
   final l1 = pair[0];
   final l2 = pair[1];
 
@@ -185,7 +184,7 @@ List<PyDict> generateCharaSubPeriods(
     final endDate = currentStart.addMicros(pyTimedeltaMicros(days: daysTotal));
 
     final node = <String, Object?>{
-      'sign': ZODIAC_SIGNS[currentSignIdx],
+      'sign': zodiacSigns[currentSignIdx],
       'idx': currentSignIdx,
       'start': currentStart,
       'end': endDate,
@@ -254,7 +253,7 @@ List<PyDict> getCharaDashaSequence(PyDict birthData, [int depth = 1]) {
     );
 
     final entry = <String, Object?>{
-      'sign': pyListIndex(ZODIAC_SIGNS, signIdx),
+      'sign': pyListIndex(zodiacSigns, signIdx),
       'idx': signIdx,
       'years': years,
       'start': currentDate,
@@ -287,17 +286,17 @@ List<PyDict> getCharaDashaSequence(PyDict birthData, [int depth = 1]) {
 // =============================================================================
 
 int getNarayanaPeriod(int signIdx, Map<String, double> planets) {
-  final lord = pyMapGet(SIGN_LORDS, signIdx);
+  final lord = pyMapGet(signLords, signIdx);
   final llon = _get0(planets, lord);
   final ls = pyInt(llon / 30);
-  final dist = ODD_FOOTED.contains(signIdx)
+  final dist = oddFooted.contains(signIdx)
       ? pyIntMod(ls - signIdx + 12, 12)
       : pyIntMod(signIdx - ls + 12, 12);
   var y = dist != 0 ? dist : 12;
-  if (EXALTATION_SIGNS[lord] == ls) {
+  if (exaltationSigns[lord] == ls) {
     y = y + 1 < 12 ? y + 1 : 12;
   }
-  if (DEBILITATION_SIGNS[lord] == ls) {
+  if (debilitationSigns[lord] == ls) {
     y = y - 1 > 0 ? y - 1 : 0;
   }
   return y;
@@ -312,7 +311,7 @@ List<PyDict> calculateNarayanaDasha(int ascSign, Map<String, double> planets) {
   final s7 = pyIntMod(ascSign + 6, 12);
   final start =
       _countIn(planets, ascSign) >= _countIn(planets, s7) ? ascSign : s7;
-  final fwd = ODD_FOOTED.contains(pyIntMod(start + 8, 12));
+  final fwd = oddFooted.contains(pyIntMod(start + 8, 12));
   final res = <PyDict>[];
   var curS = start;
   var age = 0;
@@ -331,20 +330,20 @@ List<PyDict> calculateNarayanaDasha(int ascSign, Map<String, double> planets) {
 // =============================================================================
 
 List<int> getRashiAspects(int s) {
-  if (MOVABLE_SIGNS.contains(s)) {
+  if (movableSigns.contains(s)) {
     return [
-      for (final x in FIXED_SIGNS)
+      for (final x in fixedSigns)
         if (![pyIntMod(s + 1, 12), pyIntMod(s - 1, 12)].contains(x)) x,
     ];
   }
-  if (FIXED_SIGNS.contains(s)) {
+  if (fixedSigns.contains(s)) {
     return [
-      for (final x in MOVABLE_SIGNS)
+      for (final x in movableSigns)
         if (![pyIntMod(s + 1, 12), pyIntMod(s - 1, 12)].contains(x)) x,
     ];
   }
   return [
-    for (final x in DUAL_SIGNS)
+    for (final x in dualSigns)
       if (x != s) x,
   ];
 }
@@ -388,7 +387,7 @@ List<PyDict> calculateShoolaDasha(int ascSign, Map<String, double> planets) {
   for (var i = 0; i < 12; i++) {
     final s = pyIntMod(start + i, 12);
     res.add({
-      'sign': ZODIAC_SIGNS[s],
+      'sign': zodiacSigns[s],
       'idx': s,
       'duration': 9.0,
       'start_age': age,
@@ -407,15 +406,15 @@ PyDict calculateKaalaChakraDasha(double moonLon) {
   const span = 13.333333333333334;
   final nIdx = pyInt(moonLon / span);
   final p = pyInt(pyMod(moonLon, span) / (span / 4.0)) + 1;
-  final isSavya = SAVYA_NAKS.contains(nIdx);
-  final seq = (isSavya ? SAVYA_SEQS : AP_SEQS)[p] ?? const <int>[];
+  final isSavya = savyaNaks.contains(nIdx);
+  final seq = (isSavya ? savyaSeqs : apSeqs)[p] ?? const <int>[];
   final frac = pyMod(moonLon, span / 4.0) / (span / 4.0);
   final bal =
-      pyMapGet(KCD_YEARS, pyListIndex(seq, 0)) * (isSavya ? 1.0 - frac : frac);
+      pyMapGet(kcdYears, pyListIndex(seq, 0)) * (isSavya ? 1.0 - frac : frac);
 
   // Deha and Jeeva calculation
-  final dehaSign = ZODIAC_SIGNS[seq[0]];
-  final jeevaSign = ZODIAC_SIGNS[seq.length > 4 ? seq[4] : seq[0]];
+  final dehaSign = zodiacSigns[seq[0]];
+  final jeevaSign = zodiacSigns[seq.length > 4 ? seq[4] : seq[0]];
 
   final res = <PyDict>[];
   var age = 0.0;
@@ -423,7 +422,7 @@ PyDict calculateKaalaChakraDasha(double moonLon) {
   final doubled = [...seq, ...seq];
   for (var i = 0; i < doubled.length; i++) {
     final s = doubled[i];
-    final d = i == 0 ? bal : pyMapGet(KCD_YEARS, s);
+    final d = i == 0 ? bal : pyMapGet(kcdYears, s);
 
     // Determine Gati (movement pattern)
     var gati = 'Normal';
@@ -441,7 +440,7 @@ PyDict calculateKaalaChakraDasha(double moonLon) {
     }
 
     res.add({
-      'sign': ZODIAC_SIGNS[s],
+      'sign': zodiacSigns[s],
       'sign_id': s,
       'duration': d,
       'start_age': age,
@@ -505,8 +504,8 @@ PyDict checkConditionDashas(
   };
 
   // Dwisaptati Sama
-  final ll = pyMapGet(SIGN_LORDS, ascSign);
-  final l7 = pyMapGet(SIGN_LORDS, pyIntMod(ascSign + 6, 12));
+  final ll = pyMapGet(signLords, ascSign);
+  final l7 = pyMapGet(signLords, pyIntMod(ascSign + 6, 12));
   final llSign = pyInt(pyMapGet(planets, ll) / 30);
   final l7Sign = pyInt(pyMapGet(planets, l7) / 30);
   app = (llSign == pyIntMod(ascSign + 6, 12)) || (l7Sign == ascSign);
@@ -525,7 +524,7 @@ PyDict checkConditionDashas(
   app = ascNavamsa == 4; // Leo Navamsa
   res['Dwadashottari'] = {
     'applicable': app,
-    'reason': 'Lagna Navamsa is ${ZODIAC_SIGNS[ascNavamsa]}. (Not Venus Owned)',
+    'reason': 'Lagna Navamsa is ${zodiacSigns[ascNavamsa]}. (Not Venus Owned)',
   };
 
   // Shat-Trimshat Sama
@@ -547,15 +546,15 @@ List<PyDict> getSthiraDasha(PyDict birthData) {
   final s = pyInt((birthData['ascendant']! as double) / 30);
   final d = birthData['date']! as PyDateTime;
   final cands = [
-    pyMapGet(SIGN_LORDS, pyIntMod(s + 5, 12)),
-    pyMapGet(SIGN_LORDS, pyIntMod(s + 7, 12)),
-    pyMapGet(SIGN_LORDS, pyIntMod(s + 11, 12)),
+    pyMapGet(signLords, pyIntMod(s + 5, 12)),
+    pyMapGet(signLords, pyIntMod(s + 7, 12)),
+    pyMapGet(signLords, pyIntMod(s + 11, 12)),
   ];
   var best = cands[0];
   var bestS = -1;
   for (final c in cands) {
     var score = getPlanetDignity(c, pyMapGet(p, c)) == 'Exalted' ? 100 : 0;
-    if (ODD_SIGNS.contains(pyInt(p[c]! / 30))) {
+    if (oddSigns.contains(pyInt(p[c]! / 30))) {
       score += 50;
     }
     if (score > bestS) {
@@ -568,10 +567,10 @@ List<PyDict> getSthiraDasha(PyDict birthData) {
   var curD = d;
   for (var i = 0; i < 12; i++) {
     final y =
-        MOVABLE_SIGNS.contains(curS) ? 7 : (FIXED_SIGNS.contains(curS) ? 8 : 9);
+        movableSigns.contains(curS) ? 7 : (fixedSigns.contains(curS) ? 8 : 9);
     final end = curD.addMicros(pyTimedeltaMicros(days: y * 365.2425));
     res.add({
-      'sign': ZODIAC_SIGNS[curS],
+      'sign': zodiacSigns[curS],
       'years': y,
       'start': curD,
       'end': end,
@@ -602,7 +601,7 @@ List<PyDict> calculateNavamshaDasha(
   }
 
   // Start: Odd=Lagna, Even=7th
-  final isOdd = ODD_SIGNS.contains(d9AscSign) || (pyIntMod(d9AscSign, 2) == 0);
+  final isOdd = oddSigns.contains(d9AscSign) || (pyIntMod(d9AscSign, 2) == 0);
 
   final startSign = isOdd ? d9AscSign : pyIntMod(d9AscSign + 6, 12);
   final direction = isOdd ? 1 : -1;
@@ -615,11 +614,11 @@ List<PyDict> calculateNavamshaDasha(
     final currS = pyIntMod(startSign + (i * direction), 12);
 
     // Count to Lord
-    final lord = pyMapGet(SIGN_LORDS, currS);
+    final lord = pyMapGet(signLords, currS);
     final lordLon = _get0(d9Planets, lord);
     final lordS = pyInt(lordLon / 30);
 
-    final isCurrOdd = ODD_SIGNS.contains(currS) || (pyIntMod(currS, 2) == 0);
+    final isCurrOdd = oddSigns.contains(currS) || (pyIntMod(currS, 2) == 0);
 
     int count;
     if (isCurrOdd) {
@@ -648,7 +647,7 @@ List<PyDict> calculateNavamshaDasha(
     }
 
     res.add({
-      'sign': ZODIAC_SIGNS[currS],
+      'sign': zodiacSigns[currS],
       'duration': years,
       'start_age': currentAge,
       'end_age': currentAge + years,
@@ -680,7 +679,7 @@ PyDict calculateMandookaDasha(int ascSign, Map<String, double> planets) {
 
   final isApplicable = planetsInKendra >= 4;
 
-  final isOdd = ODD_SIGNS.contains(ascSign) || (pyIntMod(ascSign, 2) == 0);
+  final isOdd = oddSigns.contains(ascSign) || (pyIntMod(ascSign, 2) == 0);
   final start = isOdd ? ascSign : pyIntMod(ascSign + 6, 12);
 
   final step = isOdd ? 3 : -3;
@@ -691,16 +690,16 @@ PyDict calculateMandookaDasha(int ascSign, Map<String, double> planets) {
   var curr = start;
   for (var i = 0; i < 12; i++) {
     int y;
-    if (MOVABLE_SIGNS.contains(curr)) {
+    if (movableSigns.contains(curr)) {
       y = 7;
-    } else if (FIXED_SIGNS.contains(curr)) {
+    } else if (fixedSigns.contains(curr)) {
       y = 8;
     } else {
       y = 9;
     }
 
     res.add({
-      'sign': ZODIAC_SIGNS[curr],
+      'sign': zodiacSigns[curr],
       'duration': y.toDouble(),
       'start_age': currentAge,
       'end_age': currentAge + y.toDouble(),
@@ -785,15 +784,15 @@ List<PyDict> calculateAshtottariDasha(PyDict birthData) {
   final frac = degInNak / span;
 
   // Years
-  final yMap = {for (final (k, v) in ASHTOTTARI_ORDER) k: v};
+  final yMap = {for (final (k, v) in ashtottariOrder) k: v};
 
   final totalY = yMap[startLord]!;
   final balY = totalY * (1.0 - frac);
 
   final res = <PyDict>[];
   var sIdx = 0;
-  for (var i = 0; i < ASHTOTTARI_ORDER.length; i++) {
-    if (ASHTOTTARI_ORDER[i].$1 == startLord) {
+  for (var i = 0; i < ashtottariOrder.length; i++) {
+    if (ashtottariOrder[i].$1 == startLord) {
       sIdx = i;
       break;
     }
@@ -813,7 +812,7 @@ List<PyDict> calculateAshtottariDasha(PyDict birthData) {
         startLord,
         currDate,
         balY,
-        ASHTOTTARI_ORDER,
+        ashtottariOrder,
         108,
         isAshtottari: true,
       ),
@@ -824,7 +823,7 @@ List<PyDict> calculateAshtottariDasha(PyDict birthData) {
   // Loop for 108 years
   for (var k = 1; k < 9; k++) {
     final idx = pyIntMod(sIdx + k, 8);
-    final (lordNext, yNext) = ASHTOTTARI_ORDER[idx];
+    final (lordNext, yNext) = ashtottariOrder[idx];
     final end2 = _addYears(currDate, yNext.toDouble());
     res.add(
       _md(
@@ -836,7 +835,7 @@ List<PyDict> calculateAshtottariDasha(PyDict birthData) {
           lordNext,
           currDate,
           yNext.toDouble(),
-          ASHTOTTARI_ORDER,
+          ashtottariOrder,
           108,
           isAshtottari: true,
         ),
@@ -917,7 +916,7 @@ List<PyDict> _countedDasha(
 
 /// Shodashottari (116 years): count from Pushya (7), divide by 8.
 List<PyDict> calculateShodashottariDasha(PyDict birthData) =>
-    _countedDasha(birthData, SHODASHOTTARI_ORDER, 7, 8, 116);
+    _countedDasha(birthData, shodashottariOrder, 7, 8, 116);
 
 /// Dwisaptati Sama (72 years): all planets 9 years; count from Moola (18).
 List<PyDict> calculateDwisaptatiDasha(PyDict birthData) {
@@ -932,7 +931,7 @@ List<PyDict> calculateDwisaptatiDasha(PyDict birthData) {
   }
 
   final seqIdx = pyIntMod(count, 8);
-  final (startLord, _) = pyListIndex(DWISAPTATI_ORDER, seqIdx); // Always 9
+  final (startLord, _) = pyListIndex(dwisaptatiOrder, seqIdx); // Always 9
 
   final degIn = pyMod(moonLon, span);
   final frac = degIn / span;
@@ -952,7 +951,7 @@ List<PyDict> calculateDwisaptatiDasha(PyDict birthData) {
         startLord,
         currDate,
         balY,
-        DWISAPTATI_ORDER,
+        dwisaptatiOrder,
         72,
       ),
     ),
@@ -962,7 +961,7 @@ List<PyDict> calculateDwisaptatiDasha(PyDict birthData) {
   // Next 7
   for (var k = 1; k < 8; k++) {
     final idx = pyIntMod(seqIdx + k, 8);
-    final (lord, _) = DWISAPTATI_ORDER[idx];
+    final (lord, _) = dwisaptatiOrder[idx];
     final end2 = _addYears(currDate, 9);
     res.add(
       _md(
@@ -970,8 +969,7 @@ List<PyDict> calculateDwisaptatiDasha(PyDict birthData) {
         currDate,
         end2,
         9.0,
-        generateConditionalSubPeriods(
-            lord, currDate, 9.0, DWISAPTATI_ORDER, 72),
+        generateConditionalSubPeriods(lord, currDate, 9.0, dwisaptatiOrder, 72),
       ),
     );
     currDate = end2;
@@ -982,11 +980,11 @@ List<PyDict> calculateDwisaptatiDasha(PyDict birthData) {
 
 /// Dwadashottari (112 years): count from Revati (26), divide by 8.
 List<PyDict> calculateDwadashottariDasha(PyDict birthData) =>
-    _countedDasha(birthData, DWADASHOTTARI_ORDER, 26, 8, 112);
+    _countedDasha(birthData, dwadashottariOrder, 26, 8, 112);
 
 /// Shat-Trimshat Sama (36 years): count from Shravana (21), divide by 8.
 List<PyDict> calculateShatTrimshatDasha(PyDict birthData) =>
-    _countedDasha(birthData, SHAT_TRIMSHAT_ORDER, 21, 8, 36);
+    _countedDasha(birthData, shatTrimshatOrder, 21, 8, 36);
 
 /// Generic sub-period generator for conditional dashas.
 List<PyDict> generateConditionalSubPeriods(
@@ -1040,15 +1038,15 @@ List<PyDict> generateConditionalSubPeriods(
 
 /// Panchottari (105 years): count from Anuradha (16), divide by 7.
 List<PyDict> calculatePanchottariDasha(PyDict birthData) =>
-    _countedDasha(birthData, PANCHOTTARI_ORDER, 16, 7, 105);
+    _countedDasha(birthData, panchottariOrder, 16, 7, 105);
 
 /// Shatabdika (100 years): count from Revati (26), divide by 7.
 List<PyDict> calculateShatabdikaDasha(PyDict birthData) =>
-    _countedDasha(birthData, SHATABDIKA_ORDER, 26, 7, 100);
+    _countedDasha(birthData, shatabdikaOrder, 26, 7, 100);
 
 /// Chaturashiti Sama (84 years): count from Swati (14), divide by 7.
 List<PyDict> calculateChaturashitiDasha(PyDict birthData) =>
-    _countedDasha(birthData, CHATURASHITI_ORDER, 14, 7, 84);
+    _countedDasha(birthData, chaturashitiOrder, 14, 7, 84);
 
 // =============================================================================
 // 20. VARNADA DASHA (BPHS Ch. 6)
@@ -1080,7 +1078,7 @@ List<PyDict> calculateVarnadaDasha(PyDict birthData) {
     final end = addPeriod(currDate, yInt, m, d);
 
     res.add({
-      'sign': ZODIAC_SIGNS[sIdx],
+      'sign': zodiacSigns[sIdx],
       'idx': sIdx,
       'start': currDate,
       'end': end,
