@@ -8,6 +8,9 @@ import 'package:nirnay_flutter/astrology/panchanga/muhurta/chogadiya_calculator.
 import 'package:nirnay_flutter/astrology/panchanga/muhurta/daily_periods_calculator.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta/hora_calculator.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta/inauspicious_periods_calculator.dart';
+import 'package:nirnay_flutter/astrology/panchanga/muhurta/lagna_table_calculator.dart';
+import 'package:nirnay_flutter/astrology/core/py_compat.dart';
+import 'package:nirnay_flutter/astrology/core/py_tz.dart';
 
 import 'parity_support.dart';
 
@@ -143,6 +146,43 @@ void main() {
         ),
         'windows $r',
       );
+    }
+  });
+
+  final ready = ensureJme();
+  final skip =
+      ready ? false : 'de440.bsp not found; set JME_KERNEL_PATH to run';
+
+  test('panchanga/muhurta/lagna_table_calculator.py', skip: skip, () {
+    final ltc = LagnaTableCalculator();
+    for (final c in _l(g['lagna_table'])) {
+      final r = _l(c);
+      final kind = r[0]! as String;
+      PyDateTime make(Object? e) {
+        final naive = dt(e);
+        return switch (kind) {
+          'pytz' => PyTzZone(r[1]! as String).localize(naive),
+          'fixed' => naive.withWallOffset((r[1]! as int) * 1000000),
+          _ => naive,
+        };
+      }
+
+      final dts = [for (final e in _l(r[2])) make(e)];
+      final lat = f(r[3]);
+      final lon = f(r[4]);
+      final ayan = f(r[5]);
+      expectSame(
+        r[6],
+        () => ltc.calculateLagna(dts[3], ayan, lat, lon),
+        'lagna $r',
+      );
+      if (r[7] != null) {
+        expectSame(
+          r[7],
+          () => ltc.calculateLagnaTable(dts[0], dts[1], dts[2], ayan, lat, lon),
+          'table $r',
+        );
+      }
     }
   });
 }

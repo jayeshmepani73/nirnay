@@ -598,7 +598,43 @@ G["inauspicious_windows"] = ip_win
 G["inauspicious_consts"] = [InauspiciousPeriodsCalculator.PERIOD_GHATIS,
                             enc(InauspiciousPeriodsCalculator.NAKSHATRA_AMRITA_VARJYAM_OFFSETS)]
 
-MUHURTA_KEYS = ["chogadiya", "daily_periods", "hora", "inauspicious_times", "inauspicious_windows",
+# ---- panchanga/muhurta/lagna_table_calculator.py (de440.bsp loaded) ----------
+from astrology.panchanga.muhurta.lagna_table_calculator import LagnaTableCalculator  # noqa: E402
+
+ltc = LagnaTableCalculator(jmc)
+LT_TZ = [("pytz", "Asia/Kolkata"), ("pytz", "America/New_York"), ("pytz", "Europe/London"),
+         ("pytz", "UTC"), ("pytz", "Australia/Lord_Howe"), ("naive", None), ("fixed", 19800), ("fixed", -12600)]
+
+
+def lt_make(kind, z, naive):
+    if kind == "pytz":
+        return pytz.timezone(z).localize(naive)
+    if kind == "fixed":
+        return naive.replace(tzinfo=datetime.timezone(datetime.timedelta(seconds=z)))
+    return naive
+
+
+lt_rows = []
+for i in range(260):
+    kind, z = rng.choice(LT_TZ)
+    year = rng.choice([rng.randint(1890, 1950), rng.randint(1950, 2100), rng.randint(2, 9997)])
+    base = datetime.datetime(year, rng.randint(1, 12), rng.randint(1, 28), rng.randint(4, 7),
+                             rng.randint(0, 59), rng.randint(0, 59), rng.choice([0, rng.randint(0, 999999)]))
+    day = datetime.timedelta(seconds=rng.uniform(30000, 50000))
+    nxt = datetime.timedelta(seconds=86400 + rng.uniform(-300, 300)) if rng.random() < 0.95 else datetime.timedelta(0)
+    naive = [base, base + day, base + nxt, base + datetime.timedelta(seconds=rng.uniform(-5000, 90000))]
+    lat = rng.choice([rng.uniform(-60, 60), rng.uniform(-60, 60), 0.0, 66.5, 70.0, -80.0])
+    lon = rng.uniform(-180, 180)
+    ayan = rng.choice([rng.uniform(20, 26), 0.0, -3.5, 400.0])
+    dts = [lt_make(kind, z, x) for x in naive]
+    row = [kind, z, [enc(x) for x in naive], enc(lat), enc(lon), enc(ayan),
+           errm(lambda: ltc.calculate_lagna(dts[3], ayan, lat, lon))]
+    row.append(errm(lambda: ltc.calculate_lagna_table(dts[0], dts[1], dts[2], ayan, lat, lon))
+               if i % 2 == 0 else None)
+    lt_rows.append(row)
+G["lagna_table"] = lt_rows
+
+MUHURTA_KEYS = ["lagna_table", "chogadiya", "daily_periods", "hora", "inauspicious_times", "inauspicious_windows",
                 "inauspicious_consts"]
 MUHURTA_OUT = os.path.join(os.path.dirname(OUT), "muhurta_goldens.json")
 with open(MUHURTA_OUT, "w") as fh:
