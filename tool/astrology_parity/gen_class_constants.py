@@ -35,3 +35,20 @@ cls("KalaNirnayaEngine", K, ["GHATI_IN_MINUTES", "ARUNODAYA_GHATIKAS",
                              "DASHAMI_VEDHA_THRESHOLD_GHATIKAS_FROM_PREVIOUS_SUNRISE",
                              "DASHAMI_VEDHA_THRESHOLD_MINUTES_FROM_PREVIOUS_SUNRISE", "SANKRANTI_PUNYA_KAAL"],
     "astrology/panchanga/kala_nirnaya.py", "lib/astrology/panchanga/kala_nirnaya.dart")
+
+
+def data(obj, attrs, src, out):
+    o = [f"// GENERATED from astrology `{src}` class constants by tool/astrology_parity/gen_class_constants.py. Do not edit.",
+         f"/// Class constants of `{src}`.", "library;", ""]
+    for a in attrs:
+        v = getattr(obj, a)
+        o.append(f"const {g.typ(v)} {g.dart_name(a)} = {g.const_lit(v, 0)};")
+        o.append("")
+    with open(os.path.join(ROOT, out), "w") as fh:
+        fh.write("\n".join(o))
+
+
+from astrology.panchanga.festival_family_orchestrator import FestivalFamilyOrchestrator as F  # noqa: E402
+
+data(F, ["FESTIVAL_FAMILIES", "EXCEPTION_LOGIC"], "astrology/panchanga/festival_family_orchestrator.py",
+     "lib/astrology/panchanga/festival_family_orchestrator_data.dart")

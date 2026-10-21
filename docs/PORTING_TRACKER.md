@@ -14,8 +14,8 @@ Source: `jayeshmepani/astrology` at `2cc66e4` (Python). Target: this app (Dart).
 ## Progress
 
 - Files in scope: 139 Python files, 95,420 lines (tests, scripts and outputs excluded).
-- Parity-verified: 33 files, 29,640 lines.
-- Lines ported: 29,640 of 95,420 (31.06%).
+- Parity-verified: 34 files, 30,223 lines.
+- Lines ported: 30,223 of 95,420 (31.67%).
 
 ## How parity is checked
 
@@ -119,7 +119,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | 36 | `astrology/panchanga/doshas/bhadra_engine.py` | 132 | `astrology/core.py`, `astrology/enums.py` | `lib/src/engine/bhadra.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
 | 37 | `astrology/panchanga/electional_evaluator.py` | 467 | `astrology/constants.py`, `astrology/enums.py` | `lib/src/engine/almanac/electional_engine.dart (existing)`; class constants read by utils.py in `lib/astrology/panchanga/electional_evaluator.dart` | existing nirnay port; parity vs astrology not yet checked (the 3 class constants used by utils.py are generated and parity-verified) | - |
 | 38 | `astrology/panchanga/festival_engine.py` | 222 | `astrology/constants.py`, `astrology/enums.py` | `lib/astrology/panchanga/festival_engine.dart` | parity-verified | `test/astrology/layer4_parity_test.dart` |
-| 39 | `astrology/panchanga/festival_family_orchestrator.py` | 583 | `astrology/runtime_clock.py` | `lib/astrology/panchanga/festival_family_orchestrator.dart` | not started | - |
+| 39 | `astrology/panchanga/festival_family_orchestrator.py` | 583 | `astrology/runtime_clock.py` | `lib/astrology/panchanga/festival_family_orchestrator.dart`, `lib/astrology/panchanga/festival_family_orchestrator_data.dart` (generated) | parity-verified | `test/astrology/layer4_parity_test.dart` |
 | 40 | `astrology/panchanga/muhurta/chogadiya_calculator.py` | 124 | `astrology/core.py`, `astrology/enums.py` | `lib/astrology/panchanga/muhurta/chogadiya_calculator.dart` | not started | - |
 | 41 | `astrology/panchanga/muhurta/daily_periods_calculator.py` | 410 | `astrology/core.py`, `astrology/enums.py` | `lib/astrology/panchanga/muhurta/daily_periods_calculator.dart` | not started | - |
 | 42 | `astrology/panchanga/muhurta/gowri_panchangam_calculator.py` | 340 | `astrology/core.py` | `lib/src/engine/almanac/gowri_engine.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |

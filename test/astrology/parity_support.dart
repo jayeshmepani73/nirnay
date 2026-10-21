@@ -224,7 +224,13 @@ void expectSame(Object? expected, Object? Function() actualFn, String where) {
     }
     final message = (expected as Map)['message'];
     if (message != null) {
-      expect((error! as JmeRuntimeError).message, message, reason: where);
+      final actualMessage = switch (error) {
+        final PyValueError e => e.message,
+        final JmeRuntimeError e => e.message,
+        final PyKeyError e => pyReprStr(e.key),
+        _ => '$error',
+      };
+      expect(actualMessage, message, reason: where);
     }
     return;
   }
