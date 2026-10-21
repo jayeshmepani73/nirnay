@@ -1,3 +1,5 @@
+import 'package:nirnay_flutter/src/core/zodiac_division.dart';
+
 import 'dart:math' as math;
 
 import '../classical_periods.dart';
@@ -185,7 +187,7 @@ double normalizeDegrees(double degrees) {
   return value;
 }
 
-int signIndexFromLongitude(double longitude) => (longitude / 30).floor() % 12;
+int signIndexFromLongitude(double longitude) => rashiIndex(longitude);
 
 double angularDistance(double first, double second) {
   var diff = (first - second).abs() % 360;
@@ -519,15 +521,9 @@ List<Map<String, dynamic>> collectNakshatraPadaIntervals(
   const padaSpan = span / 4;
   for (var guard = 0; guard < 12 && cursor < jdEnd; guard++) {
     final longitude = normalizeDegrees(moonLongitude(cursor + 0.000001));
-    final nakshatraIndex = (longitude / span).floor().clamp(0, 26);
-    final nakshatraStart = nakshatraIndex * span;
-    var pada = ((longitude - nakshatraStart) / padaSpan).floor() + 1;
-    if (pada < 1) {
-      pada = 1;
-    }
-    if (pada > 4) {
-      pada = 4;
-    }
+    final nakshatra = nakshatraIndex(longitude);
+    final nakshatraStart = nakshatra * span;
+    final pada = nakshatraPada(longitude);
     final startAngle = nakshatraStart + ((pada - 1) * padaSpan);
     var targetAngle = nakshatraStart + (pada * padaSpan);
     if (targetAngle >= 360) {
@@ -537,7 +533,7 @@ List<Map<String, dynamic>> collectNakshatraPadaIntervals(
     final endJd = _findForwardCrossing(cursor, targetAngle, moonLongitude);
     intervals.add(<String, dynamic>{
       'nakshatra_index': nakshatraIndex,
-      'nakshatra': nakshatraName(nakshatraIndex),
+      'nakshatra': nakshatraName(nakshatra),
       'pada': pada,
       'start_jd': startJd,
       'end_jd': endJd,

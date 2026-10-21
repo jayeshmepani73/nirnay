@@ -1,3 +1,5 @@
+import 'package:nirnay_flutter/src/core/zodiac_division.dart';
+
 import 'package:nirnay_flutter/src/core/math.dart';
 
 class PanchangaEngine {
@@ -8,22 +10,14 @@ class PanchangaEngine {
   }
 
   /// Calculate Nakshatra (0-26).
-  int calculateNakshatra(double moonLon) => (moonLon / 13.3333333333).floor();
+  int calculateNakshatra(double moonLon) => nakshatraIndex(moonLon);
 
   /// Calculate Nakshatra Pada (1-4).
-  int calculateNakshatraPada(double moonLon) {
-    final normalized = AstroMath.normalize(moonLon);
-    final nakshatraIndex = (normalized / 13.3333333333).floor();
-    final nakshatraStart = nakshatraIndex * 13.3333333333;
-    final progress = normalized - nakshatraStart;
-    return (progress / 3.3333333333).floor() + 1;
-  }
+  int calculateNakshatraPada(double moonLon) => nakshatraPada(moonLon);
 
   /// Calculate Yoga (0-26).
-  int calculateYoga(double sunLon, double moonLon) {
-    final angle = AstroMath.normalize(sunLon + moonLon);
-    return (angle / 13.3333333333).floor();
-  }
+  int calculateYoga(double sunLon, double moonLon) =>
+      zodiacSegment(AstroMath.normalize(sunLon + moonLon), 27);
 
   /// Calculate Karana (1-60).
   int calculateKarana(double sunLon, double moonLon) {

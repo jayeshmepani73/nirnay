@@ -1,3 +1,5 @@
+import 'package:nirnay_flutter/src/core/zodiac_division.dart';
+
 import 'dart:math' as math;
 import 'transit_engine.dart';
 
@@ -34,7 +36,7 @@ class BhadraEngine {
         final double actualEnd = math.min(jdEnd, vEndJd);
 
         if (actualStart < actualEnd) {
-          final moonRasi = (getMoonLongitude(actualStart) / 30.0).floor();
+          final moonRasi = rashiIndex(getMoonLongitude(actualStart));
           bhadraPeriods.add(calculateBhadra(
             jdStart,
             vStartJd,

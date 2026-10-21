@@ -1,3 +1,5 @@
+import 'package:nirnay_flutter/src/core/zodiac_division.dart';
+
 import 'dart:async';
 import 'dart:collection';
 import 'dart:io';
@@ -210,7 +212,7 @@ class PanchangService {
     );
     if (rawWindows.isEmpty) {
       final moonLon = sunService.getBodyLongitude(sunriseJd, JME_BODY_MOON);
-      final sign = (moonLon / 30.0).floor() % 12;
+      final sign = rashiIndex(moonLon);
       return [
         {
           'index': sign,
@@ -1015,9 +1017,9 @@ class PanchangService {
     final nakshatraPada = panchanga.calculateNakshatraPada(moonLonAtSunrise);
 
     final currentSign =
-        (sunService.getBodyLongitude(startJd, JME_BODY_SUN) / 30).floor() % 12;
+        rashiIndex(sunService.getBodyLongitude(startJd, JME_BODY_SUN));
     final nextSign =
-        (sunService.getBodyLongitude(endJd, JME_BODY_SUN) / 30).floor() % 12;
+        rashiIndex(sunService.getBodyLongitude(endJd, JME_BODY_SUN));
     double? sankrantiJd;
     int? sankrantiRashi;
     if (currentSign != nextSign) {
@@ -1125,10 +1127,10 @@ class PanchangService {
         'index': karanaIndex,
         'name': OutputFormatter.karanaName(karanaIndex),
       },
-      'Sun_Sign': OutputFormatter.signName((sunLonAtSunrise / 30).floor()),
-      'Sun_Sign_Index': (sunLonAtSunrise / 30).floor(),
-      'Moon_Sign': OutputFormatter.signName((moonLonAtSunrise / 30).floor()),
-      'Moon_Sign_Index': (moonLonAtSunrise / 30).floor(),
+      'Sun_Sign': OutputFormatter.signName(rashiIndex(sunLonAtSunrise)),
+      'Sun_Sign_Index': rashiIndex(sunLonAtSunrise),
+      'Moon_Sign': OutputFormatter.signName(rashiIndex(moonLonAtSunrise)),
+      'Moon_Sign_Index': rashiIndex(moonLonAtSunrise),
       // Full-day moon rashi segments (sunrise → next sunrise). Populated for
       // high-precision day detail so the UI can show "A till X / B from Y".
       'Moon_Sign_Segments': lightweight

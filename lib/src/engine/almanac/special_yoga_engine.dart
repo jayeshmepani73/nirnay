@@ -1,3 +1,5 @@
+import 'package:nirnay_flutter/src/core/zodiac_division.dart';
+
 import 'dart:math' as math;
 
 import 'package:nirnay_flutter/src/core/math.dart';
@@ -770,14 +772,14 @@ class SpecialYogaEngine {
     var cursor = jdStart;
     for (var guard = 0; guard < 4 && cursor < jdEnd; guard++) {
       final moonLon = _moon(cursor + 0.000001);
-      final nakshatraIndex = (moonLon / (360.0 / 27.0)).floor() % 27;
-      final startAngle = nakshatraIndex * (360.0 / 27.0);
-      final targetAngle = (nakshatraIndex + 1) * (360.0 / 27.0);
+      final nakshatra = nakshatraIndex(moonLon);
+      final startAngle = nakshatra * (360.0 / 27.0);
+      final targetAngle = (nakshatra + 1) * (360.0 / 27.0);
       final startJd = _findAngleCrossing(cursor, startAngle, -1, _moon);
       final endJd = _findAngleCrossing(cursor, targetAngle, 1, _moon);
       intervals.add({
-        'index': nakshatraIndex,
-        'name': _nakshatraNames[nakshatraIndex],
+        'index': nakshatra,
+        'name': _nakshatraNames[nakshatra],
         'start_jd': startJd,
         'end_jd': endJd,
       });
@@ -826,13 +828,13 @@ class SpecialYogaEngine {
     var cursor = jdStart;
     for (var guard = 0; guard < 2 && cursor < jdEnd; guard++) {
       final sunLon = _sun(cursor + 0.000001);
-      final nakshatraIndex = (sunLon / (360.0 / 27.0)).floor() % 27;
-      final targetAngle = (nakshatraIndex + 1) * (360.0 / 27.0);
+      final nakshatra = nakshatraIndex(sunLon);
+      final targetAngle = (nakshatra + 1) * (360.0 / 27.0);
       final endJd = _findAngleCrossing(cursor, targetAngle, 1, _sun);
       final segmentEnd = math.min(endJd, jdEnd);
       intervals.add({
-        'index': nakshatraIndex,
-        'name': _nakshatraNames[nakshatraIndex],
+        'index': nakshatra,
+        'name': _nakshatraNames[nakshatra],
         'start_jd': cursor,
         'end_jd': segmentEnd,
       });

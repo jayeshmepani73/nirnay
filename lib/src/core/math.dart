@@ -1,3 +1,5 @@
+import 'package:nirnay_flutter/src/core/zodiac_division.dart';
+
 class AstroMath {
   /// Normalize angle to 0-360° range.
   static double normalize(double x) {
@@ -18,7 +20,7 @@ class AstroMath {
   }
 
   /// Get zodiac sign from longitude (0-11).
-  static int getSign(double lon) => (lon / 30.0).floor() % 12;
+  static int getSign(double lon) => rashiIndex(lon);
 
   /// Get longitude within sign (0-30).
   static double getSignLon(double lon) {
