@@ -2,8 +2,8 @@
 astrology/astronomy/surya_siddhanta.py, astrology/panchanga/dharma_sindhu.py,
 mahadiksha_guidance.py and shraddha/{shannavati_category,
 shannavati_tradition_profile, shraddha_kala_calculator}.py and
-muhurta_chintamani.py, festival_engine.py, pc_string_en.py and
-festival_family_orchestrator.py (no kernel) and astronomy/service.py and
+muhurta_chintamani.py, festival_engine.py, pc_string_en.py,
+festival_family_orchestrator.py and shraddha/shannavati_catalog.py (no kernel) and astronomy/service.py and
 astronomy/retro_combust.py (need de440.bsp, astrology's default kernel).
 
 The panchanga/muhurta/* calculators (no kernel) go to muhurta_goldens.json.
@@ -698,6 +698,18 @@ for i in range(500):
                                                                       nak, tz))])
 G["panchaka_rahita"] = pr_rows
 G["panchaka_consts"] = enc(PanchakaRahitaTableCalculator.PANCHAKA_DEFS)
+
+# ---- panchanga/shraddha/shannavati_catalog.py --------------------------------
+from astrology.panchanga.shraddha.shannavati_catalog import ShannavatiCatalog as SCat  # noqa: E402
+
+G["shannavati_catalog"] = [
+    [enc(getattr(SCat, a)) for a in ["NOMINAL_COUNTS", "AMAVASYA_MONTHS", "NITYA_YOGA_WINDOW_INDICES", "SANKRANTIS",
+                                     "YUGADI_DHARMA_SINDHU", "MANVADI_DHARMA_SINDHU", "MANVADI_MODERN_NAMED",
+                                     "ASHTAKA_MONTHS"]],
+    SCat.nominal_count(), SCat.nominal_canonical_ids(),
+    [enc(SCat.manvadi_rules(p)) for p in [ShannavatiTraditionProfile.DHARMA_SINDHU, "dharma_sindhu",
+                                         ShannavatiTraditionProfile.MODERN_NAMED, "other", None]],
+]
 
 MUHURTA_KEYS = ["panchaka_rahita", "panchaka_consts", "lagna_table", "chogadiya", "daily_periods", "hora", "inauspicious_times", "inauspicious_windows",
                 "inauspicious_consts"]

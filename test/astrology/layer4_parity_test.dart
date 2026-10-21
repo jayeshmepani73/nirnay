@@ -18,6 +18,7 @@ import 'package:nirnay_flutter/astrology/panchanga/festival_family_orchestrator.
 import 'package:nirnay_flutter/astrology/panchanga/mahadiksha_guidance.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta_chintamani.dart';
 import 'package:nirnay_flutter/astrology/panchanga/pc_string_en.dart';
+import 'package:nirnay_flutter/astrology/panchanga/shraddha/shannavati_catalog.dart';
 import 'package:nirnay_flutter/astrology/panchanga/shraddha/shannavati_category.dart';
 import 'package:nirnay_flutter/astrology/panchanga/shraddha/shannavati_tradition_profile.dart';
 import 'package:nirnay_flutter/astrology/panchanga/shraddha/shraddha_kala_calculator.dart';
@@ -402,6 +403,40 @@ void main() {
           ti - 15,
         )?['v'],
         'offset $r',
+      );
+    }
+  });
+
+  test('panchanga/shraddha/shannavati_catalog.py', () {
+    final r = _l(g['shannavati_catalog']);
+    expectSame(
+      r[0],
+      () => [
+        ShannavatiCatalog.nominalCounts,
+        ShannavatiCatalog.amavasyaMonths,
+        ShannavatiCatalog.nityaYogaWindowIndices,
+        ShannavatiCatalog.sankrantis,
+        ShannavatiCatalog.yugadiDharmaSindhu,
+        ShannavatiCatalog.manvadiDharmaSindhu,
+        ShannavatiCatalog.manvadiModernNamed,
+        ShannavatiCatalog.ashtakaMonths,
+      ],
+      'constants',
+    );
+    expectSame(r[1], ShannavatiCatalog.nominalCount, 'nominal_count');
+    expectSame(r[2], ShannavatiCatalog.nominalCanonicalIds, 'canonical ids');
+    final profiles = <Object?>[
+      ShannavatiTraditionProfile.dharmaSindhu,
+      'dharma_sindhu',
+      ShannavatiTraditionProfile.modernNamed,
+      'other',
+      null,
+    ];
+    for (var i = 0; i < profiles.length; i++) {
+      expectSame(
+        _l(r[3])[i],
+        () => ShannavatiCatalog.manvadiRules(profiles[i]),
+        'manvadi ${profiles[i]}',
       );
     }
   });
