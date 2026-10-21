@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nirnay_flutter/astrology/astronomy/sun_service.dart';
 import 'package:nirnay_flutter/astrology/panchanga/kala_nirnaya.dart';
 import 'package:nirnay_flutter/astrology/panchanga/panchanga.dart' as p;
+import 'package:nirnay_flutter/astrology/panchanga/sankranti.dart';
 
 import 'parity_support.dart';
 
@@ -322,6 +323,26 @@ void main() {
         ),
         'punya $r',
       );
+    }
+  });
+
+  test('panchanga/sankranti.py',
+      skip: ensureJme() ? false : 'de440.bsp not found', () {
+    for (final c in _l(g['sk_category'])) {
+      final r = _l(c);
+      expectSame(r[1], () => getTithiCategory(r[0]! as int), 'category $r');
+    }
+    for (final c in _l(g['sk_rows'])) {
+      final r = _l(c);
+      final a = _l(r[0]);
+      final y = a[0]! as int;
+      final tz = a[1]! as String;
+      final la = f(a[2]);
+      final lo = f(a[3]);
+      expectSame(
+          r[1], () => findMakarSankrantiIngress(y, tz, la, lo), 'ingress $a');
+      expectSame(
+          r[2], () => calculateSankrantiPhala(y, tz, la, lo), 'phala $a');
     }
   });
 }
