@@ -14,8 +14,8 @@ Source: `jayeshmepani/astrology` at `2cc66e4` (Python). Target: this app (Dart).
 ## Progress
 
 - Files in scope: 139 Python files, 95,420 lines (tests, scripts and outputs excluded).
-- Parity-verified: 51 files, 34,611 lines.
-- Lines ported: 34,611 of 95,420 (36.27%).
+- Parity-verified: 52 files, 35,195 lines.
+- Lines ported: 35,195 of 95,420 (36.88%).
 
 ## How parity is checked
 
@@ -136,7 +136,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | 53 | `astrology/panchanga/residences/vaasa_calculator.py` | 382 | `astrology/enums.py`, `astronomy/sun_service.py` | `lib/astrology/panchanga/residences/vaasa_calculator.dart` | parity-verified | `test/astrology/residences_parity_test.dart` |
 | 54 | `astrology/panchanga/doshas/panchak_calculator.py` | 73 | `astronomy/interval_tracker.py` | `lib/astrology/panchanga/doshas/panchak_calculator.dart` | parity-verified | `test/astrology/doshas_parity_test.dart` |
 | 55 | `astrology/panchanga/panchanga.py` | 703 | `astrology/constants.py`, `astrology/core.py`, `astrology/enums.py`, `astronomy/ephemeris.py`, `astronomy/sun_times.py` | `lib/astrology/panchanga/panchanga.dart` | parity-verified | `test/astrology/panchanga_parity_test.dart` |
-| 56 | `astrology/panchanga/vrata/ekadashi_parana_calculator.py` | 584 | `astrology/core.py`, `astrology/panchanga/kala_nirnaya.py`, `astronomy/interval_tracker.py`, `astronomy/sun_service.py`, `astronomy/transit.py` | `lib/astrology/panchanga/vrata/ekadashi_parana_calculator.dart` | not started | - |
+| 56 | `astrology/panchanga/vrata/ekadashi_parana_calculator.py` | 584 | `astrology/core.py`, `astrology/panchanga/kala_nirnaya.py`, `astronomy/interval_tracker.py`, `astronomy/sun_service.py`, `astronomy/transit.py` | `lib/astrology/panchanga/vrata/ekadashi_parana_calculator.dart` | parity-verified | `test/astrology/vrata_parity_test.dart` |
 | 57 | `astrology/panchanga/yogas/special_yoga_calculator.py` | 830 | `astrology/enums.py`, `astronomy/interval_tracker.py`, `astronomy/sun_service.py` | `lib/src/engine/almanac/special_yoga_engine.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
 | 58 | `astrology/panchanga/sankranti.py` | 344 | `astrology/constants.py`, `astrology/panchanga/panchanga.py`, `astronomy/ephemeris.py` | `lib/astrology/panchanga/sankranti.dart` | not started | - |
 | 59 | `astrology/panchanga/festival_rule_engine.py` | 4,831 | `astrology/enums.py`, `astrology/panchanga/kala_nirnaya.py`, `astrology/utils.py`, `astronomy/chandra_yallop.py`, `astronomy/jme_compat.py`, `config.py` | `lib/src/engine/festival_rule_engine.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
