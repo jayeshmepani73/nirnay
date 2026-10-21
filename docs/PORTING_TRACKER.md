@@ -14,8 +14,8 @@ Source: `jayeshmepani/astrology` at `2cc66e4` (Python). Target: this app (Dart).
 ## Progress
 
 - Files in scope: 139 Python files, 95,420 lines (tests, scripts and outputs excluded).
-- Parity-verified: 27 files, 27,173 lines.
-- Lines ported: 26,209 of 95,420 (28.48%).
+- Parity-verified: 28 files, 28,062 lines.
+- Lines ported: 26,209 of 95,420 (29.41%).
 
 ## How parity is checked
 
@@ -25,7 +25,7 @@ Source: `jayeshmepani/astrology` at `2cc66e4` (Python). Target: this app (Dart).
 
 4. `tool/astrology_parity/gen_layer2_goldens.py` writes `test/fixtures/astrology/layer2_goldens.json` for `constants.py`, `utils.py`, `horoscope/divisional.py`, `horoscope/aspects.py` and `knowledge/*`, checked by `test/astrology/layer2_parity_test.dart`. Every data constant (247 names over 5 modules) is compared value for value, including dict key order.
 5. `tool/astrology_parity/gen_layer3_goldens.py` writes `test/fixtures/astrology/layer3_goldens.json` for `astronomy/sun_times.py`, `horoscope/points.py`, `advanced_transit_dasha.py` and `constants.calculate_varnada_dasha` (needs `de440.bsp`), checked by `test/astrology/layer3_parity_test.dart`. Births cover DST gaps and overlaps, LMT offsets, altitude and elevation, births before sunrise, polar day and night (the Sun event search raises), and dates whose previous sunrise falls outside the kernel.
-6. `tool/astrology_parity/gen_layer4_goldens.py` writes `test/fixtures/astrology/layer4_goldens.json` for `astronomy/surya_siddhanta.py` `panchanga/dharma_sindhu.py`, `panchanga/mahadiksha_guidance.py` and `panchanga/shraddha/{shannavati_category,shannavati_tradition_profile,shraddha_kala_calculator}.py` (no kernel needed), and for `astronomy/service.py` and `astronomy/retro_combust.py` (need `de440.bsp`), checked by `test/astrology/layer4_parity_test.dart`. Surya Siddhanta dates span years 1-9999, including January/February and years below 1000; service births mix int, float and text fields, DST gaps and overlaps, polar latitudes, invalid dates, a missing latitude, dates outside the kernel, and the cache trim at 2,000 entries. Python `float()` text parsing (underscores, inf/nan spellings, Unicode digits and whitespace) is checked case by case.
+6. `tool/astrology_parity/gen_layer4_goldens.py` writes `test/fixtures/astrology/layer4_goldens.json` for `astronomy/surya_siddhanta.py` `panchanga/dharma_sindhu.py`, `panchanga/mahadiksha_guidance.py` and `panchanga/shraddha/{shannavati_category,shannavati_tradition_profile,shraddha_kala_calculator}.py` and `panchanga/muhurta_chintamani.py` (no kernel needed), and for `astronomy/service.py` and `astronomy/retro_combust.py` (need `de440.bsp`), checked by `test/astrology/layer4_parity_test.dart`. Surya Siddhanta dates span years 1-9999, including January/February and years below 1000; service births mix int, float and text fields, DST gaps and overlaps, polar latitudes, invalid dates, a missing latitude, dates outside the kernel, and the cache trim at 2,000 entries. Python `float()` text parsing (underscores, inf/nan spellings, Unicode digits and whitespace) is checked case by case.
 7. DE440s: `test/fixtures/astrology/base_goldens_de440s.json` is the base golden set produced by astrology running on `de440s.bsp` (`JME_KERNEL_PATH=.../de440s.bsp`, see "DE440 vs DE440s" below).
 8. Kernel edges: the `jme_kernel_edges` and `ephemeris_kernel_edges` cases sample dates on both sides of DE440 (1550-2650) and DE440s (1849-2150). Out of range, Python raises `EphemerisRangeError` and Dart must throw `EphemerisRangeError` with the identical message (kernel name, JD and calendar coverage, engine text). Run the base test against it with `ASTROLOGY_GOLDENS=test/fixtures/astrology/base_goldens_de440s.json JME_KERNEL_PATH=assets/kernels/de440s.bsp flutter test test/astrology/base_parity_test.dart`.
 
@@ -109,7 +109,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | 28 | `astrology/panchanga/festival_rules.py` | 7,688 | - | `lib/src/engine/festival_data.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
 | 29 | `astrology/panchanga/kala_nirnaya.py` | 486 | - | `lib/src/engine/kala_nirnaya.dart (existing)`; class constants read by utils.py in `lib/astrology/panchanga/kala_nirnaya.dart` | existing nirnay port; parity vs astrology not yet checked (the 5 class constants used by utils.py are generated and parity-verified) | - |
 | 30 | `astrology/panchanga/mahadiksha_guidance.py` | 50 | - | `lib/astrology/panchanga/mahadiksha_guidance.dart` | parity-verified | `test/astrology/layer4_parity_test.dart` |
-| 31 | `astrology/panchanga/muhurta_chintamani.py` | 889 | - | `lib/astrology/panchanga/muhurta_chintamani.dart` | not started | - |
+| 31 | `astrology/panchanga/muhurta_chintamani.py` | 889 | - | `lib/astrology/panchanga/muhurta_chintamani.dart` | parity-verified | `test/astrology/layer4_parity_test.dart` |
 | 32 | `astrology/panchanga/pc_string_en.py` | 540 | - | `lib/astrology/panchanga/pc_string_en.dart` | not started | - |
 | 33 | `astrology/panchanga/shraddha/shannavati_category.py` | 14 | - | `lib/astrology/panchanga/shraddha/shannavati_category.dart` | parity-verified | `test/astrology/layer4_parity_test.dart` |
 | 34 | `astrology/panchanga/shraddha/shannavati_tradition_profile.py` | 8 | - | `lib/astrology/panchanga/shraddha/shannavati_tradition_profile.dart` | parity-verified | `test/astrology/layer4_parity_test.dart` |

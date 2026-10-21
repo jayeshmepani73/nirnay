@@ -1,7 +1,8 @@
 """Golden fixtures for modules ported after layer 3:
 astrology/astronomy/surya_siddhanta.py, astrology/panchanga/dharma_sindhu.py,
 mahadiksha_guidance.py and shraddha/{shannavati_category,
-shannavati_tradition_profile, shraddha_kala_calculator}.py (no kernel) and astronomy/service.py and
+shannavati_tradition_profile, shraddha_kala_calculator}.py and
+muhurta_chintamani.py (no kernel) and astronomy/service.py and
 astronomy/retro_combust.py (need de440.bsp, astrology's default kernel).
 
     ASTROLOGY_DIR=/path/to/astrology python tool/astrology_parity/gen_layer4_goldens.py
@@ -279,6 +280,29 @@ G["py_float"] = [[enc(v), err(lambda: float(v))] for v in vals[:-2] + [
     "+1.5e-3", "  -0  ", "1e400", "-1e400", "4.9e-324", "2.4703282292062328e-324", "0.1",
     "1.7976931348623157e308", "infinity", "+inf", "iNF", "-nan", "1e", "e5", ".", "+.e1", "1.5_0",
     "1_0.5", "1e1_0", "\t3\r", "\u20093"]]
+
+# ---- panchanga/muhurta_chintamani.py ---------------------------------------
+from astrology.panchanga import muhurta_chintamani as mc  # noqa: E402
+
+A, H = mc.AshtakootaEngine, mc.HemadriRemedialEngine
+G["mc_consts"] = enc([A.NAKSHATRA_RASHI, A.NAKSHATRA_TO_RASHI, A.RASHI_VARNA, A.RASHI_VASHYA,
+                      A.NAKSHATRA_YONI, [list(p) for p in sorted(A.YONI_ENEMY_PAIRS)], A.NAKSHATRA_GANA,
+                      A.NAKSHATRA_NADI, A.RASHI_LORD, [[list(k), v] for k, v in A.GRAHA_MAITRI.items()],
+                      sorted(A.BHAKOOT_DOSHA_OFFSETS), H.SHADBALA_THRESHOLDS, sorted(H.DUSTHANA_HOUSES),
+                      H.DANA_PRESCRIPTIONS, [[k, v] for k, v in H.TITHI_VRATAS.items()]])
+ae = A()
+G["mc_ashta"] = [[b, gr, err(lambda: ae._get_rashi(b)), err(lambda: ae.calculate_ashtakoota(b, gr))]
+                 for b in range(-29, 30) for gr in range(-29, 30)]
+he = H()
+planets = list(H.SHADBALA_THRESHOLDS) + ["Rahu", ""]
+hr = []
+for _ in range(400):
+    pdata = [{"planet": rng.choice(planets),
+              "shadbala": rng.choice([rng.uniform(200, 500), rng.randint(200, 500), 390, 390.0, 299.99999999999994]),
+              "house": rng.choice([rng.randint(0, 13), 6.0, 8.0, 7.5, -6])} for _ in range(rng.randint(0, 4))]
+    t = rng.choice([rng.randint(-2, 17), 11.0, 4.5])
+    hr.append([enc(pdata), enc(t), err(lambda: he.generate_full_remedial_report(pdata, t))])
+G["mc_hemadri"] = hr
 
 with open(OUT, "w") as fh:
     json.dump({"cases": G}, fh, separators=(",", ":"))

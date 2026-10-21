@@ -1,6 +1,7 @@
 // Parity: astronomy/surya_siddhanta.py, astronomy/service.py and
 // astronomy/retro_combust.py, panchanga/dharma_sindhu.py,
-// panchanga/mahadiksha_guidance.py and panchanga/shraddha/* against Python goldens
+// panchanga/mahadiksha_guidance.py, panchanga/shraddha/* and
+// panchanga/muhurta_chintamani.py against Python goldens
 // (tool/astrology_parity/gen_layer4_goldens.py).
 import 'dart:convert';
 import 'dart:io';
@@ -13,6 +14,7 @@ import 'package:nirnay_flutter/astrology/astronomy/surya_siddhanta.dart';
 import 'package:nirnay_flutter/astrology/core/py_compat.dart';
 import 'package:nirnay_flutter/astrology/panchanga/dharma_sindhu.dart';
 import 'package:nirnay_flutter/astrology/panchanga/mahadiksha_guidance.dart';
+import 'package:nirnay_flutter/astrology/panchanga/muhurta_chintamani.dart';
 import 'package:nirnay_flutter/astrology/panchanga/shraddha/shannavati_category.dart';
 import 'package:nirnay_flutter/astrology/panchanga/shraddha/shannavati_tradition_profile.dart';
 import 'package:nirnay_flutter/astrology/panchanga/shraddha/shraddha_kala_calculator.dart';
@@ -246,6 +248,66 @@ void main() {
     for (final c in _l(g['py_float'])) {
       final r = _l(c);
       expectSame(r[1], () => pyFloatOf(dec(r[0])), 'float ${r[0]}');
+    }
+  });
+
+  test('panchanga/muhurta_chintamani.py', () {
+    expectSame(
+      g['mc_consts'],
+      () => [
+        AshtakootaEngine.nakshatraRashi,
+        AshtakootaEngine.nakshatraToRashi,
+        AshtakootaEngine.rashiVarna,
+        AshtakootaEngine.rashiVashya,
+        AshtakootaEngine.nakshatraYoni,
+        [
+          for (final p
+              in AshtakootaEngine.yoniEnemyPairs.toList()
+                ..sort((x, y) => x.$1 != y.$1 ? x.$1 - y.$1 : x.$2 - y.$2))
+            [p.$1, p.$2],
+        ],
+        AshtakootaEngine.nakshatraGana,
+        AshtakootaEngine.nakshatraNadi,
+        AshtakootaEngine.rashiLord,
+        [
+          for (final e in AshtakootaEngine.grahaMaitri.entries)
+            [
+              [e.key.$1, e.key.$2],
+              e.value,
+            ],
+        ],
+        AshtakootaEngine.bhakootDoshaOffsets.toList()..sort(),
+        HemadriRemedialEngine.shadbalaThresholds,
+        HemadriRemedialEngine.dusthanaHouses.toList()..sort(),
+        HemadriRemedialEngine.danaPrescriptions,
+        [
+          for (final e in HemadriRemedialEngine.tithiVratas.entries)
+            [e.key, e.value],
+        ],
+      ],
+      'consts',
+    );
+    final ae = AshtakootaEngine();
+    for (final c in _l(g['mc_ashta'])) {
+      final r = _l(c);
+      final b = r[0]! as int;
+      final gr = r[1]! as int;
+      expectSame(r[2], () => ae.getRashi(b), 'rashi $b');
+      expectSame(r[3], () => ae.calculateAshtakoota(b, gr), 'ashta $b $gr');
+    }
+    final he = HemadriRemedialEngine();
+    for (final c in _l(g['mc_hemadri'])) {
+      final r = _l(c);
+      final pdata = [
+        for (final p in _l(r[0]))
+          (dec(p)! as Map<String, Object?>).cast<String, Object>(),
+      ];
+      final t = dec(r[1])! as num;
+      expectSame(
+        r[2],
+        () => he.generateFullRemedialReport(pdata, currentTithi: t),
+        'hemadri $pdata $t',
+      );
     }
   });
 
