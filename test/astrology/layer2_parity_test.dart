@@ -12,11 +12,8 @@ import 'package:nirnay_flutter/astrology/utils.dart' as u;
 import 'layer2_data_index.dart';
 import 'parity_support.dart';
 
-final Map<String, Object?> g = jsonDecode(
-  File(
-    'test/fixtures/astrology/layer2_goldens.json',
-  ).readAsStringSync(),
-) as Map<String, Object?>;
+final Map<String, Object?> g =
+    loadJson('test/fixtures/astrology/layer2_goldens.json.gz');
 
 List<Object?> sec(String k) => g[k]! as List<Object?>;
 

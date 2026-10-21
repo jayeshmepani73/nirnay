@@ -9,12 +9,10 @@ import 'package:nirnay_flutter/astrology/core/runtime_clock.dart';
 
 Map<String, Object?>? _goldens;
 
-Map<String, Object?> goldens() => _goldens ??= (jsonDecode(
-      File(
-        Platform.environment['ASTROLOGY_GOLDENS'] ??
-            'test/fixtures/astrology/base_goldens.json',
-      ).readAsStringSync(),
-    ) as Map<String, Object?>)['cases']! as Map<String, Object?>;
+Map<String, Object?> goldens() => _goldens ??= loadCases(
+      Platform.environment['ASTROLOGY_GOLDENS'] ??
+          'test/fixtures/astrology/base_goldens.json.gz',
+    );
 
 List<Object?> cases(String key) => goldens()[key]! as List<Object?>;
 
@@ -302,9 +300,12 @@ String _canon(Object? v) {
 }
 
 /// The `cases` map of a golden fixture; `.gz` files are gunzipped first.
-Map<String, Object?> loadCases(String path) {
+Map<String, Object?> loadCases(String path) =>
+    loadJson(path)['cases']! as Map<String, Object?>;
+
+/// A golden fixture's top-level JSON object; `.gz` files are gunzipped.
+Map<String, Object?> loadJson(String path) {
   final bytes = File(path).readAsBytesSync();
   final text = utf8.decode(path.endsWith('.gz') ? gzip.decode(bytes) : bytes);
-  return (jsonDecode(text) as Map<String, Object?>)['cases']!
-      as Map<String, Object?>;
+  return jsonDecode(text) as Map<String, Object?>;
 }

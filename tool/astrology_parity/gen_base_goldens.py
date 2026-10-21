@@ -12,6 +12,7 @@ The astrology checkout must have data/de440.bsp (its default kernel).
 from __future__ import annotations
 
 import datetime
+import gzip
 import json
 import math
 import os
@@ -32,7 +33,7 @@ from astronomy import jme_compat as jme  # noqa: E402
 
 OUT = os.environ.get("GOLDENS_OUT") or os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "..", "..",
-    "test", "fixtures", "astrology", "base_goldens.json")
+    "test", "fixtures", "astrology", "base_goldens.json.gz")
 
 rng = random.Random(20261020)
 
@@ -326,6 +327,6 @@ G["config"] = {"AYANAMSA_DEG": enc(config.AYANAMSA_DEG), "AYANAMSA": config.AYAN
 meta = {"python": sys.version.split()[0], "pytz": pytz.__version__,
         "jmeph_ffi": __import__("importlib.metadata").metadata.version("jmeph-ffi"),
         "kernel": os.path.basename(os.environ.get("JME_KERNEL_PATH", "") or "de440.bsp")}
-with open(OUT, "w") as fh:
-    json.dump({"meta": meta, "cases": G}, fh, separators=(",", ":"))
+with gzip.GzipFile(OUT, "wb", mtime=0) as fh:
+    fh.write(json.dumps({"meta": meta, "cases": G}, separators=(",", ":")).encode())
 print("wrote", OUT, os.path.getsize(OUT))

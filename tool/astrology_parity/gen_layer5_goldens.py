@@ -14,6 +14,7 @@ astronomy/retro_combust.py (need de440.bsp, astrology's default kernel).
 from __future__ import annotations
 
 import datetime
+import gzip
 import json
 import os
 import random
@@ -25,7 +26,7 @@ os.chdir(os.path.abspath(ASTRO))
 
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
-                   "test", "fixtures", "astrology", "layer5_goldens.json")
+                   "test", "fixtures", "astrology", "layer5_goldens.json.gz")
 rng = random.Random(20261022)
 
 
@@ -200,6 +201,6 @@ for _ in range(60):
     bc_rows.append([enc(a), enc(b), iso, err(lambda: bc.find_bhadra_periods(a, b, 8, "Krishna", ISO[iso]))])
 G["bhadra_calculator"] = bc_rows
 
-with open(OUT, "w") as fh:
-    json.dump({"cases": G}, fh, separators=(",", ":"))
+with gzip.GzipFile(OUT, "wb", mtime=0) as fh:
+    fh.write(json.dumps({"cases": G}, separators=(",", ":")).encode())
 print(OUT, os.path.getsize(OUT))

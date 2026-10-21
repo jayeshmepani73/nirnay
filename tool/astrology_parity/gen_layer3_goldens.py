@@ -8,6 +8,7 @@ ephemeris kernel).
 from __future__ import annotations
 
 import datetime
+import gzip
 import json
 import os
 import random
@@ -25,7 +26,7 @@ from astronomy import ephemeris, sun_times  # noqa: E402
 from astronomy import jme_compat as jme  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
-                   "test", "fixtures", "astrology", "layer3_goldens.json")
+                   "test", "fixtures", "astrology", "layer3_goldens.json.gz")
 rng = random.Random(20261021)
 
 
@@ -249,6 +250,6 @@ for jv in range(-1, 13):
 A["dta"] = dta
 
 G = {"rows": rows, "pure": pure, "varnada_pairs": vl, "atd": A}
-with open(OUT, "w") as fh:
-    json.dump({"cases": G}, fh, separators=(",", ":"))
+with gzip.GzipFile(OUT, "wb", mtime=0) as fh:
+    fh.write(json.dumps({"cases": G}, separators=(",", ":")).encode())
 print(OUT, os.path.getsize(OUT))

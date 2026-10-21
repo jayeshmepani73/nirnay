@@ -7,6 +7,7 @@ horoscope/aspects.py and knowledge/* (no ephemeris needed).
 from __future__ import annotations
 
 import datetime
+import gzip
 import json
 import os
 import random
@@ -22,7 +23,7 @@ from astrology.horoscope import aspects, divisional  # noqa: E402
 import py_to_dart_data as g  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
-                   "test", "fixtures", "astrology", "layer2_goldens.json")
+                   "test", "fixtures", "astrology", "layer2_goldens.json.gz")
 rng = random.Random(20261021)
 
 
@@ -290,6 +291,6 @@ for i in range(80):
     cf.append(ent)
 G["constants_fns"] = cf
 
-with open(OUT, "w") as fh:
-    json.dump(G, fh, separators=(",", ":"))
+with gzip.GzipFile(OUT, "wb", mtime=0) as fh:
+    fh.write(json.dumps(G, separators=(",", ":")).encode())
 print(OUT, os.path.getsize(OUT))
