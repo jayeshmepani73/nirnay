@@ -751,3 +751,32 @@ List<double> _list(Pointer<Double> p, int n) =>
       _checkEclipse(jd, ret, serr);
       return (ret, _list(tret, 10), _list(attr, 20), _decode(serr));
     });
+
+/// `jme_calc_ut` called directly, keeping the return code and error text
+/// (astronomy/chandra_yallop.py `_calc_ut_raw`). A negative code raises the
+/// same ephemeris failure as `calc_ut`.
+(List<double>, int, String) calcUtRaw(double jd, int body, int flags) =>
+    using((a) {
+      final values = a<Double>(6);
+      final serr = a<Char>(256);
+      final rc = _jme.jme_calc_ut(jd, body, flags, values, serr);
+      if (rc < 0) {
+        throw _ephemerisFailure(jd, 'calc_ut(body=$body)', _decode(serr));
+      }
+      return ([for (var i = 0; i < 6; i++) values[i]], rc, _decode(serr));
+    });
+
+/// `jme_pheno_ut` called directly; returns the 20 attribute slots
+/// (astronomy/chandra_yallop.py `chandra_yallop_pheno_moon`).
+List<double> phenoUtRaw(double jd, int body, int flags, String what) =>
+    using((a) {
+      final attr = a<Double>(20);
+      final serr = a<Char>(256);
+      final rc = _jme.jme_pheno_ut(jd, body, flags, attr, serr);
+      if (rc < 0) {
+        throw _ephemerisFailure(jd, what, _decode(serr));
+      }
+      return [for (var i = 0; i < 20; i++) attr[i]];
+    });
+
+const int flgNoNutation = JME_CALC_NO_NUTATION;

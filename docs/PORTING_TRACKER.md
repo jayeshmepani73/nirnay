@@ -14,8 +14,8 @@ Source: `jayeshmepani/astrology` at `dc50701` (main) (Python). Target: this app 
 ## Progress
 
 - Files in scope: 142 Python files, 97,395 lines (tests, scripts and outputs excluded).
-- Parity-verified: 54 files, 36,369 lines.
-- Lines ported: 36,369 of 97,395 (37.34%).
+- Parity-verified: 55 files, 36,876 lines.
+- Lines ported: 36,876 of 97,395 (37.86%).
 
 ## How parity is checked
 
@@ -94,7 +94,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | # | Python file | Lines | Imports (in-project) | Target Dart file | Status | Parity test |
 |---|---|---:|---|---|---|---|
 | 18 | `astrology/astronomy/surya_siddhanta.py` | 543 | `astrology/runtime_clock.py` | `lib/astrology/astronomy/surya_siddhanta.dart` | parity-verified (the `__main__` CLI block is not ported) | `test/astrology/layer4_parity_test.dart` |
-| 19 | `astronomy/chandra_yallop.py` | 507 | `astronomy/jme_compat.py` | `lib/src/engine/chandra_yallop.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
+| 19 | `astronomy/chandra_yallop.py` | 507 | `astronomy/jme_compat.py` | `lib/astrology/astronomy/chandra_yallop.dart` (the app keeps its own `lib/src/engine/chandra_yallop.dart`) | parity-verified | `test/astrology/astronomy_parity_test.dart` |
 | 20 | `astronomy/service.py` | 237 | `astrology/constants.py`, `astrology/core.py`, `astronomy/jme_compat.py` | `lib/astrology/astronomy/service.dart` | parity-verified (the injectable `jme_lib` module argument is not ported; Dart always uses `jme_compat`) | `test/astrology/layer4_parity_test.dart` |
 | 21 | `astronomy/sun_service.py` | 230 | `astrology/core.py`, `astronomy/jme_compat.py` | `lib/astrology/astronomy/sun_service.dart` | parity-verified (the app's own `lib/src/engine/sun.dart`, a separate PHP-derived port used by the festival engine, is unchanged) | `test/astrology/layer5_parity_test.dart` |
 | 22 | `astronomy/transit.py` | 159 | `astrology/core.py`, `astronomy/jme_compat.py` | `lib/astrology/astronomy/transit.dart` | parity-verified (the app's own `lib/src/engine/transit_engine.dart`, a separate PHP-derived port used by the festival engine, is unchanged) | `test/astrology/layer5_parity_test.dart` |
