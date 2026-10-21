@@ -1006,3 +1006,14 @@ bool pyTruthy(Object? v) => switch (v) {
       final Map<Object?, Object?> m => m.isNotEmpty,
       _ => true,
     };
+
+/// Python `str(x)` for bool, int, float and str values.
+String pyStrOf(Object v) {
+  if (v is bool) {
+    return v ? 'True' : 'False';
+  }
+  if (v is double) {
+    return pyReprFloat(v);
+  }
+  return '$v';
+}

@@ -33,17 +33,6 @@ int pyIntOf(Object v) {
   );
 }
 
-/// Python `str(x)` for the values a birth map carries.
-String pyStrOf(Object v) {
-  if (v is bool) {
-    return v ? 'True' : 'False';
-  }
-  if (v is double) {
-    return pyReprFloat(v);
-  }
-  return '$v';
-}
-
 /// Astronomy Service - Provides astronomical calculations using JME.
 /// Ported 1:1 from PHP panchang-core.
 class AstronomyService {
