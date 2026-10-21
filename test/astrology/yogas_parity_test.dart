@@ -88,5 +88,23 @@ void main() {
       expectSame(r[5], () => calc.calculateAmritadiYoga(jdA, jdB, wd, tz, cj),
           'amritadi $a');
     }
+    jme.setSidMode(jme.sidmTrueCitra);
+    final te = TransitEngine();
+    for (final c in _l(g['sy_gaja'])) {
+      final r = _l(c);
+      final a = _l(r[0]);
+      final ss = SunService();
+      final calc = SpecialYogaCalculator(ss, IntervalTracker(te, ss));
+      expectSame(
+        r[1],
+        () => calc.calculateGajachchhayaYoga(
+          f(a[0]),
+          f(a[1]),
+          _map(a[3]),
+          a[2]! as String,
+        ),
+        'gajachchhaya hit $a',
+      );
+    }
   });
 }

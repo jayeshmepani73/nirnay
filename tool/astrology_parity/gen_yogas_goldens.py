@@ -97,4 +97,27 @@ for i in range(120):
                  err(lambda: calc.calculate_special_yogas(date, a, b, tn, wd, tz)),
                  err(lambda: calc.calculate_anandadi_yoga(a, b, wd, tz, cj)),
                  err(lambda: calc.calculate_amritadi_yoga(a, b, wd, tz, cj))])
-write("special_yoga_calculator", {"sy_consts": consts, "sy_rows": rows})
+# Amavasya new moons with the Sun in Hasta (sidereal 160 to 173.33), which
+# give the amavasya_hasta_hasta Gajachchhaya window. The two Trayodashi
+# variants need Moon in Magha while the Sun is in Hasta, which a Krishna
+# Trayodashi (Moon 336-348 degrees ahead) cannot reach.
+gaja = []
+jmc.set_sid_mode(jmc.SIDM_TRUE_CITRA)
+te = TransitEngine(jmc)
+jd = 2305448.0 + rng.uniform(0, 30)
+while len(gaja) < 12 and jd < 2670000.0:
+    nm = te.find_angle_crossing(jd, 0.0, 1, te.get_moon_sun_angle)
+    jd = nm + 20.0
+    sun = te.get_sun_longitude(nm)
+    if not 160.0 <= sun < 160.0 + 40.0 / 3.0:
+        jd += rng.uniform(0, 400) * 29.5
+        continue
+    ss = SunService()
+    calc = SpecialYogaCalculator(ss, IntervalTracker(te, ss))
+    tz = rng.choice(ZONES)
+    a = nm - rng.uniform(0.05, 1.0)
+    b = nm + rng.uniform(0.05, 1.0)
+    hm = rng.choice(MONTHS)
+    gaja.append([enc([a, b, tz, hm]), err(lambda: calc.calculate_gajachchhaya_yoga(a, b, hm, tz))])
+    jd += rng.uniform(0, 600) * 29.5
+write("special_yoga_calculator", {"sy_consts": consts, "sy_rows": rows, "sy_gaja": gaja})
