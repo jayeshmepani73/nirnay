@@ -14,8 +14,8 @@ Source: `jayeshmepani/astrology` at `2cc66e4` (Python). Target: this app (Dart).
 ## Progress
 
 - Files in scope: 139 Python files, 95,420 lines (tests, scripts and outputs excluded).
-- Parity-verified: 17 files, 23,793 lines, plus 464 of the 531 lines of `horoscope/points.py`.
-- Lines ported: 24,257 of 95,420 (25.42%).
+- Parity-verified: 19 files, 25,429 lines.
+- Lines ported: 25,429 of 95,420 (26.65%).
 
 ## How parity is checked
 
@@ -24,7 +24,7 @@ Source: `jayeshmepani/astrology` at `2cc66e4` (Python). Target: this app (Dart).
 3. The JME group needs `de440.bsp`: it looks at `JME_KERNEL_PATH`, `../astrology/data/de440.bsp`, then `assets/kernels/de440.bsp`, and is skipped with a message when none exists.
 
 4. `tool/astrology_parity/gen_layer2_goldens.py` writes `test/fixtures/astrology/layer2_goldens.json` for `constants.py`, `utils.py`, `horoscope/divisional.py`, `horoscope/aspects.py` and `knowledge/*`, checked by `test/astrology/layer2_parity_test.dart`. Every data constant (247 names over 5 modules) is compared value for value, including dict key order.
-5. `tool/astrology_parity/gen_layer3_goldens.py` writes `test/fixtures/astrology/layer3_goldens.json` for `astronomy/sun_times.py`, `horoscope/points.py` and `constants.calculate_varnada_dasha` (needs `de440.bsp`), checked by `test/astrology/layer3_parity_test.dart`. Births cover DST gaps and overlaps, LMT offsets, altitude and elevation, births before sunrise, polar day and night (the Sun event search raises), and dates whose previous sunrise falls outside the kernel.
+5. `tool/astrology_parity/gen_layer3_goldens.py` writes `test/fixtures/astrology/layer3_goldens.json` for `astronomy/sun_times.py`, `horoscope/points.py`, `advanced_transit_dasha.py` and `constants.calculate_varnada_dasha` (needs `de440.bsp`), checked by `test/astrology/layer3_parity_test.dart`. Births cover DST gaps and overlaps, LMT offsets, altitude and elevation, births before sunrise, polar day and night (the Sun event search raises), and dates whose previous sunrise falls outside the kernel.
 6. DE440s: `test/fixtures/astrology/base_goldens_de440s.json` is the base golden set produced by astrology running on `de440s.bsp` (`JME_KERNEL_PATH=.../de440s.bsp`, see "DE440 vs DE440s" below).
 7. Kernel edges: the `jme_kernel_edges` and `ephemeris_kernel_edges` cases sample dates on both sides of DE440 (1550-2650) and DE440s (1849-2150). Out of range, Python raises `EphemerisRangeError` and Dart must throw `EphemerisRangeError` with the identical message (kernel name, JD and calendar coverage, engine text). Run the base test against it with `ASTROLOGY_GOLDENS=test/fixtures/astrology/base_goldens_de440s.json JME_KERNEL_PATH=assets/kernels/de440s.bsp flutter test test/astrology/base_parity_test.dart`.
 
@@ -157,7 +157,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | 73 | `astrology/horoscope/relationships.py` | 95 | `astrology/constants.py`, `astrology/core.py` | `lib/astrology/horoscope/relationships.dart` | not started | - |
 | 74 | `astrology/strengths/combustion.py` | 124 | `astrology/constants.py`, `astrology/core.py` | `lib/astrology/strengths/combustion.dart` | not started | - |
 | 75 | `astrology/horoscope/horoscope.py` | 449 | `astrology/constants.py`, `astrology/utils.py` | `lib/astrology/horoscope/horoscope.dart` | not started | - |
-| 76 | `astrology/horoscope/points.py` | 531 | `astrology/advanced_transit_dasha.py`, `astrology/constants.py`, `astrology/core.py`, `astronomy/__init__.py`, `astronomy/ephemeris.py`, `astronomy/jme_compat.py`, `astronomy/sun_times.py`, `config.py` | `lib/astrology/horoscope/points.dart` | in progress (all except `get_sudarshana_chakra`, `calculate_sarvatobhadra_chakra` and `calculate_kota_chakra`, lines 293-304, 428-457 and 460-484, which need `advanced_transit_dasha.py`) | `test/astrology/layer3_parity_test.dart` |
+| 76 | `astrology/horoscope/points.py` | 531 | `astrology/advanced_transit_dasha.py`, `astrology/constants.py`, `astrology/core.py`, `astronomy/__init__.py`, `astronomy/ephemeris.py`, `astronomy/jme_compat.py`, `astronomy/sun_times.py`, `config.py` | `lib/astrology/horoscope/points.dart` | parity-verified | `test/astrology/layer3_parity_test.dart` |
 | 77 | `astrology/planetary_status.py` | 182 | `astrology/constants.py`, `astrology/horoscope/relationships.py`, `astrology/strengths/combustion.py`, `astrology/utils.py` | `lib/astrology/planetary_status.dart` | not started | - |
 | 78 | `astrology/rashmi/engine.py` | 287 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/divisional.py`, `astrology/horoscope/relationships.py`, `astrology/utils.py` | `lib/astrology/rashmi/engine.dart` | not started | - |
 | 79 | `astrology/strengths/shadbala.py` | 1,045 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/bhava_chalit.py`, `astrology/horoscope/divisional.py`, `astrology/horoscope/relationships.py`, `astrology/utils.py`, `astronomy/__init__.py`, `astronomy/jme_compat.py` | `lib/astrology/strengths/shadbala.dart` | not started | - |
@@ -211,7 +211,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 
 | # | Python file | Lines | Imports (in-project) | Target Dart file | Status | Parity test |
 |---|---|---:|---|---|---|---|
-| 120 | `astrology/advanced_transit_dasha.py` | 1,105 | `astrology/constants.py` | `lib/astrology/advanced_transit_dasha.dart` | not started | - |
+| 120 | `astrology/advanced_transit_dasha.py` | 1,105 | `astrology/constants.py` | `lib/astrology/advanced_transit_dasha.dart` | parity-verified | `test/astrology/layer3_parity_test.dart` "advanced_transit_dasha.py" |
 | 121 | `astrology/divination/anka_yantra.py` | 330 | `astrology/constants.py` | `lib/astrology/divination/anka_yantra.dart` | not started | - |
 | 122 | `astrology/divination/numerology.py` | 112 | - | `lib/astrology/divination/numerology.dart` | not started | - |
 | 123 | `astrology/divination/prashna.py` | 242 | `astrology/constants.py` | `lib/astrology/divination/prashna.dart` | not started | - |

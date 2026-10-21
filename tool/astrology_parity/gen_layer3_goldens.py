@@ -1,5 +1,6 @@
-"""Golden fixtures for astronomy/sun_times.py, horoscope/points.py and
-constants.calculate_varnada_dasha (needs the ephemeris kernel).
+"""Golden fixtures for astronomy/sun_times.py, horoscope/points.py,
+advanced_transit_dasha.py and constants.calculate_varnada_dasha (needs the
+ephemeris kernel).
 
     ASTROLOGY_DIR=/path/to/astrology python tool/astrology_parity/gen_layer3_goldens.py
 """
@@ -17,6 +18,7 @@ sys.path.insert(0, os.path.abspath(ASTRO))
 os.chdir(os.path.abspath(ASTRO))
 
 import config  # noqa: E402
+from astrology import advanced_transit_dasha as atd  # noqa: E402
 from astrology import constants  # noqa: E402
 from astrology.horoscope import points  # noqa: E402
 from astronomy import ephemeris, sun_times  # noqa: E402
@@ -157,7 +159,10 @@ for _ in range(600):
                  "mrityu": err(lambda: points.check_mrityu_bhaga(name, a, si)),
                  "pushkara": err(lambda: points.check_pushkara_status(a)),
                  "nak28": err(lambda: points.get_28_nakshatra(a)),
-                 "yantra": err(lambda: points.generate_navagraha_yantra(name))})
+                 "yantra": err(lambda: points.generate_navagraha_yantra(name)),
+                 "sudarshana": err(lambda: points.get_sudarshana_chakra(a, pl)),
+                 "sbc": err(lambda: points.calculate_sarvatobhadra_chakra(pl)),
+                 "kota": err(lambda: points.calculate_kota_chakra(m, pl))})
 # exact table hits for Mrityu Bhaga and Pushkara Bhaga
 for s, tab in constants.MRITYU_BHAGA_TABLE.items():
     for name, deg in tab.items():
@@ -172,7 +177,78 @@ for a in [s * 30.0 + 1 for s in range(-2, 15)]:
     for h in [s * 30.0 + 2 for s in range(-2, 15)]:
         vl.append([enc(a), enc(h), err(lambda: points.varnada_lagna(a, h))])
 
-G = {"rows": rows, "pure": pure, "varnada_pairs": vl}
+# ---- advanced_transit_dasha.py ----------------------------------------------
+PLANETS = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu", "Uranus"]
+A = {"consts": enc({"SBC_NAKSHATRAS": atd.SarvatobhadraChakra.SBC_NAKSHATRAS,
+                    "SBC_VOWELS": atd.SarvatobhadraChakra.SBC_VOWELS,
+                    "SBC_CONSONANTS": atd.SarvatobhadraChakra.SBC_CONSONANTS,
+                    "SBC_VEDHA_MAP": atd.SarvatobhadraChakra.SBC_VEDHA_MAP,
+                    "ZONE_OFFSETS": atd.KotaChakra.ZONE_OFFSETS,
+                    "ZONE_MEANINGS": atd.KotaChakra.ZONE_MEANINGS,
+                    "SHOOLA_SEQUENCE": atd.NiryanaShoolaDasha.SHOOLA_SEQUENCE,
+                    "JUPITER_ASPECTS": atd.DoubleTransitAnalyzer.JUPITER_ASPECTS,
+                    "SATURN_ASPECTS": atd.DoubleTransitAnalyzer.SATURN_ASPECTS})}
+sbc = []
+for j in list(range(-3, 31)):
+    c = atd.SarvatobhadraChakra(j)
+    ent = {"j": j, "janma": c.janma_nakshatra_idx, "grid": enc(c.chakra_grid), "checks": []}
+    for t in range(-30, 30, 3):
+        n = rng.randint(-29, 29)
+        pl = rng.choice(PLANETS)
+        ent["checks"].append([t, n, pl, err(lambda: c.check_vedha(t, n)),
+                              err(lambda: c.analyze_planet_transit(pl, t, n))])
+    ent["names"] = [[nm, c.get_nakshatra_index(nm)] for nm in ["Ashwini", "Abhijit", "Revati", "X", ""]]
+    sbc.append(ent)
+A["sbc"] = sbc
+kota = []
+for j in range(-3, 31):
+    k = atd.KotaChakra(j)
+    ent = {"j": j, "janma": k.janma_nakshatra_idx, "zones": enc(k.zones),
+           "ingress": k.ingress_rel, "egress": k.egress_rel, "rows": []}
+    for t in range(-29, 31):
+        pl = rng.choice(PLANETS)
+        rt = rng.random() < 0.3
+        ent["rows"].append([t, pl, rt, k.get_zone(t), err(lambda: k.analyze_transit(pl, t, rt)),
+                            err(lambda: k.get_kota_swami_paala(t))])
+    kota.append(ent)
+A["kota"] = kota
+ages = [0, 1, 11, 12, 13, 24, 31, 32, 33, 64, 100, -1, -13, 0.0, 0.5, 11.999999999999998, 12.0,
+        31.999999999999996, 32.0, -0.5, 1e-300, 123.456] + [rng.uniform(-50, 150) for _ in range(40)]
+scd = []
+for _ in range(60):
+    li, mi, si = rng.randint(-14, 25), rng.randint(-14, 25), rng.randint(-14, 25)
+    pp = rng.choice([None, {}, {n: lon() for n in PLANETS if rng.random() > 0.2}])
+    tp = {n: rng.randint(-2, 13) for n in PLANETS if rng.random() > 0.3}
+    d = atd.SudarshanaChakraDasha(li, mi, si, pp)
+    age_rows = []
+    for a in rng.sample(ages, 8):
+        age_rows.append([enc(a), err(lambda: d.get_current_dasha(a)),
+                         err(lambda: d.get_annual_prediction(a, tp))])
+    scd.append({"args": [li, mi, si], "pp": enc(pp), "tp": enc(tp),
+                "wheels": err(lambda: d.build_wheels()), "ages": age_rows})
+A["scd"] = scd
+nsd = []
+for li in range(-13, 25):
+    sv = rng.randint(-13, 25)
+    d = atd.NiryanaShoolaDasha(li, sv)
+    nsd.append({"args": [li, sv], "seq": d.dasha_sequence, "start": d.starting_house,
+                "seventh": d.seventh_house_idx, "longevity": enc(d.get_longevity_indicators()),
+                "ages": [[enc(a), err(lambda: d.get_current_dasha(a))] for a in rng.sample(ages, 10)]})
+A["nsd"] = nsd
+dta = []
+for jv in range(-1, 13):
+    for sv in range(-1, 13):
+        d = atd.DoubleTransitAnalyzer(jv, sv)
+        lg = rng.randint(-13, 25)
+        lord = rng.choice(PLANETS)
+        ls = rng.randint(-13, 25)
+        dta.append({"args": [jv, sv, lg, lord, ls], "jup": d.jupiter_aspected_houses,
+                    "sat": d.saturn_aspected_houses, "common": d.common_aspected_houses,
+                    "conj": d.is_conjunction, "double": enc(d.analyze_double_transit(lg)),
+                    "with_dasha": enc(d.analyze_with_dasha(lord, ls))})
+A["dta"] = dta
+
+G = {"rows": rows, "pure": pure, "varnada_pairs": vl, "atd": A}
 with open(OUT, "w") as fh:
     json.dump({"cases": G}, fh, separators=(",", ":"))
 print(OUT, os.path.getsize(OUT))

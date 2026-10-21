@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nirnay_flutter/astrology/advanced_transit_dasha.dart';
 import 'package:nirnay_flutter/astrology/astronomy/sun_times.dart' as st;
 import 'package:nirnay_flutter/astrology/core/constants.dart' as c;
 import 'package:nirnay_flutter/astrology/core/py_compat.dart';
@@ -134,10 +135,123 @@ void main() {
       );
       expectSame(row['nak28'], () => pt.get28Nakshatra(a), '$row');
       expectSame(row['yantra'], () => pt.generateNavagrahaYantra(name), '$row');
+      expectSame(
+          row['sudarshana'], () => pt.getSudarshanaChakra(a, pl), '$row');
+      expectSame(row['sbc'], () => pt.calculateSarvatobhadraChakra(pl), '$row');
+      expectSame(row['kota'], () => pt.calculateKotaChakra(m, pl), '$row');
     }
     for (final r in sec('varnada_pairs')) {
       final v = _l(r);
       expectSame(v[2], () => pt.varnadaLagna(f(v[0]), f(v[1])), '$v');
+    }
+  });
+
+  test('advanced_transit_dasha.py', () {
+    final a = g['atd']! as Map<String, Object?>;
+    num age(Object? v) => isFloat(v) ? f(v) : v! as int;
+    expectSame(
+      a['consts'],
+      () => {
+        'SBC_NAKSHATRAS': SarvatobhadraChakra.SBC_NAKSHATRAS,
+        'SBC_VOWELS': SarvatobhadraChakra.SBC_VOWELS,
+        'SBC_CONSONANTS': SarvatobhadraChakra.SBC_CONSONANTS,
+        'SBC_VEDHA_MAP': SarvatobhadraChakra.SBC_VEDHA_MAP,
+        'ZONE_OFFSETS': KotaChakra.ZONE_OFFSETS,
+        'ZONE_MEANINGS': KotaChakra.ZONE_MEANINGS,
+        'SHOOLA_SEQUENCE': NiryanaShoolaDasha.SHOOLA_SEQUENCE,
+        'JUPITER_ASPECTS': DoubleTransitAnalyzer.JUPITER_ASPECTS,
+        'SATURN_ASPECTS': DoubleTransitAnalyzer.SATURN_ASPECTS,
+      },
+      'constants',
+    );
+    for (final e in _l(a['sbc'])) {
+      final m = e! as Map<String, Object?>;
+      final c = SarvatobhadraChakra(m['j']! as int);
+      expect(c.janmaNakshatraIdx, m['janma']);
+      expectSame(m['grid'], () => c.chakraGrid, 'grid ${m['j']}');
+      for (final r in _l(m['checks'])) {
+        final v = _l(r);
+        final t = v[0]! as int;
+        final n = v[1]! as int;
+        final pl = v[2]! as String;
+        expectSame(v[3], () => c.checkVedha(t, n), 'vedha $v');
+        expectSame(v[4], () => c.analyzePlanetTransit(pl, t, n), 'sbc $v');
+      }
+      for (final r in _l(m['names'])) {
+        final v = _l(r);
+        expect(c.getNakshatraIndex(v[0]! as String), v[1]);
+      }
+    }
+    for (final e in _l(a['kota'])) {
+      final m = e! as Map<String, Object?>;
+      final k = KotaChakra(m['j']! as int);
+      expect(k.janmaNakshatraIdx, m['janma']);
+      expectSame(m['zones'], () => k.zones, 'zones');
+      expect(k.ingressRel, m['ingress']);
+      expect(k.egressRel, m['egress']);
+      for (final r in _l(m['rows'])) {
+        final v = _l(r);
+        final t = v[0]! as int;
+        final pl = v[1]! as String;
+        expect(k.getZone(t), v[3]);
+        expectSame(
+          v[4],
+          () => k.analyzeTransit(pl, t, isRetro: v[2]! as bool),
+          'kota $v',
+        );
+        expectSame(v[5], () => k.getKotaSwamiPaala(t), 'swami $v');
+      }
+    }
+    for (final e in _l(a['scd'])) {
+      final m = e! as Map<String, Object?>;
+      final args = _l(m['args']);
+      final pp = m['pp'] == null ? null : planetsOf(m['pp']);
+      final tp = {
+        for (final kv in _l((m['tp']! as Map)['map']))
+          _l(kv)[0]! as String: _l(kv)[1]! as int,
+      };
+      final d = SudarshanaChakraDasha(
+        lagnaIdx: args[0]! as int,
+        moonIdx: args[1]! as int,
+        sunIdx: args[2]! as int,
+        planetPositions: pp,
+      );
+      expectSame(m['wheels'], d.buildWheels, 'wheels $args');
+      for (final r in _l(m['ages'])) {
+        final v = _l(r);
+        final y = age(v[0]);
+        expectSame(v[1], () => d.getCurrentDasha(y), 'scd $args $y');
+        expectSame(v[2], () => d.getAnnualPrediction(y, tp), 'annual $y');
+      }
+    }
+    for (final e in _l(a['nsd'])) {
+      final m = e! as Map<String, Object?>;
+      final args = _l(m['args']);
+      final d = NiryanaShoolaDasha(args[0]! as int, args[1]! as int);
+      expect(d.dashaSequence, m['seq']);
+      expect(d.startingHouse, m['start']);
+      expect(d.seventhHouseIdx, m['seventh']);
+      expectSame(m['longevity'], d.getLongevityIndicators, 'longevity');
+      for (final r in _l(m['ages'])) {
+        final v = _l(r);
+        final y = age(v[0]);
+        expectSame(v[1], () => d.getCurrentDasha(y), 'nsd $args $y');
+      }
+    }
+    for (final e in _l(a['dta'])) {
+      final m = e! as Map<String, Object?>;
+      final v = _l(m['args']);
+      final d = DoubleTransitAnalyzer(v[0]! as int, v[1]! as int);
+      expect(d.jupiterAspectedHouses, m['jup']);
+      expect(d.saturnAspectedHouses, m['sat']);
+      expect(d.commonAspectedHouses, m['common'], reason: '$v');
+      expect(d.isConjunction, m['conj']);
+      expectSame(m['double'], () => d.analyzeDoubleTransit(v[2]! as int), '$v');
+      expectSame(
+        m['with_dasha'],
+        () => d.analyzeWithDasha(v[3]! as String, v[4]! as int),
+        '$v',
+      );
     }
   });
 }
