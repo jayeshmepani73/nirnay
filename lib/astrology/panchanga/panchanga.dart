@@ -20,17 +20,17 @@ import '../core/constants_data.dart'
 import '../core/core.dart' show getSign, normalize;
 import '../core/enums.dart';
 import '../core/py_compat.dart';
+import '../core/zodiac_division.dart';
 
 // =============================================================================
 // ELEMENT CALCULATORS
 // =============================================================================
 
 (String, int, String) getNakshatraInfo(double longitude) {
-  final totalMinutes = longitude * 60;
-  final nakIdx = pyInt(pyFloorDiv(totalMinutes, 800));
+  final nakIdx = nakshatraIndex(longitude);
   return (
-    nakshatraNames[pyIntMod(nakIdx, 27)],
-    pyInt(pyFloorDiv(pyMod(totalMinutes, 800), 200)) + 1,
+    pyListIndex(nakshatraNames, nakIdx),
+    nakshatraPada(longitude),
     vimshottariOrder[pyIntMod(nakIdx, 9)],
   );
 }
