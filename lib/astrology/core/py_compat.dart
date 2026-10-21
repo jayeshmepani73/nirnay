@@ -1218,3 +1218,48 @@ String pyStrOf(Object v) {
   }
   return '$v';
 }
+
+final RegExp _isoformatText = RegExp(
+  r'^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{6}))?'
+  r'(?:([+-])(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{6}))?)?)?$',
+);
+
+/// `datetime.datetime.fromisoformat(s)` for text in the shape
+/// `datetime.isoformat()` writes (`YYYY-MM-DDTHH:MM:SS[.ffffff][±HH:MM[:SS[.ffffff]]]`).
+/// Any other shape Python also accepts is not ported and raises
+/// [UnsupportedError]. An offset gives a `datetime.timezone` with Python's
+/// default name (`UTC`, `UTC+05:30`, ...).
+PyDateTime pyFromIsoformat(String s) {
+  final m = _isoformatText.firstMatch(s);
+  if (m == null) {
+    throw UnsupportedError('fromisoformat input not ported: ${pyReprStr(s)}');
+  }
+  int g(int i) => int.parse(m.group(i)!);
+  int? offset;
+  String? name;
+  if (m.group(8) != null) {
+    final mag = pyTimedeltaMicros(
+      hours: g(9),
+      minutes: g(10),
+      seconds: m.group(11) == null ? 0 : g(11),
+      microseconds: m.group(12) == null ? 0 : g(12),
+    );
+    if (mag >= 86400000000) {
+      throw UnsupportedError(
+          'fromisoformat offset not ported: ${pyReprStr(s)}');
+    }
+    offset = m.group(8) == '-' ? -mag : mag;
+    name = _utcName(offset);
+  }
+  return PyDateTime(
+    g(1),
+    g(2),
+    g(3),
+    g(4),
+    g(5),
+    g(6),
+    m.group(7) == null ? 0 : g(7),
+    offset,
+    name,
+  );
+}
