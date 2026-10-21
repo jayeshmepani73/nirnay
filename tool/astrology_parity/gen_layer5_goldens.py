@@ -143,6 +143,36 @@ for i in range(6):
 G["transit_trim0"] = list(te0.body_longitude_cache.keys())
 jmc.set_sid_mode(jmc.SIDM_TRUE_CITRA)
 
+# ---- astronomy/interval_tracker.py -----------------------------------------
+from astronomy.interval_tracker import IntervalTracker  # noqa: E402
+
+it_rows = []
+for _ in range(120):
+    jmc.set_sid_mode(jmc.SIDM_TRUE_CITRA)
+    it = IntervalTracker(TransitEngine(jmc), SunService())
+    a = rng.uniform(2305448.0, 2670000.0)
+    b = a + rng.choice([0.0, -0.5, 0.3, 1.0, 1.5, 3.0])
+    tz = rng.choice(ZONES)
+    sign = rng.randint(0, 11)
+    rs = rng.choice([0.0, 30.0, 276.6666666666667, rng.uniform(0, 300)])
+    re_ = rs + rng.choice([13.333333333333334, 30.0, rng.uniform(1, 60)])
+    lon = rng.uniform(-10, 370)
+    it_rows.append([enc(a), enc(b), tz, sign, enc(rs), enc(re_), enc(lon),
+                    err(lambda: it.collect_tithi_intervals(a, b)),
+                    err(lambda: it.collect_nakshatra_intervals(a, b)),
+                    err(lambda: it.collect_nakshatra_28_intervals(a, b)),
+                    err(lambda: it.collect_nakshatra_pada_intervals(a, b)),
+                    err(lambda: it.collect_sun_nakshatra_intervals(a, b)),
+                    err(lambda: it.collect_yoga_intervals(a, b)),
+                    err(lambda: it.collect_karana_intervals(a, b)),
+                    err(lambda: it.collect_moon_sign_transitions(a, b, tz)),
+                    err(lambda: it.collect_moon_sign_windows(a, b, sign, tz)),
+                    err(lambda: it.collect_moon_longitude_range_windows(a, b, rs, re_, tz)),
+                    err(lambda: it._nakshatra_28_index_from_longitude(lon)),
+                    err(lambda: it._next_nakshatra_28_boundary_after(lon))])
+G["interval"] = it_rows
+G["n28_names"] = [[i, err(lambda: IntervalTracker(None, None)._nakshatra_28_name(i))] for i in range(-2, 30)]
+
 with open(OUT, "w") as fh:
     json.dump({"cases": G}, fh, separators=(",", ":"))
 print(OUT, os.path.getsize(OUT))

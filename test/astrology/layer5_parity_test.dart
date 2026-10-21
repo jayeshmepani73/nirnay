@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nirnay_flutter/astrology/astronomy/interval_tracker.dart';
 import 'package:nirnay_flutter/astrology/astronomy/jme_compat.dart' as jme;
 import 'package:nirnay_flutter/astrology/astronomy/sun_service.dart';
 import 'package:nirnay_flutter/astrology/astronomy/transit.dart';
@@ -104,5 +105,51 @@ void main() {
       te0.calcBodyAtJd(2451545.0 + i, jme.moon, jme.flgJme);
     }
     expect(te0.bodyLongitudeCache.keys.toList(), g['transit_trim0']);
+  });
+
+  test('astronomy/interval_tracker.py', skip: skip, () {
+    for (final c in _l(g['interval'])) {
+      final r = _l(c);
+      jme.setSidMode(jme.sidmTrueCitra);
+      final it = IntervalTracker(TransitEngine(), SunService());
+      final a = f(r[0]);
+      final b = f(r[1]);
+      final tz = r[2]! as String;
+      final sign = r[3]! as int;
+      final rs = f(r[4]);
+      final re = f(r[5]);
+      final lon = f(r[6]);
+      final w = 'interval $a $b $tz';
+      expectSame(r[7], () => it.collectTithiIntervals(a, b), 'tithi $w');
+      expectSame(r[8], () => it.collectNakshatraIntervals(a, b), 'nak $w');
+      expectSame(r[9], () => it.collectNakshatra28Intervals(a, b), 'n28 $w');
+      expectSame(
+          r[10], () => it.collectNakshatraPadaIntervals(a, b), 'pada $w');
+      expectSame(r[11], () => it.collectSunNakshatraIntervals(a, b), 'sun $w');
+      expectSame(r[12], () => it.collectYogaIntervals(a, b), 'yoga $w');
+      expectSame(r[13], () => it.collectKaranaIntervals(a, b), 'karana $w');
+      expectSame(
+        r[14],
+        () => it.collectMoonSignTransitions(a, b, tz),
+        'msign $w',
+      );
+      expectSame(
+        r[15],
+        () => it.collectMoonSignWindows(a, b, sign, tz),
+        'mwin $w',
+      );
+      expectSame(
+        r[16],
+        () => it.collectMoonLongitudeRangeWindows(a, b, rs, re, tz),
+        'range $w $rs $re',
+      );
+      expectSame(r[17], () => it.nakshatra28IndexFromLongitude(lon), 'n28i');
+      expectSame(r[18], () => it.nextNakshatra28BoundaryAfter(lon), 'n28b');
+    }
+    final it = IntervalTracker(TransitEngine(), SunService());
+    for (final c in _l(g['n28_names'])) {
+      final r = _l(c);
+      expectSame(r[1], () => it.nakshatra28Name(r[0]! as int), 'n28 ${r[0]}');
+    }
   });
 }
