@@ -644,7 +644,8 @@ class PyDateTime {
       final d = fmt[++i];
       switch (d) {
         case 'Y':
-          b.write(year.toString().padLeft(4, '0'));
+          // CPython on glibc: %Y is not zero-padded (year 1 -> '1').
+          b.write(year.toString());
         case 'm':
           b.write(_two(month));
         case 'd':
