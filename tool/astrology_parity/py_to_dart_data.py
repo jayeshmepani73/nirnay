@@ -19,6 +19,22 @@ import sys
 sys.path.insert(0, os.path.abspath(os.environ.get("ASTROLOGY_DIR", "../astrology")))
 
 
+def dart_name(n: str) -> str:
+    """Python SCREAMING_CASE name -> Dart lowerCamelCase (leading _ kept)."""
+    lead = "_" if n.startswith("_") else ""
+    p = [x for x in n.split("_") if x]
+    return lead + p[0].lower() + "".join(x[:1].upper() + x[1:].lower() for x in p[1:])
+
+
+def const_lit(v, ind: int = 0) -> str:
+    """Literal for a declaration typed by typ(v): an integral double there is
+    written as an int literal (still a double in Dart), except -0.0."""
+    import math
+    if type(v) is float and math.isfinite(v) and v.is_integer() and math.copysign(1.0, v) > 0 and abs(v) < 2**53:
+        return str(int(v))
+    return lit(v, ind)
+
+
 def dstr(s: str) -> str:
     out = s.replace("\\", "\\\\").replace("'", "\\'").replace("$", "\\$")
     out = out.replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t")
@@ -116,10 +132,10 @@ def lit(v, ind: int = 0) -> str:
 def emit(module: str, names: list[str], header: str, imports: str = "") -> str:
     mod = importlib.import_module(module)
     doc = [("/// " + ln).rstrip() for ln in (mod.__doc__ or "").strip().splitlines()]
-    out = [header, *(["///", *doc] if doc else []), "// ignore_for_file: constant_identifier_names, lines_longer_than_80_chars", "library;", "", *([imports, ""] if imports else [])]
+    out = [header, *(["///", *doc] if doc else []), "library;", "", *([imports, ""] if imports else [])]
     for n in names:
         v = getattr(mod, n)
-        out.append(f"const {typ(v)} {n} = {lit(v)};")
+        out.append(f"const {typ(v)} {dart_name(n)} = {const_lit(v)};")
         out.append("")
     return "\n".join(out)
 

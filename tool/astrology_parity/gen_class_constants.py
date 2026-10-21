@@ -19,10 +19,10 @@ def cls(name, obj, attrs, src, out):
          f"/// Port of `{src}`, in progress: only the class constants that",
          "/// `astrology/utils.py` reads are ported so far. The rest of the class is",
          "/// tracked in docs/PORTING_TRACKER.md.",
-         "// ignore_for_file: constant_identifier_names", "library;", "", f"abstract final class {name} {{"]
+         "library;", "", f"abstract final class {name} {{"]
     for a in attrs:
         v = getattr(obj, a)
-        o.append(f"  static const {g.typ(v)} {a} = {g.lit(v, 1)};")
+        o.append(f"  static const {g.typ(v)} {g.dart_name(a)} = {g.const_lit(v, 1)};")
         o.append("")
     o.append("}")
     with open(os.path.join(ROOT, out), "w") as fh:
