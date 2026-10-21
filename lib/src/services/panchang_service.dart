@@ -1605,16 +1605,22 @@ class PanchangService {
   }
 
   Map<String, dynamic> _resolveYearlyRules(int year, double lat, double lon,
-      {required bool isVratOnly, int? month, String calendarType = 'amanta'}) {
+      {required bool isVratOnly,
+      int? month,
+      String calendarType = 'amanta',
+      bool keepRecurringWeekdayVrats = false,
+      DateTime? rangeStart,
+      DateTime? rangeEnd,
+      Set<String>? onlyNames}) {
     final normalizedCalendarType =
         calendarType.toLowerCase() == 'purnimanta' ? 'purnimanta' : 'amanta';
     final items = <Map<String, dynamic>>[];
     final seen = <String>{};
 
-    final startReq =
-        month != null ? DateTime(year, month, 1) : DateTime(year, 1, 1);
-    final endReq =
-        month != null ? DateTime(year, month + 1, 0) : DateTime(year, 12, 31);
+    final startReq = rangeStart ??
+        (month != null ? DateTime(year, month, 1) : DateTime(year, 1, 1));
+    final endReq = rangeEnd ??
+        (month != null ? DateTime(year, month + 1, 0) : DateTime(year, 12, 31));
 
     // Expand the resolution range by 3 days to resolve boundary-crossing relative day/parent rules
     final startRes = startReq.subtract(const Duration(days: 3));
@@ -1642,15 +1648,32 @@ class PanchangService {
       return snapshots[key] ?? const <String, dynamic>{};
     }
 
+    // Counting rules (nth weekday of a lunar month) look back past the padded
+    // range; compute those days on demand instead of treating them as absent.
+    Map<String, dynamic> snapshotOn(DateTime d) {
+      final dateStr = d.toIso8601String().split('T').first;
+      return snapshots.putIfAbsent(
+        dateStr,
+        () => _snapshotCache.putIfAbsent(
+          '$dateStr|${lat.toStringAsFixed(6)}|${lon.toStringAsFixed(6)}|$normalizedCalendarType|light',
+          () => _getDailySnapshot(DateTime(d.year, d.month, d.day), lat, lon,
+              lightweight: true, calendarType: normalizedCalendarType),
+        ),
+      );
+    }
+
     // 2. Resolve Major Rules (Festivals/Major Vrats) for expanded range
     _expandFestivalRules().forEach((name, rules) {
+      if (onlyNames != null && !onlyNames.contains(name)) return;
       final isFastingRule = rules['fasting'] == true;
       final ruleType = rules['type']?.toString() ?? 'tithi';
 
       if (rules['resolution_alias_of'] != null) return;
       if (!isVratOnly && isFastingRule) return;
       if (isVratOnly && !isFastingRule) return;
-      if (isVratOnly && ruleType == 'weekday') return;
+      if (isVratOnly && ruleType == 'weekday' && !keepRecurringWeekdayVrats) {
+        return;
+      }
 
       for (var date = startRes;
           date.isBefore(endRes.add(const Duration(days: 1)));
@@ -1946,8 +1969,8 @@ class PanchangService {
           }
         } else if (type == 'nth_weekday_in_month' ||
             type == 'weekday_in_month') {
-          isMatched =
-              _matchesWeekdayInLunarMonth(date, rules, todayDetails, snapshots);
+          isMatched = _matchesWeekdayInLunarMonth(
+              date, rules, todayDetails, snapshotOn);
           if (isMatched) {
             observanceDateStr = dateStr;
           }
@@ -2753,6 +2776,17 @@ class PanchangService {
     var consolidated = _consolidateAdjacentFestivalsByWinningScore(items);
     consolidated = _suppressRegularEkadashiOnAdhikaEkadashiDays(consolidated);
     consolidated = _consolidateYearlySingleObservanceFestivals(consolidated);
+    if (month != null && onlyNames == null) {
+      consolidated = _withoutYearlySingleObservanceLosers(
+        consolidated,
+        startReq,
+        endReq,
+        lat,
+        lon,
+        isVratOnly: isVratOnly,
+        calendarType: normalizedCalendarType,
+      );
+    }
     // Alias-based deduplication (matches PHP FestivalService post-processing)
     consolidated = _deduplicateByAliasPerDate(consolidated);
 
@@ -2770,10 +2804,10 @@ class PanchangService {
 
     final recurringWeekdayVrats =
         isVratOnly ? _buildRecurringWeekdayVrats() : <Map<String, dynamic>>[];
-    final compacted =
-        isVratOnly ? _extractRecurringWeekdayVrats(consolidated) : null;
-    final outputItems = isVratOnly
-        ? compacted!['items'] as List<Map<String, dynamic>>
+    final compactWeekdayVrats = isVratOnly && !keepRecurringWeekdayVrats;
+    final outputItems = compactWeekdayVrats
+        ? _extractRecurringWeekdayVrats(consolidated)['items']
+            as List<Map<String, dynamic>>
         : consolidated;
 
     final finalDates =
@@ -3540,8 +3574,12 @@ class PanchangService {
     // for this specific month range.
     final festivalData = _resolveYearlyRules(year, latitude, longitude,
         isVratOnly: false, month: month, calendarType: calendarType);
+    // A month grid lists every weekday vrat on its day, as panchang-core does.
     final vratData = _resolveYearlyRules(year, latitude, longitude,
-        isVratOnly: true, month: month, calendarType: calendarType);
+        isVratOnly: true,
+        month: month,
+        calendarType: calendarType,
+        keepRecurringWeekdayVrats: true);
 
     final festivals =
         (festivalData['items'] as List).cast<Map<String, dynamic>>();
@@ -3577,12 +3615,56 @@ class PanchangService {
         latitude,
         longitude,
         festivals: festivalsByDate[dayKey] ?? const [],
-        vrats: vratsByDate[dayKey] ?? const [],
+        vrats: _withoutVinayakiOnVinayakaDay(
+          vratsByDate[dayKey] ?? const [],
+          festivalsByDate[dayKey] ?? const [],
+        ),
         eclipses: eclipsesByDate[dayKey] ?? const [],
       );
     }
 
     return {monthKey: monthData};
+  }
+
+  /// Tithi-based vrata prescriptions for the day (panchang-core getDailyObservances).
+  List<Map<String, dynamic>> _dailyObservances(Map<String, dynamic> tithi) {
+    var index = tithi['index'] as int? ?? 0;
+    final paksha = tithi['paksha'] as String? ?? '';
+    if (index > 15) {
+      index -= 15;
+    }
+    final rule = FestivalData.tithiVratas[index];
+    if (rule == null) {
+      return const [];
+    }
+    final benefit = index == 15
+        ? (paksha == 'Shukla'
+            ? rule['purnima_benefit']
+            : rule['amavasya_benefit'])
+        : rule['benefit'];
+    return [
+      {
+        'name': rule['vrata'],
+        'deity': rule['deity'],
+        'benefit': benefit ?? '',
+        'paksha': paksha,
+        'paksha_name': OutputFormatter.pakshaNameEn(paksha),
+      },
+    ];
+  }
+
+  /// A day's festivals and vrats form one list in panchang-core, where Vinayaka
+  /// Chaturthi supersedes the monthly Vinayaki Chaturthi on the same day.
+  List<Map<String, dynamic>> _withoutVinayakiOnVinayakaDay(
+    List<Map<String, dynamic>> vrats,
+    List<Map<String, dynamic>> festivals,
+  ) {
+    String key(Map<String, dynamic> f) =>
+        (f['name_key'] ?? f['name']).toString();
+    if (!festivals.any((f) => key(f) == 'Vinayaka Chaturthi')) {
+      return vrats;
+    }
+    return vrats.where((f) => key(f) != 'Vinayaki Chaturthi').toList();
   }
 
   Map<String, dynamic> _buildDailyCalendarPayload(
@@ -3649,6 +3731,7 @@ class PanchangService {
       },
       'festivals': festivals,
       'vrats': vrats,
+      'daily_observances': _dailyObservances(tithi),
       'eclipses': eclipses,
       'is_purnima': tithiIdx == 15,
       'is_amavasya': tithiIdx == 30,
@@ -4518,25 +4601,96 @@ class PanchangService {
     };
   }
 
+  // Mirror PanchangService::YEARLY_SINGLE_OBSERVANCE_FESTIVALS (PHP).
+  static const Set<String> _yearlySingleObservanceFestivals = {
+    'Ganga Dussehra',
+    'Samaveda Upakarma',
+    'Yashoda Jayanti',
+    'Shabari Jayanti',
+    'Janaki Jayanti',
+  };
+
+  // Sibling windows (days before/after an observance) where the other candidate
+  // of a once-a-year festival can fall when an Adhika month repeats its tithi.
+  static const List<int> _singleObservanceSiblingOffsets = [24, 33];
+
+  /// A partial-range resolve cannot see the other candidate of a once-a-year
+  /// festival, so resolve just that festival in the sibling windows and keep
+  /// only the yearly winner, matching the full-year calendar.
+  List<Map<String, dynamic>> _withoutYearlySingleObservanceLosers(
+    List<Map<String, dynamic>> items,
+    DateTime startReq,
+    DateTime endReq,
+    double lat,
+    double lon, {
+    required bool isVratOnly,
+    required String calendarType,
+  }) {
+    final startStr = startReq.toIso8601String().split('T').first;
+    final endStr = endReq.toIso8601String().split('T').first;
+    final inRange = items.where((item) {
+      final date = item['date'] as String;
+      return date.compareTo(startStr) >= 0 && date.compareTo(endStr) <= 0;
+    });
+    final targets = <Map<String, dynamic>>[];
+    for (final item in inRange) {
+      final name = (item['original_name'] ?? item['name']) as String;
+      if (_yearlySingleObservanceFestivals.contains(name)) {
+        targets.add(item);
+      }
+    }
+    if (targets.isEmpty) {
+      return items;
+    }
+
+    final siblings = <Map<String, dynamic>>[];
+    for (final target in targets) {
+      final name = (target['original_name'] ?? target['name']) as String;
+      final date = DateTime.parse(target['date'] as String);
+      final near = _singleObservanceSiblingOffsets.first;
+      final far = _singleObservanceSiblingOffsets.last;
+      for (final window in [
+        (
+          date.subtract(Duration(days: far)),
+          date.subtract(Duration(days: near))
+        ),
+        (date.add(Duration(days: near)), date.add(Duration(days: far))),
+      ]) {
+        final resolved = _resolveYearlyRules(window.$1.year, lat, lon,
+            isVratOnly: isVratOnly,
+            calendarType: calendarType,
+            rangeStart: window.$1,
+            rangeEnd: window.$2,
+            onlyNames: {name});
+        siblings.addAll(
+            (resolved['items'] as List).cast<Map<String, dynamic>>().where(
+                  (item) =>
+                      (item['original_name'] ?? item['name']) == name &&
+                      item['date'].toString().substring(0, 4) ==
+                          target['date'].toString().substring(0, 4),
+                ));
+      }
+    }
+    if (siblings.isEmpty) {
+      return items;
+    }
+
+    final survivors =
+        _consolidateYearlySingleObservanceFestivals([...items, ...siblings])
+            .toSet();
+    return items.where(survivors.contains).toList();
+  }
+
   List<Map<String, dynamic>> _consolidateYearlySingleObservanceFestivals(
       List<Map<String, dynamic>> items) {
     if (items.isEmpty) {
       return items;
     }
 
-    // Mirror PanchangService::YEARLY_SINGLE_OBSERVANCE_FESTIVALS (PHP).
-    const yearlySingleObservanceFestivals = {
-      'Ganga Dussehra',
-      'Samaveda Upakarma',
-      'Yashoda Jayanti',
-      'Shabari Jayanti',
-      'Janaki Jayanti',
-    };
-
     final grouped = <String, List<Map<String, dynamic>>>{};
     for (final entry in items) {
       final name = (entry['original_name'] ?? entry['name']) as String;
-      if (!yearlySingleObservanceFestivals.contains(name)) {
+      if (!_yearlySingleObservanceFestivals.contains(name)) {
         continue;
       }
 
@@ -5226,7 +5380,7 @@ class PanchangService {
     DateTime date,
     Map<String, dynamic> rules,
     Map<String, dynamic> todayDetails,
-    Map<String, Map<String, dynamic>> snapshots,
+    Map<String, dynamic> Function(DateTime day) snapshotOn,
   ) {
     final weekday = rules['weekday'] as int?;
     if (weekday == null || date.weekday % 7 != weekday) return false;
@@ -5239,9 +5393,7 @@ class PanchangService {
     var count = 0;
     for (var offset = 0; offset < 45; offset++) {
       final scanDate = date.subtract(Duration(days: offset));
-      final snapshot =
-          offset == 0 ? todayDetails : snapshots[_dateKey(scanDate)];
-      if (snapshot == null) return false;
+      final snapshot = offset == 0 ? todayDetails : snapshotOn(scanDate);
       final scanCalendar =
           snapshot['Hindu_Calendar'] as Map<String, dynamic>? ?? const {};
       if (!ruleEngine.monthRuleMatches(rules, scanCalendar)) break;

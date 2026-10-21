@@ -43,6 +43,9 @@ int _appSignIndex(Object? name) {
   return index;
 }
 
+String _canonicalMonth(Object? name) =>
+    name.toString() == 'Ashwin' ? 'Ashvina' : name.toString();
+
 File? _referenceFile(String fileName) {
   final candidates = [
     'test/fixtures/reference/$fileName',
@@ -472,7 +475,9 @@ void main() {
         // 6. Hindu calendar Month_Amanta, Is_Adhika
         final refHindu = refDay['hindu_calendar'] as Map<String, dynamic>;
         final genHindu = genDay['hindu_calendar'] as Map<String, dynamic>;
-        expect(genHindu['Month_Amanta'], refHindu['Month_Amanta'],
+        // The engine keys Ashvina by its Sanskrit form; panchang-core prints Ashwin.
+        expect(_canonicalMonth(genHindu['Month_Amanta']),
+            _canonicalMonth(refHindu['Month_Amanta']),
             reason: '$dateKey: Month_Amanta mismatch');
         expect(genHindu['Is_Adhika'], refHindu['Is_Adhika'],
             reason: '$dateKey: Is_Adhika mismatch');
@@ -504,7 +509,11 @@ void main() {
         expect(genFestNames, refFestNames,
             reason: '$dateKey: festivals list mismatch');
 
-        final genVrats = (genDay['vrats'] as List).cast<Map<String, dynamic>>();
+        final genVrats = [
+          ...(genDay['vrats'] as List).cast<Map<String, dynamic>>(),
+          ...(genDay['daily_observances'] as List? ?? const [])
+              .cast<Map<String, dynamic>>(),
+        ];
         final refVratNames = refVrats.map((v) => v['name'] as String).toList()
           ..sort();
         final genVratNames = genVrats.map((v) => v['name'] as String).toList()
