@@ -10,6 +10,14 @@ import 'dart:typed_data';
 
 import 'py_localtime.dart';
 
+/// Python `OverflowError`.
+class PyOverflowError implements Exception {
+  PyOverflowError(this.message);
+  final String message;
+  @override
+  String toString() => 'OverflowError: $message';
+}
+
 /// Python `OSError` from a failed C library call.
 class PyOSError implements Exception {
   PyOSError(this.errno, this.strerror);
@@ -484,6 +492,9 @@ int pyDaysInMonth(int year, int month) {
 
 const int _epochSeconds = 719163 * 86400;
 
+// Microseconds from 0001-01-01 to 10000-01-01.
+const int _maxWallMicros = 3652059 * 86400000000;
+
 // CPython's utc_to_seconds: seconds since 0001-01-01 minus one day.
 int _utcToSeconds(int y, int m, int d, int hh, int mm, int ss) {
   if (y < 1 || y > 9999) {
@@ -623,11 +634,13 @@ class PyDateTime {
   int get utcMicros => wallMicros - (utcOffsetMicros ?? 0);
 
   /// `datetime + timedelta`.
-  PyDateTime addMicros(int micros) => PyDateTime.fromOrdinalMicros(
-        wallMicros + micros,
-        utcOffsetMicros,
-        tzName,
-      );
+  PyDateTime addMicros(int micros) {
+    final w = wallMicros + micros;
+    if (w < 0 || w >= _maxWallMicros) {
+      throw PyOverflowError('date value out of range');
+    }
+    return PyDateTime.fromOrdinalMicros(w, utcOffsetMicros, tzName);
+  }
 
   /// `dt1 - dt2` as integer microseconds.
   int differenceMicros(PyDateTime other) {
@@ -908,15 +921,28 @@ T pyListIndex<T>(List<T> list, int i) {
 /// Python `d[key]`: raises `KeyError` (here [PyKeyError]) when missing.
 V pyMapGet<K, V>(Map<K, V> map, K key) {
   if (!map.containsKey(key)) {
-    throw PyKeyError('$key');
+    throw PyKeyError(key);
   }
   return map[key] as V;
 }
 
 /// Python `KeyError`.
 class PyKeyError implements Exception {
-  PyKeyError(this.key);
-  final String key;
+  PyKeyError(this.keyValue);
+
+  /// The missing key itself.
+  final Object? keyValue;
+
+  /// The key as text.
+  String get key => '$keyValue';
+
+  /// `str(KeyError(key))`: the repr of the key.
+  String get message => switch (keyValue) {
+        final String s => pyReprStr(s),
+        null => 'None',
+        final Object o => pyStrOf(o),
+      };
+
   @override
   String toString() => 'KeyError: $key';
 }

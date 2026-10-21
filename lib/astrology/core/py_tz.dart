@@ -64,19 +64,17 @@ class PyTzZone {
   PyDateTime fromUtcMicros(int utcMicros0001) {
     if (isStatic) {
       final inf = _infos[0];
-      return PyDateTime.fromOrdinalMicros(
-        utcMicros0001 + inf.$1 * _us,
-        inf.$1 * _us,
-        inf.$3,
-      );
+      return _shifted(utcMicros0001, inf.$1 * _us, inf.$3);
     }
     final inf = _infoAt(utcMicros0001);
-    return PyDateTime.fromOrdinalMicros(
-      utcMicros0001 + inf.$1 * _us,
-      inf.$1 * _us,
-      inf.$3,
-    );
+    return _shifted(utcMicros0001, inf.$1 * _us, inf.$3);
   }
+
+  // `utc_dt + offset` with the zone attached; leaving years 1..9999 raises
+  // OverflowError as datetime arithmetic does.
+  static PyDateTime _shifted(int utcMicros0001, int offset, String name) =>
+      PyDateTime.fromOrdinalMicros(utcMicros0001, offset, name)
+          .addMicros(offset);
 
   /// `tz.localize(dt, is_dst=False)` (pytz's default).
   PyDateTime localize(PyDateTime dt, {bool isDst = false}) {
