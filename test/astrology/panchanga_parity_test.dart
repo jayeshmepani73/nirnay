@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nirnay_flutter/astrology/astronomy/sun_service.dart';
+import 'package:nirnay_flutter/astrology/panchanga/kala_nirnaya.dart';
 import 'package:nirnay_flutter/astrology/panchanga/panchanga.dart' as p;
 
 import 'parity_support.dart';
@@ -235,6 +236,91 @@ void main() {
         r[9],
         () => p.check21Mahadoshas(tp, asc, asg),
         'mahadoshas $r',
+      );
+    }
+  });
+
+  test('panchanga/kala_nirnaya.py', () {
+    expectSame(
+      g['kn_consts'],
+      () => [
+        KalaNirnayaEngine.ghatiInMinutes,
+        KalaNirnayaEngine.palaInSeconds,
+        KalaNirnayaEngine.ghatikaPerDay,
+        KalaNirnayaEngine.arunodayaGhatikas,
+        KalaNirnayaEngine.arunodayaMinutes,
+        KalaNirnayaEngine.arunodayaMinGhatikas,
+        KalaNirnayaEngine.arunodayaMaxGhatikas,
+        KalaNirnayaEngine.dashamiVedhaThresholdGhatikasFromPreviousSunrise,
+        KalaNirnayaEngine.dashamiVedhaThresholdMinutesFromPreviousSunrise,
+        KalaNirnayaEngine.sankrantiPunyaKaal,
+        KalaNirnayaEngine.tithiNames,
+      ],
+      'constants',
+    );
+    double? o(Object? v) => v == null ? null : f(v);
+    for (final c in _l(g['kn_report'])) {
+      final r = _l(c);
+      final a = _l(r[0]);
+      final e = KalaNirnayaEngine(f(a[0]), f(a[1]));
+      expectSame(
+        r[2],
+        () => e.generateKalaNirnayaReport(
+          a[2]! as int,
+          f(a[3]),
+          f(a[4]),
+          f(a[5]),
+          f(a[6]),
+          f(a[7]),
+          f(a[8]),
+          previousSunriseJd: o(a[9]),
+          dvadashiEndJd: o(a[10]),
+          thirdSunriseJd: o(a[11]),
+          dashamiStartJd: o(a[12]),
+          followingPakshaEndVriddhi: r[1] as bool?,
+        ),
+        'report $r',
+      );
+    }
+    final e0 = KalaNirnayaEngine(0, 0);
+    for (final c in _l(g['kn_ekadashi'])) {
+      final r = _l(c);
+      final a = _l(r[0]);
+      expectSame(
+        r[3],
+        () => e0.determineEkadashi(
+          f(a[0]),
+          f(a[1]),
+          f(a[2]),
+          f(a[3]),
+          f(a[4]),
+          f(a[5]),
+          tradition: r[1]! as String,
+          previousSunriseJd: o(a[6]),
+          arunodayaGhatikas: f(a[7]),
+          sunsetJd: o(a[8]),
+          dvadashiEndJd: o(a[9]),
+          thirdSunriseJd: o(a[10]),
+          dashamiStartJd: o(a[11]),
+          followingPakshaEndVriddhi: r[2] as bool?,
+        ),
+        'ekadashi $r',
+      );
+    }
+    for (final c in _l(g['kn_punya'])) {
+      final r = _l(c);
+      final a = _l(r[1]);
+      expectSame(
+        r[2],
+        () => e0.calculatePunyaKaal(
+          r[0]! as String,
+          f(a[0]),
+          f(a[1]),
+          f(a[2]),
+          f(a[3]),
+          o(a[4]),
+        ),
+        'punya $r',
       );
     }
   });

@@ -14,6 +14,7 @@ os.chdir(os.path.abspath(ASTRO))
 
 from astronomy.sun_service import SunService  # noqa: E402
 from astrology.panchanga import panchanga as P  # noqa: E402
+from astrology.panchanga.kala_nirnaya import KalaNirnayaEngine  # noqa: E402
 
 DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "test",
                    "fixtures", "astrology", "panchanga")
@@ -151,3 +152,59 @@ consts = [P.MODEL_CLASSICAL_SS, P.MODEL_GRAHALAGHAVA, P.MODEL_MAKARANDA, P.MODEL
           P.FAMILY_TRADITIONAL_MEAN_JUPITER, P.FAMILY_MODERN_EPHEMERIS]
 write("panchanga", {"pa_consts": consts, "pa_elem": elem, "pa_day": day, "pa_rahita": rahita,
                     "pa_era": era, "pa_eracal": eracal, "pa_brih": brih})
+
+# ---- kala_nirnaya.py --------------------------------------------------------
+K = KalaNirnayaEngine
+kconsts = enc([K.GHATI_IN_MINUTES, K.PALA_IN_SECONDS, K.GHATIKA_PER_DAY, K.ARUNODAYA_GHATIKAS,
+               K.ARUNODAYA_MINUTES, K.ARUNODAYA_MIN_GHATIKAS, K.ARUNODAYA_MAX_GHATIKAS,
+               K.DASHAMI_VEDHA_THRESHOLD_GHATIKAS_FROM_PREVIOUS_SUNRISE,
+               K.DASHAMI_VEDHA_THRESHOLD_MINUTES_FROM_PREVIOUS_SUNRISE, K.SANKRANTI_PUNYA_KAAL,
+               K.TITHI_NAMES])
+
+
+def opt(v, p=0.3):
+    return None if rng.random() < p else v
+
+
+def jd_near(base, spread):
+    return base + rng.choice([0.0, rng.uniform(-spread, spread)])
+
+
+report = []
+eka = []
+for _ in range(4000):
+    sr = rng.uniform(2305448.0, 2670000.0)
+    ss = sr + rng.choice([0.5, rng.uniform(-0.2, 0.9)])
+    nsr = sr + rng.choice([1.0, rng.uniform(0.9, 1.1), 0.0, -0.1])
+    psr = opt(sr - rng.uniform(0.9, 1.1))
+    ts = jd_near(sr, 1.2)
+    te = ts + rng.uniform(0.0, 1.6)
+    pte = jd_near(ts, 0.3)
+    de = opt(te + rng.uniform(0.0, 1.5))
+    third = opt(nsr + rng.uniform(0.9, 1.1))
+    ds = opt(pte - rng.uniform(0.0, 1.5))
+    fv = rng.choice([None, True, False])
+    tn = rng.choice([11, 26, rng.randint(-2, 32)])
+    lat, lon_ = rng.uniform(-60, 60), rng.uniform(-180, 180)
+    ag = rng.choice([4.0, 3.0, 5.5, 4.5, float("nan")])
+    trad = rng.choice(["Vaishnava", "Smarta", "Other"])
+    e = K(lat, lon_)
+    report.append([enc([lat, lon_, tn, ts, te, pte, sr, ss, nsr, psr, de, third, ds]), fv,
+                   err(lambda: e.generate_kala_nirnaya_report(tn, ts, te, pte, sr, ss, nsr, psr, de,
+                                                              third, ds, fv))])
+    sso = opt(ss)
+    eka.append([enc([ts, te, pte, te, sr, nsr, psr, ag, sso, de, third, ds]), trad, fv,
+                err(lambda: e.determine_ekadashi(ts, te, pte, te, sr, nsr, trad, psr, ag, sso,
+                                                 de, third, ds, fv))])
+punya = []
+NAMES = list(K.SANKRANTI_PUNYA_KAAL) + ["Unknown", ""]
+for _ in range(2000):
+    sr = rng.uniform(2305448.0, 2670000.0)
+    ss = sr + rng.choice([0.5, rng.uniform(-0.1, 0.9), 0.0])
+    nsr = ss + rng.choice([0.5, rng.uniform(-0.1, 0.9), 0.0])
+    sj = rng.choice([sr, ss, rng.uniform(sr - 1, nsr + 0.5)])
+    ps = rng.choice([None, sr - rng.uniform(0.3, 0.7), sr, sr + 0.1])
+    nm = rng.choice(NAMES)
+    e = K(0.0, 0.0)
+    punya.append([nm, enc([sj, sr, ss, nsr, ps]), err(lambda: e.calculate_punya_kaal(nm, sj, sr, ss, nsr, ps))])
+write("kala_nirnaya", {"kn_consts": kconsts, "kn_report": report, "kn_ekadashi": eka, "kn_punya": punya})

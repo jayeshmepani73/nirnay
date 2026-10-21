@@ -31,10 +31,7 @@ def cls(name, obj, attrs, src, out):
 
 cls("ElectionalEvaluator", E, ["PANCHAKA_TYPES", "DAGDHA_TITHI_MAP", "BHADRA_ABODES"],
     "astrology/panchanga/electional_evaluator.py", "lib/astrology/panchanga/electional_evaluator.dart")
-cls("KalaNirnayaEngine", K, ["GHATI_IN_MINUTES", "ARUNODAYA_GHATIKAS",
-                             "DASHAMI_VEDHA_THRESHOLD_GHATIKAS_FROM_PREVIOUS_SUNRISE",
-                             "DASHAMI_VEDHA_THRESHOLD_MINUTES_FROM_PREVIOUS_SUNRISE", "SANKRANTI_PUNYA_KAAL"],
-    "astrology/panchanga/kala_nirnaya.py", "lib/astrology/panchanga/kala_nirnaya.dart")
+
 
 
 def data(obj, attrs, src, out):
@@ -70,3 +67,9 @@ data(SC, ["NOMINAL_COUNTS", "AMAVASYA_MONTHS", "NITYA_YOGA_WINDOW_INDICES", "SAN
           "MANVADI_DHARMA_SINDHU", "MANVADI_MODERN_NAMED", "ASHTAKA_MONTHS"],
      "astrology/panchanga/shraddha/shannavati_catalog.py",
      "lib/astrology/panchanga/shraddha/shannavati_catalog_data.dart")
+
+data(K, ["GHATI_IN_MINUTES", "PALA_IN_SECONDS", "GHATIKA_PER_DAY", "ARUNODAYA_GHATIKAS", "ARUNODAYA_MINUTES",
+         "ARUNODAYA_MIN_GHATIKAS", "ARUNODAYA_MAX_GHATIKAS",
+         "DASHAMI_VEDHA_THRESHOLD_GHATIKAS_FROM_PREVIOUS_SUNRISE",
+         "DASHAMI_VEDHA_THRESHOLD_MINUTES_FROM_PREVIOUS_SUNRISE", "SANKRANTI_PUNYA_KAAL", "TITHI_NAMES"],
+     "astrology/panchanga/kala_nirnaya.py", "lib/astrology/panchanga/kala_nirnaya_data.dart")
