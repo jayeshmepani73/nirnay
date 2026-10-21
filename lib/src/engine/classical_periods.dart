@@ -308,7 +308,7 @@ class ClassicalPeriodsEngine {
 
   // Nakshatra offsets for Amrita Kaal and Varjyam (4 ghatis each, offsets in ghatis 0-60 of nakshatra)
   // Source: classical tradition as implemented in panchang-core
-  static const List<Map<String, dynamic>> _nakshatraAmritaVarjyam = [
+  static const List<Map<String, dynamic>> nakshatraAmritaVarjyam = [
     {
       'name': 'Ashwini',
       'amrita': [42],
@@ -461,7 +461,7 @@ class ClassicalPeriodsEngine {
       List<num> offsets,
     ) {
       if (nakshatraEndJd <= nakshatraStartJd) return;
-      final config = _nakshatraAmritaVarjyam[idx];
+      final config = nakshatraAmritaVarjyam[idx];
       final nakDuration = nakshatraEndJd - nakshatraStartJd;
 
       for (final off in offsets) {
@@ -521,8 +521,8 @@ class ClassicalPeriodsEngine {
     for (final window in nakshatraWindows) {
       final rawIndex = window['index'] as int? ?? -1;
       final idx = ((rawIndex % 27) + 27) % 27;
-      if (idx < 0 || idx >= _nakshatraAmritaVarjyam.length) continue;
-      final config = _nakshatraAmritaVarjyam[idx];
+      if (idx < 0 || idx >= nakshatraAmritaVarjyam.length) continue;
+      final config = nakshatraAmritaVarjyam[idx];
       final startJd = (window['start_jd'] as num?)?.toDouble();
       final endJd = (window['end_jd'] as num?)?.toDouble();
       if (startJd == null || endJd == null) continue;

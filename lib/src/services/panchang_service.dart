@@ -1104,7 +1104,7 @@ class PanchangService {
     final snapshot = {
       'Tithi': {
         'index': tithiIndex,
-        'name': OutputFormatter.tithiNameEn(tithiIndex),
+        'name': OutputFormatter.tithiLabelEn(tithiIndex),
         'paksha': paksha,
         'paksha_name': OutputFormatter.pakshaNameEn(paksha),
       },
@@ -2273,8 +2273,7 @@ class PanchangService {
               'aliases': const ['Vaishnava Ekadashi'],
               'fasting': true,
               'is_major': true,
-              'observance_note':
-                  'Derived from Vaishnava Ekadashi observance rules',
+              'observance_note': null,
               'decision': {
                 'winning_reason': 'vaishnava_ekadashi_today',
               },
@@ -2302,8 +2301,7 @@ class PanchangService {
               'aliases': mahadwadashi['aliases'],
               'fasting': true,
               'is_major': true,
-              'observance_note':
-                  'Derived from Vaishnava Ekadashi observance rules',
+              'observance_note': null,
               'decision': {
                 'winning_reason':
                     yesterdayVaishnava['status'] ?? 'Mahadvadashi',
@@ -2335,8 +2333,7 @@ class PanchangService {
               ],
               'fasting': true,
               'is_major': true,
-              'observance_note':
-                  'Derived from Vaishnava Ekadashi observance rules',
+              'observance_note': null,
               'decision': {
                 'winning_reason': 'Unmilini_Mahadwadashi',
               },
@@ -2367,8 +2364,7 @@ class PanchangService {
               ],
               'fasting': true,
               'is_major': true,
-              'observance_note':
-                  'Derived from Vaishnava Ekadashi observance rules',
+              'observance_note': null,
               'decision': {
                 'winning_reason': 'Trisparsha_Mahadvadashi',
               },
@@ -2397,8 +2393,7 @@ class PanchangService {
               ],
               'fasting': true,
               'is_major': true,
-              'observance_note':
-                  'Derived from Vaishnava Dwadashi observance rules',
+              'observance_note': null,
               'decision': {
                 'winning_reason': 'Vijaya_Mahadvadashi',
               },
@@ -2482,8 +2477,7 @@ class PanchangService {
               'aliases': const ['Vaishnava Ekadashi'],
               'fasting': true,
               'is_major': true,
-              'observance_note':
-                  'Derived from Vaishnava Ekadashi observance rules',
+              'observance_note': null,
               'decision': {
                 'winning_reason': fastingDay.isNotEmpty
                     ? 'vaishnava_ekadashi_from_named_ekadashi_selection'

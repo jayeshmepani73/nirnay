@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
 import 'package:nirnay_flutter/src/core/math.dart';
+import 'package:nirnay_flutter/src/engine/almanac/electional_engine.dart';
 import 'package:nirnay_flutter/src/engine/classical_periods.dart';
 import 'package:nirnay_flutter/src/engine/sun.dart';
 
@@ -78,5 +79,26 @@ void main() {
     expect(windows[0]['window_end_jd'], mulaStart + (duration * 24 / 60.0));
     expect(windows[1]['window_start_jd'], mulaStart + (duration * 56 / 60.0));
     expect(windows[1]['window_end_jd'], mulaEnd);
+  });
+
+  test('electional Visha Ghati reads the Varjyam table', () {
+    for (var number = 1; number <= 27; number++) {
+      expect(
+        ElectionalEvaluator.calculateVarjyam(
+            number)['visha_ghati_start_constants'],
+        ClassicalPeriodsEngine.nakshatraAmritaVarjyam[number - 1]['varjyam'],
+      );
+    }
+    expect(
+      [2, 12, 19, 20, 26].map((n) => ElectionalEvaluator.calculateVarjyam(
+          n)['visha_ghati_start_constants']),
+      [
+        [24],
+        [18],
+        [20, 56],
+        [24],
+        [24],
+      ],
+    );
   });
 }

@@ -6,7 +6,6 @@ APP_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 REFERENCE_DIR="${APP_ROOT}/test/fixtures/reference"
 PANCHANG_CORE_ROOT="${PANCHANG_CORE_ROOT:-${APP_ROOT}/../panchang-core}"
 YEAR="${YEAR:-2026}"
-MONTH="${MONTH:-6}"
 ECLIPSE_END_YEAR="${ECLIPSE_END_YEAR:-2032}"
 
 if [[ ! -d "${PANCHANG_CORE_ROOT}" ]]; then
@@ -17,19 +16,22 @@ fi
 export PANCHANG_CALENDAR_TYPE=amanta
 export PANCHANG_LOCALE=en
 PHP_OUTPUT_DIR="${PANCHANG_CORE_ROOT}/scripts/output/${PANCHANG_CALENDAR_TYPE}/${PANCHANG_LOCALE}"
-MONTH_FILE="month_${YEAR}_$(printf '%02d' "${MONTH}").json"
 ECLIPSE_FILE="eclipses_${YEAR}_${ECLIPSE_END_YEAR}.json"
 
 mkdir -p "${REFERENCE_DIR}"
 
 echo "Refreshing reference payloads from ${PANCHANG_CORE_ROOT}"
 echo "Target directory: ${REFERENCE_DIR}"
-echo "Year=${YEAR} Month=${MONTH} EclipseEndYear=${ECLIPSE_END_YEAR}"
+echo "Year=${YEAR} EclipseEndYear=${ECLIPSE_END_YEAR}"
 
-php "${PANCHANG_CORE_ROOT}/scripts/panchang_month_output.php" "${YEAR}" "${MONTH}" \
-  > "${REFERENCE_DIR}/${MONTH_FILE}"
+for month_index in $(seq 1 12); do
+  php "${PANCHANG_CORE_ROOT}/scripts/panchang_month_output.php" "${YEAR}" "${month_index}" \
+    > "${REFERENCE_DIR}/month_${YEAR}_$(printf '%02d' "${month_index}").json"
+done
 
-php "${PANCHANG_CORE_ROOT}/scripts/panchang_festivals.php" "${YEAR}" all
+for scope in all festivals vrats; do
+  php "${PANCHANG_CORE_ROOT}/scripts/panchang_festivals.php" "${YEAR}" "${scope}"
+done
 php "${PANCHANG_CORE_ROOT}/scripts/panchang_today.php"
 for file in today.json "festivals_${YEAR}.json" "festivals_only_${YEAR}.json" "vrats_${YEAR}.json"; do
   cp -f "${PHP_OUTPUT_DIR}/${file}" "${REFERENCE_DIR}/${file}"
@@ -51,5 +53,5 @@ else
 fi
 
 echo "Reference payloads written to ${REFERENCE_DIR}:"
-printf '  - %s\n' today.json "${MONTH_FILE}" "festivals_${YEAR}.json" \
+printf '  - %s\n' today.json "month_${YEAR}_01..12.json" "festivals_${YEAR}.json" \
   "festivals_only_${YEAR}.json" "vrats_${YEAR}.json" "${ECLIPSE_FILE}"
