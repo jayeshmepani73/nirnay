@@ -1,6 +1,8 @@
 /// Port of `astrology/horoscope/points.py`.
 library;
 
+import '../advanced_transit_dasha.dart'
+    show KotaChakra, SarvatobhadraChakra, SudarshanaChakraDasha;
 import '../astronomy/ephemeris.dart' show getPlanets;
 import '../astronomy/jme_compat.dart' as jme;
 import '../astronomy/sun_times.dart'
@@ -334,6 +336,20 @@ Map<String, double> calculateSphutas(
 // WRAPPERS & UTILS
 // ==============================================================================
 
+/// Unified wrapper for the Sudarshana Chakra wheels.
+Map<String, Map<int, List<String>>> getSudarshanaChakra(
+  double ascLon,
+  Map<String, double> planetPositions,
+) {
+  final scd = SudarshanaChakraDasha(
+    lagnaIdx: getSign(ascLon),
+    moonIdx: getSign(planetPositions['Moon'] ?? 0.0),
+    sunIdx: getSign(planetPositions['Sun'] ?? 0.0),
+    planetPositions: planetPositions,
+  );
+  return scd.buildWheels();
+}
+
 Map<String, double> getAllSpecialLagnasRaw(
   Map<String, Object> birth,
   double sunLon,
@@ -461,6 +477,70 @@ Map<String, Object> get28Nakshatra(double longitude) {
   }
 
   return {'index': idx, 'name': nk, 'longitude': lon};
+}
+
+/// Unified wrapper for the Sarvatobhadra Chakra placements and vedhas.
+Map<String, Object> calculateSarvatobhadraChakra(Map<String, double> planets) {
+  // Use Ashwini as default Janma for mapping vectors
+  final sbc = SarvatobhadraChakra(0);
+
+  final placements = <String, List<String>>{};
+  final vedhas = <String, Object>{};
+  final sbcData = <String, Object>{
+    'nakshatra_placements': placements,
+    'vedhas': vedhas,
+  };
+
+  for (final MapEntry(key: pName, value: lon) in planets.entries) {
+    final nkInfo = get28Nakshatra(lon);
+    final nkName = nkInfo['name']! as String;
+
+    placements.putIfAbsent(nkName, () => <String>[]).add(pName);
+
+    // Calculate vedhas using the class logic
+    final vedhaRes = sbc.checkVedha(nkInfo['index']! as int, 0);
+    final vectors = vedhaRes['vedha_vectors']! as Map<String, String>;
+    vedhas[pName] = {
+      'source_nakshatra': nkName,
+      'across_vedha_target': vectors['across'],
+      'fore_vedha_target': vectors['fore'],
+      'hind_vedha_target': vectors['hind'],
+    };
+  }
+
+  return sbcData;
+}
+
+/// Unified wrapper for the Kota Chakra transit analysis.
+Map<String, Object> calculateKotaChakra(
+  double natalMoonLon,
+  Map<String, double> transitingPlanets,
+) {
+  final nkInfo = get28Nakshatra(natalMoonLon);
+  final kc = KotaChakra(nkInfo['index']! as int);
+
+  final transits = <String, Object>{};
+  final res = <String, Object>{
+    'janma_nakshatra': nkInfo['name']!,
+    'transits': transits,
+  };
+
+  for (final MapEntry(key: pName, value: lon) in transitingPlanets.entries) {
+    final tNkInfo = get28Nakshatra(lon);
+    final analysis = kc.analyzeTransit(pName, tNkInfo['index']! as int);
+    final zone = analysis['zone']! as String;
+    transits[pName] = {
+      'nakshatra': tNkInfo['name'],
+      'region': zone,
+      'path': analysis['path'],
+      'danger_level': zone.contains('Stambha') &&
+              const ['Sun', 'Mars', 'Saturn', 'Rahu', 'Ketu'].contains(pName)
+          ? 'High'
+          : 'Low',
+    };
+  }
+
+  return res;
 }
 
 /// Bhadra Ganita (magic square) Anka Yantra for a planet: a 3x3 grid whose
