@@ -30,7 +30,7 @@ Object? _g(Object? d, Object? k, [Object? dflt]) {
 Object? _k(Object? d, Object? k) {
   if (d is Map) {
     if (!d.containsKey(k)) {
-      throw PyKeyError(k is String ? pyReprStr(k) : pyRepr(k));
+      throw PyKeyError(k);
     }
     return d[k];
   }

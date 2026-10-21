@@ -106,6 +106,9 @@ String errorName(Object e) {
   if (e is PyZeroDivisionError) {
     return 'ZeroDivisionError';
   }
+  if (e is PyAttributeError) {
+    return 'AttributeError';
+  }
   if (e is RangeError) {
     return 'IndexError';
   }
@@ -228,6 +231,8 @@ void expectSame(Object? expected, Object? Function() actualFn, String where) {
       'KeyError',
       'ZeroDivisionError',
       'IndexError',
+      'AttributeError',
+      'TypeError',
       'EphemerisError',
       'EphemerisRangeError',
     }.contains(name)) {
@@ -244,6 +249,7 @@ void expectSame(Object? expected, Object? Function() actualFn, String where) {
         final UnsupportedError e => e.message,
         final RangeError e => '${e.message}',
         final PyOverflowError e => e.message,
+        final PyAttributeError e => e.message,
         _ => '$error',
       };
       expect(actualMessage, message, reason: where);
