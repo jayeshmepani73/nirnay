@@ -7,6 +7,7 @@
 library;
 
 import '../horoscope/divisional.dart' show divisional;
+import '../horoscope/points.dart' show horaLagna, varnadaLagna;
 import '../utils.dart' show getPlanetDignity;
 import 'constants_data.dart';
 import 'core.dart'
@@ -1052,7 +1053,41 @@ List<PyDict> calculateChaturashitiDasha(PyDict birthData) =>
 // =============================================================================
 // 20. VARNADA DASHA (BPHS Ch. 6)
 // =============================================================================
-//
-// `calculate_varnada_dasha` (constants.py:5996-6040) needs `hora_lagna` and
-// `varnada_lagna` from `horoscope/points.py`, which is not ported yet. It is
-// ported together with points.py; see docs/PORTING_TRACKER.md.
+
+/// Varnada Dasha (BPHS): forward from Varnada Lagna, each sign running its
+/// 1-based index from Aries in years (Aries 1, Taurus 2 ... Pisces 12).
+List<PyDict> calculateVarnadaDasha(PyDict birthData) {
+  final planets = pyMapGet(birthData, 'planets')! as Map<String, double>;
+  final asc = pyMapGet(birthData, 'ascendant')! as double;
+  final sun = pyMapGet(planets, 'Sun');
+
+  // Need HL
+  final birth = birthData.cast<String, Object>();
+  final hl = horaLagna(birth, sun);
+  final vlLon = varnadaLagna(asc, hl);
+  final vlSign = pyInt(vlLon / 30);
+
+  final res = <PyDict>[];
+  var currDate = pyMapGet(birthData, 'date')! as PyDateTime;
+
+  // Forward sequence 12 signs
+  for (var i = 0; i < 12; i++) {
+    final sIdx = pyIntMod(vlSign + i, 12);
+    // Years = Index from Aries (1-based)
+    final y = sIdx + 1;
+
+    final (yInt, m, d) = getDurationYmd(y.toDouble());
+    final end = addPeriod(currDate, yInt, m, d);
+
+    res.add({
+      'sign': ZODIAC_SIGNS[sIdx],
+      'idx': sIdx,
+      'start': currDate,
+      'end': end,
+      'duration': y,
+    });
+    currDate = end;
+  }
+
+  return res;
+}
