@@ -471,6 +471,53 @@ int pyDaysInMonth(int year, int month) {
   return days[month - 1];
 }
 
+const int _epochSeconds = 719163 * 86400;
+
+// CPython's utc_to_seconds: seconds since 0001-01-01 minus one day.
+int _utcToSeconds(int y, int m, int d, int hh, int mm, int ss) {
+  if (y < 1 || y > 9999) {
+    throw PyValueError('year $y is out of range');
+  }
+  return ((_ymdToOrd(y, m, d) * 24 + hh) * 60 + mm) * 60 + ss;
+}
+
+// CPython's local(u): the local wall clock of instant u, as seconds.
+int _localSeconds(int u) {
+  final t = DateTime.fromMillisecondsSinceEpoch(
+    (u - _epochSeconds) * 1000,
+  );
+  return _utcToSeconds(t.year, t.month, t.day, t.hour, t.minute, t.second);
+}
+
+// CPython's local_to_seconds with fold 0: solve t = local(u) for u.
+int _localToSeconds(int t) {
+  const maxFoldSeconds = 24 * 3600;
+  var lt = _localSeconds(t);
+  final a = lt - t;
+  final u1 = t - a;
+  final t1 = _localSeconds(u1);
+  int b;
+  if (t1 == t) {
+    final u2 = u1 - maxFoldSeconds;
+    lt = _localSeconds(u2);
+    b = lt - u2;
+    if (a == b) {
+      return u1;
+    }
+  } else {
+    b = t1 - u1;
+  }
+  final u2 = t - b;
+  final t2 = _localSeconds(u2);
+  if (t2 == t) {
+    return u2;
+  }
+  if (t1 == t) {
+    return u1;
+  }
+  return u1 > u2 ? u1 : u2;
+}
+
 bool _isLeap(int y) => y % 4 == 0 && (y % 100 != 0 || y % 400 == 0);
 
 /// Python naive or aware `datetime` value. Fields are the wall-clock fields;
@@ -582,6 +629,32 @@ class PyDateTime {
       return utcMicros - other.utcMicros;
     }
     return wallMicros - other.wallMicros;
+  }
+
+  /// `datetime.timestamp()`. A naive value is read as system local time,
+  /// as CPython does (via `localtime`, with fold 0).
+  double timestamp() {
+    if (isAware) {
+      // utcMicros counts from ordinal 1, utc_to_seconds from ordinal 0.
+      return pyTotalSeconds(utcMicros - (_epochSeconds - 86400) * 1000000);
+    }
+    final secs = _localToSeconds(
+      _utcToSeconds(year, month, day, hour, minute, second),
+    );
+    return (secs - _epochSeconds).toDouble() + microsecond / 1e6;
+  }
+
+  /// Python rich comparison (`<`, `<=`, ...): negative, zero or positive.
+  /// Naive and aware values do not compare, as in Python.
+  int compareTo(PyDateTime other) {
+    if (isAware != other.isAware) {
+      throw PyTypeError(
+        "can't compare offset-naive and offset-aware datetimes",
+      );
+    }
+    final a = isAware ? utcMicros : wallMicros;
+    final b = isAware ? other.utcMicros : other.wallMicros;
+    return a.compareTo(b);
   }
 
   /// `datetime.replace(...)`.

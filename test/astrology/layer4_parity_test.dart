@@ -16,6 +16,7 @@ import 'package:nirnay_flutter/astrology/panchanga/dharma_sindhu.dart';
 import 'package:nirnay_flutter/astrology/panchanga/festival_engine.dart';
 import 'package:nirnay_flutter/astrology/panchanga/festival_family_orchestrator.dart';
 import 'package:nirnay_flutter/astrology/panchanga/mahadiksha_guidance.dart';
+import 'package:nirnay_flutter/astrology/panchanga/muhurta/chogadiya_calculator.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta_chintamani.dart';
 import 'package:nirnay_flutter/astrology/panchanga/pc_string_en.dart';
 import 'package:nirnay_flutter/astrology/panchanga/shraddha/shannavati_category.dart';
@@ -402,6 +403,28 @@ void main() {
           ti - 15,
         )?['v'],
         'offset $r',
+      );
+    }
+  });
+
+  test('panchanga/muhurta/chogadiya_calculator.py', () {
+    final cc = ChogadiyaCalculator();
+    for (final c in _l(g['chogadiya'])) {
+      final r = _l(c);
+      final sr = dt(r[0]);
+      final ss = dt(r[1]);
+      final nsr = dt(r[2]);
+      final cur = dt(r[3]);
+      final vara = r[4]! as int;
+      expectSame(
+        r[5],
+        () => cc.calculateChogadiya(sr, ss, nsr, cur, vara),
+        'current $r',
+      );
+      expectSame(
+        r[6],
+        () => cc.calculateChogadiyaTable(sr, ss, nsr, vara),
+        'table $r',
       );
     }
   });

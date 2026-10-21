@@ -2,7 +2,7 @@
 astrology/astronomy/surya_siddhanta.py, astrology/panchanga/dharma_sindhu.py,
 mahadiksha_guidance.py and shraddha/{shannavati_category,
 shannavati_tradition_profile, shraddha_kala_calculator}.py and
-muhurta_chintamani.py, festival_engine.py, pc_string_en.py and festival_family_orchestrator.py (no kernel) and astronomy/service.py and
+muhurta_chintamani.py, festival_engine.py, pc_string_en.py, festival_family_orchestrator.py and muhurta/chogadiya_calculator.py (no kernel) and astronomy/service.py and
 astronomy/retro_combust.py (need de440.bsp, astrology's default kernel).
 
     ASTROLOGY_DIR=/path/to/astrology python tool/astrology_parity/gen_layer4_goldens.py
@@ -464,6 +464,42 @@ for _ in range(600):
                      errm(lambda: ffo.get_panchang_for_offset([1, 2, 3], ti - 15))])
 G["ffo_misc"] = ffo_misc
 G["ffo_consts"] = [enc(FestivalFamilyOrchestrator.FESTIVAL_FAMILIES), enc(FestivalFamilyOrchestrator.EXCEPTION_LOGIC)]
+
+# ---- panchanga/muhurta/chogadiya_calculator.py -------------------------------
+import pytz  # noqa: E402
+
+from astrology.panchanga.muhurta.chogadiya_calculator import ChogadiyaCalculator  # noqa: E402
+
+cc = ChogadiyaCalculator()
+CC_ZONES = [None, None, "Asia/Kolkata", "America/New_York", "Europe/London", "UTC", "Australia/Lord_Howe"]
+
+
+def cc_dt(zone, base):
+    if zone is None:
+        return base
+    return pytz.timezone(zone).localize(base)
+
+
+cc_rows = []
+for _ in range(1500):
+    zone = rng.choice(CC_ZONES)
+    year = rng.choice([rng.randint(1880, 1950), rng.randint(1950, 2100), rng.randint(2, 9997)])
+    base = datetime.datetime(year, rng.randint(1, 12), rng.randint(1, 28), rng.randint(4, 7),
+                             rng.randint(0, 59), rng.randint(0, 59), rng.choice([0, rng.randint(0, 999999)]))
+    day = datetime.timedelta(seconds=rng.uniform(30000, 50000), microseconds=rng.randint(0, 999999))
+    if rng.random() < 0.02:
+        day = datetime.timedelta(0)
+    night = datetime.timedelta(seconds=86400) - day + datetime.timedelta(seconds=rng.uniform(-300, 300))
+    sr = cc_dt(zone, base)
+    ss = cc_dt(zone, base + day)
+    nsr = cc_dt(zone, base + day + night)
+    cur = cc_dt(zone if rng.random() < 0.98 else (None if zone else "UTC"),
+                base + datetime.timedelta(seconds=rng.uniform(-20000, 110000)))
+    vara = rng.choice([0, 1, 2, 3, 4, 5, 6, 6, 7, -1])
+    cc_rows.append([enc(sr), enc(ss), enc(nsr), enc(cur), vara,
+                    errm(lambda: cc.calculate_chogadiya(sr, ss, nsr, cur, vara)),
+                    errm(lambda: cc.calculate_chogadiya_table(sr, ss, nsr, vara))])
+G["chogadiya"] = cc_rows
 
 with open(OUT, "w") as fh:
     json.dump({"cases": G}, fh, separators=(",", ":"))

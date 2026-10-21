@@ -228,6 +228,7 @@ void expectSame(Object? expected, Object? Function() actualFn, String where) {
         final PyValueError e => e.message,
         final JmeRuntimeError e => e.message,
         final PyKeyError e => pyReprStr(e.key),
+        final PyTypeError e => e.message,
         _ => '$error',
       };
       expect(actualMessage, message, reason: where);
