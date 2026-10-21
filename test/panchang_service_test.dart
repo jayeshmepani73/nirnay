@@ -15,6 +15,34 @@ bool _hasBundledHostJme() {
   }
 }
 
+const _referenceSignNames = [
+  'Aries',
+  'Taurus',
+  'Gemini',
+  'Cancer',
+  'Leo',
+  'Virgo',
+  'Libra',
+  'Scorpio',
+  'Sagittarius',
+  'Capricorn',
+  'Aquarius',
+  'Pisces',
+];
+
+int _referenceSignIndex(Object? name) {
+  final index = _referenceSignNames.indexOf(name.toString());
+  expect(index, isNonNegative, reason: 'Unknown reference sign $name');
+  return index;
+}
+
+int _appSignIndex(Object? name) {
+  final index =
+      List.generate(12, OutputFormatter.signName).indexOf(name.toString());
+  expect(index, isNonNegative, reason: 'Unknown app sign $name');
+  return index;
+}
+
 File? _referenceFile(String fileName) {
   final candidates = [
     'test/fixtures/reference/$fileName',
@@ -432,9 +460,13 @@ void main() {
             reason: '$dateKey: karana name mismatch');
 
         // 5. Sun/Moon sign
-        expect(genDay['sun_sign'], refDay['sun_sign'],
+        // The app labels signs in Sanskrit; panchang-core's English payload uses
+        // western names. Compare the sign each label stands for.
+        expect(_appSignIndex(genDay['sun_sign']),
+            _referenceSignIndex(refDay['sun_sign']),
             reason: '$dateKey: sun_sign mismatch');
-        expect(genDay['moon_sign'], refDay['moon_sign'],
+        expect(_appSignIndex(genDay['moon_sign']),
+            _referenceSignIndex(refDay['moon_sign']),
             reason: '$dateKey: moon_sign mismatch');
 
         // 6. Hindu calendar Month_Amanta, Is_Adhika

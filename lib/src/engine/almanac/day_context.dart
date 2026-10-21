@@ -1,3 +1,5 @@
+import 'package:nirnay_flutter/src/core/zodiac_division.dart';
+
 import 'dart:math' as math;
 
 /// Sunrise-versus-now limbs, moon phase, day measures, nakshatra lord,
@@ -352,9 +354,8 @@ class DayContextEngine {
   static Map<String, dynamic> kundaLagna(double ascLon) {
     var kunda = (ascLon * 81.0) % 360.0;
     if (kunda < 0) kunda += 360.0;
-    final index = (kunda / (360.0 / 27.0)).floor() % 27;
-    final start = index * (360.0 / 27.0);
-    final pada = (((kunda - start) / (360.0 / 108.0)).floor() % 4) + 1;
+    final index = nakshatraIndex(kunda);
+    final pada = nakshatraPada(kunda);
     return {
       'kunda_longitude': kunda,
       'nakshatra_index': index + 1,

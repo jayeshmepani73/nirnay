@@ -1,3 +1,5 @@
+import 'package:nirnay_flutter/src/core/zodiac_division.dart';
+
 import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
 import 'package:nirnay_flutter/src/engine/sun.dart';
 import 'package:nirnay_flutter/src/engine/transit_engine.dart';
@@ -24,20 +26,20 @@ class WindowBuilder {
       _buildWindows(
           startJd,
           endJd,
-          13.3333333333,
+          360.0 / 27.0,
           (jd) => sunService.getBodyLongitude(jd, JME_BODY_MOON),
-          (angle) => (angle / 13.3333333333).floor());
+          nakshatraIndex);
 
   /// Find Yoga boundaries (Moon+Sun crosses multiples of 13.333...)
   List<Map<String, dynamic>> buildYogaWindows(double startJd, double endJd) =>
       _buildWindows(
           startJd,
           endJd,
-          13.3333333333,
+          360.0 / 27.0,
           (jd) => AstroMath.normalize(
               sunService.getBodyLongitude(jd, JME_BODY_MOON) +
                   sunService.getBodyLongitude(jd, JME_BODY_SUN)),
-          (angle) => (angle / 13.3333333333).floor());
+          (angle) => zodiacSegment(angle, 27));
 
   /// Find Karana boundaries (Moon-Sun diff crosses multiples of 6)
   List<Map<String, dynamic>> buildKaranaWindows(double startJd, double endJd) =>
@@ -53,13 +55,13 @@ class WindowBuilder {
   /// Find Nakshatra Pada boundaries (Moon crosses multiples of 3.333...).
   List<Map<String, dynamic>> buildNakshatraPadaWindows(
       double startJd, double endJd) {
-    const padaStep = 13.3333333333 / 4.0;
+    const padaStep = 360.0 / 108.0;
     return _buildWindows(
         startJd,
         endJd,
         padaStep,
         (jd) => sunService.getBodyLongitude(jd, JME_BODY_MOON),
-        (angle) => (angle / padaStep).floor());
+        (angle) => zodiacSegment(angle, 108));
   }
 
   /// Find Moon rashi (sign) boundaries (Moon crosses multiples of 30°).
@@ -70,7 +72,7 @@ class WindowBuilder {
         endJd,
         30,
         (jd) => sunService.getBodyLongitude(jd, JME_BODY_MOON),
-        (angle) => (angle / 30.0).floor(),
+        rashiIndex,
       );
 
   /// General boundary finder for cyclic angles.

@@ -1,3 +1,5 @@
+import 'package:nirnay_flutter/src/core/zodiac_division.dart';
+
 import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
 import 'package:nirnay_flutter/src/core/math.dart';
 import 'package:nirnay_flutter/src/engine/sun.dart';
@@ -37,8 +39,8 @@ class HinduMonthService {
     final sunAtStart = sunService.getBodyLongitude(startAmavasya, JME_BODY_SUN);
     final sunAtEnd = sunService.getBodyLongitude(endAmavasya, JME_BODY_SUN);
 
-    final signAtStart = (sunAtStart / 30.0).floor() % 12;
-    final signAtEnd = (sunAtEnd / 30.0).floor() % 12;
+    final signAtStart = rashiIndex(sunAtStart);
+    final signAtEnd = rashiIndex(sunAtEnd);
 
     final signCrossings = (signAtEnd - signAtStart + 12) % 12;
 

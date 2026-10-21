@@ -1,3 +1,5 @@
+import 'package:nirnay_flutter/src/core/zodiac_division.dart';
+
 import 'dart:ffi';
 import 'package:ffi/ffi.dart';
 import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
@@ -336,7 +338,7 @@ class MuhurtaEngine {
       });
 
   int getSignIndexAtJd(double jd, double lat, double lon, double ayanamsa) =>
-      (getAscendantSiderealAtJd(jd, lat, lon, ayanamsa) / 30.0).floor() % 12;
+      rashiIndex(getAscendantSiderealAtJd(jd, lat, lon, ayanamsa));
 
   double refineLagnaBoundary(double low, double high, int targetSign,
       double lat, double lon, double ayanamsa) {

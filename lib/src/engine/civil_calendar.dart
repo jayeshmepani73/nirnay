@@ -1,3 +1,5 @@
+import 'package:nirnay_flutter/src/core/zodiac_division.dart';
+
 class CivilCalendarService {
   /// Civil Gregorian approximation only (month ≥ April).
   ///
@@ -663,8 +665,7 @@ class CivilCalendarService {
         _mahAyugaCivilDays);
   }
 
-  static int _rashiIndex(double longitude) =>
-      (_normalizeDegrees(longitude) / 30.0).floor() % 12;
+  static int _rashiIndex(double longitude) => rashiIndex(longitude);
 
   static double _normalizeDegrees(double degrees) {
     final normalized = degrees % 360.0;

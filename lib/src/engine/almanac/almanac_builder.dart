@@ -1,3 +1,5 @@
+import 'package:nirnay_flutter/src/core/zodiac_division.dart';
+
 import 'package:intl/intl.dart';
 import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
 import 'package:nirnay_flutter/src/engine/jme_extensions.dart';
@@ -48,19 +50,19 @@ Map<String, dynamic> buildAlmanacLayer({
   final sunLonRise = sunService.getBodyLongitude(sunriseJd, JME_BODY_SUN);
   final moonLonRise = sunService.getBodyLongitude(sunriseJd, JME_BODY_MOON);
   final nakIndex = ((nakshatra['index'] as num?)?.toInt() ?? 1) - 1;
-  final nowNak = (moonLonNow / (360.0 / 27.0)).floor() % 27;
+  final nowNak = nakshatraIndex(moonLonNow);
   final nowTithi =
       (DayContextEngine.fractionRemaining(sunLonNow, moonLonNow) >= 0)
           ? ((_norm(moonLonNow - sunLonNow) / 12.0).floor() + 1)
           : 1;
-  final nowYoga = (_norm(sunLonNow + moonLonNow) / (360.0 / 27.0)).floor();
+  final nowYoga = zodiacSegment(_norm(sunLonNow + moonLonNow), 27);
   final nowKarana = (_norm(moonLonNow - sunLonNow) / 6.0).floor() + 1;
   final weekday = (vara['index'] as num?)?.toInt() ?? (sunrise.weekday % 7);
 
   final muhurta = MuhurtaEngine(jme);
   final ascNow =
       muhurta.getAscendantSiderealAtJd(momentJd, latitude, longitude, ayanamsa);
-  final ascSign = (ascNow / 30.0).floor() % 12;
+  final ascSign = rashiIndex(ascNow);
 
   final solar = sunService.getSolarTransitsJd(sunriseJd, latitude, longitude);
   final noonJd = solar['solar_noon'];
@@ -169,7 +171,7 @@ Map<String, dynamic> buildAlmanacLayer({
     sunriseNakshatraIndex: nakIndex < 0 ? 0 : nakIndex,
     lagnaSignIndex: ascSign,
     sunriseLagnaSignIndex: _lagnaSignAt(lagnaTable, sunriseJd, ascSign),
-    moonSignIndex: (moonLonNow / 30).floor() % 12,
+    moonSignIndex: rashiIndex(moonLonNow),
     yogaIndex: (yoga['index'] as num?)?.toInt() ?? (nowYoga + 1),
     yogaName: yoga['name']?.toString() ?? OutputFormatter.yogaName(nowYoga),
     karanaName: OutputFormatter.karanaName(nowKarana),
@@ -337,7 +339,7 @@ Map<String, dynamic> buildAlmanacLayer({
           '${(DayContextEngine.fractionRemaining(sunLonNow, moonLonNow) * 100).toStringAsFixed(1)}% left',
       'nakshatra': nowNak + 1,
       'nakshatra_name': OutputFormatter.nakshatraName(nowNak),
-      'nakshatra_pada': ((moonLonNow % (360 / 27)) / (360 / 108)).floor() + 1,
+      'nakshatra_pada': nakshatraPada(moonLonNow),
       'nakshatra_end': _endLabel(jme, snapshot, 'Nakshatra_Windows', momentJd),
       'nakshatra_lord': DayContextEngine.nakshatraLord(nowNak),
       'yoga': nowYoga + 1,
@@ -347,8 +349,8 @@ Map<String, dynamic> buildAlmanacLayer({
       'karana_name': OutputFormatter.karanaName(nowKarana),
       'karana_end': _endLabel(jme, snapshot, 'Karana_Windows', momentJd),
       'is_vishti': const {8, 15, 22, 29, 36, 43, 50, 57}.contains(nowKarana),
-      'sun_sign': OutputFormatter.signName((sunLonNow / 30).floor() % 12),
-      'moon_sign': OutputFormatter.signName((moonLonNow / 30).floor() % 12),
+      'sun_sign': OutputFormatter.signName(rashiIndex(sunLonNow)),
+      'moon_sign': OutputFormatter.signName(rashiIndex(moonLonNow)),
       'lagna': OutputFormatter.signName(ascSign),
       'lagna_degree': '${(ascNow % 30).toStringAsFixed(2)}°',
       'lagna_longitude': ascNow,
@@ -382,7 +384,7 @@ Map<String, dynamic> buildAlmanacLayer({
       current: {
         'tithi': OutputFormatter.tithiNameEn(nowTithi),
         'nakshatra':
-            '${OutputFormatter.nakshatraName(nowNak)} · pada ${((moonLonNow % (360 / 27)) / (360 / 108)).floor() + 1} · ${DayContextEngine.nakshatraLord(nowNak)}',
+            '${OutputFormatter.nakshatraName(nowNak)} · pada ${nakshatraPada(moonLonNow)} · ${DayContextEngine.nakshatraLord(nowNak)}',
         'yoga': OutputFormatter.yogaName(nowYoga),
         'karana': OutputFormatter.karanaName(nowKarana),
         'lagna': OutputFormatter.signName(ascSign),
