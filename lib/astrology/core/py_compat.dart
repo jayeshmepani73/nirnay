@@ -1431,3 +1431,11 @@ int pyIntAny(Object? v) {
     "not '${pyTypeName(v)}'",
   );
 }
+
+/// Python `AttributeError`.
+class PyAttributeError implements Exception {
+  PyAttributeError(this.message);
+  final String message;
+  @override
+  String toString() => 'AttributeError: $message';
+}

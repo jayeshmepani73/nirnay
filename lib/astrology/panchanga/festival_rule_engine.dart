@@ -18,14 +18,6 @@ import '../core/py_compat.dart';
 import '../utils.dart' as utils;
 import 'kala_nirnaya.dart';
 
-/// Python `AttributeError`.
-class PyAttributeError implements Exception {
-  PyAttributeError(this.message);
-  final String message;
-  @override
-  String toString() => 'AttributeError: $message';
-}
-
 /// `d.get(k, default)`; a non-dict raises AttributeError as Python does.
 Object? _g(Object? d, Object? k, [Object? dflt]) {
   if (d is Map) {
@@ -247,6 +239,484 @@ class FestivalRuleEngine {
   static const double navratriPratipadaMinMuhurtas = 1;
   static const double durvaAshtamiPurvaviddhaMuhurtas = 3;
   static const double purnimaVratChaturdashiThresholdGhadis = 18;
+
+  Map<String, Object?>? resolveMajorFestival(
+    String festivalName,
+    Map<String, Object?> rule,
+    PyDateTime date,
+    Map<String, Object?> today,
+    Map<String, Object?> tomorrow, [
+    Map<String, Object?> Function(PyDateTime)? fetchHistoricalSnapshot,
+  ]) {
+    assertValidFestivalRule(festivalName, rule);
+    if (!isExecutableResolverProfile(rule)) {
+      return null;
+    }
+
+    // Named Ashwina Amavasya under purnimanta is the prior (Mahalaya) Amavasya
+    // and must use sunrise attribution (e.g. 2026-10-10). Deepavali/Chopda/
+    // Lakshmi always keep amanta Ashwina aparahna civil-day logic under both
+    // calendars (e.g. 2026-11-08).
+    var r = rule;
+    final calEarly = _lower(
+      _s(
+        _g(
+          _or(_g(today, 'Hindu_Calendar'), <String, Object?>{}),
+          'Calendar_Type',
+          config.panchangaCalendarType,
+        ),
+      ),
+    );
+    if (calEarly == 'purnimanta' &&
+        _b(_g(r, 'darsha_amavasya_aparahna_table', false)) &&
+        !isDeepavaliCivilDayLocked(festivalName, r) &&
+        normalizeMonthName(
+              _s(_g(r, 'month_purnimanta', _g(r, 'month_amanta', ''))),
+            ) ==
+            'ashvina') {
+      r = {
+        ...r,
+        'darsha_amavasya_aparahna_table': false,
+        'karmakala_type': 'sunrise',
+        'require_sunrise_vyapini': true,
+        'strict_karmakala': true,
+      };
+    }
+
+    final ctxToday = _g(today, 'Resolution_Context', <String, Object?>{});
+    final ctxTomorrow = _g(tomorrow, 'Resolution_Context', <String, Object?>{});
+    if (!_b(ctxToday) || !_b(ctxTomorrow)) {
+      return null;
+    }
+
+    // Check if this is a nakshatra-only based festival (no tithi requirement).
+    if (_b(_g(r, 'nakshatra_only'))) {
+      return resolveNakshatraFestival(festivalName, r, date, today, tomorrow);
+    }
+
+    // Satsangi Jeevan 4.60 Phuldolotsava: sunrise Uttara Phalguni across
+    // Purnima/Pratipada.
+    if (isPhuldolotsavaRule(r)) {
+      return resolvePhuldolotsavaFestival(
+        festivalName,
+        r,
+        date,
+        today,
+        tomorrow,
+      );
+    }
+
+    if (_b(_g(r, 'chandra_darshana_visibility', false))) {
+      return resolveChandraDarshanaFestival(
+        festivalName,
+        r,
+        date,
+        today,
+        tomorrow,
+        fetchHistoricalSnapshot,
+      );
+    }
+
+    final currentPaksha =
+        _g(_g(today, 'Tithi', <String, Object?>{}), 'paksha', 'Shukla');
+    final rulePaksha = resolveRulePaksha(
+      r,
+      _g(today, 'Hindu_Calendar', <String, Object?>{}),
+      currentPaksha,
+    );
+
+    final Object? paksha;
+    if (_eq(rulePaksha, 'Both')) {
+      paksha = currentPaksha;
+    } else if (rulePaksha is List) {
+      paksha = _in(currentPaksha, rulePaksha)
+          ? currentPaksha
+          : (rulePaksha.isNotEmpty ? rulePaksha[0] : 'Shukla');
+    } else {
+      paksha = _s(rulePaksha);
+    }
+
+    final configuredTithi = _i(_g(r, 'tithi', 0));
+    final tithiOpts = _or(_g(r, 'tithi_options'), <Object?>[]);
+    final ruleTithiOptions = <int>[];
+    for (final v in _iter(tithiOpts)) {
+      try {
+        final val = _i(v);
+        if (val > 0) {
+          ruleTithiOptions.add(val);
+        }
+      } on PyValueError {
+        continue;
+      } on PyTypeError {
+        continue;
+      }
+    }
+
+    final requiredTithis = <int>[];
+    final candidatesTithis = [
+      if (configuredTithi > 0) configuredTithi,
+      ...ruleTithiOptions,
+    ];
+    for (final t in candidatesTithis) {
+      if (t > 0 && !requiredTithis.contains(t)) {
+        requiredTithis.add(t);
+      }
+    }
+    if (requiredTithis.isEmpty) {
+      return null;
+    }
+
+    final todayAbs = _i(_g(ctxToday, 'tithi_index_abs', 0));
+    final tomorrowAbs = _i(_g(ctxTomorrow, 'tithi_index_abs', 0));
+
+    var targetIntervals = deriveTargetIntervals(
+      requiredTithis,
+      paksha,
+      todayAbs,
+      tomorrowAbs,
+      _m(ctxToday),
+      _m(ctxTomorrow),
+    );
+    if (targetIntervals.isEmpty) {
+      return null;
+    }
+
+    final preferHigherTithi = _b(_g(r, 'prefer_higher_tithi_option', false));
+    if (preferHigherTithi) {
+      targetIntervals = pySortedBy<Map<String, Object?>, int>(
+        targetIntervals,
+        (item) => _i(_k(item, 'tithi')),
+        (a, b) => a.compareTo(b),
+        reverse: true,
+      );
+    }
+
+    final karmakalaType =
+        normalizeKarmakalaType(_s(_g(r, 'karmakala_type', 'sunrise')));
+    final vriddhiPreference = _s(
+      _g(
+        r,
+        'vriddhi_preference',
+        karmakalaType == 'sunrise' ? 'first' : 'last',
+      ),
+    );
+    final kshayaPreference = _s(_g(r, 'kshaya_preference', 'first'));
+    final strictKarmakala =
+        _b(_g(r, 'strict_karmakala', karmakalaType != 'sunrise'));
+    final preferFirstKarmakala = _b(_g(r, 'prefer_first_karmakala', false));
+    final preferGrowthBeforeScore =
+        _b(_g(r, 'prefer_growth_before_score', false));
+    final preferNakshatra = _b(_g(r, 'prefer_nakshatra', false));
+    final requiredWeekday = _g(r, 'weekday');
+
+    Map<String, Object?>? bestResolution;
+
+    for (final intervalSpec in targetIntervals) {
+      final targetInterval = _m(_k(intervalSpec, 'interval'));
+      final candidateRequiredTithi = _k(intervalSpec, 'tithi');
+
+      final tithiAtSunriseToday = isTargetAtPoint(
+        _f(_g(ctxToday, 'sunrise_jd', 0.0)),
+        targetInterval,
+      );
+      final tithiAtSunriseTomorrow = isTargetAtPoint(
+        _f(_g(ctxTomorrow, 'sunrise_jd', 0.0)),
+        targetInterval,
+      );
+      final vriddhi = tithiAtSunriseToday && tithiAtSunriseTomorrow;
+      final kshaya = !tithiAtSunriseToday && !tithiAtSunriseTomorrow;
+
+      final candidates = [
+        buildCandidate(date, today, targetInterval, karmakalaType, 0, r),
+        buildCandidate(
+          _addDays(date, 1),
+          tomorrow,
+          targetInterval,
+          karmakalaType,
+          1,
+          r,
+        ),
+      ];
+      final specialWinner = resolveSpecialFestivalCandidate(
+        date,
+        r,
+        candidates,
+        today,
+        targetInterval,
+      );
+      final exclusiveTruthTable = usesExclusiveTruthTable(r);
+      if (specialWinner == null && exclusiveTruthTable) {
+        continue;
+      }
+
+      final forceEkadashiKshayaNextDay = kshaya && kshayaPreference == 'last';
+
+      final Map<String, Object?> winner;
+      if (specialWinner != null) {
+        winner = specialWinner;
+      } else if (forceEkadashiKshayaNextDay) {
+        winner = candidates[1];
+        winner['reason'] = 'kshaya_next_day';
+        winner['score'] = _maxI(_i(_g(winner, 'score', 0)), 1100);
+      } else {
+        final eligible = [
+          for (final c in candidates)
+            if (_t(c, 'target_during_observance')) c,
+        ];
+        if (eligible.isEmpty) {
+          continue;
+        }
+        var filtered = eligible;
+        if (strictKarmakala) {
+          final atKarmakala = [
+            for (final c in filtered)
+              if (_t(c, 'target_at_karmakala')) c,
+          ];
+          if (atKarmakala.isEmpty &&
+              _b(_g(r, 'require_karmakala_match', false))) {
+            continue;
+          }
+          if (atKarmakala.isNotEmpty) {
+            filtered = atKarmakala;
+          }
+        }
+
+        final forbiddenPrevTithiKarmakala = _g(r, 'forbid_previous_tithi_at');
+        if (forbiddenPrevTithiKarmakala is String &&
+            forbiddenPrevTithiKarmakala.isNotEmpty) {
+          final withoutForbiddenCarry = [
+            for (final c in filtered)
+              if (!_t(c, 'prev_tithi_at_forbidden_karmakala')) c,
+          ];
+          if (withoutForbiddenCarry.isNotEmpty) {
+            filtered = withoutForbiddenCarry;
+          }
+        }
+
+        final requiredPrevTithiKarmakala = _g(r, 'require_previous_tithi_at');
+        if (requiredPrevTithiKarmakala is String &&
+            requiredPrevTithiKarmakala.isNotEmpty) {
+          final withRequiredCarry = [
+            for (final c in filtered)
+              if (_t(c, 'prev_tithi_at_required_point')) c,
+          ];
+          if (withRequiredCarry.isEmpty) {
+            continue;
+          }
+          filtered = withRequiredCarry;
+        }
+
+        final matchingWeekday = [
+          for (final c in filtered)
+            if (_t(c, 'weekday_matches')) c,
+        ];
+        if (matchingWeekday.isNotEmpty) {
+          filtered = matchingWeekday;
+        } else if (requiredWeekday != null) {
+          continue;
+        }
+
+        if (preferNakshatra) {
+          final matchingNakshatra = [
+            for (final c in filtered)
+              if (_t(c, 'nakshatra_matches')) c,
+          ];
+          if (matchingNakshatra.isNotEmpty) {
+            filtered = matchingNakshatra;
+          }
+        }
+
+        filtered = [
+          for (final c in filtered)
+            if (!_t(c, 'rule_rejected')) c,
+        ];
+        if (filtered.isEmpty) {
+          continue;
+        }
+
+        // Sort candidates using the logic from compareCandidates.
+        int compareCandidates(
+          Map<String, Object?> left,
+          Map<String, Object?> right,
+        ) {
+          if (preferGrowthBeforeScore) {
+            final growth = compareGrowthPreference(
+              left,
+              right,
+              vriddhi,
+              kshaya,
+              vriddhiPreference,
+              kshayaPreference,
+            );
+            if (growth != 0) {
+              return growth;
+            }
+          }
+          if (!_eq(_k(left, 'score'), _k(right, 'score'))) {
+            return _v(left, 'score') > _v(right, 'score') ? -1 : 1;
+          }
+          if (preferFirstKarmakala &&
+              _t(left, 'target_at_karmakala') &&
+              _t(right, 'target_at_karmakala')) {
+            return _v(left, 'day_offset') < _v(right, 'day_offset') ? -1 : 1;
+          }
+          if (vriddhi) {
+            if (vriddhiPreference == 'last') {
+              return _v(left, 'day_offset') > _v(right, 'day_offset') ? -1 : 1;
+            }
+            return _v(left, 'day_offset') < _v(right, 'day_offset') ? -1 : 1;
+          }
+          if (kshaya) {
+            return compareKshayaPreference(left, right, kshayaPreference);
+          }
+          if (!_eq(
+            _k(left, 'target_at_karmakala'),
+            _k(right, 'target_at_karmakala'),
+          )) {
+            return _v(left, 'target_at_karmakala') >
+                    _v(right, 'target_at_karmakala')
+                ? -1
+                : 1;
+          }
+          if (!_eq(
+            _k(left, 'target_at_sunrise'),
+            _k(right, 'target_at_sunrise'),
+          )) {
+            return _v(left, 'target_at_sunrise') >
+                    _v(right, 'target_at_sunrise')
+                ? -1
+                : 1;
+          }
+          return _v(left, 'day_offset') < _v(right, 'day_offset') ? -1 : 1;
+        }
+
+        pyListSortCmp(filtered, compareCandidates);
+        winner = filtered[0];
+      }
+
+      final resolution = <String, Object?>{
+        'winner': winner,
+        'candidates': candidates,
+        'target_interval': targetInterval,
+        'required_tithi': candidateRequiredTithi,
+        'tithi_at_sunrise_today': tithiAtSunriseToday,
+        'tithi_at_sunrise_tomorrow': tithiAtSunriseTomorrow,
+        'vriddhi': vriddhi,
+        'kshaya': kshaya,
+        'score': _i(_g(winner, 'score', 0)),
+      };
+
+      if (preferHigherTithi) {
+        bestResolution = resolution;
+        break;
+      }
+      if (bestResolution == null ||
+          compareResolvedFestivalOutcome(
+                resolution,
+                bestResolution,
+                preferHigherTithi,
+              ) <
+              0) {
+        bestResolution = resolution;
+      }
+    }
+
+    if (bestResolution == null) {
+      return null;
+    }
+
+    final winner = _m(bestResolution['winner']);
+    final candidates = bestResolution['candidates']! as List<Object?>;
+    final targetInterval = _m(bestResolution['target_interval']);
+    final requiredTithi = bestResolution['required_tithi'];
+    final tithiAtSunriseToday =
+        bestResolution['tithi_at_sunrise_today']! as bool;
+    final tithiAtSunriseTomorrow =
+        bestResolution['tithi_at_sunrise_tomorrow']! as bool;
+    final vriddhi = bestResolution['vriddhi']! as bool;
+    final kshaya = bestResolution['kshaya']! as bool;
+
+    String? observanceNote;
+    final todayStr = _iso(date);
+    final tomorrowStr = _iso(_addDays(date, 1));
+    var standardDate = _k(winner, 'date');
+
+    final localizedPakshaText = localizedPaksha(paksha);
+    final localizedKarmakalaText = localizedKarmakala(karmakalaType);
+    final tithiText = _s(requiredTithi);
+
+    if (_eq(_k(winner, 'day_offset'), 0) &&
+        !tithiAtSunriseToday &&
+        tithiAtSunriseTomorrow) {
+      standardDate = tomorrowStr;
+      observanceNote = 'Exception: Standard $localizedPakshaText tithi '
+          '$tithiText falls on $tomorrowStr at sunrise, but due to '
+          'tradition/ritual requiring $localizedKarmakalaText presence, it is '
+          'celebrated on $todayStr.';
+    } else if (_eq(_k(winner, 'day_offset'), 1) &&
+        tithiAtSunriseToday &&
+        !tithiAtSunriseTomorrow) {
+      standardDate = todayStr;
+      observanceNote = 'Exception: Standard $localizedPakshaText tithi '
+          '$tithiText falls on $todayStr at sunrise, but due to '
+          'tradition/ritual requiring $localizedKarmakalaText presence, '
+          'observance shifts to $tomorrowStr.';
+    } else if (kshaya) {
+      standardDate = todayStr;
+      if (!_eq(_k(winner, 'date'), standardDate)) {
+        observanceNote = 'Exception: $localizedPakshaText tithi $tithiText '
+            'is Kshaya (no sunrise). Observance shifts to '
+            '${_s(_k(winner, 'date'))} due to $localizedKarmakalaText rules.';
+      }
+    } else if (vriddhi) {
+      standardDate = todayStr;
+      if (!_eq(_k(winner, 'date'), standardDate)) {
+        observanceNote = 'Exception: $localizedPakshaText tithi $tithiText '
+            'is Vriddhi (spans two sunrises). Observance shifts to '
+            '${_s(_k(winner, 'date'))} due to $localizedKarmakalaText rules.';
+      }
+    }
+
+    return {
+      'festival_name': festivalName,
+      'required_tithi': requiredTithi,
+      'paksha': paksha,
+      'karmakala_type': karmakalaType,
+      'tithi_at_karmakala_today': _k(candidates[0], 'target_at_karmakala'),
+      'tithi_at_karmakala_tomorrow': _k(candidates[1], 'target_at_karmakala'),
+      'tithi_coverage_seconds_today':
+          _k(candidates[0], 'target_window_overlap_seconds'),
+      'tithi_coverage_seconds_tomorrow':
+          _k(candidates[1], 'target_window_overlap_seconds'),
+      'tithi_at_sunrise_today': tithiAtSunriseToday,
+      'tithi_at_sunrise_tomorrow': tithiAtSunriseTomorrow,
+      'is_tithi_vriddhi': vriddhi,
+      'is_tithi_kshaya': kshaya,
+      'target_tithi_start_jd': _k(targetInterval, 'start_jd'),
+      'target_tithi_end_jd': _k(targetInterval, 'end_jd'),
+      'standard_date': standardDate,
+      'observance_date': _k(winner, 'date'),
+      'observance_note': observanceNote,
+      'decision': <String, Object?>{
+        'strict_karmakala': strictKarmakala,
+        'require_karmakala_match': _g(r, 'require_karmakala_match'),
+        'vriddhi_preference': vriddhiPreference,
+        'kshaya_preference': kshayaPreference,
+        'preferred_nakshatra': _g(r, 'nakshatra'),
+        'winning_reason': _k(winner, 'reason'),
+        'winning_score': _k(winner, 'score'),
+        'winning_window_overlap_seconds':
+            _k(winner, 'target_window_overlap_seconds'),
+        'winning_window_coverage_ratio':
+            _k(winner, 'target_window_coverage_ratio'),
+        'bhadra_decision': _k(winner, 'bhadra_decision'),
+        'rule_rejection_reason': _k(winner, 'rule_rejection_reason'),
+        'raksha_bandhan_selection': _g(winner, 'raksha_bandhan_selection'),
+        'ekadashi_selection': _g(winner, 'ekadashi_selection'),
+        'sankashti_selection': _g(winner, 'sankashti_selection'),
+      },
+    };
+  }
 
   Map<String, Object?>? resolveNakshatraBasedFestival(
     String festivalName,
