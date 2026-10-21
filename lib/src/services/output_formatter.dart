@@ -70,6 +70,43 @@ class OutputFormatter {
     return index == 15 ? base : '$base Lunar Day';
   }
 
+  static const List<String> _tithiLabelsEn = [
+    '',
+    'First Lunar Day of Bright Half',
+    'Second Lunar Day of Bright Half',
+    'Third Lunar Day of Bright Half',
+    'Fourth Lunar Day of Bright Half',
+    'Fifth Lunar Day of Bright Half',
+    'Sixth Lunar Day of Bright Half',
+    'Seventh Lunar Day of Bright Half',
+    'Eighth Lunar Day of Bright Half',
+    'Ninth Lunar Day of Bright Half',
+    'Tenth Lunar Day of Bright Half',
+    'Eleventh Lunar Day of Bright Half',
+    'Twelfth Lunar Day of Bright Half',
+    'Thirteenth Lunar Day of Bright Half',
+    'Fourteenth Lunar Day of Bright Half',
+    'Full Moon',
+    'First Lunar Day of Dark Half',
+    'Second Lunar Day of Dark Half',
+    'Third Lunar Day of Dark Half',
+    'Fourth Lunar Day of Dark Half',
+    'Fifth Lunar Day of Dark Half',
+    'Sixth Lunar Day of Dark Half',
+    'Seventh Lunar Day of Dark Half',
+    'Eighth Lunar Day of Dark Half',
+    'Ninth Lunar Day of Dark Half',
+    'Tenth Lunar Day of Dark Half',
+    'Eleventh Lunar Day of Dark Half',
+    'Twelfth Lunar Day of Dark Half',
+    'Thirteenth Lunar Day of Dark Half',
+    'Fourteenth Lunar Day of Dark Half',
+    'New Moon',
+  ];
+
+  /// English tithi label from panchang-core's Tithi localization table (1..30).
+  static String tithiLabelEn(int index) => _tithiLabelsEn[index];
+
   static String tithiNameEn(int index) {
     final idx = index > 15 ? index - 15 : index;
     final paksha = index <= 15 ? 'Shukla' : 'Krishna';

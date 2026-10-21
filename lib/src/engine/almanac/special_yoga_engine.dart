@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:nirnay_flutter/src/core/math.dart';
+import 'package:nirnay_flutter/src/engine/transit_engine.dart';
+import 'package:nirnay_flutter/src/services/output_formatter.dart';
 
 /// Combinational special yogas from `SpecialYogaCalculator.php`.
 ///
@@ -272,40 +274,6 @@ class SpecialYogaEngine {
     'Purva Bhadrapada',
     'Uttara Bhadrapada',
     'Revati',
-  ];
-
-  static const List<String> _tithiNames = [
-    '',
-    'First Lunar Day of Bright Half',
-    'Second Lunar Day of Bright Half',
-    'Third Lunar Day of Bright Half',
-    'Fourth Lunar Day of Bright Half',
-    'Fifth Lunar Day of Bright Half',
-    'Sixth Lunar Day of Bright Half',
-    'Seventh Lunar Day of Bright Half',
-    'Eighth Lunar Day of Bright Half',
-    'Ninth Lunar Day of Bright Half',
-    'Tenth Lunar Day of Bright Half',
-    'Eleventh Lunar Day of Bright Half',
-    'Twelfth Lunar Day of Bright Half',
-    'Thirteenth Lunar Day of Bright Half',
-    'Fourteenth Lunar Day of Bright Half',
-    'Full Moon',
-    'First Lunar Day of Dark Half',
-    'Second Lunar Day of Dark Half',
-    'Third Lunar Day of Dark Half',
-    'Fourth Lunar Day of Dark Half',
-    'Fifth Lunar Day of Dark Half',
-    'Sixth Lunar Day of Dark Half',
-    'Seventh Lunar Day of Dark Half',
-    'Eighth Lunar Day of Dark Half',
-    'Ninth Lunar Day of Dark Half',
-    'Tenth Lunar Day of Dark Half',
-    'Eleventh Lunar Day of Dark Half',
-    'Twelfth Lunar Day of Dark Half',
-    'Thirteenth Lunar Day of Dark Half',
-    'Fourteenth Lunar Day of Dark Half',
-    'New Moon',
   ];
 
   static const List<String> _varaNames = [
@@ -963,7 +931,7 @@ class SpecialYogaEngine {
       jd2 = jd1 + step;
       f1 = _signedDiff(angleFn(jd2), targetAngle);
       if (f0 == 0.0) {
-        return jd1;
+        return TransitEngine.settleAngleCrossing(jd1, targetAngle, angleFn);
       }
       if (f0 == 0.0 ||
           ((f1 - f0).abs() < 180.0 &&
@@ -995,7 +963,7 @@ class SpecialYogaEngine {
       }
       final fMid = _signedDiff(angleFn(mid), targetAngle);
       if (fMid.abs() < 1e-6) {
-        return mid;
+        return TransitEngine.settleAngleCrossing(mid, targetAngle, angleFn);
       }
       if ((fLow < 0 && fMid > 0) || (fLow > 0 && fMid < 0)) {
         high = mid;
@@ -1005,7 +973,8 @@ class SpecialYogaEngine {
         fLow = fMid;
       }
     }
-    return (low + high) / 2.0;
+    return TransitEngine.settleAngleCrossing(
+        (low + high) / 2.0, targetAngle, angleFn);
   }
 
   // Mirrors TransitEngine::signedDiff.
@@ -1360,14 +1329,14 @@ class SpecialYogaEngine {
   }
 
   String _tithiName(int tithiNumber) {
-    if (tithiNumber < 1 || tithiNumber >= _tithiNames.length) {
+    if (tithiNumber < 1 || tithiNumber > 30) {
       throw ArgumentError.value(
         tithiNumber,
         'tithiNumber',
         'Tithi number must be 1..30.',
       );
     }
-    return _tithiNames[tithiNumber];
+    return OutputFormatter.tithiLabelEn(tithiNumber);
   }
 
   String _formatDateTime(double jd) {

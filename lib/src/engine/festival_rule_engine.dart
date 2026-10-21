@@ -418,7 +418,7 @@ class FestivalRuleEngine {
       standardDate = todayStr;
       if (winner['date'] != standardDate) {
         observanceNote = 'Exception: $localizedPaksha tithi $requiredTithi is '
-            'a Kshaya tithi (skips sunrise). Observance shifts to '
+            'Kshaya (no sunrise). Observance shifts to '
             "${winner['date']} due to $localizedKarmakala rules.";
       }
     } else if (vriddhi) {
@@ -1286,6 +1286,10 @@ class FestivalRuleEngine {
         'end_jd': ctxTomorrow['tithi_end_jd']
       };
     }
+
+    // When both sunrises carry the same tithi the next tithi starts after
+    // tomorrow's sunrise and belongs to the following day pair.
+    if (todayAbs == tomorrowAbs) return null;
 
     final todayPlusOne = (todayAbs % 30) + 1;
     if (todayPlusOne == targetAbs) {
@@ -3469,25 +3473,32 @@ class FestivalRuleEngine {
     }
   }
 
+  // English karmakala labels from panchang-core's String localization table.
+  static const Map<String, String> _karmakalaLabels = {
+    'abhijit': 'Abhijit',
+    'aparahna': 'Afternoon',
+    'afternoon': 'Afternoon',
+    'arunodaya': 'Arunodaya',
+    'chandra_darshana_visibility': 'sunset to moonset visibility',
+    'madhyahna': 'Noon',
+    'moonrise': 'Moonrise',
+    'nishitha': 'Nishitha',
+    'pradosha': 'Pradosha',
+    'prathama_ratri': 'first half of night',
+    'pratah_first_third': 'first third of Pratah Kal',
+    'pratah_kal': 'Pratah Kal',
+    'purvahna': 'Purvahna',
+    'sangava': 'Sangava',
+    'sayankala': 'Sayankala',
+    'sunrise': 'Sunrise',
+    'sunset': 'Sunset',
+    'tithi_boundary': 'tithi boundary',
+    'vijaya_kaal': 'Vijaya Kaal',
+  };
+
   String _localizedKarmakala(String karmakalaType) {
-    switch (karmakalaType) {
-      case 'sunrise':
-        return 'sunrise';
-      case 'sunset':
-        return 'sunset';
-      case 'pradosha':
-        return 'pradosha';
-      case 'nishitha':
-        return 'nishitha';
-      case 'afternoon':
-      case 'aparahna':
-        return 'afternoon';
-      case 'midday':
-      case 'madhyahna':
-        return 'noon';
-      default:
-        return karmakalaType;
-    }
+    final normalized = _normalizeKarmakalaType(karmakalaType);
+    return _karmakalaLabels[normalized] ?? normalized;
   }
 
   Map<String, dynamic> _bhadraDecision(
