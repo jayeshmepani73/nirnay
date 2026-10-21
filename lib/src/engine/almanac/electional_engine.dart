@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../classical_periods.dart';
+
 // Weekday 0 = Sunday. Display strings are the English Localization source text.
 
 const List<String> weekdayNames = <String>[
@@ -1374,36 +1376,6 @@ class ElectionalEvaluator {
     },
   };
 
-  static const Map<int, int> vishaGhatiConstants = <int, int>{
-    1: 50,
-    2: 4,
-    3: 30,
-    4: 40,
-    5: 14,
-    6: 21,
-    7: 30,
-    8: 20,
-    9: 32,
-    10: 30,
-    11: 20,
-    12: 1,
-    13: 21,
-    14: 20,
-    15: 14,
-    16: 14,
-    17: 10,
-    18: 14,
-    19: 20,
-    20: 20,
-    21: 20,
-    22: 10,
-    23: 10,
-    24: 18,
-    25: 16,
-    26: 30,
-    27: 30,
-  };
-
   static const Map<int, List<int>> dagdhaTithiMap = <int, List<int>>{
     0: <int>[12, 17, 22],
     1: <int>[7, 27],
@@ -1728,25 +1700,29 @@ class ElectionalEvaluator {
     };
   }
 
+  /// Varjyam (Visha Ghati, Nakshatra Tyajya): 4-ghati windows starting at the
+  /// Varjyam table's ghatis (Mula has two, at 20 and 56).
   static Map<String, dynamic> calculateVarjyam(
     int nakshatraNumber, [
     double nakshatraStartTime = 0,
     double nakshatraDurationMinutes = 0,
   ]) {
-    final vishaGhati = vishaGhatiConstants[nakshatraNumber] ?? 0;
-    final hasDosha = vishaGhati > 0;
+    final offsets = (ClassicalPeriodsEngine
+                .nakshatraAmritaVarjyam[(nakshatraNumber - 1) % 27]['varjyam']
+            as List)
+        .cast<int>();
     return <String, dynamic>{
       'source': 'Visha Ghati constants',
       'nakshatra_number': nakshatraNumber,
       'nakshatra_name': nakshatraName(nakshatraNumber - 1),
       'nakshatra_number_base': 1,
-      'visha_ghati_start_constant': vishaGhati,
+      'visha_ghati_start_constant': offsets.first,
+      'visha_ghati_start_constants': offsets,
       'visha_ghati_duration_ghatis': 4,
       'is_special_varjyam': false,
-      'has_dosha': hasDosha,
-      'severity': hasDosha ? 'high' : 'none',
-      'description':
-          hasDosha ? 'Varjyam (Visha Ghati) - Inauspicious' : 'No Varjyam',
+      'has_dosha': true,
+      'severity': 'high',
+      'description': 'Varjyam (Visha Ghati) - Inauspicious',
     };
   }
 
