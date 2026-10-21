@@ -9,6 +9,7 @@ import 'package:nirnay_flutter/astrology/panchanga/muhurta/daily_periods_calcula
 import 'package:nirnay_flutter/astrology/panchanga/muhurta/hora_calculator.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta/inauspicious_periods_calculator.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta/lagna_table_calculator.dart';
+import 'package:nirnay_flutter/astrology/panchanga/muhurta/panchaka_rahita_table_calculator.dart';
 import 'package:nirnay_flutter/astrology/core/py_compat.dart';
 import 'package:nirnay_flutter/astrology/core/py_tz.dart';
 
@@ -149,6 +150,43 @@ void main() {
     }
   });
 
+  test('panchanga/muhurta/panchaka_rahita_table_calculator.py', () {
+    expectSame(
+      g['panchaka_consts'],
+      () => PanchakaRahitaTableCalculator.panchakaDefs,
+      'constants',
+    );
+    final prc = PanchakaRahitaTableCalculator();
+    for (final c in _l(g['panchaka_rahita'])) {
+      final r = _l(c);
+      final dts = [for (final e in _l(r[2])) _make(r[0]! as String, r[1], e)];
+      List<Map<String, Object?>> maps(Object? v) => [
+            for (final m in _l(dec(v))) m! as Map<String, Object?>,
+          ];
+      final tzn = r[8]! as String;
+      final tz = switch (r[7]! as String) {
+        'str' => tzn,
+        'pytz' => PyTzZone(tzn),
+        'fixed' => ((r[9]! as int) * 1000000, 'FIX'),
+        _ => null,
+      };
+      expectSame(
+        r[10],
+        () => prc.calculatePanchakaRahitaTable(
+          dts[0],
+          dts[1],
+          dts[2],
+          r[3]! as int,
+          maps(r[4]),
+          maps(r[5]),
+          maps(r[6]),
+          tz,
+        ),
+        'panchaka $r',
+      );
+    }
+  });
+
   final ready = ensureJme();
   final skip =
       ready ? false : 'de440.bsp not found; set JME_KERNEL_PATH to run';
@@ -157,17 +195,7 @@ void main() {
     final ltc = LagnaTableCalculator();
     for (final c in _l(g['lagna_table'])) {
       final r = _l(c);
-      final kind = r[0]! as String;
-      PyDateTime make(Object? e) {
-        final naive = dt(e);
-        return switch (kind) {
-          'pytz' => PyTzZone(r[1]! as String).localize(naive),
-          'fixed' => naive.withWallOffset((r[1]! as int) * 1000000),
-          _ => naive,
-        };
-      }
-
-      final dts = [for (final e in _l(r[2])) make(e)];
+      final dts = [for (final e in _l(r[2])) _make(r[0]! as String, r[1], e)];
       final lat = f(r[3]);
       final lon = f(r[4]);
       final ayan = f(r[5]);
@@ -185,4 +213,30 @@ void main() {
       }
     }
   });
+}
+
+/// A golden naive datetime given the tzinfo the Python side attached.
+PyDateTime _make(String kind, Object? zone, Object? e) {
+  final naive = dt(e);
+  return switch (kind) {
+    'pytz' => PyTzZone(zone! as String).localize(naive),
+    'fixed' => naive.withWallOffset((zone! as int) * 1000000),
+    _ => naive,
+  };
+}
+
+// Golden-encoded value -> the Dart value the ported code receives.
+Object? dec(Object? v) {
+  if (isFloat(v)) {
+    return f(v);
+  }
+  if (v is Map && v.containsKey('map')) {
+    return <String, Object?>{
+      for (final e in _l(v['map'])) _l(e)[0]! as String: dec(_l(e)[1]),
+    };
+  }
+  if (v is List) {
+    return [for (final x in v) dec(x)];
+  }
+  return v;
 }

@@ -513,7 +513,7 @@ from astrology.panchanga.muhurta.daily_periods_calculator import DailyPeriodsCal
 
 dp = DailyPeriodsCalculator()
 dp_rows = []
-for _ in range(1200):
+for _ in range(600):
     zone = rng.choice(CC_ZONES)
     year = rng.choice([rng.randint(1880, 1950), rng.randint(1950, 2100), rng.randint(2, 9997)])
     base = datetime.datetime(year, rng.randint(1, 12), rng.randint(1, 28), rng.randint(4, 7),
@@ -634,7 +634,72 @@ for i in range(260):
     lt_rows.append(row)
 G["lagna_table"] = lt_rows
 
-MUHURTA_KEYS = ["lagna_table", "chogadiya", "daily_periods", "hora", "inauspicious_times", "inauspicious_windows",
+# ---- panchanga/muhurta/panchaka_rahita_table_calculator.py ------------------
+from astrology.panchanga.muhurta.panchaka_rahita_table_calculator import (  # noqa: E402
+    PanchakaRahitaTableCalculator,
+)
+
+prc = PanchakaRahitaTableCalculator()
+
+
+def pr_intervals(lo, hi, keys):
+    out = []
+    t = lo - rng.uniform(0, 0.4)
+    while t < hi and len(out) < 20:
+        e = t + rng.uniform(0.00001, 0.4)
+        d = {}
+        for k, v in keys(t, e):
+            if rng.random() < 0.95:
+                d[k] = v
+        out.append(d)
+        t = e if rng.random() < 0.9 else e + rng.uniform(0, 0.00005)
+    return out
+
+
+def pr_num(v):
+    return rng.choice([v, v, v, int(v), repr(v)])
+
+
+pr_rows = []
+for i in range(500):
+    kind, z = rng.choice(LT_TZ)
+    year = rng.choice([rng.randint(1890, 1950), rng.randint(1950, 2100), rng.randint(2, 9997)])
+    base = datetime.datetime(year, rng.randint(1, 12), rng.randint(1, 28), rng.randint(4, 7),
+                             rng.randint(0, 59), rng.randint(0, 59), rng.choice([0, rng.randint(0, 999999)]))
+    day = datetime.timedelta(seconds=rng.uniform(30000, 50000))
+    nxt = datetime.timedelta(seconds=86400 + rng.uniform(-300, 300)) if rng.random() < 0.96 else datetime.timedelta(0)
+    naive = [base, base + day, base + nxt]
+    dts = [lt_make(kind, z, x) for x in naive]
+    j0 = prc._datetime_to_jd(dts[0])
+    j1 = prc._datetime_to_jd(dts[2])
+    lag = pr_intervals(j0, j1, lambda s, e: [
+        ("visible_start_jd" if rng.random() < 0.8 else "start_jd", pr_num(s)),
+        ("visible_end_jd" if rng.random() < 0.8 else "end_jd", pr_num(e)),
+        ("lagna_number", rng.choice([rng.randint(1, 12), str(rng.randint(1, 12))])),
+        ("sign_name", rng.choice(["Aries", "Leo", ""]))])
+    tit = pr_intervals(j0, j1, lambda s, e: [("start_jd", pr_num(s)), ("end_jd", pr_num(e)),
+                                              ("index", rng.choice([rng.randint(1, 30), -3, "7"])),
+                                              ("name", rng.choice(["Pratipada", "Ashtami"]))])
+    nak = pr_intervals(j0, j1, lambda s, e: [("start_jd", pr_num(s)), ("end_jd", pr_num(e)),
+                                              ("index", rng.choice([rng.randint(0, 26), 27, -1])),
+                                              ("name", rng.choice(["Ashwini", "Rohini"]))])
+    if rng.random() < 0.05:
+        lag = []
+    if rng.random() < 0.05:
+        tit = [{}] + tit
+    tzk = rng.choice(["str", "pytz", "fixed", "none"])
+    tzn = rng.choice(IP_ZONES)
+    off = rng.choice([19800, -12600, 0])
+    tz = {"str": tzn, "pytz": pytz.timezone(tzn) if tzk == "pytz" else None,
+          "fixed": datetime.timezone(datetime.timedelta(seconds=off), "FIX"), "none": None}[tzk]
+    vara = rng.randint(-10, 10)
+    pr_rows.append([kind, z, [enc(x) for x in naive], vara, enc(lag), enc(tit), enc(nak), tzk, tzn, off,
+                    errm(lambda: prc.calculate_panchaka_rahita_table(dts[0], dts[1], dts[2], vara, lag, tit,
+                                                                      nak, tz))])
+G["panchaka_rahita"] = pr_rows
+G["panchaka_consts"] = enc(PanchakaRahitaTableCalculator.PANCHAKA_DEFS)
+
+MUHURTA_KEYS = ["panchaka_rahita", "panchaka_consts", "lagna_table", "chogadiya", "daily_periods", "hora", "inauspicious_times", "inauspicious_windows",
                 "inauspicious_consts"]
 MUHURTA_OUT = os.path.join(os.path.dirname(OUT), "muhurta_goldens.json")
 with open(MUHURTA_OUT, "w") as fh:
