@@ -945,7 +945,7 @@ class FestivalRuleEngine {
 
   List<Map<String, Object?>> deriveTargetIntervals(
     List<int> requiredTithis,
-    String paksha,
+    Object? paksha,
     int todayAbs,
     int tomorrowAbs,
     Map<String, Object?> ctxToday,
@@ -953,7 +953,7 @@ class FestivalRuleEngine {
   ) {
     final intervals = <Map<String, Object?>>[];
     for (final tithi in requiredTithis) {
-      final targetAbs = paksha == 'Krishna' ? (15 + tithi) : tithi;
+      final targetAbs = _eq(paksha, 'Krishna') ? (15 + tithi) : tithi;
       final interval = deriveTargetInterval(
         targetAbs,
         todayAbs,
