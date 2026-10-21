@@ -2,8 +2,8 @@
 astrology/astronomy/surya_siddhanta.py, astrology/panchanga/dharma_sindhu.py,
 mahadiksha_guidance.py and shraddha/{shannavati_category,
 shannavati_tradition_profile, shraddha_kala_calculator}.py and
-muhurta_chintamani.py, festival_engine.py, pc_string_en.py, festival_family_orchestrator.py, muhurta/chogadiya_calculator.py and
-# muhurta/daily_periods_calculator.py (no kernel) and astronomy/service.py and
+muhurta_chintamani.py, festival_engine.py, pc_string_en.py, festival_family_orchestrator.py, muhurta/chogadiya_calculator.py,
+# muhurta/daily_periods_calculator.py and muhurta/hora_calculator.py (no kernel) and astronomy/service.py and
 astronomy/retro_combust.py (need de440.bsp, astrology's default kernel).
 
     ASTROLOGY_DIR=/path/to/astrology python tool/astrology_parity/gen_layer4_goldens.py
@@ -481,6 +481,8 @@ def cc_dt(zone, base):
     return pytz.timezone(zone).localize(base)
 
 
+CC_DT = {}
+
 cc_rows = []
 for _ in range(1500):
     zone = rng.choice(CC_ZONES)
@@ -497,6 +499,8 @@ for _ in range(1500):
     cur = cc_dt(zone if rng.random() < 0.98 else (None if zone else "UTC"),
                 base + datetime.timedelta(seconds=rng.uniform(-20000, 110000)))
     vara = rng.choice([0, 1, 2, 3, 4, 5, 6, 6, 7, -1])
+    for x in (sr, ss, nsr, cur):
+        CC_DT[json.dumps(enc(x))] = x
     cc_rows.append([enc(sr), enc(ss), enc(nsr), enc(cur), vara,
                     errm(lambda: cc.calculate_chogadiya(sr, ss, nsr, cur, vara)),
                     errm(lambda: cc.calculate_chogadiya_table(sr, ss, nsr, vara))])
@@ -537,6 +541,21 @@ for _ in range(1200):
         errm(lambda: dp.calculate_prahara(sr, ss, nsr)),
     ]])
 G["daily_periods"] = dp_rows
+
+# ---- panchanga/muhurta/hora_calculator.py ------------------------------------
+from astrology.panchanga.muhurta.hora_calculator import HoraCalculator  # noqa: E402
+
+hc = HoraCalculator()
+
+
+def dec_dt(e):
+    return CC_DT[json.dumps(e)]
+
+
+G["hora"] = [[r[0], r[1], r[2], r[3], r[4],
+              errm(lambda r=r: hc.calculate_hora(*[dec_dt(x) for x in r[:4]], r[4])),
+              errm(lambda r=r: hc.calculate_hora_table(*[dec_dt(x) for x in r[:3]], r[4]))]
+             for r in cc_rows]
 
 with open(OUT, "w") as fh:
     json.dump({"cases": G}, fh, separators=(",", ":"))

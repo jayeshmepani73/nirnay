@@ -18,6 +18,7 @@ import 'package:nirnay_flutter/astrology/panchanga/festival_family_orchestrator.
 import 'package:nirnay_flutter/astrology/panchanga/mahadiksha_guidance.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta/chogadiya_calculator.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta/daily_periods_calculator.dart';
+import 'package:nirnay_flutter/astrology/panchanga/muhurta/hora_calculator.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta_chintamani.dart';
 import 'package:nirnay_flutter/astrology/panchanga/pc_string_en.dart';
 import 'package:nirnay_flutter/astrology/panchanga/shraddha/shannavati_category.dart';
@@ -458,6 +459,28 @@ void main() {
       for (var i = 0; i < calls.length; i++) {
         expectSame(want[i], calls[i], 'call $i $r');
       }
+    }
+  });
+
+  test('panchanga/muhurta/hora_calculator.py', () {
+    final hc = HoraCalculator();
+    for (final c in _l(g['hora'])) {
+      final r = _l(c);
+      final sr = dt(r[0]);
+      final ss = dt(r[1]);
+      final nsr = dt(r[2]);
+      final cur = dt(r[3]);
+      final vara = r[4]! as int;
+      expectSame(
+        r[5],
+        () => hc.calculateHora(sr, ss, nsr, cur, vara),
+        'current $r',
+      );
+      expectSame(
+        r[6],
+        () => hc.calculateHoraTable(sr, ss, nsr, vara),
+        'table $r',
+      );
     }
   });
 

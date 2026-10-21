@@ -14,8 +14,8 @@ Source: `jayeshmepani/astrology` at `2cc66e4` (Python). Target: this app (Dart).
 ## Progress
 
 - Files in scope: 139 Python files, 95,420 lines (tests, scripts and outputs excluded).
-- Parity-verified: 36 files, 30,757 lines.
-- Lines ported: 30,757 of 95,420 (32.23%).
+- Parity-verified: 37 files, 30,853 lines.
+- Lines ported: 30,853 of 95,420 (32.33%).
 
 ## How parity is checked
 
@@ -123,7 +123,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | 40 | `astrology/panchanga/muhurta/chogadiya_calculator.py` | 124 | `astrology/core.py`, `astrology/enums.py` | `lib/astrology/panchanga/muhurta/chogadiya_calculator.dart` | parity-verified | `test/astrology/layer4_parity_test.dart` |
 | 41 | `astrology/panchanga/muhurta/daily_periods_calculator.py` | 410 | `astrology/core.py`, `astrology/enums.py` | `lib/astrology/panchanga/muhurta/daily_periods_calculator.dart` | parity-verified | `test/astrology/layer4_parity_test.dart` |
 | 42 | `astrology/panchanga/muhurta/gowri_panchangam_calculator.py` | 340 | `astrology/core.py` | `lib/src/engine/almanac/gowri_engine.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
-| 43 | `astrology/panchanga/muhurta/hora_calculator.py` | 96 | `astrology/core.py`, `astrology/enums.py` | `lib/astrology/panchanga/muhurta/hora_calculator.dart` | not started | - |
+| 43 | `astrology/panchanga/muhurta/hora_calculator.py` | 96 | `astrology/core.py`, `astrology/enums.py` | `lib/astrology/panchanga/muhurta/hora_calculator.dart` | parity-verified | `test/astrology/layer4_parity_test.dart` |
 | 44 | `astrology/panchanga/muhurta/inauspicious_periods_calculator.py` | 241 | `astrology/core.py`, `astrology/enums.py` | `lib/astrology/panchanga/muhurta/inauspicious_periods_calculator.dart` | not started | - |
 | 45 | `astrology/panchanga/muhurta/lagna_table_calculator.py` | 147 | `astrology/core.py`, `astrology/enums.py` | `lib/astrology/panchanga/muhurta/lagna_table_calculator.dart` | not started | - |
 | 46 | `astrology/panchanga/muhurta/panchaka_rahita_table_calculator.py` | 254 | `astrology/core.py`, `astrology/enums.py` | `lib/astrology/panchanga/muhurta/panchaka_rahita_table_calculator.dart` | not started | - |
