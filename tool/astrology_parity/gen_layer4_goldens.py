@@ -2,7 +2,8 @@
 astrology/astronomy/surya_siddhanta.py, astrology/panchanga/dharma_sindhu.py,
 mahadiksha_guidance.py and shraddha/{shannavati_category,
 shannavati_tradition_profile, shraddha_kala_calculator}.py and
-muhurta_chintamani.py, festival_engine.py, pc_string_en.py, festival_family_orchestrator.py and muhurta/chogadiya_calculator.py (no kernel) and astronomy/service.py and
+muhurta_chintamani.py, festival_engine.py, pc_string_en.py, festival_family_orchestrator.py, muhurta/chogadiya_calculator.py and
+# muhurta/daily_periods_calculator.py (no kernel) and astronomy/service.py and
 astronomy/retro_combust.py (need de440.bsp, astrology's default kernel).
 
     ASTROLOGY_DIR=/path/to/astrology python tool/astrology_parity/gen_layer4_goldens.py
@@ -500,6 +501,42 @@ for _ in range(1500):
                     errm(lambda: cc.calculate_chogadiya(sr, ss, nsr, cur, vara)),
                     errm(lambda: cc.calculate_chogadiya_table(sr, ss, nsr, vara))])
 G["chogadiya"] = cc_rows
+
+# ---- panchanga/muhurta/daily_periods_calculator.py --------------------------
+from astrology.panchanga.muhurta.daily_periods_calculator import DailyPeriodsCalculator  # noqa: E402
+
+dp = DailyPeriodsCalculator()
+dp_rows = []
+for _ in range(1200):
+    zone = rng.choice(CC_ZONES)
+    year = rng.choice([rng.randint(1880, 1950), rng.randint(1950, 2100), rng.randint(2, 9997)])
+    base = datetime.datetime(year, rng.randint(1, 12), rng.randint(1, 28), rng.randint(4, 7),
+                             rng.randint(0, 59), rng.randint(0, 59), rng.choice([0, rng.randint(0, 999999)]))
+    day = datetime.timedelta(seconds=rng.choice([rng.uniform(30000, 50000), 43200, 45000, 0, -100]),
+                             microseconds=rng.choice([0, rng.randint(0, 999999)]))
+    night = datetime.timedelta(seconds=rng.choice([86400 - day.total_seconds() + rng.uniform(-300, 300), 43200, 0]))
+    prev_night = datetime.timedelta(seconds=rng.choice([rng.uniform(30000, 50000), 45000, 0, -50]))
+    sr = cc_dt(zone, base)
+    ss = cc_dt(zone, base + day)
+    nsr = cc_dt(zone, base + day + night)
+    pss = cc_dt(zone if rng.random() < 0.98 else (None if zone else "UTC"), base - prev_night)
+    noon = cc_dt(zone, base + day / 2 + datetime.timedelta(seconds=rng.uniform(-100, 100)))
+    vara = rng.choice([0, 1, 2, 3, 4, 5, 6, 7, -1])
+    dp_rows.append([enc(sr), enc(ss), enc(nsr), enc(pss), enc(noon), vara, [
+        errm(lambda: dp.calculate_abhijit_muhurta(sr, ss)),
+        errm(lambda: dp.calculate_brahma_muhurta(pss, sr)),
+        errm(lambda: dp.calculate_muhurta_table(sr, ss, nsr)),
+        errm(lambda: dp.calculate_dur_muhurta(sr, ss, nsr, vara)),
+        errm(lambda: dp.calculate_nishita_muhurta(ss, nsr)),
+        errm(lambda: dp.calculate_vijaya_muhurta(sr, ss)),
+        errm(lambda: dp.calculate_godhuli_muhurta(ss, nsr)),
+        errm(lambda: dp.calculate_sandhya(sr, ss, nsr, noon)),
+        errm(lambda: dp.calculate_daylight_fivefold_division(sr, ss)),
+        errm(lambda: dp.calculate_nighttime_fivefold_division(ss, nsr)),
+        errm(lambda: dp.calculate_ten_kala_division(sr, ss, nsr)),
+        errm(lambda: dp.calculate_prahara(sr, ss, nsr)),
+    ]])
+G["daily_periods"] = dp_rows
 
 with open(OUT, "w") as fh:
     json.dump({"cases": G}, fh, separators=(",", ":"))

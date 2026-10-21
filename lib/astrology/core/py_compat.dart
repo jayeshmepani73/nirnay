@@ -8,6 +8,17 @@ import 'package:flutter/foundation.dart' show immutable;
 
 import 'dart:typed_data';
 
+import 'py_localtime.dart';
+
+/// Python `OSError` from a failed C library call.
+class PyOSError implements Exception {
+  PyOSError(this.errno, this.strerror);
+  final int errno;
+  final String strerror;
+  @override
+  String toString() => 'OSError: [Errno $errno] $strerror';
+}
+
 /// Python `ValueError`.
 class PyValueError implements Exception {
   PyValueError(this.message);
@@ -483,10 +494,8 @@ int _utcToSeconds(int y, int m, int d, int hh, int mm, int ss) {
 
 // CPython's local(u): the local wall clock of instant u, as seconds.
 int _localSeconds(int u) {
-  final t = DateTime.fromMillisecondsSinceEpoch(
-    (u - _epochSeconds) * 1000,
-  );
-  return _utcToSeconds(t.year, t.month, t.day, t.hour, t.minute, t.second);
+  final (y, m, d, hh, mm, ss) = pyLocaltime(u - _epochSeconds);
+  return _utcToSeconds(y, m, d, hh, mm, ss);
 }
 
 // CPython's local_to_seconds with fold 0: solve t = local(u) for u.

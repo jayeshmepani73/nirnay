@@ -14,8 +14,8 @@ Source: `jayeshmepani/astrology` at `2cc66e4` (Python). Target: this app (Dart).
 ## Progress
 
 - Files in scope: 139 Python files, 95,420 lines (tests, scripts and outputs excluded).
-- Parity-verified: 35 files, 30,347 lines.
-- Lines ported: 30,347 of 95,420 (31.80%).
+- Parity-verified: 36 files, 30,757 lines.
+- Lines ported: 30,757 of 95,420 (32.23%).
 
 ## How parity is checked
 
@@ -60,7 +60,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 
 | Dart file | Purpose |
 |---|---|
-| `lib/astrology/core/py_compat.dart` | Python semantics: float `%` and `//`, `int()`, `round()` (half to even), `int / int` correctly rounded, `repr(float)`, `.Nf`, `.Ne`, `.Ng`, `timedelta` construction from floats, naive and aware `datetime`, `strftime`, `isoformat`, `timestamp()` (naive values via system local time, as CPython) and datetime comparison |
+| `lib/astrology/core/py_compat.dart` | Python semantics: float `%` and `//`, `int()`, `round()` (half to even), `int / int` correctly rounded, `repr(float)`, `.Nf`, `.Ne`, `.Ng`, `timedelta` construction from floats, naive and aware `datetime`, `strftime`, `isoformat`, `timestamp()` (naive values via the C library `localtime`, as CPython; see `lib/astrology/core/py_localtime.dart`) and datetime comparison |
 | `lib/astrology/core/py_tz.dart` | pytz `localize` and `astimezone`, including its whole-minute rounding of historical offsets |
 | `lib/astrology/core/pytz_data.dart` | Generated: pytz 2026.5 transition tables (tzdata 2026e) |
 
@@ -121,7 +121,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | 38 | `astrology/panchanga/festival_engine.py` | 222 | `astrology/constants.py`, `astrology/enums.py` | `lib/astrology/panchanga/festival_engine.dart` | parity-verified | `test/astrology/layer4_parity_test.dart` |
 | 39 | `astrology/panchanga/festival_family_orchestrator.py` | 583 | `astrology/runtime_clock.py` | `lib/astrology/panchanga/festival_family_orchestrator.dart`, `lib/astrology/panchanga/festival_family_orchestrator_data.dart` (generated) | parity-verified | `test/astrology/layer4_parity_test.dart` |
 | 40 | `astrology/panchanga/muhurta/chogadiya_calculator.py` | 124 | `astrology/core.py`, `astrology/enums.py` | `lib/astrology/panchanga/muhurta/chogadiya_calculator.dart` | parity-verified | `test/astrology/layer4_parity_test.dart` |
-| 41 | `astrology/panchanga/muhurta/daily_periods_calculator.py` | 410 | `astrology/core.py`, `astrology/enums.py` | `lib/astrology/panchanga/muhurta/daily_periods_calculator.dart` | not started | - |
+| 41 | `astrology/panchanga/muhurta/daily_periods_calculator.py` | 410 | `astrology/core.py`, `astrology/enums.py` | `lib/astrology/panchanga/muhurta/daily_periods_calculator.dart` | parity-verified | `test/astrology/layer4_parity_test.dart` |
 | 42 | `astrology/panchanga/muhurta/gowri_panchangam_calculator.py` | 340 | `astrology/core.py` | `lib/src/engine/almanac/gowri_engine.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
 | 43 | `astrology/panchanga/muhurta/hora_calculator.py` | 96 | `astrology/core.py`, `astrology/enums.py` | `lib/astrology/panchanga/muhurta/hora_calculator.dart` | not started | - |
 | 44 | `astrology/panchanga/muhurta/inauspicious_periods_calculator.py` | 241 | `astrology/core.py`, `astrology/enums.py` | `lib/astrology/panchanga/muhurta/inauspicious_periods_calculator.dart` | not started | - |
