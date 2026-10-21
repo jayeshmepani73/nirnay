@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta/chogadiya_calculator.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta/daily_periods_calculator.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta/hora_calculator.dart';
+import 'package:nirnay_flutter/astrology/panchanga/muhurta/inauspicious_periods_calculator.dart';
 
 import 'parity_support.dart';
 
@@ -88,6 +89,59 @@ void main() {
         r[6],
         () => hc.calculateHoraTable(sr, ss, nsr, vara),
         'table $r',
+      );
+    }
+  });
+
+  test('panchanga/muhurta/inauspicious_periods_calculator.py', () {
+    expectSame(
+      g['inauspicious_consts'],
+      () => [
+        InauspiciousPeriodsCalculator.periodGhatis,
+        InauspiciousPeriodsCalculator.nakshatraAmritaVarjyamOffsets,
+      ],
+      'constants',
+    );
+    final ipc = InauspiciousPeriodsCalculator();
+    for (final c in _l(g['inauspicious_times'])) {
+      final r = _l(c);
+      final sr = dt(r[0]);
+      final ss = dt(r[1]);
+      final nsr = dt(r[2]);
+      final vara = r[3]! as int;
+      final tithi = r[4]! as int;
+      expectSame(
+          r[5], () => ipc.calculateBadTimes(sr, ss, vara), 'bad times $r');
+      expectSame(
+        r[6],
+        () => ipc.calculatePradoshaKaal(ss, nsr, tithi),
+        'pradosha $r',
+      );
+    }
+    for (final c in _l(g['inauspicious_windows'])) {
+      final r = _l(c);
+      final nak = r[0]! as int;
+      final st = f(r[1]);
+      final en = f(r[2]);
+      final zone = r[3]! as String;
+      expectSame(
+        r[8],
+        () => ipc.calculateVarjyam(nak, st, en, zone),
+        'varjyam $r',
+      );
+      expectSame(
+        r[9],
+        () => ipc.calculateNakshatraPeriodWindows(
+          r[6]! as String,
+          nak,
+          st,
+          en,
+          zone,
+          f(r[4]),
+          f(r[5]),
+          includePartial: r[7]! as bool,
+        ),
+        'windows $r',
       );
     }
   });

@@ -92,6 +92,12 @@ String errorName(Object e) {
   if (e is PyTypeError) {
     return 'TypeError';
   }
+  if (e is PyOverflowError) {
+    return 'OverflowError';
+  }
+  if (e is PyOSError) {
+    return 'OSError';
+  }
   if (e is PyZeroDivisionError) {
     return 'ZeroDivisionError';
   }
@@ -227,8 +233,11 @@ void expectSame(Object? expected, Object? Function() actualFn, String where) {
       final actualMessage = switch (error) {
         final PyValueError e => e.message,
         final JmeRuntimeError e => e.message,
-        final PyKeyError e => pyReprStr(e.key),
+        final PyKeyError e => e.message,
         final PyTypeError e => e.message,
+        final PyOSError e => '[Errno ${e.errno}] ${e.strerror}',
+        final UnsupportedError e => e.message,
+        final PyOverflowError e => e.message,
         _ => '$error',
       };
       expect(actualMessage, message, reason: where);

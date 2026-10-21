@@ -559,7 +559,47 @@ G["hora"] = [[r[0], r[1], r[2], r[3], r[4],
               errm(lambda r=r: hc.calculate_hora_table(*[dec_dt(x) for x in r[:3]], r[4]))]
              for r in cc_rows]
 
-MUHURTA_KEYS = ["chogadiya", "daily_periods", "hora"]
+# ---- panchanga/muhurta/inauspicious_periods_calculator.py --------------------
+from astrology.panchanga.muhurta.inauspicious_periods_calculator import (  # noqa: E402
+    InauspiciousPeriodsCalculator,
+)
+
+ipc = InauspiciousPeriodsCalculator()
+ip_rows = []
+for r in cc_rows[:600]:
+    sr, ss, nsr = (dec_dt(x) for x in r[:3])
+    vara = r[4]
+    tithi = rng.choice([13, 12, 14])
+    ip_rows.append([r[0], r[1], r[2], vara, tithi,
+                    errm(lambda: ipc.calculate_bad_times(sr, ss, vara)),
+                    errm(lambda: ipc.calculate_pradosha_kaal(ss, nsr, tithi))])
+G["inauspicious_times"] = ip_rows
+
+IP_ZONES = ["Asia/Kolkata", "America/New_York", "Europe/London", "UTC", "Australia/Lord_Howe", "Asia/Kathmandu"]
+ip_win = []
+for _ in range(1500):
+    zone = rng.choice(IP_ZONES)
+    roll = rng.random()
+    if roll < 0.9:
+        st = rng.uniform(1721426.0, 5373484.0) if rng.random() < 0.3 else rng.uniform(2400000.0, 2500000.0)
+        en = st + rng.choice([rng.uniform(0.7, 1.2), rng.uniform(-0.5, 0.0), 0.0])
+    else:
+        st = rng.choice([1721425.0, 1721424.4, 5373484.6, 1e12, -1e12, 1e15, 2451545.0])
+        en = st + rng.choice([1.0, 1e10, 2e12, float("inf")])
+    sc_s = st + rng.uniform(-0.5, 0.8)
+    sc_e = sc_s + rng.uniform(-0.1, 1.0)
+    nak = rng.randint(-60, 60)
+    typ = rng.choice(["amrita_kaal", "varjyam", "other"])
+    partial = rng.choice([True, False])
+    ip_win.append([nak, enc(st), enc(en), zone, enc(sc_s), enc(sc_e), typ, partial,
+                   errm(lambda: ipc.calculate_varjyam(nak, st, en, zone)),
+                   errm(lambda: ipc.calculate_nakshatra_period_windows(typ, nak, st, en, zone, sc_s, sc_e, partial))])
+G["inauspicious_windows"] = ip_win
+G["inauspicious_consts"] = [InauspiciousPeriodsCalculator.PERIOD_GHATIS,
+                            enc(InauspiciousPeriodsCalculator.NAKSHATRA_AMRITA_VARJYAM_OFFSETS)]
+
+MUHURTA_KEYS = ["chogadiya", "daily_periods", "hora", "inauspicious_times", "inauspicious_windows",
+                "inauspicious_consts"]
 MUHURTA_OUT = os.path.join(os.path.dirname(OUT), "muhurta_goldens.json")
 with open(MUHURTA_OUT, "w") as fh:
     json.dump({"cases": {k: G.pop(k) for k in MUHURTA_KEYS}}, fh, separators=(",", ":"))
