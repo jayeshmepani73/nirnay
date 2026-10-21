@@ -2,6 +2,7 @@
 library;
 
 import 'py_compat.dart';
+import 'zodiac_division.dart';
 
 // ignore: constant_identifier_names
 const double SECONDS_PER_HOUR = 3600;
@@ -53,7 +54,7 @@ double getTimeDiffMinutesPrecise(PyDateTime dt1, PyDateTime dt2) {
 }
 
 /// Calculates Navamsha sign index (0-11).
-int getNavamsaSign(double lon) => pyIntMod(pyInt((lon * 9) / 30), 12);
+int getNavamsaSign(double lon) => navamsaSign(lon);
 
 /// Converts a fractional period into Years, Months, Days.
 (int, int, double) getDurationYmd(

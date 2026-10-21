@@ -31,6 +31,7 @@ import 'core/core.dart' show getSign, normalize;
 import 'core/core.dart' as core show getSignLon;
 import 'core/enums.dart' show Nakshatra;
 import 'core/py_compat.dart';
+import 'core/zodiac_division.dart';
 import 'horoscope/aspects.dart' show getAspectsToPlanet;
 import 'horoscope/divisional.dart' show divisional;
 import 'panchanga/electional_evaluator.dart' show ElectionalEvaluator;
@@ -247,7 +248,7 @@ String? checkPurushartha(int houseNum) {
 String? getSignLord(int signIdx) => SIGN_LORDS[signIdx];
 
 /// Nakshatra index (0-26) for a longitude.
-int getNakshatra(double lon) => pyInt(pyMod(lon, 360) / (13 + (20 / 60)));
+int getNakshatra(double lon) => nakshatraIndex(lon);
 
 /// Lord of the nakshatra for a longitude (Nadi).
 String? getNakshatraLord(double lon) {

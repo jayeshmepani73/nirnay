@@ -79,9 +79,16 @@ void main() {
       if (lon.abs() >= 30 * 9223372036854775808.0 && !isError(exp)) {
         // int(lon / 30) >= 2**63 here: Python carries an arbitrary-precision
         // int, Dart's int is 64-bit, so py_compat.pyInt refuses instead of
-        // saturating. Known limit, see docs/PORTING_TRACKER.md.
-        expect(() => divisional(lon, n), throwsUnsupportedError);
-        bigInt++;
+        // saturating. Known limit, see docs/PORTING_TRACKER.md. Charts whose
+        // sign comes from the exact zodiac division normalise first and match.
+        final Division actual;
+        try {
+          actual = divisional(lon, n);
+        } on UnsupportedError {
+          bigInt++;
+          continue;
+        }
+        expectSame(exp, () => actual, 'D$n($lon)');
         continue;
       }
       expectSame(l[2], () => divisional(lon, n), 'D$n($lon)');

@@ -5,6 +5,7 @@
 library;
 
 import '../core/py_compat.dart';
+import '../core/zodiac_division.dart';
 
 typedef Division = (int, double);
 
@@ -13,9 +14,9 @@ Division divisionHarmonic(double lon, int n) {
   if (n == 0) {
     throw PyZeroDivisionError('float division by zero');
   }
-  final sign = pyInt(lon / 30);
+  final sign = rashiIndex(lon);
   final deg = pyMod(lon, 30);
-  final part = pyInt(deg / (30.0 / n));
+  final part = signPart(lon, n);
 
   // Generic continuous counting (like D12? 1,2,3...)
   final dSign = pyIntMod(sign + part, 12);
@@ -23,7 +24,7 @@ Division divisionHarmonic(double lon, int n) {
   return (dSign, dDeg);
 }
 
-Division d1Rasi(double lon) => (pyInt(lon / 30), pyMod(lon, 30));
+Division d1Rasi(double lon) => (rashiIndex(lon), pyMod(lon, 30));
 
 /// Parashara D2: Odd sign 1st hora Sun (Leo), 2nd Moon (Cancer); even sign
 /// the reverse.
@@ -86,9 +87,9 @@ Division d7Saptamsa(double lon) {
 
 /// Movable starts from the sign, fixed from the 9th, dual from the 5th.
 Division d9Navamsa(double lon) {
-  final s = pyInt(lon / 30);
+  final s = rashiIndex(lon);
   final d = pyMod(lon, 30);
-  final part = pyInt(d / (30 / 9.0)); // 0..8
+  final part = signPart(lon, 9); // 0..8
 
   final rem3 = pyIntMod(s, 3);
   int start;

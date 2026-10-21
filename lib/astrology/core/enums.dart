@@ -6,6 +6,7 @@
 library;
 
 import 'py_compat.dart';
+import 'zodiac_division.dart';
 
 enum CalendarType {
   amanta('Amanta', 'Amanta'),
@@ -339,17 +340,10 @@ enum Nakshatra {
     return planets[pyIntMod(value, 9)];
   }
 
-  static Nakshatra fromLongitude(double longitude) {
-    final index = pyInt(pyFloorDiv(pyMod(longitude, 360), 360.0 / 27.0));
-    return Nakshatra.of(index);
-  }
+  static Nakshatra fromLongitude(double longitude) =>
+      Nakshatra.of(nakshatraIndex(longitude));
 
-  static int getPada(double longitude) {
-    final normalized = pyMod(longitude, 360);
-    const span = 360.0 / 27.0;
-    final progress = pyMod(normalized, span);
-    return pyInt(pyFloorDiv(progress, span / 4.0)) + 1;
-  }
+  static int getPada(double longitude) => nakshatraPada(longitude);
 }
 
 enum Yoga {
