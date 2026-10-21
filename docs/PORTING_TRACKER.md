@@ -1,6 +1,6 @@
 # Astrology to nirnay porting tracker
 
-Source: `jayeshmepani/astrology` at `2cc66e4` (Python). Target: this app (Dart). The port is 1:1: same logic, conditions, formulas, constants and outputs, with Python semantics reproduced exactly (see `lib/astrology/core/py_compat.dart`).
+Source: `jayeshmepani/astrology` at `dc50701` (main) (Python). Target: this app (Dart). The port is 1:1: same logic, conditions, formulas, constants and outputs, with Python semantics reproduced exactly (see `lib/astrology/core/py_compat.dart`).
 
 ## Status values
 
@@ -13,9 +13,9 @@ Source: `jayeshmepani/astrology` at `2cc66e4` (Python). Target: this app (Dart).
 
 ## Progress
 
-- Files in scope: 139 Python files, 95,420 lines (tests, scripts and outputs excluded).
+- Files in scope: 142 Python files, 97,395 lines (tests, scripts and outputs excluded).
 - Parity-verified: 54 files, 36,369 lines.
-- Lines ported: 36,369 of 95,420 (38.11%).
+- Lines ported: 36,369 of 97,395 (37.34%).
 
 ## How parity is checked
 
@@ -231,6 +231,9 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | 133 | `astrology/medical/death_prediction.py` | 1,303 | `astrology/constants.py`, `astrology/core.py`, `astrology/doshas/engine.py`, `astrology/horoscope/divisional.py`, `astrology/horoscope/points.py`, `astrology/strengths/avasthas.py`, `astrology/strengths/combustion.py` | `lib/astrology/medical/death_prediction.dart` | not started | - |
 | 134 | `astrology/relationship/master_engine.py` | 4,660 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/divisional.py`, `astrology/jaimini/engine.py`, `astrology/knowledge/houses.py`, `astrology/knowledge/nakshatras.py`, `astrology/knowledge/planets.py`, `astrology/knowledge/signs.py`, `astrology/runtime_clock.py`, `astrology/strengths/combustion.py`, `astrology/tajika/engine.py`, `astrology/utils.py`, `astrology/yogas/engine.py`, `astronomy/__init__.py`, `astronomy/jme_compat.py` | `lib/astrology/relationship/master_engine.dart` | not started | - |
 | 135 | `astrology/relationship/__init__.py` | 28 | `astrology/relationship/master_engine.py` | `-` | n/a (package marker) | - |
+| 140 | `astrology/matchmaking/engine.py` | 1,889 | - (reads `astrology/matchmaking/data/*.csv`) | `lib/astrology/matchmaking/engine.dart` | not started | - |
+| 141 | `astrology/matchmaking/chart_input.py` | 65 | `astrology/matchmaking/engine.py`, `astrology/zodiac_division.py` | `lib/astrology/matchmaking/chart_input.dart` | not started | - |
+| 142 | `astrology/matchmaking/__init__.py` | 21 | `astrology/matchmaking/chart_input.py`, `astrology/matchmaking/engine.py` | `-` | n/a (package marker) | - |
 
 ### Layer 7 App shell (replaced by the Flutter UI)
 
