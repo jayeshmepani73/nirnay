@@ -2,9 +2,11 @@
 astrology/astronomy/surya_siddhanta.py, astrology/panchanga/dharma_sindhu.py,
 mahadiksha_guidance.py and shraddha/{shannavati_category,
 shannavati_tradition_profile, shraddha_kala_calculator}.py and
-muhurta_chintamani.py, festival_engine.py, pc_string_en.py, festival_family_orchestrator.py, muhurta/chogadiya_calculator.py,
-# muhurta/daily_periods_calculator.py and muhurta/hora_calculator.py (no kernel) and astronomy/service.py and
+muhurta_chintamani.py, festival_engine.py, pc_string_en.py and
+festival_family_orchestrator.py (no kernel) and astronomy/service.py and
 astronomy/retro_combust.py (need de440.bsp, astrology's default kernel).
+
+The panchanga/muhurta/* calculators (no kernel) go to muhurta_goldens.json.
 
     ASTROLOGY_DIR=/path/to/astrology python tool/astrology_parity/gen_layer4_goldens.py
 """
@@ -557,6 +559,11 @@ G["hora"] = [[r[0], r[1], r[2], r[3], r[4],
               errm(lambda r=r: hc.calculate_hora_table(*[dec_dt(x) for x in r[:3]], r[4]))]
              for r in cc_rows]
 
+MUHURTA_KEYS = ["chogadiya", "daily_periods", "hora"]
+MUHURTA_OUT = os.path.join(os.path.dirname(OUT), "muhurta_goldens.json")
+with open(MUHURTA_OUT, "w") as fh:
+    json.dump({"cases": {k: G.pop(k) for k in MUHURTA_KEYS}}, fh, separators=(",", ":"))
+print(MUHURTA_OUT, os.path.getsize(MUHURTA_OUT))
 with open(OUT, "w") as fh:
     json.dump({"cases": G}, fh, separators=(",", ":"))
 print(OUT, os.path.getsize(OUT))
