@@ -1,6 +1,7 @@
 """Golden fixtures for modules ported after layer 3:
-astrology/astronomy/surya_siddhanta.py and astrology/panchanga/dharma_sindhu.py
-(no kernel) and astronomy/service.py and
+astrology/astronomy/surya_siddhanta.py, astrology/panchanga/dharma_sindhu.py,
+mahadiksha_guidance.py and shraddha/{shannavati_category,
+shannavati_tradition_profile, shraddha_kala_calculator}.py (no kernel) and astronomy/service.py and
 astronomy/retro_combust.py (need de440.bsp, astrology's default kernel).
 
     ASTROLOGY_DIR=/path/to/astrology python tool/astrology_parity/gen_layer4_goldens.py
@@ -222,6 +223,62 @@ for _ in range(1500):
                     err(lambda: eng.resolve_festival_date(fname, ts, te, sr, ss, nsr, psr, de, tsr, ps)),
                     err(lambda: eng.generate_kala_nirnaya_report(tn, ts, te, pe, sr, ss, nsr, psr, de, tsr, ps, fv))])
 G["ds"] = ds_rows
+
+# ---- panchanga/mahadiksha_guidance.py, panchanga/shraddha/* -----------------
+import itertools  # noqa: E402
+
+from astrology.panchanga.mahadiksha_guidance import MahadikshaGuidance  # noqa: E402
+from astrology.panchanga.shraddha.shannavati_category import ShannavatiCategory  # noqa: E402
+from astrology.panchanga.shraddha.shannavati_tradition_profile import (  # noqa: E402
+    ShannavatiTraditionProfile,
+)
+from astrology.panchanga.shraddha.shraddha_kala_calculator import ShraddhaKalaCalculator  # noqa: E402
+
+G["mg_rules"] = enc(MahadikshaGuidance.rules())
+keys = ["guru_asta", "shukra_asta", "adhika_masa", "varsha_ritu",
+        "eclipse_exception_for_eclipse_related_diksha"]
+mg = []
+for bits in itertools.product([None, False, True], repeat=5):
+    ctx = {k: b for k, b in zip(keys, bits) if b is not None}
+    mg.append([enc(ctx), enc(MahadikshaGuidance.evaluate(ctx))])
+for ctx in [{"guru_asta": 1, "eclipse_exception_for_eclipse_related_diksha": "yes"},
+            {"shukra_asta": 0.0, "adhika_masa": "", "varsha_ritu": [1],
+             "eclipse_exception_for_eclipse_related_diksha": 0}, {"other": True}]:
+    mg.append([enc(ctx), enc(MahadikshaGuidance.evaluate(ctx))])
+G["mg_eval"] = mg
+G["enums_shr"] = {
+    "ShannavatiCategory": [[m.name, m.value, str(m)] for m in ShannavatiCategory],
+    "ShannavatiTraditionProfile": [[m.name, m.value, str(m)] for m in ShannavatiTraditionProfile],
+}
+G["enums_shr_of"] = [[v, err(lambda: ShannavatiCategory(v)), err(lambda: ShannavatiTraditionProfile(v))]
+                     for v in ["amavasya", "purvedyu", "dharma_sindhu", "modern_named", "AMAVASYA", ""]]
+calc = ShraddhaKalaCalculator()
+vals = [None, True, False, 0, 1, 2451545, 2451545.25, "2451545.5", " 2451545.75\n", "2_451_545.0",
+        "1.", ".5", "1e5", "1.E5", "inf", "-Infinity", "nan", "NaN", "abc", "", "1__0", "_1",
+        "1_", "0x10", "١٢٣", [], {}]
+sk = []
+for _ in range(600):
+    r = rng.random()
+    if r < 0.05:
+        det = {}
+    elif r < 0.1:
+        det = {"Resolution_Context": rng.choice([None, {}, 0, "", False])}
+    else:
+        ctx = {}
+        if rng.random() < 0.9:
+            ctx["sunrise_jd"] = rng.choice(vals) if rng.random() < 0.3 else rng.uniform(2.3e6, 2.6e6)
+        if rng.random() < 0.9:
+            sr0 = ctx.get("sunrise_jd")
+            ctx["sunset_jd"] = (rng.choice(vals) if rng.random() < 0.3 or not isinstance(sr0, float)
+                                else sr0 + rng.choice([0.0, -0.1, rng.uniform(0.2, 0.8)]))
+        det = {"Resolution_Context": ctx}
+    sk.append([enc(det), err(lambda: calc.kutapa(det)), err(lambda: calc.rauhina(det)),
+               err(lambda: calc.aparahna(det)), err(lambda: calc.shraddha_muhurta_panchaka(det))])
+G["shr_kala"] = sk
+G["py_float"] = [[enc(v), err(lambda: float(v))] for v in vals[:-2] + [
+    "+1.5e-3", "  -0  ", "1e400", "-1e400", "4.9e-324", "2.4703282292062328e-324", "0.1",
+    "1.7976931348623157e308", "infinity", "+inf", "iNF", "-nan", "1e", "e5", ".", "+.e1", "1.5_0",
+    "1_0.5", "1e1_0", "\t3\r", "\u20093"]]
 
 with open(OUT, "w") as fh:
     json.dump({"cases": G}, fh, separators=(",", ":"))

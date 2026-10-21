@@ -1,5 +1,6 @@
 // Parity: astronomy/surya_siddhanta.py, astronomy/service.py and
-// astronomy/retro_combust.py and panchanga/dharma_sindhu.py against Python goldens
+// astronomy/retro_combust.py, panchanga/dharma_sindhu.py,
+// panchanga/mahadiksha_guidance.py and panchanga/shraddha/* against Python goldens
 // (tool/astrology_parity/gen_layer4_goldens.py).
 import 'dart:convert';
 import 'dart:io';
@@ -9,7 +10,12 @@ import 'package:nirnay_flutter/astrology/astronomy/jme_compat.dart' as jme;
 import 'package:nirnay_flutter/astrology/astronomy/retro_combust.dart' as rc;
 import 'package:nirnay_flutter/astrology/astronomy/service.dart';
 import 'package:nirnay_flutter/astrology/astronomy/surya_siddhanta.dart';
+import 'package:nirnay_flutter/astrology/core/py_compat.dart';
 import 'package:nirnay_flutter/astrology/panchanga/dharma_sindhu.dart';
+import 'package:nirnay_flutter/astrology/panchanga/mahadiksha_guidance.dart';
+import 'package:nirnay_flutter/astrology/panchanga/shraddha/shannavati_category.dart';
+import 'package:nirnay_flutter/astrology/panchanga/shraddha/shannavati_tradition_profile.dart';
+import 'package:nirnay_flutter/astrology/panchanga/shraddha/shraddha_kala_calculator.dart';
 
 import 'parity_support.dart';
 
@@ -173,6 +179,73 @@ void main() {
         ),
         'report $i',
       );
+    }
+  });
+
+  // Golden-encoded value -> the Dart value the ported code receives.
+  Object? dec(Object? v) {
+    if (isFloat(v)) {
+      return f(v);
+    }
+    if (v is Map && v.containsKey('map')) {
+      return <String, Object?>{
+        for (final e in _l(v['map'])) _l(e)[0]! as String: dec(_l(e)[1]),
+      };
+    }
+    if (v is List) {
+      return [for (final x in v) dec(x)];
+    }
+    return v;
+  }
+
+  test('panchanga/mahadiksha_guidance.py', () {
+    expectSame(g['mg_rules'], MahadikshaGuidance.rules, 'rules');
+    for (final c in _l(g['mg_eval'])) {
+      final r = _l(c);
+      final ctx = dec(r[0])! as Map<String, Object?>;
+      expectSame(r[1], () => MahadikshaGuidance.evaluate(ctx), 'eval $ctx');
+    }
+  });
+
+  test('panchanga/shraddha enums and kala calculator', () {
+    final en = g['enums_shr']! as Map<String, Object?>;
+    expectSame(
+      en['ShannavatiCategory'],
+      () => [
+        for (final m in ShannavatiCategory.values) [m.name_, m.value, '$m'],
+      ],
+      'ShannavatiCategory',
+    );
+    expectSame(
+      en['ShannavatiTraditionProfile'],
+      () => [
+        for (final m in ShannavatiTraditionProfile.values)
+          [m.name_, m.value, '$m'],
+      ],
+      'ShannavatiTraditionProfile',
+    );
+    for (final c in _l(g['enums_shr_of'])) {
+      final r = _l(c);
+      final v = r[0]! as String;
+      expectSame(r[1], () => ShannavatiCategory.of(v).value, 'cat $v');
+      expectSame(r[2], () => ShannavatiTraditionProfile.of(v).value, 'tp $v');
+    }
+    final calc = ShraddhaKalaCalculator();
+    for (final c in _l(g['shr_kala'])) {
+      final r = _l(c);
+      final det = dec(r[0])! as Map<String, Object?>;
+      expectSame(r[1], () => calc.kutapa(det), 'kutapa $det');
+      expectSame(r[2], () => calc.rauhina(det), 'rauhina $det');
+      expectSame(r[3], () => calc.aparahna(det), 'aparahna $det');
+      expectSame(
+        r[4],
+        () => calc.shraddhaMuhurtaPanchaka(det),
+        'panchaka $det',
+      );
+    }
+    for (final c in _l(g['py_float'])) {
+      final r = _l(c);
+      expectSame(r[1], () => pyFloatOf(dec(r[0])), 'float ${r[0]}');
     }
   });
 
