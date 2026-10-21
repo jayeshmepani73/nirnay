@@ -1263,3 +1263,171 @@ PyDateTime pyFromIsoformat(String s) {
     name,
   );
 }
+
+/// CPython 3.13 `list.sort()` with a `<` given by [lessThan], for lists
+/// shorter than 64 (one run: `count_run`, then binary insertion). Comparators
+/// that are not a strict weak order give exactly the order Python gives.
+/// Longer lists need the merge phase, which is not ported.
+void pyListSortLt<T>(List<T> a, bool Function(T x, T y) lessThan) {
+  final n = a.length;
+  if (n < 2) {
+    return;
+  }
+  if (n >= 64) {
+    throw UnsupportedError('list.sort of $n items (merge phase) not ported');
+  }
+  void reverse(int lo, int hi) {
+    var i = lo;
+    var j = hi - 1;
+    while (i < j) {
+      final t = a[i];
+      a[i] = a[j];
+      a[j] = t;
+      i++;
+      j--;
+    }
+  }
+
+  // count_run
+  var run = 1;
+  for (; run < n; ++run) {
+    if (lessThan(a[run], a[run - 1])) {
+      break;
+    }
+  }
+  if (run < n) {
+    var descending = true;
+    if (run > 1) {
+      if (lessThan(a[0], a[run - 1])) {
+        descending = false;
+      } else {
+        reverse(0, run);
+      }
+    }
+    if (descending) {
+      ++run;
+      var neq = 0;
+      void reverseLastNeq() {
+        if (neq != 0) {
+          ++neq;
+          reverse(run - neq, run);
+          neq = 0;
+        }
+      }
+
+      for (; run < n; ++run) {
+        if (lessThan(a[run], a[run - 1])) {
+          reverseLastNeq();
+        } else {
+          if (lessThan(a[run - 1], a[run])) {
+            break;
+          }
+          ++neq;
+        }
+      }
+      reverseLastNeq();
+      reverse(0, run);
+      for (; run < n; ++run) {
+        if (lessThan(a[run], a[run - 1])) {
+          break;
+        }
+      }
+    }
+  }
+  // binarysort(a, n, ok=run)
+  for (var ok = run; ok < n; ++ok) {
+    var l = 0;
+    var r = ok;
+    final pivot = a[ok];
+    do {
+      final m = (l + r) >> 1;
+      if (lessThan(pivot, a[m])) {
+        r = m;
+      } else {
+        l = m + 1;
+      }
+    } while (l < r);
+    for (var m = ok; m > l; --m) {
+      a[m] = a[m - 1];
+    }
+    a[l] = pivot;
+  }
+}
+
+/// `list.sort(key=functools.cmp_to_key(cmp))` for lists shorter than 64.
+void pyListSortCmp<T>(List<T> a, int Function(T x, T y) cmp) =>
+    pyListSortLt<T>(a, (x, y) => cmp(x, y) < 0);
+
+/// `sorted(items, key=key, reverse=reverse)`: a stable sort on keys compared
+/// with [compare]; `reverse` keeps equal keys in their original order.
+List<T> pySortedBy<T, K>(
+  Iterable<T> items,
+  K Function(T) key,
+  int Function(K, K) compare, {
+  bool reverse = false,
+}) {
+  final indexed = [
+    for (final (i, x) in items.indexed) (i, key(x), x),
+  ];
+  indexed.sort((p, q) {
+    final c = reverse ? compare(q.$2, p.$2) : compare(p.$2, q.$2);
+    return c != 0 ? c : p.$1.compareTo(q.$1);
+  });
+  return [for (final e in indexed) e.$3];
+}
+
+/// Python type name of a JSON-like value, for error messages.
+String pyTypeName(Object? v) => switch (v) {
+      null => 'NoneType',
+      bool() => 'bool',
+      int() => 'int',
+      double() => 'float',
+      String() => 'str',
+      Map() => 'dict',
+      List() => 'list',
+      _ => v.runtimeType.toString(),
+    };
+
+/// Python `repr(x)` for JSON-like values (None, bool, int, float, str, list,
+/// tuple-free dict).
+String pyRepr(Object? v) => switch (v) {
+      null => 'None',
+      final String s => pyReprStr(s),
+      final bool b => b ? 'True' : 'False',
+      final double d => pyReprFloat(d),
+      final int i => '$i',
+      final Map<Object?, Object?> m =>
+        '{${[for (final e in m.entries) '${pyRepr(e.key)}: ${pyRepr(e.value)}'].join(', ')}}',
+      final List<Object?> l => '[${[for (final x in l) pyRepr(x)].join(', ')}]',
+      _ => throw UnsupportedError('repr of ${v.runtimeType} not ported'),
+    };
+
+/// Python `str(x)` for JSON-like values, including None, lists and dicts.
+String pyStr(Object? v) => v is String ? v : pyRepr(v);
+
+/// Python `int(x)` for JSON-like values; None, dicts and lists raise
+/// TypeError as Python does.
+int pyIntAny(Object? v) {
+  if (v is bool) {
+    return v ? 1 : 0;
+  }
+  if (v is int) {
+    return v;
+  }
+  if (v is double) {
+    return pyInt(v);
+  }
+  if (v is String) {
+    final s = pyAsciiDigits(pyStrip(v));
+    if (RegExp(r'^[+-]?[0-9]+(_[0-9]+)*$').hasMatch(s)) {
+      return int.parse(s.replaceAll('_', ''));
+    }
+    throw PyValueError(
+      'invalid literal for int() with base 10: ${pyReprStr(v)}',
+    );
+  }
+  throw PyTypeError(
+    'int() argument must be a string, a bytes-like object or a real number, '
+    "not '${pyTypeName(v)}'",
+  );
+}
