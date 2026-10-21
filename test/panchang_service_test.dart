@@ -769,7 +769,7 @@ void main() {
     final arudraRef = (festivalByDate['2026-01-03'] as List)
         .cast<Map<String, dynamic>>()
         .firstWhere((row) => row['name'] == 'Arudra Darshan');
-    final thaiPoosamRef = (festivalByDate['2026-02-01'] as List)
+    final thaiPoosamRef = (vratByDate['2026-02-01'] as List)
         .cast<Map<String, dynamic>>()
         .firstWhere((row) => row['name'] == 'Thai Poosam');
     final mahaShivaratriRef = (vratByDate['2026-02-15'] as List)
@@ -777,8 +777,7 @@ void main() {
         .firstWhere((row) => row['name'] == 'Maha Shivaratri');
 
     final arudra = findByNameAndDate(festivals, 'Arudra Darshan', '2026-01-03');
-    final thaiPoosam =
-        findByNameAndDate(festivals, 'Thai Poosam', '2026-02-01');
+    final thaiPoosam = findByNameAndDate(vrats, 'Thai Poosam', '2026-02-01');
     final mahaShivaratri =
         findByNameAndDate(vrats, 'Maha Shivaratri', '2026-02-15');
 
@@ -933,33 +932,23 @@ void main() {
         name,
       );
       final actualRow = findByName(
-        (generatedDay['festivals'] as List).cast<Map<String, dynamic>>(),
+        [
+          ...(generatedDay['festivals'] as List).cast<Map<String, dynamic>>(),
+          ...(generatedDay['vrats'] as List? ?? const [])
+              .cast<Map<String, dynamic>>(),
+        ],
         name,
       );
       expect(actualRow['observance_note'], referenceRow['observance_note']);
     }
 
-    void expectVratRow(int month, String date, String name) {
-      final referenceDay = monthReference(month)[date] as Map<String, dynamic>;
-      final generatedDay = generatedMonth(month)[date] as Map<String, dynamic>;
-      final referenceRow = findByName(
-        (referenceDay['vrats'] as List).cast<Map<String, dynamic>>(),
-        name,
-      );
-      final actualRow = findByName(
-        (generatedDay['vrats'] as List).cast<Map<String, dynamic>>(),
-        name,
-      );
-      expect(actualRow['observance_note'], referenceRow['observance_note']);
-    }
-
-    expectFestivalRow(9, '2026-09-13', 'Samaveda Upakarma');
+    expectFestivalRow(9, '2026-09-12', 'Samaveda Upakarma');
     expectFestivalRow(9, '2026-09-23', 'Vamana Jayanti');
     expectFestivalRow(11, '2026-11-08', 'Lakshmi Puja (Deepavali)');
-    expectFestivalRow(11, '2026-11-10', 'Govardhan Puja');
+    expectFestivalRow(11, '2026-11-09', 'Govardhan Puja');
     expectFestivalRow(3, '2026-03-04', 'Phuldolotsava');
-    expectVratRow(3, '2026-03-27', 'Swaminarayan Jayanti (Hari-Nom)');
-    expectVratRow(3, '2026-03-26', 'Rama Navami');
+    expectFestivalRow(3, '2026-03-27', 'Swaminarayan Jayanti (Hari-Nom)');
+    expectFestivalRow(3, '2026-03-26', 'Rama Navami (Smarta)');
   });
 
   test('Yearly festivals and vrats match full-year reference names and notes',

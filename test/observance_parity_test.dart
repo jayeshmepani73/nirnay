@@ -220,7 +220,7 @@ class _ActualPayload {
         .map(
           (item) => _ObservanceEntry(
             date: item['date'].toString(),
-            name: item['name'].toString(),
+            name: (item['name_key'] ?? item['name']).toString(),
           ),
         )
         .toList();
