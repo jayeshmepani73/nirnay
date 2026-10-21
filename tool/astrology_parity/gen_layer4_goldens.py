@@ -2,7 +2,7 @@
 astrology/astronomy/surya_siddhanta.py, astrology/panchanga/dharma_sindhu.py,
 mahadiksha_guidance.py and shraddha/{shannavati_category,
 shannavati_tradition_profile, shraddha_kala_calculator}.py and
-muhurta_chintamani.py and festival_engine.py (no kernel) and astronomy/service.py and
+muhurta_chintamani.py, festival_engine.py and pc_string_en.py (no kernel) and astronomy/service.py and
 astronomy/retro_combust.py (need de440.bsp, astrology's default kernel).
 
     ASTROLOGY_DIR=/path/to/astrology python tool/astrology_parity/gen_layer4_goldens.py
@@ -355,6 +355,11 @@ for _ in range(1500):
                     err(lambda: fe.resolve_major_festival("Fest", rule, date, today, tomorrow)),
                     err(lambda: fe.resolve_nakshatra_based_festival("Fest", rule, date, today, tomorrow))])
 G["festival_engine"] = fe_rows
+
+# ---- panchanga/pc_string_en.py ---------------------------------------------
+from astrology.panchanga.pc_string_en import PC_STRING_EN  # noqa: E402
+
+G["pc_string_en"] = enc(PC_STRING_EN)
 
 with open(OUT, "w") as fh:
     json.dump({"cases": G}, fh, separators=(",", ":"))

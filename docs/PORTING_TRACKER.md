@@ -14,8 +14,8 @@ Source: `jayeshmepani/astrology` at `2cc66e4` (Python). Target: this app (Dart).
 ## Progress
 
 - Files in scope: 139 Python files, 95,420 lines (tests, scripts and outputs excluded).
-- Parity-verified: 32 files, 29,100 lines.
-- Lines ported: 26,209 of 95,420 (30.50%).
+- Parity-verified: 33 files, 29,640 lines.
+- Lines ported: 29,640 of 95,420 (31.06%).
 
 ## How parity is checked
 
@@ -112,7 +112,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | 29 | `astrology/panchanga/kala_nirnaya.py` | 486 | - | `lib/src/engine/kala_nirnaya.dart (existing)`; class constants read by utils.py in `lib/astrology/panchanga/kala_nirnaya.dart` | existing nirnay port; parity vs astrology not yet checked (the 5 class constants used by utils.py are generated and parity-verified) | - |
 | 30 | `astrology/panchanga/mahadiksha_guidance.py` | 50 | - | `lib/astrology/panchanga/mahadiksha_guidance.dart` | parity-verified | `test/astrology/layer4_parity_test.dart` |
 | 31 | `astrology/panchanga/muhurta_chintamani.py` | 889 | - | `lib/astrology/panchanga/muhurta_chintamani.dart` | parity-verified | `test/astrology/layer4_parity_test.dart` |
-| 32 | `astrology/panchanga/pc_string_en.py` | 540 | - | `lib/astrology/panchanga/pc_string_en.dart` | not started | - |
+| 32 | `astrology/panchanga/pc_string_en.py` | 540 | - | `lib/astrology/panchanga/pc_string_en.dart` | parity-verified | `test/astrology/layer4_parity_test.dart` |
 | 33 | `astrology/panchanga/shraddha/shannavati_category.py` | 14 | - | `lib/astrology/panchanga/shraddha/shannavati_category.dart` | parity-verified | `test/astrology/layer4_parity_test.dart` |
 | 34 | `astrology/panchanga/shraddha/shannavati_tradition_profile.py` | 8 | - | `lib/astrology/panchanga/shraddha/shannavati_tradition_profile.dart` | parity-verified | `test/astrology/layer4_parity_test.dart` |
 | 35 | `astrology/panchanga/shraddha/shraddha_kala_calculator.py` | 56 | - | `lib/astrology/panchanga/shraddha/shraddha_kala_calculator.dart` | parity-verified | `test/astrology/layer4_parity_test.dart` |

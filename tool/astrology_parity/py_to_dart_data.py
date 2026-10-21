@@ -36,6 +36,9 @@ def const_lit(v, ind: int = 0) -> str:
 
 
 def dstr(s: str) -> str:
+    # A raw string when escapes would only be needed for `\` or `$`.
+    if ("\\" in s or "$" in s) and not any(c in s for c in "'\n\r\t"):
+        return "r'" + s + "'"
     out = s.replace("\\", "\\\\").replace("'", "\\'").replace("$", "\\$")
     out = out.replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t")
     return "'" + out + "'"

@@ -16,6 +16,7 @@ import 'package:nirnay_flutter/astrology/panchanga/dharma_sindhu.dart';
 import 'package:nirnay_flutter/astrology/panchanga/festival_engine.dart';
 import 'package:nirnay_flutter/astrology/panchanga/mahadiksha_guidance.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta_chintamani.dart';
+import 'package:nirnay_flutter/astrology/panchanga/pc_string_en.dart';
 import 'package:nirnay_flutter/astrology/panchanga/shraddha/shannavati_category.dart';
 import 'package:nirnay_flutter/astrology/panchanga/shraddha/shannavati_tradition_profile.dart';
 import 'package:nirnay_flutter/astrology/panchanga/shraddha/shraddha_kala_calculator.dart';
@@ -338,6 +339,10 @@ void main() {
         'nak $rule $date',
       );
     }
+  });
+
+  test('panchanga/pc_string_en.py', () {
+    expectSame(g['pc_string_en'], () => pcStringEn, 'PC_STRING_EN');
   });
 
   final ready = ensureJme();
