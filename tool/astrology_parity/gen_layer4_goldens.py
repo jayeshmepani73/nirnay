@@ -1,6 +1,6 @@
 """Golden fixtures for astronomy-free modules ported after layer 3:
-astrology/astronomy/surya_siddhanta.py (no kernel) and astronomy/service.py
-(needs de440.bsp, astrology's default kernel).
+astrology/astronomy/surya_siddhanta.py (no kernel) and astronomy/service.py and
+astronomy/retro_combust.py (need de440.bsp, astrology's default kernel).
 
     ASTROLOGY_DIR=/path/to/astrology python tool/astrology_parity/gen_layer4_goldens.py
 """
@@ -156,6 +156,28 @@ for i in range(2101):
     s.to_julian_day_utc(b)
 G["svc_trim"] = [seq, len(s.julian_day_cache), list(s.julian_day_cache.keys())[:3],
                  list(s.julian_day_cache.keys())[-1]]
+
+# ---- astronomy/retro_combust.py --------------------------------------------
+from astronomy import jme_compat as jmc  # noqa: E402
+from astronomy import retro_combust as rc  # noqa: E402
+
+G["rc_planet_ids"] = enc(rc.PLANET_IDS)
+G["rc_sep"] = [[enc(a), enc(b), enc(rc.minimal_angular_separation(a, b))]
+               for a, b in [(0.0, 180.0), (-0.0, 360.0), (359.99999999999994, 0.0), (1e300, 5.0)]
+               + [(rng.uniform(-1e4, 1e4), rng.uniform(-1e4, 1e4)) for _ in range(500)]]
+rcs = []
+flag_opts = [None, jmc.FLG_JME | jmc.FLG_SIDEREAL | jmc.FLG_SPEED, jmc.FLG_JME | jmc.FLG_SPEED,
+             jmc.FLG_JME | jmc.FLG_SIDEREAL]
+jds = [2451545.0, 2268923.5, 2268923.4, 2670000.5, 2670700.5] + [rng.uniform(2305447.5, 2670000.5) for _ in range(400)]
+for jd in jds:
+    un = rng.choice(["mean", "true", "MEAN", ""])
+    tol = rng.choice([1e-6, 0.0, 0.05, 1.0])
+    fl = rng.choice(flag_opts)
+    mode = rng.choice([jmc.SIDM_LAHIRI, jmc.SIDM_TRUE_CITRA])
+    jmc.set_sid_mode(mode)
+    rcs.append([enc(jd), un, enc(tol), fl, mode,
+                err(lambda: rc.compute_retrograde_and_combust(jd, un, tol, fl))])
+G["rc"] = rcs
 
 with open(OUT, "w") as fh:
     json.dump({"cases": G}, fh, separators=(",", ":"))

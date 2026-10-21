@@ -1,9 +1,12 @@
-// Parity: astronomy/surya_siddhanta.py and astronomy/service.py against Python goldens
+// Parity: astronomy/surya_siddhanta.py, astronomy/service.py and
+// astronomy/retro_combust.py against Python goldens
 // (tool/astrology_parity/gen_layer4_goldens.py).
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nirnay_flutter/astrology/astronomy/jme_compat.dart' as jme;
+import 'package:nirnay_flutter/astrology/astronomy/retro_combust.dart' as rc;
 import 'package:nirnay_flutter/astrology/astronomy/service.dart';
 import 'package:nirnay_flutter/astrology/astronomy/surya_siddhanta.dart';
 
@@ -114,5 +117,32 @@ void main() {
     expect(keys.length, t[1]);
     expect(keys.sublist(0, 3), t[2]);
     expect(keys.last, t[3]);
+  });
+
+  test('astronomy/retro_combust.py', skip: skip, () {
+    expectSame(g['rc_planet_ids'], () => rc.planetIds, 'PLANET_IDS');
+    for (final c in _l(g['rc_sep'])) {
+      final r = _l(c);
+      expectSame(
+        r[2],
+        () => rc.minimalAngularSeparation(f(r[0]), f(r[1])),
+        'sep $r',
+      );
+    }
+    for (final c in _l(g['rc'])) {
+      final r = _l(c);
+      final jd = f(r[0]);
+      jme.setSidMode(r[4]! as int);
+      expectSame(
+        r[5],
+        () => rc.computeRetrogradeAndCombust(
+          jd,
+          useNodes: r[1]! as String,
+          stationTol: f(r[2]),
+          flags: r[3] as int?,
+        ),
+        'rc $r',
+      );
+    }
   });
 }
