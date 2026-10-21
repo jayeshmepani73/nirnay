@@ -1,5 +1,6 @@
-"""Golden fixtures for astronomy-free modules ported after layer 3:
-astrology/astronomy/surya_siddhanta.py (no kernel) and astronomy/service.py and
+"""Golden fixtures for modules ported after layer 3:
+astrology/astronomy/surya_siddhanta.py and astrology/panchanga/dharma_sindhu.py
+(no kernel) and astronomy/service.py and
 astronomy/retro_combust.py (need de440.bsp, astrology's default kernel).
 
     ASTROLOGY_DIR=/path/to/astrology python tool/astrology_parity/gen_layer4_goldens.py
@@ -178,6 +179,49 @@ for jd in jds:
     rcs.append([enc(jd), un, enc(tol), fl, mode,
                 err(lambda: rc.compute_retrograde_and_combust(jd, un, tol, fl))])
 G["rc"] = rcs
+
+# ---- astrology/panchanga/dharma_sindhu.py ----------------------------------
+from astrology.panchanga import dharma_sindhu as ds  # noqa: E402
+
+K = ds.KalaNirnayaEngine
+G["ds_consts"] = enc([K.GHATI_IN_MINUTES, K.PALA_IN_SECONDS, K.GHATIKA_PER_DAY, K.ARUNODAYA_GHATIKAS,
+                      K.ARUNODAYA_MINUTES, K.SANKRANTI_PUNYA_KAAL, K.TITHI_NAMES, K.FESTIVAL_RULES])
+
+
+def jd_near(base):
+    return base + rng.choice([0.0, 0.0, -0.0667, 0.0667, -1.0, 1.0, rng.uniform(-2, 2), -0.06666666666666667])
+
+
+def opt(v):
+    return None if rng.random() < 0.3 else v
+
+
+ds_rows = []
+for _ in range(1500):
+    eng = K() if rng.random() < 0.5 else K(rng.uniform(-90, 90), rng.uniform(-180, 180))
+    sr = rng.uniform(2400000, 2500000)
+    nsr = sr + rng.choice([1.0, 0.99, 1.01, 0.0, -0.5, rng.uniform(0.9, 1.1)])
+    ts, te = jd_near(sr), jd_near(nsr)
+    pe, ps = jd_near(sr), opt(jd_near(sr - 1))
+    ss = sr + rng.uniform(0.3, 0.7)
+    psr = opt(sr - rng.choice([1.0, 0.98]))
+    de, tsr = opt(jd_near(nsr)), opt(jd_near(nsr + 1))
+    fv = rng.choice([None, True, False])
+    tn = rng.choice([11, 11, 11, rng.randint(-20, 40)])
+    trad = rng.choice(["Vaishnava", "Smarta", "Other"])
+    sname = rng.choice(list(K.SANKRANTI_PUNYA_KAAL) + ["Unknown"])
+    fname = rng.choice(list(K.FESTIVAL_RULES) + ["Unknown"])
+    sj = sr + rng.uniform(-0.6, 1.2)
+    mins = rng.choice([rng.uniform(0, 5000), rng.uniform(-500, 0), 0.0, 24.0, 23.999999999999996])
+    ins = [eng.latitude, eng.longitude, tn, ts, te, pe, sr, ss, nsr, psr, de, tsr, ps, fv, trad, sname, sj,
+           fname, mins]
+    ds_rows.append([enc(ins),
+                    err(lambda: eng._minutes_to_ghati_pala(mins)),
+                    err(lambda: eng.determine_ekadashi(ts, te, pe, te, sr, nsr, trad, psr, de, tsr, ps, fv)),
+                    err(lambda: eng.calculate_punya_kaal(sname, sj, sr, ss)),
+                    err(lambda: eng.resolve_festival_date(fname, ts, te, sr, ss, nsr, psr, de, tsr, ps)),
+                    err(lambda: eng.generate_kala_nirnaya_report(tn, ts, te, pe, sr, ss, nsr, psr, de, tsr, ps, fv))])
+G["ds"] = ds_rows
 
 with open(OUT, "w") as fh:
     json.dump({"cases": G}, fh, separators=(",", ":"))

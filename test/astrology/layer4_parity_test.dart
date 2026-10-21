@@ -1,5 +1,5 @@
 // Parity: astronomy/surya_siddhanta.py, astronomy/service.py and
-// astronomy/retro_combust.py against Python goldens
+// astronomy/retro_combust.py and panchanga/dharma_sindhu.py against Python goldens
 // (tool/astrology_parity/gen_layer4_goldens.py).
 import 'dart:convert';
 import 'dart:io';
@@ -9,6 +9,7 @@ import 'package:nirnay_flutter/astrology/astronomy/jme_compat.dart' as jme;
 import 'package:nirnay_flutter/astrology/astronomy/retro_combust.dart' as rc;
 import 'package:nirnay_flutter/astrology/astronomy/service.dart';
 import 'package:nirnay_flutter/astrology/astronomy/surya_siddhanta.dart';
+import 'package:nirnay_flutter/astrology/panchanga/dharma_sindhu.dart';
 
 import 'parity_support.dart';
 
@@ -83,6 +84,95 @@ void main() {
     for (final c in _l(g['ss_ephemeris'])) {
       final r = _l(c);
       expectSame(r[1], () => generateAncientEphemeris(dt(r[0])), 'eph ${r[0]}');
+    }
+  });
+
+  test('panchanga/dharma_sindhu.py', () {
+    expectSame(
+        g['ds_consts'],
+        () => [
+              KalaNirnayaEngine.ghatiInMinutes,
+              KalaNirnayaEngine.palaInSeconds,
+              KalaNirnayaEngine.ghatikaPerDay,
+              KalaNirnayaEngine.arunodayaGhatikas,
+              KalaNirnayaEngine.arunodayaMinutes,
+              KalaNirnayaEngine.sankrantiPunyaKaal,
+              KalaNirnayaEngine.tithiNames,
+              KalaNirnayaEngine.festivalRules,
+            ],
+        'consts');
+    double? od(Object? v) => v == null ? null : f(v);
+    for (final c in _l(g['ds'])) {
+      final r = _l(c);
+      final i = _l(r[0]);
+      final lat = f(i[0]);
+      final lon = f(i[1]);
+      final eng = KalaNirnayaEngine(latitude: lat, longitude: lon);
+      final tn = i[2]! as int;
+      final ts = f(i[3]);
+      final te = f(i[4]);
+      final pe = f(i[5]);
+      final sr = f(i[6]);
+      final ss = f(i[7]);
+      final nsr = f(i[8]);
+      final psr = od(i[9]);
+      final de = od(i[10]);
+      final tsr = od(i[11]);
+      final ps = od(i[12]);
+      final fv = i[13] as bool?;
+      final trad = i[14]! as String;
+      final sname = i[15]! as String;
+      final sj = f(i[16]);
+      final fname = i[17]! as String;
+      final mins = f(i[18]);
+      expectSame(r[1], () => eng.minutesToGhatiPala(mins), 'ghati $mins');
+      expectSame(
+        r[2],
+        () => eng.determineEkadashi(
+          ekadashiStartJd: ts,
+          ekadashiEndJd: te,
+          dashamiEndJd: pe,
+          dvadashiStartJd: te,
+          sunriseJd: sr,
+          nextSunriseJd: nsr,
+          tradition: trad,
+          previousSunriseJd: psr,
+          dvadashiEndJd: de,
+          thirdSunriseJd: tsr,
+          dashamiStartJd: ps,
+          followingPakshaEndVriddhi: fv,
+        ),
+        'ekadashi $i',
+      );
+      expectSame(
+          r[3], () => eng.calculatePunyaKaal(sname, sj, sr, ss), 'pk $i');
+      expectSame(
+        r[4],
+        () => eng.resolveFestivalDate(fname, ts, te, sr, ss, nsr,
+            previousSunriseJd: psr,
+            dvadashiEndJd: de,
+            thirdSunriseJd: tsr,
+            dashamiStartJd: ps),
+        'fest $i',
+      );
+      expectSame(
+        r[5],
+        () => eng.generateKalaNirnayaReport(
+          tithiNumber: tn,
+          tithiStartJd: ts,
+          tithiEndJd: te,
+          prevTithiEndJd: pe,
+          sunriseJd: sr,
+          sunsetJd: ss,
+          nextSunriseJd: nsr,
+          previousSunriseJd: psr,
+          dvadashiEndJd: de,
+          thirdSunriseJd: tsr,
+          dashamiStartJd: ps,
+          followingPakshaEndVriddhi: fv,
+        ),
+        'report $i',
+      );
     }
   });
 

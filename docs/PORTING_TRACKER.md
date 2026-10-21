@@ -14,8 +14,8 @@ Source: `jayeshmepani/astrology` at `2cc66e4` (Python). Target: this app (Dart).
 ## Progress
 
 - Files in scope: 139 Python files, 95,420 lines (tests, scripts and outputs excluded).
-- Parity-verified: 22 files, 26,348 lines.
-- Lines ported: 26,209 of 95,420 (27.61%).
+- Parity-verified: 23 files, 27,045 lines.
+- Lines ported: 26,209 of 95,420 (28.34%).
 
 ## How parity is checked
 
@@ -105,7 +105,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 
 | # | Python file | Lines | Imports (in-project) | Target Dart file | Status | Parity test |
 |---|---|---:|---|---|---|---|
-| 27 | `astrology/panchanga/dharma_sindhu.py` | 697 | - | `lib/astrology/panchanga/dharma_sindhu.dart` | not started | - |
+| 27 | `astrology/panchanga/dharma_sindhu.py` | 697 | - | `lib/astrology/panchanga/dharma_sindhu.dart` | parity-verified | `test/astrology/layer4_parity_test.dart` |
 | 28 | `astrology/panchanga/festival_rules.py` | 7,688 | - | `lib/src/engine/festival_data.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
 | 29 | `astrology/panchanga/kala_nirnaya.py` | 486 | - | `lib/src/engine/kala_nirnaya.dart (existing)`; class constants read by utils.py in `lib/astrology/panchanga/kala_nirnaya.dart` | existing nirnay port; parity vs astrology not yet checked (the 5 class constants used by utils.py are generated and parity-verified) | - |
 | 30 | `astrology/panchanga/mahadiksha_guidance.py` | 50 | - | `lib/astrology/panchanga/mahadiksha_guidance.dart` | not started | - |
