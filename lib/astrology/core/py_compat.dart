@@ -18,6 +18,52 @@ class PyOverflowError implements Exception {
   String toString() => 'OverflowError: $message';
 }
 
+/// `datetime.datetime.fromtimestamp(t, pytz.UTC)` as microseconds since
+/// 0001-01-01. CPython splits the float into seconds and microseconds,
+/// rounding half to even, and checks the year through C `gmtime`.
+int pyFromTimestampUtcMicros(double d) {
+  if (d.isNaN) {
+    throw PyValueError('Invalid value NaN (not a number)');
+  }
+  var intpart = d.truncateToDouble();
+  var floatpart = _roundHalfEven((d - intpart) * 1e6);
+  if (floatpart >= 1e6) {
+    floatpart -= 1e6;
+    intpart += 1.0;
+  } else if (floatpart < 0) {
+    floatpart += 1e6;
+    intpart -= 1.0;
+  }
+  if (!(intpart >= -9223372036854775808.0 && intpart < 9223372036854775808.0)) {
+    throw PyOverflowError('timestamp out of range for platform time_t');
+  }
+  final secs = intpart.toInt();
+  // gmtime's proleptic Gregorian year (days from civil, Hinnant).
+  final z = pyIntFloorDiv(secs, 86400) + 719468;
+  final era = pyIntFloorDiv(z, 146097);
+  final doe = z - era * 146097;
+  final yoe = (doe - doe ~/ 1460 + doe ~/ 36524 - doe ~/ 146096) ~/ 365;
+  final doy = doe - (365 * yoe + yoe ~/ 4 - yoe ~/ 100);
+  final mp = (5 * doy + 2) ~/ 153;
+  final year = yoe + era * 400 + (mp >= 10 ? 1 : 0);
+  if (year - 1900 > 2147483647 || year - 1900 < -2147483648) {
+    throw PyOSError(75, 'Value too large for defined data type');
+  }
+  if (year < 1 || year > 9999) {
+    throw PyValueError('year $year is out of range');
+  }
+  return (secs + 62135596800) * 1000000 + floatpart.toInt();
+}
+
+/// C `_PyTime_Round` with `_PyTime_ROUND_HALF_EVEN`.
+double _roundHalfEven(double x) {
+  var rounded = x.roundToDouble();
+  if ((x - rounded).abs() == 0.5) {
+    rounded = 2.0 * (x / 2.0).roundToDouble();
+  }
+  return rounded;
+}
+
 /// Python `OSError` from a failed C library call.
 class PyOSError implements Exception {
   PyOSError(this.errno, this.strerror);
@@ -554,6 +600,7 @@ class PyDateTime {
     this.microsecond = 0,
     this.utcOffsetMicros,
     this.tzName,
+    this.pytzZone,
   ]) {
     if (year < 1 || year > 9999) {
       throw PyValueError('year $year is out of range');
@@ -583,6 +630,7 @@ class PyDateTime {
     int micros, [
     int? utcOffsetMicros,
     String? tzName,
+    String? pytzZone,
   ]) {
     final days = pyIntFloorDiv(micros, 86400000000);
     var rem = pyIntMod(micros, 86400000000);
@@ -603,6 +651,7 @@ class PyDateTime {
       us,
       utcOffsetMicros,
       tzName,
+      pytzZone,
     );
   }
 
@@ -615,6 +664,11 @@ class PyDateTime {
   final int microsecond;
   final int? utcOffsetMicros;
   final String? tzName;
+
+  /// The pytz zone whose tzinfo this value carries (pytz keeps one tzinfo
+  /// per zone and offset, and `astimezone(dt.tzinfo)` converts by zone);
+  /// null for naive values and fixed-offset `datetime.timezone` values.
+  final String? pytzZone;
 
   bool get isAware => utcOffsetMicros != null;
 
@@ -639,7 +693,7 @@ class PyDateTime {
     if (w < 0 || w >= _maxWallMicros) {
       throw PyOverflowError('date value out of range');
     }
-    return PyDateTime.fromOrdinalMicros(w, utcOffsetMicros, tzName);
+    return PyDateTime.fromOrdinalMicros(w, utcOffsetMicros, tzName, pytzZone);
   }
 
   /// `dt1 - dt2` as integer microseconds.
@@ -664,6 +718,27 @@ class PyDateTime {
       _utcToSeconds(year, month, day, hour, minute, second),
     );
     return (secs - _epochSeconds).toDouble() + microsecond / 1e6;
+  }
+
+  /// `astimezone(pytz.UTC)`. A naive value is read as system local time,
+  /// as CPython does (C `localtime`, fold 0).
+  PyDateTime astimezoneUtc() {
+    if (isAware) {
+      return toUtc();
+    }
+    final u = _localToSeconds(
+      _utcToSeconds(year, month, day, hour, minute, second),
+    );
+    final off = _localSeconds(u) - u;
+    return PyDateTime.fromOrdinalMicros(wallMicros - off * 1000000, 0, 'UTC');
+  }
+
+  /// `astimezone(None)` of an aware value: system local time at the C
+  /// `localtime` offset. The zone name is left unset.
+  PyDateTime astimezoneLocal() {
+    final u = pyIntFloorDiv(utcMicros, 1000000) + 86400;
+    final off = (_localSeconds(u) - u) * 1000000;
+    return PyDateTime.fromOrdinalMicros(utcMicros + off, off);
   }
 
   /// Python rich comparison (`<`, `<=`, ...): negative, zero or positive.
@@ -699,6 +774,7 @@ class PyDateTime {
         microsecond ?? this.microsecond,
         utcOffsetMicros,
         tzName,
+        pytzZone,
       );
 
   /// `astimezone(timezone(offset))`.
@@ -709,7 +785,12 @@ class PyDateTime {
   }
 
   /// `dt.replace(tzinfo=tz)` for a fixed offset: same wall fields.
-  PyDateTime withWallOffset(int offsetMicros, [String? name]) => PyDateTime(
+  PyDateTime withWallOffset(
+    int offsetMicros, [
+    String? name,
+    String? pytzZone,
+  ]) =>
+      PyDateTime(
         year,
         month,
         day,
@@ -719,6 +800,7 @@ class PyDateTime {
         microsecond,
         offsetMicros,
         name,
+        pytzZone,
       );
 
   /// `astimezone(datetime.UTC)`.

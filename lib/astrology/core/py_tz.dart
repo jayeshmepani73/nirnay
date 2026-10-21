@@ -64,16 +64,21 @@ class PyTzZone {
   PyDateTime fromUtcMicros(int utcMicros0001) {
     if (isStatic) {
       final inf = _infos[0];
-      return _shifted(utcMicros0001, inf.$1 * _us, inf.$3);
+      return _shifted(utcMicros0001, inf.$1 * _us, inf.$3, zone);
     }
     final inf = _infoAt(utcMicros0001);
-    return _shifted(utcMicros0001, inf.$1 * _us, inf.$3);
+    return _shifted(utcMicros0001, inf.$1 * _us, inf.$3, zone);
   }
 
   // `utc_dt + offset` with the zone attached; leaving years 1..9999 raises
   // OverflowError as datetime arithmetic does.
-  static PyDateTime _shifted(int utcMicros0001, int offset, String name) =>
-      PyDateTime.fromOrdinalMicros(utcMicros0001, offset, name)
+  static PyDateTime _shifted(
+    int utcMicros0001,
+    int offset,
+    String name,
+    String zone,
+  ) =>
+      PyDateTime.fromOrdinalMicros(utcMicros0001, offset, name, zone)
           .addMicros(offset);
 
   /// `tz.localize(dt, is_dst=False)` (pytz's default).
@@ -83,7 +88,7 @@ class PyTzZone {
     }
     if (isStatic) {
       final inf = _infos[0];
-      return dt.withWallOffset(inf.$1 * _us, inf.$3);
+      return dt.withWallOffset(inf.$1 * _us, inf.$3, zone);
     }
     final wall = dt.wallMicros;
     final possible = <int, (PyDateTime, (int, int, String))>{};

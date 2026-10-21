@@ -19,53 +19,6 @@ V _item<V>(Map<int, V> m, int key) {
   return v;
 }
 
-/// C `_PyTime_Round` with `_PyTime_ROUND_HALF_EVEN`.
-double _roundHalfEven(double x) {
-  var rounded = x.roundToDouble();
-  if ((x - rounded).abs() == 0.5) {
-    rounded = 2.0 * (x / 2.0).roundToDouble();
-  }
-  return rounded;
-}
-
-/// `datetime.datetime.fromtimestamp(unix, pytz.UTC)` as microseconds since
-/// 0001-01-01 (CPython splits the float into seconds and microseconds,
-/// rounding half to even).
-int _fromTimestampUtcMicros(double d) {
-  if (d.isNaN) {
-    throw PyValueError('Invalid value NaN (not a number)');
-  }
-  var intpart = d.truncateToDouble();
-  var floatpart = (d - intpart) * 1e6;
-  floatpart = _roundHalfEven(floatpart);
-  if (floatpart >= 1e6) {
-    floatpart -= 1e6;
-    intpart += 1.0;
-  } else if (floatpart < 0) {
-    floatpart += 1e6;
-    intpart -= 1.0;
-  }
-  if (!(intpart >= -9223372036854775808.0 && intpart < 9223372036854775808.0)) {
-    throw PyOverflowError('timestamp out of range for platform time_t');
-  }
-  final secs = intpart.toInt();
-  // gmtime's proleptic Gregorian year (days from civil, Hinnant).
-  final z = pyIntFloorDiv(secs, 86400) + 719468;
-  final era = pyIntFloorDiv(z, 146097);
-  final doe = z - era * 146097;
-  final yoe = (doe - doe ~/ 1460 + doe ~/ 36524 - doe ~/ 146096) ~/ 365;
-  final doy = doe - (365 * yoe + yoe ~/ 4 - yoe ~/ 100);
-  final mp = (5 * doy + 2) ~/ 153;
-  final year = yoe + era * 400 + (mp >= 10 ? 1 : 0);
-  if (year - 1900 > 2147483647 || year - 1900 < -2147483648) {
-    throw PyOSError(75, 'Value too large for defined data type');
-  }
-  if (year < 1 || year > 9999) {
-    throw PyValueError('year $year is out of range');
-  }
-  return (secs + 62135596800) * 1000000 + floatpart.toInt();
-}
-
 /// Inauspicious Periods Calculator - Handles Rahu Kaal, Gulika, Yamaganda,
 /// Varjyam, Amrita Kaal, Pradosha Kaal. Ported 1:1 from PHP panchang-core.
 class InauspiciousPeriodsCalculator {
@@ -251,7 +204,7 @@ class InauspiciousPeriodsCalculator {
 
     PyDateTime jdToDt(double jd) {
       final unix = (jd - 2440587.5) * 86400.0;
-      final utc = _fromTimestampUtcMicros(unix);
+      final utc = pyFromTimestampUtcMicros(unix);
       return PyTzZone(tzStr).fromUtcMicros(utc);
     }
 
