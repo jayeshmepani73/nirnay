@@ -347,7 +347,7 @@ void main() {
     });
   });
 
-  group('jme_compat.py + ephemeris.py + config.py (de440.bsp)', () {
+  group('jme_compat.py + ephemeris.py + config.py (${kernelName()})', () {
     final ready = ensureJme();
     final skip = ready
         ? false

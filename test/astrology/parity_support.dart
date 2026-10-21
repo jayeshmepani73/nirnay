@@ -9,8 +9,14 @@ import 'package:nirnay_flutter/astrology/core/runtime_clock.dart';
 
 Map<String, Object?>? _goldens;
 
+/// Golden file and kernel for this test isolate; a test file can point both
+/// at the DE440s set before running the shared base checks.
+String? goldensPath;
+String? kernelPath;
+
 Map<String, Object?> goldens() => _goldens ??= loadCases(
-      Platform.environment['ASTROLOGY_GOLDENS'] ??
+      goldensPath ??
+          Platform.environment['ASTROLOGY_GOLDENS'] ??
           'test/fixtures/astrology/base_goldens.json.gz',
     );
 
@@ -20,6 +26,7 @@ List<Object?> cases(String key) => goldens()[key]! as List<Object?>;
 String? parityKernel() {
   final env = Platform.environment['JME_KERNEL_PATH'];
   for (final p in [
+    if (kernelPath != null) kernelPath!,
     if (env != null) env,
     '../astrology/data/de440.bsp',
     'assets/kernels/de440.bsp'
@@ -309,3 +316,7 @@ Map<String, Object?> loadJson(String path) {
   final text = utf8.decode(path.endsWith('.gz') ? gzip.decode(bytes) : bytes);
   return jsonDecode(text) as Map<String, Object?>;
 }
+
+/// File name of the kernel the JME checks run against.
+String kernelName() =>
+    (parityKernel() ?? 'de440.bsp').split(Platform.pathSeparator).last;
