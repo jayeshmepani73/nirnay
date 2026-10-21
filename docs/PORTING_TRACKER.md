@@ -14,8 +14,8 @@ Source: `jayeshmepani/astrology` at `2cc66e4` (Python). Target: this app (Dart).
 ## Progress
 
 - Files in scope: 139 Python files, 95,420 lines (tests, scripts and outputs excluded).
-- Parity-verified: 45 files, 32,588 lines.
-- Lines ported: 32,588 of 95,420 (34.15%).
+- Parity-verified: 46 files, 32,730 lines.
+- Lines ported: 32,730 of 95,420 (34.30%).
 
 ## How parity is checked
 
@@ -131,7 +131,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | 48 | `astrology/panchanga/shraddha/shannavati_catalog.py` | 419 | `astrology/panchanga/shraddha/shannavati_tradition_profile.py` | `lib/astrology/panchanga/shraddha/shannavati_catalog.dart`, `lib/astrology/panchanga/shraddha/shannavati_catalog_data.dart` (generated) | parity-verified | `test/astrology/layer4_parity_test.dart` |
 | 49 | `astrology/panchanga/doshas/bhadra_calculator.py` | 81 | `astrology/panchanga/doshas/bhadra_engine.py`, `astronomy/transit.py` | `lib/astrology/panchanga/doshas/bhadra_calculator.dart` | parity-verified | `test/astrology/layer5_parity_test.dart` |
 | 50 | `astrology/panchanga/muhurta/__init__.py` | 121 | `astrology/constants.py`, `astrology/panchanga/muhurta/chogadiya_calculator.py`, `astrology/panchanga/muhurta/daily_periods_calculator.py`, `astrology/panchanga/muhurta/gowri_panchangam_calculator.py`, `astrology/panchanga/muhurta/hora_calculator.py`, `astrology/panchanga/muhurta/inauspicious_periods_calculator.py`, `astrology/panchanga/muhurta/lagna_table_calculator.py` | `lib/astrology/panchanga/muhurta/muhurta.dart` | parity-verified | `test/astrology/muhurta_parity_test.dart` |
-| 51 | `astrology/panchanga/muhurta/muhurta_service.py` | 142 | `astrology/panchanga/muhurta/chogadiya_calculator.py`, `astrology/panchanga/muhurta/daily_periods_calculator.py`, `astrology/panchanga/muhurta/gowri_panchangam_calculator.py`, `astrology/panchanga/muhurta/hora_calculator.py`, `astrology/panchanga/muhurta/inauspicious_periods_calculator.py`, `astrology/panchanga/muhurta/lagna_table_calculator.py`, `astrology/panchanga/muhurta/panchaka_rahita_table_calculator.py` | `lib/astrology/panchanga/muhurta/muhurta_service.dart` | not started | - |
+| 51 | `astrology/panchanga/muhurta/muhurta_service.py` | 142 | `astrology/panchanga/muhurta/chogadiya_calculator.py`, `astrology/panchanga/muhurta/daily_periods_calculator.py`, `astrology/panchanga/muhurta/gowri_panchangam_calculator.py`, `astrology/panchanga/muhurta/hora_calculator.py`, `astrology/panchanga/muhurta/inauspicious_periods_calculator.py`, `astrology/panchanga/muhurta/lagna_table_calculator.py`, `astrology/panchanga/muhurta/panchaka_rahita_table_calculator.py` | `lib/astrology/panchanga/muhurta/muhurta_service.dart` | parity-verified | `test/astrology/muhurta_parity_test.dart` |
 | 52 | `astrology/panchanga/residences/shoola_calculator.py` | 237 | `astrology/enums.py`, `astronomy/sun_service.py` | `lib/astrology/panchanga/residences/shoola_calculator.dart` | not started | - |
 | 53 | `astrology/panchanga/residences/vaasa_calculator.py` | 382 | `astrology/enums.py`, `astronomy/sun_service.py` | `lib/astrology/panchanga/residences/vaasa_calculator.dart` | not started | - |
 | 54 | `astrology/panchanga/doshas/panchak_calculator.py` | 73 | `astronomy/interval_tracker.py` | `lib/astrology/panchanga/doshas/panchak_calculator.dart` | not started | - |

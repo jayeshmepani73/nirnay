@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nirnay_flutter/astrology/panchanga/muhurta/muhurta_service.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta/chogadiya_calculator.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta/daily_periods_calculator.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta/gowri_panchangam_calculator.dart';
@@ -261,6 +262,128 @@ void main() {
           () => ltc.calculateLagnaTable(dts[0], dts[1], dts[2], ayan, lat, lon),
           'table $r',
         );
+      }
+    }
+  });
+
+  // muhurta_service.py delegates every call; replay all goldens through it.
+  test('panchanga/muhurta/muhurta_service.py', () {
+    final svc = MuhurtaService();
+    for (final c in _l(g['chogadiya'])) {
+      final r = _l(c);
+      final (sr, ss, nsr, cur) = (dt(r[0]), dt(r[1]), dt(r[2]), dt(r[3]));
+      final vara = r[4]! as int;
+      expectSame(r[5], () => svc.calculateChogadiya(sr, ss, nsr, cur, vara),
+          'chogadiya $r');
+      expectSame(r[6], () => svc.calculateChogadiyaTable(sr, ss, nsr, vara),
+          'chogadiya table $r');
+    }
+    for (final c in _l(g['daily_periods'])) {
+      final r = _l(c);
+      final (sr, ss, nsr, pss, noon) =
+          (dt(r[0]), dt(r[1]), dt(r[2]), dt(r[3]), dt(r[4]));
+      final vara = r[5]! as int;
+      final calls = <Object? Function()>[
+        () => svc.calculateAbhijitMuhurta(sr, ss),
+        () => svc.calculateBrahmaMuhurta(pss, sr),
+        () => svc.calculateMuhurtaTable(sr, ss, nsr),
+        () => svc.calculateDurMuhurta(sr, ss, nsr, vara),
+        () => svc.calculateNishitaMuhurta(ss, nsr),
+        () => svc.calculateVijayaMuhurta(sr, ss),
+        () => svc.calculateGodhuliMuhurta(ss, nsr),
+        () => svc.calculateSandhya(sr, ss, nsr, noon),
+        () => svc.calculateDaylightFivefoldDivision(sr, ss),
+        () => svc.calculateNighttimeFivefoldDivision(ss, nsr),
+        () => svc.calculateTenKalaDivision(sr, ss, nsr),
+        () => svc.calculatePrahara(sr, ss, nsr),
+      ];
+      final want = _l(r[6]);
+      for (var i = 0; i < calls.length; i++) {
+        expectSame(want[i], calls[i], 'daily $i $r');
+      }
+    }
+    for (final c in _l(g['hora'])) {
+      final r = _l(c);
+      final (sr, ss, nsr, cur) = (dt(r[0]), dt(r[1]), dt(r[2]), dt(r[3]));
+      final vara = r[4]! as int;
+      expectSame(
+          r[5], () => svc.calculateHora(sr, ss, nsr, cur, vara), 'hora $r');
+      expectSame(r[6], () => svc.calculateHoraTable(sr, ss, nsr, vara),
+          'hora table $r');
+    }
+    for (final c in _l(g['inauspicious_times'])) {
+      final r = _l(c);
+      final (sr, ss, nsr) = (dt(r[0]), dt(r[1]), dt(r[2]));
+      expectSame(r[5], () => svc.calculateBadTimes(sr, ss, r[3]! as int),
+          'bad times $r');
+      expectSame(r[6], () => svc.calculatePradoshaKaal(ss, nsr, r[4]! as int),
+          'pradosha $r');
+    }
+    var windows = 0;
+    for (final c in _l(g['inauspicious_windows'])) {
+      final r = _l(c);
+      final nak = r[0]! as int;
+      final (st, en) = (f(r[1]), f(r[2]));
+      final zone = r[3]! as String;
+      expectSame(
+          r[8], () => svc.calculateVarjyam(nak, st, en, zone), 'varjyam $r');
+      if (r[7] == true) {
+        windows++;
+        expectSame(
+          r[9],
+          () => svc.calculateNakshatraPeriodWindows(
+              r[6]! as String, nak, st, en, zone, f(r[4]), f(r[5])),
+          'windows $r',
+        );
+      }
+    }
+    expect(windows, greaterThan(0));
+    for (final c in _l(g['panchaka_rahita'])) {
+      final r = _l(c);
+      final dts = [for (final e in _l(r[2])) _make(r[0]! as String, r[1], e)];
+      List<Map<String, Object?>> maps(Object? v) => [
+            for (final m in _l(dec(v))) m! as Map<String, Object?>,
+          ];
+      final tzn = r[8]! as String;
+      final tz = switch (r[7]! as String) {
+        'str' => tzn,
+        'pytz' => PyTzZone(tzn),
+        'fixed' => ((r[9]! as int) * 1000000, 'FIX'),
+        _ => null,
+      };
+      expectSame(
+        r[10],
+        () => svc.calculatePanchakaRahitaTable(dts[0], dts[1], dts[2],
+            r[3]! as int, maps(r[4]), maps(r[5]), maps(r[6]), tz),
+        'panchaka $r',
+      );
+    }
+    for (final c in _l(g['gowri'])) {
+      final r = _l(c);
+      final (sr, ss, nsr) = (dt(r[0]), dt(r[1]), dt(r[2]));
+      final vara = r[3]! as int;
+      expectSame(r[4], () => svc.calculateGowriPanchangam(sr, ss, nsr, vara),
+          'gowri $r');
+      expectSame(
+          r[5], () => svc.calculateKalaVela(sr, ss, nsr, vara), 'kala vela $r');
+    }
+    if (ready) {
+      for (final c in _l(g['lagna_table'])) {
+        final r = _l(c);
+        final dts = [
+          for (final e in _l(r[2])) _make(r[0]! as String, r[1], e),
+        ];
+        final (lat, lon, ayan) = (f(r[3]), f(r[4]), f(r[5]));
+        expectSame(
+            r[6], () => svc.calculateLagna(dts[3], ayan, lat, lon), 'lagna $r');
+        if (r[7] != null) {
+          expectSame(
+            r[7],
+            () =>
+                svc.calculateLagnaTable(dts[0], dts[1], dts[2], ayan, lat, lon),
+            'lagna table $r',
+          );
+        }
       }
     }
   });
