@@ -12,6 +12,8 @@ import 'package:nirnay_flutter/astrology/panchanga/muhurta/hora_calculator.dart'
 import 'package:nirnay_flutter/astrology/panchanga/muhurta/inauspicious_periods_calculator.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta/lagna_table_calculator.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta/panchaka_rahita_table_calculator.dart';
+import 'package:nirnay_flutter/astrology/panchanga/muhurta/muhurta.dart'
+    as muhurta;
 import 'package:nirnay_flutter/astrology/core/py_compat.dart';
 import 'package:nirnay_flutter/astrology/core/py_tz.dart';
 
@@ -27,6 +29,24 @@ final Map<String, Object?> g = {
 List<Object?> _l(Object? v) => v! as List<Object?>;
 
 void main() {
+  test('panchanga/muhurta/__init__.py', () {
+    final cases = _l(g['muhurta_init']);
+    expect(cases, isNotEmpty);
+    for (final c in cases) {
+      final r = _l(c);
+      expectSame(
+        r[3],
+        () => switch (r[0]) {
+          'tarabala' => muhurta.calculateTarabala(r[1]! as int, r[2]! as int),
+          'chandrabala' =>
+            muhurta.calculateChandrabala(r[1]! as int, r[2]! as int),
+          _ => muhurta.calculateAbhijitMuhurta(dt(r[1]), dt(r[2])),
+        },
+        '$r',
+      );
+    }
+  });
+
   test('panchanga/muhurta/chogadiya_calculator.py', () {
     final cc = ChogadiyaCalculator();
     for (final c in _l(g['chogadiya'])) {
