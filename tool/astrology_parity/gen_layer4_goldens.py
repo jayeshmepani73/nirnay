@@ -2,7 +2,7 @@
 astrology/astronomy/surya_siddhanta.py, astrology/panchanga/dharma_sindhu.py,
 mahadiksha_guidance.py and shraddha/{shannavati_category,
 shannavati_tradition_profile, shraddha_kala_calculator}.py and
-muhurta_chintamani.py (no kernel) and astronomy/service.py and
+muhurta_chintamani.py and festival_engine.py (no kernel) and astronomy/service.py and
 astronomy/retro_combust.py (need de440.bsp, astrology's default kernel).
 
     ASTROLOGY_DIR=/path/to/astrology python tool/astrology_parity/gen_layer4_goldens.py
@@ -303,6 +303,58 @@ for _ in range(400):
     t = rng.choice([rng.randint(-2, 17), 11.0, 4.5])
     hr.append([enc(pdata), enc(t), err(lambda: he.generate_full_remedial_report(pdata, t))])
 G["mc_hemadri"] = hr
+
+# ---- panchanga/festival_engine.py ------------------------------------------
+from astrology.panchanga.festival_engine import FestivalRuleEngine  # noqa: E402
+
+fe = FestivalRuleEngine()
+KK = ["sunrise", "madhyahna", "aparahna", "pradosha", "nishitha", "midnight", "moonrise", "other"]
+NAKS = ["Rohini", "rohini", "Shravana", "Ashwini", ""]
+
+
+def fe_day(sr):
+    ctx = {}
+    for k, v in [("sunrise_jd", sr), ("sunset_jd", sr + rng.uniform(0.4, 0.6)),
+                 ("next_sunrise_jd", sr + 1.0), ("prev_tithi_end_jd", sr + rng.uniform(-0.5, 0.5)),
+                 ("moonrise_jd", sr + rng.uniform(0, 1))]:
+        if rng.random() < 0.9:
+            ctx[k] = rng.choice([v, v, v, int(v)])
+    ints = []
+    t = sr - rng.uniform(0, 1)
+    for _ in range(rng.randint(0, 3)):
+        e = t + rng.uniform(0.6, 1.2)
+        ints.append({"index": rng.randint(1, 30), "start_jd": t, "end_jd": e})
+        t = e
+    if rng.random() < 0.2 and ints:
+        ints.append(dict(ints[0]))
+    ctx["tithi_intervals"] = ints
+    d = {"Resolution_Context": ctx}
+    if rng.random() < 0.8:
+        d["Nakshatra"] = {"name": rng.choice(NAKS)}
+    return d
+
+
+fe_rows = []
+for _ in range(1500):
+    sr = rng.uniform(2400000, 2500000)
+    today, tomorrow = fe_day(sr), fe_day(sr + 1.0)
+    if rng.random() < 0.05:
+        today = {}
+    pool = [i["index"] for i in today.get("Resolution_Context", {}).get("tithi_intervals", [])]
+    rule = {}
+    if rng.random() < 0.95:
+        rule["tithi"] = rng.choice(pool + [rng.randint(1, 30)]) if pool else rng.randint(1, 30)
+    for k, opts in [("paksha", ["Shukla", "Krishna", "Both"]), ("karmakala_type", KK),
+                    ("vriddhi_preference", ["first", "last"]), ("kshaya_preference", ["first", "last"]),
+                    ("prefer_first_karmakala", [True, False, 0, 1]), ("nakshatra", NAKS),
+                    ("weekday", [0, 1, 6, "3", 3.0])]:
+        if rng.random() < 0.5:
+            rule[k] = rng.choice(opts)
+    date = datetime.date(rng.randint(1, 9998), rng.randint(1, 12), rng.randint(1, 28))
+    fe_rows.append([enc(rule), [date.year, date.month, date.day], enc(today), enc(tomorrow),
+                    err(lambda: fe.resolve_major_festival("Fest", rule, date, today, tomorrow)),
+                    err(lambda: fe.resolve_nakshatra_based_festival("Fest", rule, date, today, tomorrow))])
+G["festival_engine"] = fe_rows
 
 with open(OUT, "w") as fh:
     json.dump({"cases": G}, fh, separators=(",", ":"))

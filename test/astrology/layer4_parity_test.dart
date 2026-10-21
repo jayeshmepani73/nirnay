@@ -1,7 +1,7 @@
 // Parity: astronomy/surya_siddhanta.py, astronomy/service.py and
 // astronomy/retro_combust.py, panchanga/dharma_sindhu.py,
 // panchanga/mahadiksha_guidance.py, panchanga/shraddha/* and
-// panchanga/muhurta_chintamani.py against Python goldens
+// panchanga/muhurta_chintamani.py and panchanga/festival_engine.py against Python goldens
 // (tool/astrology_parity/gen_layer4_goldens.py).
 import 'dart:convert';
 import 'dart:io';
@@ -13,6 +13,7 @@ import 'package:nirnay_flutter/astrology/astronomy/service.dart';
 import 'package:nirnay_flutter/astrology/astronomy/surya_siddhanta.dart';
 import 'package:nirnay_flutter/astrology/core/py_compat.dart';
 import 'package:nirnay_flutter/astrology/panchanga/dharma_sindhu.dart';
+import 'package:nirnay_flutter/astrology/panchanga/festival_engine.dart';
 import 'package:nirnay_flutter/astrology/panchanga/mahadiksha_guidance.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta_chintamani.dart';
 import 'package:nirnay_flutter/astrology/panchanga/shraddha/shannavati_category.dart';
@@ -307,6 +308,34 @@ void main() {
         r[2],
         () => he.generateFullRemedialReport(pdata, currentTithi: t),
         'hemadri $pdata $t',
+      );
+    }
+  });
+
+  test('panchanga/festival_engine.py', () {
+    final fe = FestivalRuleEngine();
+    for (final c in _l(g['festival_engine'])) {
+      final r = _l(c);
+      final rule = dec(r[0])! as Map<String, Object?>;
+      final d = _l(r[1]);
+      final date = (d[0]! as int, d[1]! as int, d[2]! as int);
+      final today = dec(r[2])! as Map<String, Object?>;
+      final tomorrow = dec(r[3])! as Map<String, Object?>;
+      expectSame(
+        r[4],
+        () => fe.resolveMajorFestival('Fest', rule, date, today, tomorrow),
+        'major $rule $date',
+      );
+      expectSame(
+        r[5],
+        () => fe.resolveNakshatraBasedFestival(
+          'Fest',
+          rule,
+          date,
+          today,
+          tomorrow,
+        ),
+        'nak $rule $date',
       );
     }
   });
