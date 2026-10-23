@@ -442,17 +442,24 @@ class FestivalRuleEngine {
       'target_tithi_end_jd': resolvedTargetInterval['end_jd'],
       'decision': {
         'strict_karmakala': strictKarmakala,
+        'require_karmakala_match': rule['require_karmakala_match'],
         'winning_reason': winner['reason'],
         'winning_reason_key': winner['reason'],
         'winning_score': winner['score'],
         'vriddhi_preference': vriddhiPreference,
+        'kshaya_preference': kshayaPreference,
         'prefer_first_karmakala': preferFirstKarmakala,
+        'prefer_growth_before_score': preferGrowthBeforeScore,
+        'preferred_nakshatra': rule['nakshatra'],
         'target_at_karmakala': winner['target_at_karmakala'],
         'winning_window_overlap_seconds':
             winner['target_window_overlap_seconds'],
         'winning_window_coverage_ratio': winner['target_window_coverage_ratio'],
         'bhadra_decision': winner['bhadra_decision'],
         'rule_rejection_reason': winner['rule_rejection_reason'],
+        'raksha_bandhan_selection': winner['raksha_bandhan_selection'],
+        'ekadashi_selection': winner['ekadashi_selection'],
+        'sankashti_selection': winner['sankashti_selection'],
       }
     };
   }
