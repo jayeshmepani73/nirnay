@@ -1,8 +1,8 @@
 // Parity: astrology/dasha_transit_integration.py, doshas/engine.py and
 // horoscope/varga_deities.py, horoscope/vastu_math.py and
 // ashtakavarga/engine.py, horoscope/relationships.py and
-// strengths/combustion.py, horoscope/horoscope.py and planetary_status.py
-// against Python goldens
+// strengths/combustion.py, horoscope/horoscope.py, planetary_status.py and
+// rashmi/engine.py against Python goldens
 // (tool/astrology_parity/gen_layer5_goldens.py).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nirnay_flutter/astrology/dasha_transit_integration.dart';
@@ -12,6 +12,7 @@ import 'package:nirnay_flutter/astrology/horoscope/horoscope.dart';
 import 'package:nirnay_flutter/astrology/horoscope/relationships.dart';
 import 'package:nirnay_flutter/astrology/horoscope/varga_deities.dart';
 import 'package:nirnay_flutter/astrology/planetary_status.dart';
+import 'package:nirnay_flutter/astrology/rashmi/engine.dart';
 import 'package:nirnay_flutter/astrology/strengths/combustion.dart';
 import 'package:nirnay_flutter/astrology/horoscope/vastu_math.dart';
 
@@ -240,6 +241,19 @@ void main() {
           () => getPlanetStatus(p, lon,
               planetaryStates: states, d1Planets: d1, d9Planets: d9),
           where);
+    }
+  });
+
+  test('rashmi/engine.py', () {
+    final rows = _l(g['rashmi']);
+    expect(rows, hasLength(1500));
+    for (final r in rows) {
+      final row = r! as Map<String, Object?>;
+      final chart = (_dec(row['chart'])! as Map<String, Object?>)
+          .map((k, v) => MapEntry(k, v! as num));
+      final states = _dec(row['states']) as Map<String, Object?>?;
+      expectSame(row['r'], () => calculateRashmiSystems(chart, states),
+          '$chart $states');
     }
   });
 }

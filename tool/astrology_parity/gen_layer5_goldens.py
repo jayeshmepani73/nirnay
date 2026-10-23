@@ -2,7 +2,8 @@
 astrology/doshas/engine.py, astrology/horoscope/varga_deities.py,
 astrology/horoscope/vastu_math.py, astrology/ashtakavarga/engine.py,
 astrology/horoscope/relationships.py, astrology/strengths/combustion.py,
-astrology/horoscope/horoscope.py and astrology/planetary_status.py (no kernel
+astrology/horoscope/horoscope.py, astrology/planetary_status.py and
+astrology/rashmi/engine.py (no kernel
 needed).
 
     ASTROLOGY_DIR=/path/to/astrology python tool/astrology_parity/gen_layer5_goldens.py
@@ -28,6 +29,7 @@ from astrology.ashtakavarga import engine as ashtaka  # noqa: E402
 from astrology.horoscope import horoscope as hs  # noqa: E402
 from astrology.horoscope import relationships as rel  # noqa: E402
 from astrology.horoscope import varga_deities  # noqa: E402
+from astrology.rashmi import engine as rashmi  # noqa: E402
 from astrology import planetary_status as pstat  # noqa: E402
 from astrology.strengths import combustion  # noqa: E402
 from astrology.horoscope.vastu_math import AyadiShadvargaEngine  # noqa: E402
@@ -315,6 +317,20 @@ for i in range(2500):
                      "dig": err(lambda: pstat.get_sign_dignity(p, lonp)),
                      "status": err(lambda: pstat.get_planet_status(p, lonp, states, d1, d9))})
 
+rashmi_cases = []
+for i in range(1500):
+    chart = {p: av_lon() for p in AV_NAMES if rng.random() > 0.02}
+    for p in list(chart):
+        if rng.random() < 0.15 and p in rashmi.EXALTATION_SIGNS and p in rashmi.DEEP_EXALTATION:
+            # Deep exaltation / debilitation points and sign cusps.
+            x = rashmi.EXALTATION_SIGNS[p] * 30.0 + rashmi.DEEP_EXALTATION[p] + rng.choice([0.0, 180.0, -180.0])
+            chart[p] = rng.choice([x, math.nextafter(x, -math.inf), math.nextafter(x, math.inf), float(rng.randint(0, 11) * 30)])
+    if rng.random() < 0.05:
+        chart["Moon"], chart["Sun"] = rng.choice([(190, 10), (10, 190), (100, 280)])
+    states = rng.choice([None, {}, {p: {"is_retrograde": rng.choice([True, False, 0, 1, None])} for p in chart if rng.random() > 0.3}])
+    rashmi_cases.append({"chart": enc(chart), "states": enc(states),
+                         "r": err(lambda: rashmi.calculate_rashmi_systems(chart, states))})
+
 commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
                         check=True).stdout.strip()
 with gzip.open(OUT, "wt", encoding="utf-8") as fh:
@@ -325,6 +341,7 @@ with gzip.open(OUT, "wt", encoding="utf-8") as fh:
                                                    "rel": rel_cases, "sign_index": sign_cases,
                                                    "combustion": comb_cases,
                                                    "horoscope": hs_cases,
-                                                   "planetary_status": ps_cases}}, fh,
+                                                   "planetary_status": ps_cases,
+                                                   "rashmi": rashmi_cases}}, fh,
               separators=(",", ":"))
 print(len(cases), "cases from astrology", commit)
