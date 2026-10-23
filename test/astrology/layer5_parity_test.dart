@@ -1,6 +1,7 @@
 // Parity: astrology/dasha_transit_integration.py, doshas/engine.py and
 // horoscope/varga_deities.py, horoscope/vastu_math.py and
-// ashtakavarga/engine.py and horoscope/relationships.py against Python goldens
+// ashtakavarga/engine.py, horoscope/relationships.py and
+// strengths/combustion.py against Python goldens
 // (tool/astrology_parity/gen_layer5_goldens.py).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nirnay_flutter/astrology/dasha_transit_integration.dart';
@@ -8,6 +9,7 @@ import 'package:nirnay_flutter/astrology/ashtakavarga/engine.dart';
 import 'package:nirnay_flutter/astrology/doshas/engine.dart' as doshas;
 import 'package:nirnay_flutter/astrology/horoscope/relationships.dart';
 import 'package:nirnay_flutter/astrology/horoscope/varga_deities.dart';
+import 'package:nirnay_flutter/astrology/strengths/combustion.dart';
 import 'package:nirnay_flutter/astrology/horoscope/vastu_math.dart';
 
 import 'parity_support.dart';
@@ -151,6 +153,29 @@ void main() {
       final row = r! as Map<String, Object?>;
       final x = _dec(row['x'])! as num;
       expectSame(row['s'], () => signIndex(x), '$x');
+    }
+  });
+
+  test('strengths/combustion.py', () {
+    final rows = _l(g['combustion']);
+    expect(rows, hasLength(2500));
+    for (final r in rows) {
+      final row = r! as Map<String, Object?>;
+      final planets = (_dec(row['planets'])! as Map<String, Object?>)
+          .map((k, v) => MapEntry(k, v! as num));
+      final retroRaw = _dec(row['retro']) as Map<String, Object?>?;
+      final retro = retroRaw?.map((k, v) => MapEntry(k, v! as bool));
+      final p = row['p']! as String;
+      final pl = _dec(row['pl'])! as num;
+      final sl = _dec(row['sl'])! as num;
+      final retrograde = row['r']! as bool;
+      final where = '$p $pl $sl $retrograde $planets $retro';
+      expectSame(row['one'],
+          () => isCombust(p, pl, sl, isRetrograde: retrograde), where);
+      expectSame(row['simple'], () => checkCombustionSimple(p, pl, sl), where);
+      expectSame(row['orb'],
+          () => getCombustionOrb(p, isRetrograde: retrograde), where);
+      expectSame(row['all'], () => getAllCombustPlanets(planets, retro), where);
     }
   });
 }

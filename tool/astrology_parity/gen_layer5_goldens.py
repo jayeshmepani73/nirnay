@@ -1,7 +1,7 @@
 """Golden fixtures for astrology/dasha_transit_integration.py,
 astrology/doshas/engine.py, astrology/horoscope/varga_deities.py,
-astrology/horoscope/vastu_math.py, astrology/ashtakavarga/engine.py and
-astrology/horoscope/relationships.py (no kernel
+astrology/horoscope/vastu_math.py, astrology/ashtakavarga/engine.py,
+astrology/horoscope/relationships.py and astrology/strengths/combustion.py (no kernel
 needed).
 
     ASTROLOGY_DIR=/path/to/astrology python tool/astrology_parity/gen_layer5_goldens.py
@@ -26,6 +26,7 @@ from astrology.doshas import engine as doshas  # noqa: E402
 from astrology.ashtakavarga import engine as ashtaka  # noqa: E402
 from astrology.horoscope import relationships as rel  # noqa: E402
 from astrology.horoscope import varga_deities  # noqa: E402
+from astrology.strengths import combustion  # noqa: E402
 from astrology.horoscope.vastu_math import AyadiShadvargaEngine  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
@@ -213,6 +214,26 @@ for i in range(600):
     x = av_lon() if rng.random() > 0.05 else rng.choice([math.nan, math.inf, -0.0, -1e-300, 359.99999999999994])
     sign_cases.append({"x": enc(x), "s": err(lambda: rel.sign_index(x))})
 
+comb_cases = []
+for i in range(2500):
+    planets = {p: av_lon() for p in AV_NAMES if rng.random() > 0.08}
+    sun = planets.get("Sun", 0.0)
+    for p in list(planets):
+        if p != "Sun" and rng.random() < 0.3:
+            # Separations right at the orb.
+            o = combustion.COMBUSTION_ORBS.get(p, 10.0)
+            x = sun + rng.choice([o, -o, 12.0, 8.0])
+            planets[p] = rng.choice([x, math.nextafter(x, -math.inf), math.nextafter(x, math.inf)])
+    retro = rng.choice([None, {}, {p: rng.random() < 0.5 for p in AV_NAMES if rng.random() < 0.7}])
+    p = rng.choice(REL_NAMES)
+    pl, sl = planets.get(p, av_lon()), av_lon()
+    r = rng.random() < 0.5
+    comb_cases.append({"planets": enc(planets), "retro": enc(retro), "p": p, "pl": enc(pl), "sl": enc(sl), "r": r,
+                       "one": err(lambda: combustion.is_combust(p, pl, sl, r)),
+                       "simple": err(lambda: combustion.check_combustion_simple(p, pl, sl)),
+                       "orb": err(lambda: combustion.get_combustion_orb(p, r)),
+                       "all": err(lambda: combustion.get_all_combust_planets(planets, retro))})
+
 commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
                         check=True).stdout.strip()
 with gzip.open(OUT, "wt", encoding="utf-8") as fh:
@@ -220,6 +241,7 @@ with gzip.open(OUT, "wt", encoding="utf-8") as fh:
                                                    "varga": varga_cases, "varga_all": all_cases,
                                                    "vastu": vastu_cases,
                                                    "ashtaka": av_cases, "kakshya": kakshya_cases,
-                                                   "rel": rel_cases, "sign_index": sign_cases}}, fh,
+                                                   "rel": rel_cases, "sign_index": sign_cases,
+                                                   "combustion": comb_cases}}, fh,
               separators=(",", ":"))
 print(len(cases), "cases from astrology", commit)
