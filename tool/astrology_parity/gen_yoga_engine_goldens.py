@@ -105,7 +105,11 @@ NAMES = ["Gola", "yuga", "Sula", "Shoola Yoga", "kedara", "PASHA", "Damini", "Va
          "Chatra", "Chapa", "Chakra", "Samudra", "", "\u0130pasha", "GOLA\u03a3"]
 S2 = ["lakshmi", "gouri", "saraswati", "shankha", "bheri", "mridanga", "budha_aditya",
       "chandra_mangala", "guru_mangala", "shakata", "parajata", "subha", "kahala", "parvata",
-      "chatussagara", "rajalakshana", "harihara_brahma"]
+      "chatussagara", "rajalakshana", "harihara_brahma", "adhi_yoga", "lagnadhi", "gaja_kesari",
+      "kemadruma", "senadhipa", "amala", "asubha", "dharma_karmadhipati", "ubhayachari", "vesi", "vasi",
+      "kalpadruma"]
+ADJ = [(c, o, e) for c in ["Moon", "Sun", "Mars", "Pluto"] for o in [1, 2, 12, 14, -1]
+       for e in [[], ["Sun", "Rahu", "Ketu"]]]
 PARIV = ["Maha Parivartana", "Dainya Parivartana", "Khala Parivartana", "Dainya", "khala", "MAHA", "other",
          "Parivartan", ""]
 MAHA = ["Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Sun", "Rahu"]
@@ -168,8 +172,12 @@ for k in range(500):
         "benefic": [err(lambda: v._has_benefic_in_house(h, ctx)) for h in range(0, 14)],
         "safe": [err(lambda: v._is_house_safe(h, ctx)) for h in range(0, 14)],
     }
+    row["s4"] = {
+        "adj": [err(lambda: v._check_adj(c, o, e, ctx)) for c, o, e in ADJ],
+        "al": err(lambda: v._get_arudha_lagna(ctx)),
+    }
     rows.append(row)
 
 with gzip.open(OUT, "wt") as fh:
-    json.dump({"pariv": PARIV, "s2": S2, "names": NAMES, "maha": MAHA, "planets": PLANETS + ["Pluto"], "rows": rows}, fh)
+    json.dump({"adj": [list(a) for a in ADJ], "pariv": PARIV, "s2": S2, "names": NAMES, "maha": MAHA, "planets": PLANETS + ["Pluto"], "rows": rows}, fh)
 print(OUT, os.path.getsize(OUT))

@@ -43,7 +43,7 @@ void main() {
   final maha = [for (final n in _l(g['maha'])) n! as String];
   final planets = [for (final n in _l(g['planets'])) n! as String];
 
-  test('sections 2-3: Lakshmi to Harihara', () {
+  test('sections 2-4: Lakshmi to Kalpadruma', () {
     final checks = <String, bool Function(YogaVerifier, Map<String, Object?>)>{
       'lakshmi': (v, c) => v.checkLakshmi(c),
       'gouri': (v, c) => v.checkGouri(c),
@@ -62,6 +62,18 @@ void main() {
       'chatussagara': (v, c) => v.checkChatussagara(c),
       'rajalakshana': (v, c) => v.checkRajalakshana(c),
       'harihara_brahma': (v, c) => v.checkHarihara(c),
+      'adhi_yoga': (v, c) => v.checkAdhiYoga(c),
+      'lagnadhi': (v, c) => v.checkLagnadhi(c),
+      'gaja_kesari': (v, c) => v.checkGajaKesari(c),
+      'kemadruma': (v, c) => v.checkKemadruma(c),
+      'senadhipa': (v, c) => v.checkSenadhipa(c),
+      'amala': (v, c) => v.checkAmala(c),
+      'asubha': (v, c) => v.checkAsubha(c),
+      'dharma_karmadhipati': (v, c) => v.checkDharmaKarmadhipati(c),
+      'ubhayachari': (v, c) => v.checkUbhayachari(c),
+      'vesi': (v, c) => v.checkVesi(c),
+      'vasi': (v, c) => v.checkVasi(c),
+      'kalpadruma': (v, c) => v.checkKalpadruma(c),
     };
     expect([for (final n in _l(g['s2'])) n], checks.keys.toList());
     final hits = <String, int>{};
@@ -101,6 +113,27 @@ void main() {
             _l(s['benefic'])[h], () => v.hasBeneficInHouse(h, ctx), '$h $w');
         expectSame(_l(s['safe'])[h], () => v.isHouseSafe(h, ctx), '$h $w');
       }
+    }
+  });
+
+  test('section 4: adjacency and Arudha Lagna helpers', () {
+    final adj = _l(g['adj']);
+    for (final r in _l(g['rows'])) {
+      final row = r! as Map<String, Object?>;
+      final v = YogaVerifier();
+      final ctx = _ctx(v, row);
+      final s = row['s4']! as Map<String, Object?>;
+      final w = '${row['planets']} ${row['asc']}';
+      for (final (i, a) in adj.indexed) {
+        final t = a! as List<Object?>;
+        final ex = [for (final e in t[2]! as List<Object?>) e! as String];
+        expectSame(
+          _l(s['adj'])[i],
+          () => v.checkAdj(t[0]! as String, t[1]! as int, ex, ctx),
+          '$t $w',
+        );
+      }
+      expectSame(s['al'], () => v.getArudhaLagna(ctx), w);
     }
   });
 
