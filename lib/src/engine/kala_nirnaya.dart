@@ -11,6 +11,20 @@ class KalaNirnayaEngine {
   static const double arunodayaMaxGhatikas = 5;
   static const double dashamiVedhaThresholdGhatikasFromPreviousSunrise = 55;
   static const double dashamiVedhaThresholdMinutesFromPreviousSunrise = 1320;
+  static const Map<String, Map<String, Object>> sankrantiPunyaKaal = {
+    'Makara': {'before': 16, 'after': 16, 'type': 'Maha_Punya_Kaal'},
+    'Karka': {'before': 16, 'after': 16, 'type': 'Maha_Punya_Kaal'},
+    'Mesha': {'before': 10, 'after': 10, 'type': 'Punya_Kaal'},
+    'Tula': {'before': 10, 'after': 10, 'type': 'Punya_Kaal'},
+    'Vrishabha': {'before': 7, 'after': 7, 'type': 'Sadharana_Punya_Kaal'},
+    'Mithuna': {'before': 7, 'after': 7, 'type': 'Sadharana_Punya_Kaal'},
+    'Simha': {'before': 7, 'after': 7, 'type': 'Sadharana_Punya_Kaal'},
+    'Kanya': {'before': 7, 'after': 7, 'type': 'Sadharana_Punya_Kaal'},
+    'Vrischika': {'before': 7, 'after': 7, 'type': 'Sadharana_Punya_Kaal'},
+    'Dhanu': {'before': 7, 'after': 7, 'type': 'Sadharana_Punya_Kaal'},
+    'Kumbha': {'before': 7, 'after': 7, 'type': 'Sadharana_Punya_Kaal'},
+    'Meena': {'before': 7, 'after': 7, 'type': 'Sadharana_Punya_Kaal'},
+  };
   static const Map<String, List<int>> nirnayParanaRestrictedNakshatraPadas = {
     'Anuradha': [1],
     'Shravana': [2, 3],
