@@ -16,8 +16,8 @@ Source: `jayeshmepani/astrology` at `dc50701` (main) (Python). Target: this app 
 ## Progress
 
 - Files in scope: 142 Python files, 97,395 lines (tests, scripts and outputs excluded).
-- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 71 files, 56,596 lines.
-- Lines ported: 56,596 of 97,395 (58.11%).
+- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 72 files, 57,031 lines.
+- Lines ported: 57,031 of 97,395 (58.56%).
 
 ## How parity is checked
 
@@ -32,6 +32,8 @@ Source: `jayeshmepani/astrology` at `dc50701` (main) (Python). Target: this app 
 8. Panchang functionality (festivals, vrats, tithi/nakshatra windows, muhurta, doshas, residences, special yogas, Shraddha, Ekadashi parana, Sankranti, Kala Nirnaya, Chandra Yallop) is implemented once in `lib/src` and checked against real panchang-core PHP output in `test/fixtures/reference/` (generated with `PANCHANG_JME_MODE=jpl`) by `test/panchang_service_test.dart` and `test/observance_parity_test.dart`. The astrology copies of those modules were removed.
 9. DE440s: `test/fixtures/astrology/base_goldens_de440s.json.gz` is the base golden set produced by astrology running on `de440s.bsp` (`JME_KERNEL_PATH=.../de440s.bsp`, see "DE440 vs DE440s" below).
 10. Kernel edges: the `jme_kernel_edges` and `ephemeris_kernel_edges` cases sample dates on both sides of DE440 (1550-2650) and DE440s (1849-2150). Out of range, Python raises `EphemerisRangeError` and Dart must throw `EphemerisRangeError` with the identical message (kernel name, JD and calendar coverage, engine text). `test/astrology/base_parity_de440s_test.dart` runs the base checks against these goldens with `assets/kernels/de440s.bsp` in every full `flutter test test/astrology` run, and fails if the kernel is missing.
+11. `tool/astrology_parity/gen_layer6_goldens.py` writes `test/fixtures/astrology/layer6_goldens.json.gz` for `horoscope/bhava_chalit.py` from real JME house cusps and ayanamsa on `data/de440.bsp`; `test/astrology/layer6_parity_test.dart` checks them and fails if the kernel is missing.
+12. `tool/astrology_parity/gen_text_goldens.py` writes `test/fixtures/astrology/text_goldens.json.gz`: Python `str.upper()` over every code point, `str.strip()` and the `jme_compat._house_system` key lookup; `test/astrology/text_parity_test.dart` checks `pyUpper`, `pyStrip` and `houseSystemCode`.
 
 Regenerate after changing astrology:
 
@@ -42,6 +44,8 @@ ASTROLOGY_DIR=../astrology python tool/astrology_parity/gen_layer2_goldens.py
 ASTROLOGY_DIR=../astrology python tool/astrology_parity/gen_layer3_goldens.py
 ASTROLOGY_DIR=../astrology python tool/astrology_parity/gen_layer4_goldens.py
 ASTROLOGY_DIR=../astrology python tool/astrology_parity/gen_layer5_goldens.py
+ASTROLOGY_DIR=../astrology python tool/astrology_parity/gen_layer6_goldens.py
+ASTROLOGY_DIR=../astrology python tool/astrology_parity/gen_text_goldens.py
 python tool/astrology_parity/export_pytz_data.py > lib/astrology/core/pytz_data.dart && dart format lib/astrology/core/pytz_data.dart
 flutter test test/astrology
 ```
@@ -160,7 +164,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | 69 | `astrology/ashtakavarga/engine.py` | 364 | `astrology/constants.py`, `astrology/core.py` | `lib/astrology/ashtakavarga/engine.dart` | parity-verified | `test/astrology/layer5_parity_test.dart` |
 | 70 | `astrology/doshas/__init__.py` | 9 | `astrology/doshas/engine.py` | `-` | n/a (package marker) | - |
 | 71 | `astrology/horoscope/aspects.py` | 211 | `astrology/constants.py`, `astrology/core.py` | `lib/astrology/horoscope/aspects.dart` | parity-verified | `test/astrology/layer2_parity_test.dart` "aspects" |
-| 72 | `astrology/horoscope/bhava_chalit.py` | 435 | `astrology/constants.py`, `astrology/core.py`, `astronomy/__init__.py`, `astronomy/jme_compat.py` | `lib/astrology/horoscope/bhava_chalit.dart` | not started | - |
+| 72 | `astrology/horoscope/bhava_chalit.py` | 435 | `astrology/constants.py`, `astrology/core.py`, `astronomy/__init__.py`, `astronomy/jme_compat.py` | `lib/astrology/horoscope/bhava_chalit.dart` | parity-verified | `test/astrology/layer6_parity_test.dart` |
 | 73 | `astrology/horoscope/relationships.py` | 95 | `astrology/constants.py`, `astrology/core.py` | `lib/astrology/horoscope/relationships.dart` | parity-verified | `test/astrology/layer5_parity_test.dart` |
 | 74 | `astrology/strengths/combustion.py` | 124 | `astrology/constants.py`, `astrology/core.py` | `lib/astrology/strengths/combustion.dart` | parity-verified | `test/astrology/layer5_parity_test.dart` |
 | 75 | `astrology/horoscope/horoscope.py` | 449 | `astrology/constants.py`, `astrology/utils.py` | `lib/astrology/horoscope/horoscope.dart` | parity-verified | `test/astrology/layer5_parity_test.dart` |
