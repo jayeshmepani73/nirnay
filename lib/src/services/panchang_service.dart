@@ -431,8 +431,6 @@ class PanchangService {
             thirdSunriseJd: thirdSunriseJd,
             dashamiStartJd: dashamiStartJd,
             followingPakshaEndVriddhi: followingPakshaEndVriddhi,
-            monthAmanta: hinduCalendar['Month_Amanta']?.toString(),
-            paksha: tithi['paksha']?.toString(),
           )
         : null;
     final vaishnava = phaseTithi == 11
@@ -450,8 +448,6 @@ class PanchangService {
             thirdSunriseJd: thirdSunriseJd,
             dashamiStartJd: dashamiStartJd,
             followingPakshaEndVriddhi: followingPakshaEndVriddhi,
-            monthAmanta: hinduCalendar['Month_Amanta']?.toString(),
-            paksha: tithi['paksha']?.toString(),
           )
         : null;
 

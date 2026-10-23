@@ -3209,6 +3209,7 @@ class FestivalRuleEngine {
     winner['sankashti_selection'] = {
       'is_angarak_sankashti': isAngarak,
       'special_name': isAngarak ? 'Angarak Sankashti Chaturthi' : null,
+      if (isAngarak) 'special_name_key': 'Angarak Sankashti Chaturthi',
     };
     return winner;
   }

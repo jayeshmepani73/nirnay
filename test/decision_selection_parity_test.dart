@@ -16,7 +16,9 @@ const _selectionKeys = [
 
 // References come from the JPL kernel and the app runs Moshier, so continuous
 // values (Julian days, minutes) differ by engine. The comparison covers the key
-// set and every discrete leaf: strings, booleans and integers.
+// set and every discrete leaf: strings, booleans and integers. panchang-core's
+// presentation layer drops null and empty fields, so the app payload is
+// filtered the same way before comparing.
 void main() {
   test('Rule decisions carry the panchang-core selection payloads', () {
     final service = PanchangService(JmeEph()..configureEngine('MOSHIER'));
@@ -38,7 +40,7 @@ void main() {
           reason: '$label selection rows');
       final diffs = <String>[];
       for (final id in expectedRows.keys) {
-        _discreteDiff(expectedRows[id], actualRows[id], id, diffs);
+        _discreteDiff(expectedRows[id], _dropEmpty(actualRows[id]), id, diffs);
         compared++;
       }
       expect(diffs, isEmpty, reason: label);
@@ -105,4 +107,20 @@ void _discreteDiff(Object? a, Object? b, String path, List<String> out) {
   } else if (a != b) {
     out.add('$path $a != $b');
   }
+}
+
+Object? _dropEmpty(Object? value) {
+  if (value is Map) {
+    final out = <Object?, Object?>{};
+    for (final MapEntry(:key, value: v) in value.entries) {
+      final filtered = _dropEmpty(v);
+      if (filtered == null) continue;
+      if (filtered is Map && filtered.isEmpty) continue;
+      if (filtered is List && filtered.isEmpty) continue;
+      out[key] = filtered;
+    }
+    return out;
+  }
+  if (value is List) return [for (final v in value) _dropEmpty(v)];
+  return value;
 }
