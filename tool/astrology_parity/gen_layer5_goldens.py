@@ -1,8 +1,8 @@
 """Golden fixtures for astrology/dasha_transit_integration.py,
 astrology/doshas/engine.py, astrology/horoscope/varga_deities.py,
 astrology/horoscope/vastu_math.py, astrology/ashtakavarga/engine.py,
-astrology/horoscope/relationships.py, astrology/strengths/combustion.py and
-astrology/horoscope/horoscope.py (no kernel
+astrology/horoscope/relationships.py, astrology/strengths/combustion.py,
+astrology/horoscope/horoscope.py and astrology/planetary_status.py (no kernel
 needed).
 
     ASTROLOGY_DIR=/path/to/astrology python tool/astrology_parity/gen_layer5_goldens.py
@@ -28,6 +28,7 @@ from astrology.ashtakavarga import engine as ashtaka  # noqa: E402
 from astrology.horoscope import horoscope as hs  # noqa: E402
 from astrology.horoscope import relationships as rel  # noqa: E402
 from astrology.horoscope import varga_deities  # noqa: E402
+from astrology import planetary_status as pstat  # noqa: E402
 from astrology.strengths import combustion  # noqa: E402
 from astrology.horoscope.vastu_math import AyadiShadvargaEngine  # noqa: E402
 
@@ -290,6 +291,30 @@ for i in range(2500):
         "nav": err(lambda: hs.calculate_navamsa_prasna_degree(nn)),
     })
 
+ps_cases = []
+for i in range(2500):
+    chart = {p: av_lon() for p in AV_NAMES + ["Ascendant", "Uranus"] if rng.random() > 0.12}
+    natal = rng.choice([None, {}, {p: {k: v for k, v in (("is_retrograde", rng.choice([True, False, 0, 1, None, "", "x"])),
+                                                         ("speed", rng.uniform(-1, 1)), ("is_stationary", rng.random() < 0.1))
+                                       if rng.random() > 0.3}
+                                   for p in chart if rng.random() > 0.2}])
+    p = rng.choice(AV_NAMES + ["Ascendant", "Uranus", ""])
+    lonp = chart.get(p, av_lon())
+    states = pstat.build_chart_planetary_states(chart, natal) if rng.random() < 0.7 else rng.choice([None, {}])
+    d1 = rng.choice([None, {}, {q: moon_lon() for q in AV_NAMES if rng.random() > 0.2}])
+    d9 = rng.choice([None, {}, {q: moon_lon() for q in AV_NAMES if rng.random() > 0.2}])
+    if d1 and d9 and p in d1 and p in d9 and rng.random() < 0.5:
+        d9[p] = d1[p]
+    for d in (d1, d9):
+        if d:
+            for q in d:
+                d[q] = float(d[q])
+    ps_cases.append({"chart": enc(chart), "natal": enc(natal), "p": p, "lon": enc(lonp), "states": enc(states),
+                     "d1": enc(d1), "d9": enc(d9),
+                     "build": err(lambda: pstat.build_chart_planetary_states(chart, natal)),
+                     "dig": err(lambda: pstat.get_sign_dignity(p, lonp)),
+                     "status": err(lambda: pstat.get_planet_status(p, lonp, states, d1, d9))})
+
 commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
                         check=True).stdout.strip()
 with gzip.open(OUT, "wt", encoding="utf-8") as fh:
@@ -299,6 +324,7 @@ with gzip.open(OUT, "wt", encoding="utf-8") as fh:
                                                    "ashtaka": av_cases, "kakshya": kakshya_cases,
                                                    "rel": rel_cases, "sign_index": sign_cases,
                                                    "combustion": comb_cases,
-                                                   "horoscope": hs_cases}}, fh,
+                                                   "horoscope": hs_cases,
+                                                   "planetary_status": ps_cases}}, fh,
               separators=(",", ":"))
 print(len(cases), "cases from astrology", commit)

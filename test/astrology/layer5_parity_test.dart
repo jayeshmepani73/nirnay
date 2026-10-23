@@ -1,7 +1,8 @@
 // Parity: astrology/dasha_transit_integration.py, doshas/engine.py and
 // horoscope/varga_deities.py, horoscope/vastu_math.py and
 // ashtakavarga/engine.py, horoscope/relationships.py and
-// strengths/combustion.py and horoscope/horoscope.py against Python goldens
+// strengths/combustion.py, horoscope/horoscope.py and planetary_status.py
+// against Python goldens
 // (tool/astrology_parity/gen_layer5_goldens.py).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nirnay_flutter/astrology/dasha_transit_integration.dart';
@@ -10,6 +11,7 @@ import 'package:nirnay_flutter/astrology/doshas/engine.dart' as doshas;
 import 'package:nirnay_flutter/astrology/horoscope/horoscope.dart';
 import 'package:nirnay_flutter/astrology/horoscope/relationships.dart';
 import 'package:nirnay_flutter/astrology/horoscope/varga_deities.dart';
+import 'package:nirnay_flutter/astrology/planetary_status.dart';
 import 'package:nirnay_flutter/astrology/strengths/combustion.dart';
 import 'package:nirnay_flutter/astrology/horoscope/vastu_math.dart';
 
@@ -211,6 +213,33 @@ void main() {
           () => generateAshtamangalaNumber(piles[0], piles[1], piles[2]),
           where);
       expectSame(row['nav'], () => calculateNavamsaPrasnaDegree(nn), where);
+    }
+  });
+
+  test('planetary_status.py', () {
+    final rows = _l(g['planetary_status']);
+    expect(rows, hasLength(2500));
+    Map<String, double>? dmap(Object? v) => (_dec(v) as Map<String, Object?>?)
+        ?.map((k, x) => MapEntry(k, x! as double));
+    for (final r in rows) {
+      final row = r! as Map<String, Object?>;
+      final chart = (_dec(row['chart'])! as Map<String, Object?>)
+          .map((k, v) => MapEntry(k, v! as num));
+      final natal = _dec(row['natal']) as Map<String, Object?>?;
+      final p = row['p']! as String;
+      final lon = _dec(row['lon'])! as num;
+      final states = _dec(row['states']) as Map<String, Object?>?;
+      final d1 = dmap(row['d1']);
+      final d9 = dmap(row['d9']);
+      final where = '$p $lon $chart $natal $states $d1 $d9';
+      expectSame(
+          row['build'], () => buildChartPlanetaryStates(chart, natal), where);
+      expectSame(row['dig'], () => getSignDignity(p, lon), where);
+      expectSame(
+          row['status'],
+          () => getPlanetStatus(p, lon,
+              planetaryStates: states, d1Planets: d1, d9Planets: d9),
+          where);
     }
   });
 }
