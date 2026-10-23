@@ -1086,7 +1086,7 @@ class PanchangService {
     // Existing fields only: nirayana Ayana/Ritu from sidereal sunrise sun.
     final ayana = CivilCalendarService.getAyana(sunLonAtSunrise);
     final ritu = CivilCalendarService.getRitu(sunLonAtSunrise);
-    final ayanamsaDeg = jme.bindings.jme_get_ayanamsa(sunrise);
+    final ayanamsaDeg = jme.bindings.jme_get_ayanamsa_ut(sunrise);
     final sayanaSunLon = AstroMath.normalize(sunLonAtSunrise + ayanamsaDeg);
     final sayanaAyana = CivilCalendarService.getAyana(sayanaSunLon);
     final sayanaRitu = CivilCalendarService.getRitu(sayanaSunLon);
@@ -1477,7 +1477,7 @@ class PanchangService {
     final nextSunriseDt = jme.jdToUtcDateTime(resNextSunriseJd).toLocal();
     final weekday = sunriseDt.weekday % 7; // 0 = Sunday
     final muhurtaEngine = MuhurtaEngine(jme);
-    final ayanamsa = jme.bindings.jme_get_ayanamsa(resSunriseJd);
+    final ayanamsa = jme.bindings.jme_get_ayanamsa_ut(resSunriseJd);
     final classicalPeriodsEngine = ClassicalPeriodsEngine(jme);
     final nakshatraWindows = (snapshot['Nakshatra_Windows_Raw'] as List?)
             ?.cast<Map<String, dynamic>>() ??
