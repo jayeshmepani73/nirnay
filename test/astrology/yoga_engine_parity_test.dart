@@ -34,7 +34,7 @@ Map<String, Object?> _ctx(YogaVerifier v, Map<String, Object?> row) {
             for (final (k, x) in _entries(kw['planetary_states']))
               k: {for (final (a, b) in _entries(x)) a: _dec(b)},
           },
-    chartType: (kw['chart_type'] ?? 'D1')! as String,
+    chartType: (kw['chart_type'] ?? 'D1') as String,
   );
 }
 
