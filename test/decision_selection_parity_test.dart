@@ -36,12 +36,12 @@ void main() {
       final actualRows = _selections(actual);
       expect(actualRows.keys.toSet(), expectedRows.keys.toSet(),
           reason: '$label selection rows');
+      final diffs = <String>[];
       for (final id in expectedRows.keys) {
-        final diffs = <String>[];
         _discreteDiff(expectedRows[id], actualRows[id], id, diffs);
-        expect(diffs, isEmpty, reason: '$label $id');
         compared++;
       }
+      expect(diffs, isEmpty, reason: label);
     }
     expect(compared, greaterThan(0));
   });
@@ -52,20 +52,34 @@ Map<String, dynamic> _read(String name) =>
         as Map<String, dynamic>;
 
 Map<String, Object?> _selections(Object? payload) {
-  final byDate = (payload! as Map)['by_date'] as Map;
-  final rows = <String, Object?>{};
-  for (final MapEntry(key: date, value: items) in byDate.entries) {
-    for (final item in items as List) {
-      final row = item as Map;
-      final decision = (row['resolution'] as Map?)?['decision'] as Map?;
-      if (decision == null) continue;
-      for (final key in _selectionKeys) {
-        final selection = decision[key];
-        if (selection != null) rows['$date ${row['name']} $key'] = selection;
+  final map = payload! as Map;
+  final rows = <(String, Map<Object?, Object?>)>[];
+  final items = map['items'] as List?;
+  final byDate = map['by_date'] as Map?;
+  if (items == null && byDate != null) {
+    for (final MapEntry(key: date, value: items) in byDate.entries) {
+      for (final item in items as List) {
+        rows.add((date.toString(), item as Map<Object?, Object?>));
       }
     }
+  } else {
+    for (final item in items!) {
+      final row = item as Map<Object?, Object?>;
+      rows.add((row['date'].toString(), row));
+    }
   }
-  return rows;
+  final selections = <String, Object?>{};
+  for (final (date, row) in rows) {
+    final resolution = row['resolution'] as Map? ?? row['decision'] as Map?;
+    final decision = resolution?['decision'] as Map? ?? resolution;
+    if (decision == null) continue;
+    final name = row['name_key'] ?? row['name'];
+    for (final key in _selectionKeys) {
+      final selection = decision[key];
+      if (selection != null) selections['$date $name $key'] = selection;
+    }
+  }
+  return selections;
 }
 
 void _discreteDiff(Object? a, Object? b, String path, List<String> out) {
