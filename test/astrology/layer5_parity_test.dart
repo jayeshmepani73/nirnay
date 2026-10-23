@@ -1,11 +1,12 @@
 // Parity: astrology/dasha_transit_integration.py, doshas/engine.py and
 // horoscope/varga_deities.py, horoscope/vastu_math.py and
-// ashtakavarga/engine.py against Python goldens
+// ashtakavarga/engine.py and horoscope/relationships.py against Python goldens
 // (tool/astrology_parity/gen_layer5_goldens.py).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nirnay_flutter/astrology/dasha_transit_integration.dart';
 import 'package:nirnay_flutter/astrology/ashtakavarga/engine.dart';
 import 'package:nirnay_flutter/astrology/doshas/engine.dart' as doshas;
+import 'package:nirnay_flutter/astrology/horoscope/relationships.dart';
 import 'package:nirnay_flutter/astrology/horoscope/varga_deities.dart';
 import 'package:nirnay_flutter/astrology/horoscope/vastu_math.dart';
 
@@ -125,6 +126,31 @@ void main() {
       final row = r! as Map<String, Object?>;
       final d = _dec(row['d'])! as num;
       expectSame(row['lord'], () => getKakshyaLord(d), '$d');
+    }
+  });
+
+  test('horoscope/relationships.py', () {
+    final rows = _l(g['rel']);
+    expect(rows, hasLength(2000));
+    for (final r in rows) {
+      final row = r! as Map<String, Object?>;
+      final p1 = row['p1']! as String;
+      final p2 = row['p2']! as String;
+      final planets = (_dec(row['planets'])! as Map<String, Object?>)
+          .map((k, v) => MapEntry(k, v! as num));
+      final where = '$p1 $p2 $planets';
+      expectSame(row['perm'], () => permanentRelation(p1, p2), where);
+      expectSame(row['temp'], () => temporaryRelation(p1, p2, planets), where);
+      expectSame(row['comp'], () => compoundRelation(p1, p2, planets), where);
+      expectSame(row['view'], () => getPlanetaryRelationship(p1, p2), where);
+      expectSame(row['own'], () => ownSignsOf(p1), where);
+    }
+    final signs = _l(g['sign_index']);
+    expect(signs, hasLength(600));
+    for (final r in signs) {
+      final row = r! as Map<String, Object?>;
+      final x = _dec(row['x'])! as num;
+      expectSame(row['s'], () => signIndex(x), '$x');
     }
   });
 }
