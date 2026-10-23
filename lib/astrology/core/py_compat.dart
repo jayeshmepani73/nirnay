@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart' show immutable;
 import 'dart:typed_data';
 
 import 'py_localtime.dart';
+import 'py_lower_data.dart';
 import 'py_upper_data.dart';
 
 /// Python `OverflowError`.
@@ -1453,6 +1454,57 @@ class PyAttributeError implements Exception {
   final String message;
   @override
   String toString() => 'AttributeError: $message';
+}
+
+bool _inRanges(List<(int, int)> ranges, int cp) {
+  var lo = 0;
+  var hi = ranges.length - 1;
+  while (lo <= hi) {
+    final mid = (lo + hi) >> 1;
+    final (a, b) = ranges[mid];
+    if (cp < a) {
+      hi = mid - 1;
+    } else if (cp > b) {
+      lo = mid + 1;
+    } else {
+      return true;
+    }
+  }
+  return false;
+}
+
+/// Python `str.lower()`: full Unicode case mapping per code point, with
+/// CPython's Final_Sigma rule for U+03A3 (lowercased to U+03C2 when a cased
+/// letter precedes it and none follows, skipping case-ignorable characters).
+String pyLower(String s) {
+  final cps = s.runes.toList();
+  final b = StringBuffer();
+  for (var i = 0; i < cps.length; i++) {
+    final r = cps[i];
+    if (r == 0x3A3) {
+      var j = i - 1;
+      while (j >= 0 && _inRanges(pyCaseIgnorableRanges, cps[j])) {
+        j--;
+      }
+      var finalSigma = j >= 0 && _inRanges(pyCasedRanges, cps[j]);
+      if (finalSigma) {
+        j = i + 1;
+        while (j < cps.length && _inRanges(pyCaseIgnorableRanges, cps[j])) {
+          j++;
+        }
+        finalSigma = j == cps.length || !_inRanges(pyCasedRanges, cps[j]);
+      }
+      b.writeCharCode(finalSigma ? 0x3C2 : 0x3C3);
+      continue;
+    }
+    final m = pyLowerMap[r];
+    if (m == null) {
+      b.writeCharCode(r);
+    } else {
+      m.forEach(b.writeCharCode);
+    }
+  }
+  return b.toString();
 }
 
 /// Python `str.upper()`: full Unicode case mapping per code point, including

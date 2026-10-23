@@ -1,4 +1,4 @@
-"""Golden fixtures for Python str.upper(), str.strip() and the JME house-system
+"""Golden fixtures for Python str.upper(), str.lower(), str.strip() and the JME house-system
 key lookup (astronomy/jme_compat.py _house_system), over every code point."""
 import gzip
 import json
@@ -18,6 +18,15 @@ cps = [c for c in range(0x110000) if not 0xD800 <= c <= 0xDFFF]
 # Every code point, in chunks, so context-free mapping is checked exhaustively.
 chunks = ["".join(chr(c) for c in cps[i:i + 4096]) for i in range(0, len(cps), 4096)]
 upper = [[s, s.upper()] for s in chunks]
+# str.lower(): every code point alone (context-free) and in chunks, plus
+# capital sigma between cased, case-ignorable and other characters.
+lower = [[s, s.lower()] for s in chunks]
+lower.append(["\x00".join(chr(c) for c in cps), "\x00".join(chr(c) for c in cps).lower()])
+pool = ["\u03a3", "\u03a3", "A", "a", "1", " ", "'", ".", "\u0345", "\u00ad", "\u0300", "\u02b0", "\u2160",
+        "\u24b6", "\U0001d400", "\u0130", "\u1f88", "\u3000", "\u0387", "\ufe13"]
+for _ in range(4000):
+    t = "".join(rng.choice(pool) if rng.random() < 0.85 else chr(rng.choice(cps)) for _ in range(rng.randint(1, 7)))
+    lower.append([t, t.lower()])
 ws = [" ", "\t", "\n", "\r", "\x0b", "\x0c", "\x1c", "\x1d", "\x1e", "\x1f", "\x85", "\xa0", "\u1680", "\u2000",
       "\u2028", "\u2029", "\u202f", "\u205f", "\u3000", "\u200b", "\ufeff", "\u180e"]
 strip = []
@@ -36,5 +45,5 @@ commit = subprocess.run(["git", "-C", str(ASTRO), "rev-parse", "HEAD"], capture_
 out = ROOT / "test/fixtures/astrology/text_goldens.json.gz"
 with gzip.open(out, "wt", encoding="utf-8", compresslevel=9) as f:
     json.dump({"astrology_commit": commit, "python": sys.version.split()[0],
-               "upper": upper, "strip": strip, "house": house}, f, ensure_ascii=False)
-print(out, len(upper), len(strip), len(house))
+               "upper": upper, "lower": lower, "strip": strip, "house": house}, f, ensure_ascii=False)
+print(out, len(upper), len(lower), len(strip), len(house))
