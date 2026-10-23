@@ -36,6 +36,7 @@ Source: `jayeshmepani/astrology` at `dc50701` (main) (Python). Target: this app 
 12. `tool/astrology_parity/gen_text_goldens.py` writes `test/fixtures/astrology/text_goldens.json.gz`: Python `str.upper()` over every code point, `str.strip()` and the `jme_compat._house_system` key lookup; `test/astrology/text_parity_test.dart` checks `pyUpper`, `pyStrip` and `houseSystemCode`.
 13. `tool/astrology_parity/gen_layer7_goldens.py` writes `test/fixtures/astrology/layer7_goldens.json.gz` for `strengths/avasthas.py` (Sayanaadi uses real sunrise on `data/de440.bsp`, including naive dates and polar charts where Python raises); `test/astrology/layer7_parity_test.dart` checks them.
 14. `tool/astrology_parity/gen_layer8_goldens.py` writes `test/fixtures/astrology/layer8_goldens.json.gz` for `jaimini/engine.py` (karakas with degree ties, arudhas, argala and the sign dashas, including NaN, infinite and missing longitudes); `test/astrology/layer8_parity_test.dart` checks them.
+15. `tool/astrology_parity/gen_yoga_engine_goldens.py` writes `test/fixtures/astrology/yoga_engine_goldens.json.gz` for the ported sections of `yogas/engine.py` (the `verify_chart` context is captured from Python, then each check runs on it); `test/astrology/yoga_engine_parity_test.dart` checks them.
 
 Regenerate after changing astrology:
 
@@ -49,6 +50,7 @@ ASTROLOGY_DIR=../astrology python tool/astrology_parity/gen_layer5_goldens.py
 ASTROLOGY_DIR=../astrology python tool/astrology_parity/gen_layer6_goldens.py
 ASTROLOGY_DIR=../astrology python tool/astrology_parity/gen_layer7_goldens.py
 ASTROLOGY_DIR=../astrology python tool/astrology_parity/gen_layer8_goldens.py
+ASTROLOGY_DIR=../astrology python tool/astrology_parity/gen_yoga_engine_goldens.py
 ASTROLOGY_DIR=../astrology python tool/astrology_parity/gen_text_goldens.py
 python tool/astrology_parity/export_pytz_data.py > lib/astrology/core/pytz_data.dart && dart format lib/astrology/core/pytz_data.dart
 flutter test test/astrology
@@ -180,7 +182,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | 81 | `astrology/points.py` | 3 | `astrology/horoscope/points.py` | `lib/astrology/points.dart` | parity-verified | re-export of `horoscope/points.dart` |
 | 82 | `astrology/shadbala.py` | 3 | `astrology/strengths/shadbala.py` | `lib/astrology/shadbala.dart` | parity-verified | re-export of `strengths/shadbala.dart` |
 | 83 | `astrology/strengths/avasthas.py` | 560 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/relationships.py`, `astrology/panchanga/panchanga.py`, `astrology/utils.py`, `astronomy/sun_times.py` | `lib/astrology/strengths/avasthas.dart` | parity-verified | `test/astrology/layer7_parity_test.dart` |
-| 84 | `astrology/yogas/engine.py` | 9,061 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/aspects.py`, `astrology/horoscope/divisional.py`, `astrology/jaimini/__init__.py`, `astrology/panchanga/panchanga.py`, `astrology/utils.py` | `lib/astrology/yogas/engine.dart` | not started | - |
+| 84 | `astrology/yogas/engine.py` | 9,061 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/aspects.py`, `astrology/horoscope/divisional.py`, `astrology/jaimini/__init__.py`, `astrology/panchanga/panchanga.py`, `astrology/utils.py` | `lib/astrology/yogas/engine.dart` | in progress: section 1 parity-verified (lines 1-181 `YogaVerifier` setup and `verify_chart` context; lines 665-1083 Mahapurusha, Nabhasa, planet-condition helpers; the `_check_sunapha`/`_check_anapha`/`_check_durudhara` defined there are overridden by later definitions); dispatcher and remaining checks not started | `test/astrology/yoga_engine_parity_test.dart` |
 | 85 | `astrology/dasha/engine.py` | 2,420 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/divisional.py`, `astrology/horoscope/points.py`, `astrology/jaimini/engine.py`, `astrology/jaimini/longevity.py`, `astrology/utils.py` | `lib/astrology/dasha/engine.dart` | not started | - |
 | 86 | `astrology/dasha/__init__.py` | 115 | `astrology/dasha/engine.py`, `astrology/dasha/mudda.py` | `-` | not started | - |
 | 87 | `astrology/chart_generation.py` | 207 | `astrology/horoscope/bhava_chalit.py`, `astrology/horoscope/divisional.py`, `astrology/horoscope/points.py`, `astrology/planetary_status.py`, `astrology/yogas/engine.py`, `astronomy/ephemeris.py`, `astronomy/retro_combust.py`, `exporters/json_exporter.py` | `lib/astrology/chart_generation.dart` | not started | - |

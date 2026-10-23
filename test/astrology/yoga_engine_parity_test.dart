@@ -1,0 +1,119 @@
+// Parity: astrology/yogas/engine.py (the sections ported so far) against
+// Python goldens (tool/astrology_parity/gen_yoga_engine_goldens.py).
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nirnay_flutter/astrology/yogas/engine.dart';
+
+import 'parity_support.dart';
+
+final Map<String, Object?> g =
+    loadJson('test/fixtures/astrology/yoga_engine_goldens.json.gz');
+List<Object?> _l(Object? v) => v! as List<Object?>;
+Object? _dec(Object? v) => isFloat(v) ? f(v) : v;
+Iterable<(String, Object?)> _entries(Object? v) => [
+      for (final e in _l((v! as Map)['map'])) (_l(e)[0]! as String, _l(e)[1]),
+    ];
+Map<String, double> _pm(Object? v) => {
+      for (final (k, x) in _entries(v)) k: f(x),
+    };
+
+Map<String, Object?> _ctx(YogaVerifier v, Map<String, Object?> row) {
+  final kw = {for (final (k, x) in _entries(row['kw'])) k: x};
+  return v.buildContext(
+    _pm(row['planets']),
+    f(row['asc']),
+    allBodies: kw['all_bodies'] == null ? null : _pm(kw['all_bodies']),
+    specialLagnas:
+        kw['special_lagnas'] == null ? null : _pm(kw['special_lagnas']),
+    externalCharts: kw['external_charts'] == null
+        ? null
+        : {for (final (k, x) in _entries(kw['external_charts'])) k: _pm(x)},
+    arudhas: kw['arudhas'] == null ? null : _pm(kw['arudhas']),
+    planetaryStates: kw['planetary_states'] == null
+        ? null
+        : {
+            for (final (k, x) in _entries(kw['planetary_states']))
+              k: {for (final (a, b) in _entries(x)) a: _dec(b)},
+          },
+    chartType: (kw['chart_type'] ?? 'D1')! as String,
+  );
+}
+
+void main() {
+  final names = [for (final n in _l(g['names'])) n! as String];
+  final maha = [for (final n in _l(g['maha'])) n! as String];
+  final planets = [for (final n in _l(g['planets'])) n! as String];
+
+  test('verify_chart context', () {
+    for (final r in _l(g['rows'])) {
+      final row = r! as Map<String, Object?>;
+      expectSame(row['ctx'], () => _ctx(YogaVerifier(), row), '${row['kw']}');
+    }
+  });
+
+  test('section 1: Mahapurusha, Nabhasa and planet conditions', () {
+    for (final r in _l(g['rows'])) {
+      final row = r! as Map<String, Object?>;
+      final v = YogaVerifier();
+      final ctx = _ctx(v, row);
+      final s = row['s1']! as Map<String, Object?>;
+      final w = '${row['planets']} ${row['asc']}';
+      expectSame(s['bhadra'], () => v.checkBhadra(ctx), w);
+      expectSame(s['hamsa'], () => v.checkHamsa(ctx), w);
+      expectSame(s['malavya'], () => v.checkMalavya(ctx), w);
+      expectSame(s['sasa'], () => v.checkSasa(ctx), w);
+      expectSame(s['ruchaka'], () => v.checkRuchaka(ctx), w);
+      for (final (i, p) in maha.indexed) {
+        expectSame(_l(s['maha'])[i], () => v.checkMahapurusha(p, ctx), '$p $w');
+      }
+      expect(
+        v.getOccupiedHouses(ctx).toList()..sort(),
+        (s['occupied']! as Map)['set'],
+        reason: w,
+      );
+      for (final (i, n) in names.indexed) {
+        final x = '$n $w';
+        expectSame(_l(s['sankhya'])[i], () => v.checkNabhasaSankhya(n, ctx), x);
+        expectSame(_l(s['ashraya'])[i], () => v.checkNabhasaAshraya(n, ctx), x);
+        expectSame(_l(s['dala'])[i], () => v.checkNabhasaDala(n, ctx), x);
+        expectSame(_l(s['akriti'])[i], () => v.checkNabhasaAkriti(n, ctx), x);
+      }
+      final pl = _pm(row['planets']);
+      for (final (i, p) in planets.indexed) {
+        final x = '$p $w';
+        expectSame(_l(s['strong'])[i], () => v.isStrong(p, ctx), x);
+        expectSame(_l(s['retro'])[i], () => v.isRetrograde(p, ctx), x);
+        expectSame(_l(s['combust'])[i], () => v.isCombust(p, ctx), x);
+        expectSame(_l(s['weak'])[i], () => v.isWeak(p, ctx), x);
+        if (i < 9) {
+          expectSame(
+            _l(s['dignity'])[i],
+            () => v.getDignity(p, pl[p] ?? 10.0, ctx),
+            x,
+          );
+        }
+      }
+      final defs = <(Map<String, Object?>, Object?)>[
+        ({'name': 'A'}, null),
+        (
+          {
+            'name': 'B',
+            'system': 'Jaimini',
+            'rule': 'r',
+            'cancellation_rules': ['x'],
+            'strength_conditions': <Object?>[],
+          },
+          {'score': 1},
+        ),
+        (<String, Object?>{}, <String, Object?>{}),
+        ({'description': 'd'}, true),
+      ];
+      for (final (i, (d, si)) in defs.indexed) {
+        expectSame(
+          _l(s['format'])[i],
+          () => v.formatResult(d, ctx, strengthInfo: si),
+          '$d',
+        );
+      }
+    }
+  });
+}
