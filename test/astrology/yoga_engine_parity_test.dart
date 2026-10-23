@@ -43,6 +43,41 @@ void main() {
   final maha = [for (final n in _l(g['maha'])) n! as String];
   final planets = [for (final n in _l(g['planets'])) n! as String];
 
+  test('section 2: Lakshmi to Parajata', () {
+    final checks = <String, bool Function(YogaVerifier, Map<String, Object?>)>{
+      'lakshmi': (v, c) => v.checkLakshmi(c),
+      'gouri': (v, c) => v.checkGouri(c),
+      'saraswati': (v, c) => v.checkSaraswati(c),
+      'shankha': (v, c) => v.checkShankha(c),
+      'bheri': (v, c) => v.checkBheri(c),
+      'mridanga': (v, c) => v.checkMridanga(c),
+      'budha_aditya': (v, c) => v.checkBudhaAditya(c),
+      'chandra_mangala': (v, c) => v.checkChandraMangala(c),
+      'guru_mangala': (v, c) => v.checkGuruMangala(c),
+      'shakata': (v, c) => v.checkShakata(c),
+      'parajata': (v, c) => v.checkParajata(c),
+    };
+    expect([for (final n in _l(g['s2'])) n], checks.keys.toList());
+    final hits = <String, int>{};
+    for (final r in _l(g['rows'])) {
+      final row = r! as Map<String, Object?>;
+      final v = YogaVerifier();
+      final ctx = _ctx(v, row);
+      final s = row['s2']! as Map<String, Object?>;
+      for (final MapEntry(key: n, value: fn) in checks.entries) {
+        if (s[n] == true) {
+          hits[n] = (hits[n] ?? 0) + 1;
+        }
+        expectSame(
+            s[n], () => fn(v, ctx), '$n ${row['planets']} ${row['asc']}');
+      }
+    }
+    // Every check fires at least once.
+    for (final n in checks.keys) {
+      expect(hits[n] ?? 0, greaterThan(0), reason: n);
+    }
+  });
+
   test('verify_chart context', () {
     for (final r in _l(g['rows'])) {
       final row = r! as Map<String, Object?>;

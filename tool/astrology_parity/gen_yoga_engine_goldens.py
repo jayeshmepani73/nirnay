@@ -66,6 +66,16 @@ def chart(k):
                              [0, 1, 2, 3, 4, 5, 6], [1, 3, 5, 7, 9, 11]])
         for p in pl:
             pl[p] = ((base + rng.choice(spread)) % 12) * 30 + rng.uniform(0, 30)
+    if k % 9 == 7:
+        a = rng.randint(0, 11)
+        for p in pl:
+            pl[p] = ((a + rng.choice([0, 1, 6, 11])) % 12) * 30 + rng.uniform(0, 30)
+    if k % 6 == 5:
+        own = {"Sun": [4, 0], "Moon": [3, 1], "Mars": [0, 7, 9], "Mercury": [2, 5], "Jupiter": [8, 11, 3],
+               "Venus": [1, 6, 11], "Saturn": [9, 10, 6]}
+        for p in own:
+            if p in pl and rng.random() < 0.6:
+                pl[p] = rng.choice(own[p]) * 30 + rng.uniform(0, 30)
     if k % 5 == 3 and "Sun" in pl:
         for p in ["Mercury", "Venus", "Jupiter", "Saturn", "Mars"]:
             if p in pl and rng.random() < 0.5:
@@ -93,6 +103,8 @@ NAMES = ["Gola", "yuga", "Sula", "Shoola Yoga", "kedara", "PASHA", "Damini", "Va
          "rajju", "Rajju", "musala", "nala", "Nala", "Mala", "Sarpa", "mala sarpa", "Gada", "sakata", "Vihaga",
          "Sringataka", "Hala", "Kamala", "vapi", "Yupa", "Shara", "Arrow", "Shakti", "Danda", "Nauka", "Koota",
          "Chatra", "Chapa", "Chakra", "Samudra", "", "\u0130pasha", "GOLA\u03a3"]
+S2 = ["lakshmi", "gouri", "saraswati", "shankha", "bheri", "mridanga", "budha_aditya",
+      "chandra_mangala", "guru_mangala", "shakata", "parajata"]
 MAHA = ["Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Sun", "Rahu"]
 
 
@@ -147,8 +159,9 @@ for k in range(500):
                                      "cancellation_rules": ["x"], "strength_conditions": []}, {"score": 1}),
             ({}, {}), ({"description": "d"}, True)]],
     }
+    row["s2"] = {n: err(lambda: getattr(v, "_check_" + n)(ctx)) for n in S2}
     rows.append(row)
 
 with gzip.open(OUT, "wt") as fh:
-    json.dump({"names": NAMES, "maha": MAHA, "planets": PLANETS + ["Pluto"], "rows": rows}, fh)
+    json.dump({"s2": S2, "names": NAMES, "maha": MAHA, "planets": PLANETS + ["Pluto"], "rows": rows}, fh)
 print(OUT, os.path.getsize(OUT))

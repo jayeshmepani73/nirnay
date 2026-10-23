@@ -20,8 +20,11 @@ import '../utils.dart'
         checkFixed,
         checkKendra,
         checkMovable,
+        checkTrikona,
+        getHouseLord,
         getPlanetDignity,
-        getSignLord;
+        getSignLord,
+        isConjunct;
 
 /// Python `ctx["planets"]`.
 Map<String, double> _planets(Map<String, Object?> ctx) =>
@@ -414,12 +417,12 @@ class YogaVerifier {
   // Planet condition helpers
   // ---------------------------------------------------------------------------
 
-  bool isStrong(String planetName, Map<String, Object?> ctx) {
+  bool isStrong(String? planetName, Map<String, Object?> ctx) {
     final lon = _planets(ctx)[planetName];
     if (lon == null || lon == 0.0) {
       return false;
     }
-    final dig = getPlanetDignity(planetName, lon);
+    final dig = getPlanetDignity(planetName!, lon);
     return const ['Exalted', 'Own', 'Moolatrikona'].contains(dig);
   }
 
@@ -456,5 +459,217 @@ class YogaVerifier {
       return true;
     }
     return false;
+  }
+  // ---------------------------------------------------------------------------
+  // Section 2: Lakshmi .. Parajata (Python lines 1084-1433). `_check_srinatha`
+  // and `_check_chamara` defined there are overridden later in Python.
+  // ---------------------------------------------------------------------------
+
+  /// Python `ctx["planets"].get(p)` treated as falsy when missing or 0.0.
+  double? _lonOf(String? p, Map<String, Object?> ctx) {
+    final lon = _planets(ctx)[p];
+    return lon == null || lon == 0.0 ? null : lon;
+  }
+
+  int _houseOf(double lon, Map<String, Object?> ctx) =>
+      getHouseNumFromLagna(getSign(lon), _ascSign(ctx));
+
+  /// Whether Jupiter's sign sees sign [s] (same sign or 5/7/9 from it).
+  bool? _jupiterSees(int s, Map<String, Object?> ctx) {
+    final jup = _lonOf('Jupiter', ctx);
+    if (jup == null) {
+      return null;
+    }
+    final dist = pyIntMod(s - getSign(jup), 12) + 1;
+    return const [1, 5, 7, 9].contains(dist);
+  }
+
+  bool checkLakshmi(Map<String, Object?> ctx) {
+    final l9 = getHouseLord(9, _ascSign(ctx));
+    final l1 = getHouseLord(1, _ascSign(ctx));
+    if (!isStrong(l1, ctx)) {
+      return false;
+    }
+    final l9Lon = _lonOf(l9, ctx);
+    if (l9Lon == null) {
+      return false;
+    }
+    if (!isStrong(l9, ctx)) {
+      return false;
+    }
+    return checkKendra(_houseOf(l9Lon, ctx));
+  }
+
+  bool checkGouri(Map<String, Object?> ctx) {
+    final mon = _lonOf('Moon', ctx);
+    if (mon == null) {
+      return false;
+    }
+    if (!isStrong('Moon', ctx)) {
+      return false;
+    }
+    final s = getSign(mon);
+    final h = getHouseNumFromLagna(s, _ascSign(ctx));
+    if (!(checkKendra(h) || checkTrikona(h))) {
+      return false;
+    }
+    return _jupiterSees(s, ctx) ?? false;
+  }
+
+  bool checkSaraswati(Map<String, Object?> ctx) {
+    const validHouses = [1, 2, 4, 5, 7, 9, 10];
+    final pl = _planets(ctx);
+    for (final p in const ['Mercury', 'Jupiter', 'Venus']) {
+      if (!pl.containsKey(p)) {
+        return false;
+      }
+      if (!validHouses.contains(_houseOf(pl[p]!, ctx))) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  bool checkShankha(Map<String, Object?> ctx) {
+    final asc = _ascSign(ctx);
+    final l1 = getHouseLord(1, asc);
+    if (isStrong(l1, ctx)) {
+      final l5 = getHouseLord(5, asc);
+      final l6 = getHouseLord(6, asc);
+      if (l5 != null && l5.isNotEmpty && l6 != null && l6.isNotEmpty) {
+        final l5Lon = _lonOf(l5, ctx);
+        final l6Lon = _lonOf(l6, ctx);
+        if (l5Lon != null && l6Lon != null) {
+          final dist = pyIntMod(getSign(l5Lon) - getSign(l6Lon), 12) + 1;
+          if (checkKendra(dist)) {
+            return true;
+          }
+        }
+      }
+    }
+
+    final l10 = getHouseLord(10, asc);
+    final l1Lon = _lonOf(l1, ctx);
+    final l10Lon = _lonOf(l10, ctx);
+    final l9 = getHouseLord(9, asc);
+
+    if (l1Lon != null && l10Lon != null && isStrong(l9, ctx)) {
+      if (checkMovable(getSign(l1Lon)) && checkMovable(getSign(l10Lon))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool checkBheri(Map<String, Object?> ctx) {
+    final pl = _planets(ctx);
+    final l9 = getHouseLord(9, _ascSign(ctx));
+    if (l9 == null || l9.isEmpty || !pl.containsKey(l9)) {
+      return false;
+    }
+    final l9Lon = pl[l9]!;
+    final l9Dignity = getPlanetDignity(l9, l9Lon);
+    final isStrongDignity =
+        const ['Exalted', 'Own', 'Moolatrikona'].contains(l9Dignity);
+    final l9House = _houseOf(l9Lon, ctx);
+    final isStrongPosition = checkKendra(l9House) || checkTrikona(l9House);
+    if (!(isStrongDignity && isStrongPosition)) {
+      return false;
+    }
+    const targetHouses = [1, 2, 7, 12];
+    for (final p in _core) {
+      if (!pl.containsKey(p)) {
+        return false;
+      }
+      if (!targetHouses.contains(_houseOf(pl[p]!, ctx))) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  bool checkMridanga(Map<String, Object?> ctx) {
+    final l1 = getHouseLord(1, _ascSign(ctx));
+    if (!isStrong(l1, ctx)) {
+      return false;
+    }
+    var strongOthersCount = 0;
+    const validHouses = [1, 4, 7, 10, 5, 9];
+    for (final MapEntry(key: p, value: lon) in _planets(ctx).entries) {
+      if (p == l1) {
+        continue;
+      }
+      if (!planetsList.contains(p)) {
+        continue;
+      }
+      final dig = getPlanetDignity(p, lon);
+      if (const ['Exalted', 'Own', 'Moolatrikona'].contains(dig)) {
+        if (validHouses.contains(_houseOf(lon, ctx))) {
+          strongOthersCount += 1;
+        }
+      }
+    }
+    return strongOthersCount >= 2;
+  }
+
+  bool checkBudhaAditya(Map<String, Object?> ctx) =>
+      isConjunct('Sun', 'Mercury', _planets(ctx));
+
+  bool checkChandraMangala(Map<String, Object?> ctx) =>
+      isConjunct('Moon', 'Mars', _planets(ctx));
+
+  bool checkGuruMangala(Map<String, Object?> ctx) =>
+      isConjunct('Jupiter', 'Mars', _planets(ctx));
+
+  bool checkShakata(Map<String, Object?> ctx) {
+    final mon = _lonOf('Moon', ctx);
+    final jup = _lonOf('Jupiter', ctx);
+    if (mon == null || jup == null) {
+      return false;
+    }
+    final h = pyIntMod(getSign(mon) - getSign(jup), 12) + 1;
+    return const [6, 8, 12].contains(h);
+  }
+
+  bool checkParajata(Map<String, Object?> ctx) {
+    final k = ctx['karakas'] as Map<String, String>?;
+    if (k == null || k.isEmpty) {
+      return false;
+    }
+    final ak = k['Atmakaraka'];
+    if (ak == null || ak.isEmpty) {
+      return false;
+    }
+    if (naturalMaleficsWithoutNodes.contains(ak)) {
+      return false;
+    }
+    final charts = pyMapGet(ctx, 'charts')! as Map<String, Map<String, double>>;
+    final d9Ak = (charts['D9'] ?? const <String, double>{})[ak];
+    if (d9Ak == null) {
+      return false;
+    }
+    final karakamsa = pyInt(d9Ak / 30);
+
+    final planetsInKk = [
+      for (final MapEntry(key: p, value: lon) in _planets(ctx).entries)
+        if (getSign(lon) == karakamsa) p,
+    ];
+    if (planetsInKk.isEmpty) {
+      return false;
+    }
+    const benefics = {'Jupiter', 'Venus', 'Mercury', 'Moon'};
+    for (final p in planetsInKk) {
+      if (benefics.contains(p)) {
+        return false;
+      }
+    }
+    final jup = _lonOf('Jupiter', ctx);
+    if (jup != null) {
+      final dig = getPlanetDignity('Jupiter', jup);
+      if (const ['Exalted', 'Own', 'Moolatrikona'].contains(dig)) {
+        return false;
+      }
+    }
+    return true;
   }
 }
