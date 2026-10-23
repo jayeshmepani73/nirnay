@@ -453,6 +453,9 @@ class FestivalRuleEngine {
         'winning_window_coverage_ratio': winner['target_window_coverage_ratio'],
         'bhadra_decision': winner['bhadra_decision'],
         'rule_rejection_reason': winner['rule_rejection_reason'],
+        'raksha_bandhan_selection': winner['raksha_bandhan_selection'],
+        'ekadashi_selection': winner['ekadashi_selection'],
+        'sankashti_selection': winner['sankashti_selection'],
       }
     };
   }
