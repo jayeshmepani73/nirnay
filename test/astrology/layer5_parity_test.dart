@@ -1,10 +1,11 @@
 // Parity: astrology/dasha_transit_integration.py, doshas/engine.py and
-// horoscope/varga_deities.py against Python goldens
+// horoscope/varga_deities.py and horoscope/vastu_math.py against Python goldens
 // (tool/astrology_parity/gen_layer5_goldens.py).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nirnay_flutter/astrology/dasha_transit_integration.dart';
 import 'package:nirnay_flutter/astrology/doshas/engine.dart' as doshas;
 import 'package:nirnay_flutter/astrology/horoscope/varga_deities.dart';
+import 'package:nirnay_flutter/astrology/horoscope/vastu_math.dart';
 
 import 'parity_support.dart';
 
@@ -81,6 +82,20 @@ void main() {
       final asc = _dec(row['asc'])! as num;
       expectSame(row['report'], () => calculateAllVargaDeities(planets, asc),
           '$planets $asc');
+    }
+  });
+
+  test('horoscope/vastu_math.py', () {
+    final rows = _l(g['vastu']);
+    expect(rows, hasLength(3000));
+    final engine = AyadiShadvargaEngine();
+    for (final r in rows) {
+      final row = r! as Map<String, Object?>;
+      final l = _dec(row['l'])! as num;
+      final b = _dec(row['b'])! as num;
+      final h = _dec(row['h'])! as num;
+      expectSame(row['full'], () => engine.calculateFullShadvarga(l, b, h),
+          '$l $b $h');
     }
   });
 }

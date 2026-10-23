@@ -1,5 +1,6 @@
 """Golden fixtures for astrology/dasha_transit_integration.py,
-astrology/doshas/engine.py and astrology/horoscope/varga_deities.py (no kernel
+astrology/doshas/engine.py, astrology/horoscope/varga_deities.py and
+astrology/horoscope/vastu_math.py (no kernel
 needed).
 
     ASTROLOGY_DIR=/path/to/astrology python tool/astrology_parity/gen_layer5_goldens.py
@@ -22,6 +23,7 @@ os.chdir(os.path.abspath(ASTRO))
 from astrology import dasha_transit_integration as dti  # noqa: E402
 from astrology.doshas import engine as doshas  # noqa: E402
 from astrology.horoscope import varga_deities  # noqa: E402
+from astrology.horoscope.vastu_math import AyadiShadvargaEngine  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
                    "test", "fixtures", "astrology", "layer5_goldens.json.gz")
@@ -139,10 +141,30 @@ for i in range(60):
     all_cases.append({"planets": enc(planets), "asc": enc(asc),
                       "report": err(lambda: varga_deities.calculate_all_varga_deities(planets, asc))})
 
+def dim():
+    r = rng.random()
+    if r < 0.25:
+        return rng.randint(0, 60)
+    if r < 0.5:
+        # Near the 9-digit rounding edge of the products.
+        return rng.randint(1, 600) / rng.choice([8, 9, 3, 6, 16, 18, 24, 36]) + rng.choice([0.0, 4e-10, -4e-10, 6e-10, -6e-10, 5e-10])
+    if r < 0.55:
+        return rng.choice([-7, -3.25, 0.0, -0.0, 1e17, 3e19, -2e20, 1e300, math.inf, -math.inf, math.nan])
+    return rng.uniform(0, 80)
+
+
+vastu = AyadiShadvargaEngine()
+vastu_cases = []
+for i in range(3000):
+    l, b, h = dim(), dim(), dim()
+    vastu_cases.append({"l": enc(l), "b": enc(b), "h": enc(h),
+                        "full": err(lambda: vastu.calculate_full_shadvarga(l, b, h))})
+
 commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
                         check=True).stdout.strip()
 with gzip.open(OUT, "wt", encoding="utf-8") as fh:
     json.dump({"astrology_commit": commit, "cases": {"dti": cases, "doshas": dosha_cases,
-                                                   "varga": varga_cases, "varga_all": all_cases}}, fh,
+                                                   "varga": varga_cases, "varga_all": all_cases,
+                                                   "vastu": vastu_cases}}, fh,
               separators=(",", ":"))
 print(len(cases), "cases from astrology", commit)
