@@ -700,7 +700,9 @@ class PyDateTime {
   /// `dt1 - dt2` as integer microseconds.
   int differenceMicros(PyDateTime other) {
     if (isAware != other.isAware) {
-      throw ArgumentError("can't subtract offset-naive and offset-aware");
+      throw PyTypeError(
+        "can't subtract offset-naive and offset-aware datetimes",
+      );
     }
     if (isAware) {
       return utcMicros - other.utcMicros;
