@@ -1,8 +1,10 @@
 // Parity: astrology/dasha_transit_integration.py, doshas/engine.py and
-// horoscope/varga_deities.py and horoscope/vastu_math.py against Python goldens
+// horoscope/varga_deities.py, horoscope/vastu_math.py and
+// ashtakavarga/engine.py against Python goldens
 // (tool/astrology_parity/gen_layer5_goldens.py).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nirnay_flutter/astrology/dasha_transit_integration.dart';
+import 'package:nirnay_flutter/astrology/ashtakavarga/engine.dart';
 import 'package:nirnay_flutter/astrology/doshas/engine.dart' as doshas;
 import 'package:nirnay_flutter/astrology/horoscope/varga_deities.dart';
 import 'package:nirnay_flutter/astrology/horoscope/vastu_math.dart';
@@ -96,6 +98,33 @@ void main() {
       final h = _dec(row['h'])! as num;
       expectSame(row['full'], () => engine.calculateFullShadvarga(l, b, h),
           '$l $b $h');
+    }
+  });
+
+  test('ashtakavarga/engine.py', () {
+    final rows = _l(g['ashtaka']);
+    expect(rows, hasLength(1500));
+    for (final r in rows) {
+      final row = r! as Map<String, Object?>;
+      final planets = (_dec(row['planets'])! as Map<String, Object?>)
+          .map((k, v) => MapEntry(k, v! as num));
+      final asc = _dec(row['asc'])! as num;
+      final p = row['p']! as String;
+      final where = '$p $planets $asc';
+      expectSame(row['bav'], () => calculateBav(p, planets, asc), where);
+      expectSame(row['sav'], () => calculateSav(planets, asc), where);
+      expectSame(row['pav'],
+          () => calculatePrastaraAshtakavarga(p, planets, asc), where);
+      final bav = calculateBav(p, planets, asc);
+      expectSame(row['pinda'],
+          () => calculateShodhyaPinda(p, bav, planets, asc), where);
+    }
+    final kak = _l(g['kakshya']);
+    expect(kak, hasLength(800));
+    for (final r in kak) {
+      final row = r! as Map<String, Object?>;
+      final d = _dec(row['d'])! as num;
+      expectSame(row['lord'], () => getKakshyaLord(d), '$d');
     }
   });
 }

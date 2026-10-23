@@ -1,6 +1,6 @@
 """Golden fixtures for astrology/dasha_transit_integration.py,
-astrology/doshas/engine.py, astrology/horoscope/varga_deities.py and
-astrology/horoscope/vastu_math.py (no kernel
+astrology/doshas/engine.py, astrology/horoscope/varga_deities.py,
+astrology/horoscope/vastu_math.py and astrology/ashtakavarga/engine.py (no kernel
 needed).
 
     ASTROLOGY_DIR=/path/to/astrology python tool/astrology_parity/gen_layer5_goldens.py
@@ -22,6 +22,7 @@ os.chdir(os.path.abspath(ASTRO))
 
 from astrology import dasha_transit_integration as dti  # noqa: E402
 from astrology.doshas import engine as doshas  # noqa: E402
+from astrology.ashtakavarga import engine as ashtaka  # noqa: E402
 from astrology.horoscope import varga_deities  # noqa: E402
 from astrology.horoscope.vastu_math import AyadiShadvargaEngine  # noqa: E402
 
@@ -160,11 +161,46 @@ for i in range(3000):
     vastu_cases.append({"l": enc(l), "b": enc(b), "h": enc(h),
                         "full": err(lambda: vastu.calculate_full_shadvarga(l, b, h))})
 
+AV_NAMES = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"]
+
+
+def av_lon():
+    r = rng.random()
+    if r < 0.04:
+        return rng.choice([360, 400.5, -15.0, -45, 719.99])
+    return lon()
+
+
+av_cases = []
+for i in range(1500):
+    planets = {p: av_lon() for p in AV_NAMES if rng.random() > 0.1}
+    asc = av_lon()
+    target = rng.choice(AV_NAMES[:7] + ["Rahu", "Ascendant"])
+    case = {"planets": enc(planets), "asc": enc(asc), "p": target,
+            "bav": err(lambda: ashtaka.calculate_bav(target, planets, asc)),
+            "sav": err(lambda: ashtaka.calculate_sav(planets, asc)),
+            "pav": err(lambda: ashtaka.calculate_prastara_ashtakavarga(target, planets, asc))}
+    bav = ashtaka.calculate_bav(target, planets, asc)
+    case["pinda"] = err(lambda: ashtaka.calculate_shodhya_pinda(target, bav, planets, asc))
+    av_cases.append(case)
+kakshya_cases = []
+for i in range(800):
+    r = rng.random()
+    if r < 0.3:
+        d = rng.randint(-40, 40) * 3.75
+        d = rng.choice([d, math.nextafter(d, -math.inf), math.nextafter(d, math.inf)])
+    elif r < 0.33:
+        d = rng.choice([0, 7, 30, -1, -29, -31, math.nan, math.inf, -math.inf])
+    else:
+        d = rng.uniform(-35, 35)
+    kakshya_cases.append({"d": enc(d), "lord": err(lambda: ashtaka.get_kakshya_lord(d))})
+
 commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
                         check=True).stdout.strip()
 with gzip.open(OUT, "wt", encoding="utf-8") as fh:
     json.dump({"astrology_commit": commit, "cases": {"dti": cases, "doshas": dosha_cases,
                                                    "varga": varga_cases, "varga_all": all_cases,
-                                                   "vastu": vastu_cases}}, fh,
+                                                   "vastu": vastu_cases,
+                                                   "ashtaka": av_cases, "kakshya": kakshya_cases}}, fh,
               separators=(",", ":"))
 print(len(cases), "cases from astrology", commit)
