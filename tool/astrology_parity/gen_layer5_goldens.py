@@ -1,4 +1,5 @@
-"""Golden fixtures for astrology/dasha_transit_integration.py (no kernel needed).
+"""Golden fixtures for astrology/dasha_transit_integration.py and
+astrology/doshas/engine.py (no kernel needed).
 
     ASTROLOGY_DIR=/path/to/astrology python tool/astrology_parity/gen_layer5_goldens.py
 """
@@ -18,6 +19,7 @@ sys.path.insert(0, os.path.abspath(ASTRO))
 os.chdir(os.path.abspath(ASTRO))
 
 from astrology import dasha_transit_integration as dti  # noqa: E402
+from astrology.doshas import engine as doshas  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
                    "test", "fixtures", "astrology", "layer5_goldens.json.gz")
@@ -88,9 +90,32 @@ for i in range(600):
         "matrix": err(lambda: e.master_integration_matrix(lord, transit, moon, house)),
     })
 
+dosha_cases = []
+for i in range(1500):
+    planets = {p: moon_lon() if rng.random() < 0.03 else lon() for p in PLANETS}
+    if rng.random() < 0.4:
+        # Hem every planet between the nodes to reach the Kaalsarp branches.
+        rahu = lon()
+        span = rng.choice([180.0, 179.5, 200.0, 90.0])
+        ketu = (rahu + span) % 360
+        planets["Rahu"], planets["Ketu"] = rahu, ketu
+        for p in PLANETS[:7]:
+            a, b = (rahu, ketu) if rng.random() < 0.5 else (ketu, rahu)
+            width = (b - a) % 360
+            planets[p] = rng.choice([a, b, (a + rng.random() * width) % 360])
+    if rng.random() < 0.03:
+        del planets[rng.choice(PLANETS)]
+    asc = moon_lon()
+    dosha_cases.append({
+        "planets": enc(planets), "asc": enc(asc),
+        "kaalsarp": err(lambda: doshas.check_kaalsarp(planets, asc)),
+        "mangal": err(lambda: doshas.check_mangal_dosha(planets, asc)),
+        "pitra": err(lambda: doshas.check_pitra_dosha(planets, asc)),
+    })
+
 commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
                         check=True).stdout.strip()
 with gzip.open(OUT, "wt", encoding="utf-8") as fh:
-    json.dump({"astrology_commit": commit, "cases": {"dti": cases}}, fh,
+    json.dump({"astrology_commit": commit, "cases": {"dti": cases, "doshas": dosha_cases}}, fh,
               separators=(",", ":"))
 print(len(cases), "cases from astrology", commit)
