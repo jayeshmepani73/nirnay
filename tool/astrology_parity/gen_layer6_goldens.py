@@ -1,4 +1,5 @@
-"""Golden fixtures for astrology/horoscope/bhava_chalit.py (kernel-backed:
+"""Golden fixtures for astrology/horoscope/bhava_chalit.py and
+astrology/strengths/shadbala.py (kernel-backed:
 the astrology checkout must have data/de440.bsp, its default kernel).
 
     ASTROLOGY_DIR=/path/to/astrology python tool/astrology_parity/gen_layer6_goldens.py
@@ -18,6 +19,7 @@ sys.path.insert(0, os.path.abspath(ASTRO))
 os.chdir(os.path.abspath(ASTRO))
 
 from astrology.horoscope import bhava_chalit as bc  # noqa: E402
+from astrology.strengths import shadbala as sb  # noqa: E402
 from astronomy import jme_compat as jme  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
@@ -126,6 +128,79 @@ for _ in range(300):
                              enc(bc.calculate_bhava_drishti_bala([15.0 + 30 * i for i in range(12)], pl))])
 digs = [[rng.uniform(-400, 400) for _ in range(12)] for _ in range(200)]
 cases["dig"] = [[enc(m), enc(bc.calculate_bhava_dig_bala(m))] for m in digs]
+
+# ---------------- shadbala ----------------
+GRAHAS = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"]
+cases["sb_helpers"] = {
+    "odd": [[i, sb.is_odd_sign(i)] for i in range(-13, 14)],
+    "weekday": [[i, err(lambda: sb.weekday_lord_from_python_weekday(i))] for i in range(-1, 8)],
+    "hora": [[w, h, sb.hora_lord(w, h)] for w in GRAHAS + ["Rahu", "x"] for h in (-9, -1, 0, 1, 5, 7, 23, 100)],
+    "aspect": [[enc(a), enc(b), n, err(lambda: sb.calculate_aspect_virupas(a, b, n))]
+               for a, b, n in [(rng.choice(angles), rng.choice(angles), rng.choice([None, "", "Mars", "Jupiter", "Saturn", "Sun"]))
+                               for _ in range(400)] + [(0.0, 90.0, "Mars"), (0.0, 120.0, "Jupiter"), (0.0, 60.0, "Saturn"),
+                                                       (10.0, 190.0, "Mars"), (0.0, 180.0, None)]],
+}
+
+
+def real_planets(jd):
+    flags = jme.FLG_JME | jme.FLG_SIDEREAL | jme.FLG_SPEED
+    from astrology.constants import JME_PLANET_IDS
+    out = {}
+    for p in GRAHAS:
+        out[p] = jme.calc_ut(jd, JME_PLANET_IDS[p], flags)[0][0]
+    out["Rahu"] = jme.calc_ut(jd, jme.MEAN_NODE, flags)[0][0]
+    out["Ketu"] = (out["Rahu"] + 180.0) % 360.0
+    return out
+
+
+births = [None, {}, {"timezone": 5.5, "latitude": 28.6, "longitude": 77.2},
+          {"timezone": "5.5", "lat": 19.07, "lon": 72.87}, {"timezone": True, "latitude": 0, "longitude": None},
+          {"timezone": -8, "latitude": "51.5", "longitude": "-0.12"}, {"latitude": 60.2, "lon": 24.9}]
+sbrows = []
+for k in range(70):
+    jd = rng.uniform(2415020.5, 2488069.5)
+    if k % 3 == 0:
+        planets = real_planets(jd)
+    else:
+        planets = {p: rng.uniform(0, 360) for p in PLANETS}
+    if k % 10 == 7:
+        m = planets["Mars"]
+        planets["Venus"] = (m + rng.uniform(-0.9, 0.9)) % 360.0
+        planets["Saturn"] = (m + rng.uniform(-0.9, 0.9)) % 360.0
+    if k % 17 == 5:
+        del planets[rng.choice(GRAHAS)]
+    if k % 11 == 3:
+        planets["Mercury"] = planets.get("Jupiter", 1.0)
+    birth = rng.choice(births) if k % 4 else {"timezone": rng.uniform(-12, 14), "latitude": rng.uniform(-66, 66),
+                                             "longitude": rng.uniform(-180, 180)}
+    if k == 9:
+        birth = {"latitude": 85.0, "longitude": 0.0}
+    asc = rng.uniform(0, 360)
+    row = {"jd": enc(jd), "asc": enc(asc), "planets": [[p, enc(v)] for p, v in planets.items()],
+           "birth": None if birth is None else [[a, enc(b)] for a, b in birth.items()]}
+
+    def mk():
+        return sb.ShadbalaCalculator(planets, asc, jd, birth)
+    try:
+        sc = mk()
+        row["init"] = enc([sc.tz, sc.lat, sc.lon])
+    except Exception as e:  # noqa: BLE001
+        row["init"] = {"error": type(e).__name__, "message": str(e)}
+        sbrows.append(row)
+        continue
+    row["all"] = err(lambda: mk().calculate_all())
+    row["analysis"] = err(lambda: mk().get_shadbala_analysis())
+    for name in ("sthana_bala", "dig_bala", "naisargika_bala", "drik_bala", "nathonnata_bala", "paksha_bala",
+                 "tribhaga_bala", "ayana_bala", "lords_strength_detailed", "get_shodashvarga_table",
+                 "get_shodashvarga_bhav_table", "get_permanent_table", "get_temporal_table",
+                 "get_friendship_table", "get_drig_bala_matrix"):
+        row[name] = err(lambda: getattr(mk(), name)())
+    row["vimsopaka"] = {sch: err(lambda: sb.VimshopakaCalculator(planets).get_vimsopaka_breakdown(sch))
+                        for sch in ("Shodashavarga", "Shadvarga", "Saptavarga", "Dashavarga", "nope")}
+    row["vimsopaka_default"] = err(lambda: sb.VimshopakaCalculator(planets).get_vimsopaka_breakdown())
+    row["ishta"] = err(lambda: sb.calculate_ishta_kashta_phala(planets, jd))
+    sbrows.append(row)
+cases["shadbala"] = sbrows
 
 commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
 with gzip.open(OUT, "wt", encoding="utf-8", compresslevel=9) as fh:

@@ -1,7 +1,9 @@
-// Parity: astrology/horoscope/bhava_chalit.py against kernel-backed Python
+// Parity: astrology/horoscope/bhava_chalit.py and strengths/shadbala.py
+// against kernel-backed Python
 // goldens (tool/astrology_parity/gen_layer6_goldens.py).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nirnay_flutter/astrology/horoscope/bhava_chalit.dart';
+import 'package:nirnay_flutter/astrology/strengths/shadbala.dart';
 
 import 'parity_support.dart';
 
@@ -9,6 +11,7 @@ final Map<String, Object?> g =
     loadCases('test/fixtures/astrology/layer6_goldens.json.gz');
 List<Object?> _l(Object? v) => v! as List<Object?>;
 List<double> _fl(Object? v) => [for (final x in _l(v)) f(x)];
+Object? _dec(Object? v) => isFloat(v) ? f(v) : v;
 Map<String, double> _pm(Object? v) => {
       for (final e in _l(v)) _l(e)[0]! as String: f(_l(e)[1]),
     };
@@ -126,6 +129,95 @@ void main() {
             c['breakdown'],
             () => calculateBhavaBalaBreakdown(mids, planets, 0, _pm(c['shad'])),
             '$where breakdown');
+      }
+    });
+  });
+
+  group('shadbala (${kernelName()})', () {
+    final ready = ensureJme();
+    test('helpers', () {
+      final h = g['sb_helpers']! as Map<String, Object?>;
+      for (final row in _l(h['odd'])) {
+        final r = _l(row);
+        expectSame(r[1], () => isOddSign(r[0]! as int), 'odd $r');
+      }
+      for (final row in _l(h['weekday'])) {
+        final r = _l(row);
+        expectSame(
+            r[1], () => weekdayLordFromPythonWeekday(r[0]! as int), 'wd $r');
+      }
+      for (final row in _l(h['hora'])) {
+        final r = _l(row);
+        expectSame(
+            r[2], () => horaLord(r[0]! as String, r[1]! as int), 'hora $r');
+      }
+      for (final row in _l(h['aspect'])) {
+        final r = _l(row);
+        expectSame(
+            r[3],
+            () => calculateAspectVirupas(f(r[0]), f(r[1]), r[2] as String?),
+            'aspect $r');
+      }
+    });
+    test('charts', () {
+      expect(ready, isTrue,
+          reason: 'de440.bsp not found; set JME_KERNEL_PATH to run shadbala');
+      for (final row in _l(g['shadbala'])) {
+        final c = row! as Map<String, Object?>;
+        final jd = f(c['jd']);
+        final asc = f(c['asc']);
+        final planets = _pm(c['planets']);
+        final birth = c['birth'] == null
+            ? null
+            : {
+                for (final e in _l(c['birth']))
+                  _l(e)[0]! as String: _dec(_l(e)[1]),
+              };
+        final where = '$jd $birth';
+        ShadbalaCalculator mk() => ShadbalaCalculator(planets, asc, jd, birth);
+        expectSame(c['init'], () {
+          final sc = mk();
+          return [sc.tz, sc.lat, sc.lon];
+        }, '$where init');
+        if (isError(c['init'])) {
+          continue;
+        }
+        expectSame(c['all'], () => mk().calculateAll(), '$where all');
+        expectSame(
+            c['analysis'], () => mk().getShadbalaAnalysis(), '$where analysis');
+        final methods = <String, Object? Function(ShadbalaCalculator)>{
+          'sthana_bala': (s) => s.sthanaBala(),
+          'dig_bala': (s) => s.digBala(),
+          'naisargika_bala': (s) => s.naisargikaBala(),
+          'drik_bala': (s) => s.drikBala(),
+          'nathonnata_bala': (s) => s.nathonnataBala(),
+          'paksha_bala': (s) => s.pakshaBala(),
+          'tribhaga_bala': (s) => s.tribhagaBala(),
+          'ayana_bala': (s) => s.ayanaBala(),
+          'lords_strength_detailed': (s) => s.lordsStrengthDetailed(),
+          'get_shodashvarga_table': (s) => s.getShodashvargaTable(),
+          'get_shodashvarga_bhav_table': (s) => s.getShodashvargaBhavTable(),
+          'get_permanent_table': (s) => s.getPermanentTable(),
+          'get_temporal_table': (s) => s.getTemporalTable(),
+          'get_friendship_table': (s) => s.getFriendshipTable(),
+          'get_drig_bala_matrix': (s) => s.getDrigBalaMatrix(),
+        };
+        for (final MapEntry(:key, value: fn) in methods.entries) {
+          expectSame(c[key], () => fn(mk()), '$where $key');
+        }
+        final vim = c['vimsopaka']! as Map<String, Object?>;
+        for (final MapEntry(key: sch, :value) in vim.entries) {
+          expectSame(
+              value,
+              () => VimshopakaCalculator(planets).getVimsopakaBreakdown(sch),
+              '$where vim $sch');
+        }
+        expectSame(
+            c['vimsopaka_default'],
+            () => VimshopakaCalculator(planets).getVimsopakaBreakdown(),
+            '$where vim default');
+        expectSame(c['ishta'], () => calculateIshtaKashtaPhala(planets, jd),
+            '$where ishta');
       }
     });
   });

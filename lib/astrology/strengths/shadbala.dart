@@ -100,17 +100,16 @@ class ShadbalaCalculator {
         asc = ascendant.toDouble(),
         jd = jdUt.toDouble(),
         birth = birthData == null || birthData.isEmpty ? {} : birthData {
-    planets = {
-      for (final p in shadbalaGrahas)
-        if (allBodies.containsKey(p)) p: allBodies[p]!,
-    };
     tz = _tzHoursFromBirth(birth);
     lat = pyFloatOf(_coord('latitude', 'lat'));
     lon = pyFloatOf(_coord('longitude', 'lon'));
   }
 
   final Map<String, double> allBodies;
-  late final Map<String, double> planets;
+  late final Map<String, double> planets = {
+    for (final p in shadbalaGrahas)
+      if (allBodies.containsKey(p)) p: allBodies[p]!,
+  };
   final double asc;
   final double jd;
   final Map<String, Object?> birth;
