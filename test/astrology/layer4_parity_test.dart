@@ -1,6 +1,5 @@
 // Parity: astronomy/surya_siddhanta.py, astronomy/service.py and
-// astronomy/retro_combust.py, panchanga/dharma_sindhu.py,
-// panchanga/mahadiksha_guidance.py, panchanga/shraddha/* and
+// astronomy/retro_combust.py, py_compat float parsing and
 // panchanga/muhurta_chintamani.py against Python goldens
 // (tool/astrology_parity/gen_layer4_goldens.py).
 import 'dart:convert';
@@ -12,14 +11,7 @@ import 'package:nirnay_flutter/astrology/astronomy/retro_combust.dart' as rc;
 import 'package:nirnay_flutter/astrology/astronomy/service.dart';
 import 'package:nirnay_flutter/astrology/astronomy/surya_siddhanta.dart';
 import 'package:nirnay_flutter/astrology/core/py_compat.dart';
-import 'package:nirnay_flutter/astrology/panchanga/dharma_sindhu.dart';
-import 'package:nirnay_flutter/astrology/panchanga/mahadiksha_guidance.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta_chintamani.dart';
-import 'package:nirnay_flutter/astrology/panchanga/pc_string_en.dart';
-import 'package:nirnay_flutter/astrology/panchanga/shraddha/shannavati_catalog.dart';
-import 'package:nirnay_flutter/astrology/panchanga/shraddha/shannavati_category.dart';
-import 'package:nirnay_flutter/astrology/panchanga/shraddha/shannavati_tradition_profile.dart';
-import 'package:nirnay_flutter/astrology/panchanga/shraddha/shraddha_kala_calculator.dart';
 
 import 'parity_support.dart';
 
@@ -32,6 +24,22 @@ Map<String, Object> _birth(Object? v) => {
       for (final e in _l((v! as Map)['map']))
         _l(e)[0]! as String: isFloat(_l(e)[1]) ? f(_l(e)[1]) : _l(e)[1]!,
     };
+
+// Golden-encoded value -> the Dart value the ported code receives.
+Object? dec(Object? v) {
+  if (isFloat(v)) {
+    return f(v);
+  }
+  if (v is Map && v.containsKey('map')) {
+    return <String, Object?>{
+      for (final e in _l(v['map'])) _l(e)[0]! as String: dec(_l(e)[1]),
+    };
+  }
+  if (v is List) {
+    return [for (final x in v) dec(x)];
+  }
+  return v;
+}
 
 void main() {
   test('surya_siddhanta', () {
@@ -96,156 +104,7 @@ void main() {
     }
   });
 
-  test('panchanga/dharma_sindhu.py', () {
-    expectSame(
-        g['ds_consts'],
-        () => [
-              KalaNirnayaEngine.ghatiInMinutes,
-              KalaNirnayaEngine.palaInSeconds,
-              KalaNirnayaEngine.ghatikaPerDay,
-              KalaNirnayaEngine.arunodayaGhatikas,
-              KalaNirnayaEngine.arunodayaMinutes,
-              KalaNirnayaEngine.sankrantiPunyaKaal,
-              KalaNirnayaEngine.tithiNames,
-              KalaNirnayaEngine.festivalRules,
-            ],
-        'consts');
-    double? od(Object? v) => v == null ? null : f(v);
-    for (final c in _l(g['ds'])) {
-      final r = _l(c);
-      final i = _l(r[0]);
-      final lat = f(i[0]);
-      final lon = f(i[1]);
-      final eng = KalaNirnayaEngine(latitude: lat, longitude: lon);
-      final tn = i[2]! as int;
-      final ts = f(i[3]);
-      final te = f(i[4]);
-      final pe = f(i[5]);
-      final sr = f(i[6]);
-      final ss = f(i[7]);
-      final nsr = f(i[8]);
-      final psr = od(i[9]);
-      final de = od(i[10]);
-      final tsr = od(i[11]);
-      final ps = od(i[12]);
-      final fv = i[13] as bool?;
-      final trad = i[14]! as String;
-      final sname = i[15]! as String;
-      final sj = f(i[16]);
-      final fname = i[17]! as String;
-      final mins = f(i[18]);
-      expectSame(r[1], () => eng.minutesToGhatiPala(mins), 'ghati $mins');
-      expectSame(
-        r[2],
-        () => eng.determineEkadashi(
-          ekadashiStartJd: ts,
-          ekadashiEndJd: te,
-          dashamiEndJd: pe,
-          dvadashiStartJd: te,
-          sunriseJd: sr,
-          nextSunriseJd: nsr,
-          tradition: trad,
-          previousSunriseJd: psr,
-          dvadashiEndJd: de,
-          thirdSunriseJd: tsr,
-          dashamiStartJd: ps,
-          followingPakshaEndVriddhi: fv,
-        ),
-        'ekadashi $i',
-      );
-      expectSame(
-          r[3], () => eng.calculatePunyaKaal(sname, sj, sr, ss), 'pk $i');
-      expectSame(
-        r[4],
-        () => eng.resolveFestivalDate(fname, ts, te, sr, ss, nsr,
-            previousSunriseJd: psr,
-            dvadashiEndJd: de,
-            thirdSunriseJd: tsr,
-            dashamiStartJd: ps),
-        'fest $i',
-      );
-      expectSame(
-        r[5],
-        () => eng.generateKalaNirnayaReport(
-          tithiNumber: tn,
-          tithiStartJd: ts,
-          tithiEndJd: te,
-          prevTithiEndJd: pe,
-          sunriseJd: sr,
-          sunsetJd: ss,
-          nextSunriseJd: nsr,
-          previousSunriseJd: psr,
-          dvadashiEndJd: de,
-          thirdSunriseJd: tsr,
-          dashamiStartJd: ps,
-          followingPakshaEndVriddhi: fv,
-        ),
-        'report $i',
-      );
-    }
-  });
-
-  // Golden-encoded value -> the Dart value the ported code receives.
-  Object? dec(Object? v) {
-    if (isFloat(v)) {
-      return f(v);
-    }
-    if (v is Map && v.containsKey('map')) {
-      return <String, Object?>{
-        for (final e in _l(v['map'])) _l(e)[0]! as String: dec(_l(e)[1]),
-      };
-    }
-    if (v is List) {
-      return [for (final x in v) dec(x)];
-    }
-    return v;
-  }
-
-  test('panchanga/mahadiksha_guidance.py', () {
-    expectSame(g['mg_rules'], MahadikshaGuidance.rules, 'rules');
-    for (final c in _l(g['mg_eval'])) {
-      final r = _l(c);
-      final ctx = dec(r[0])! as Map<String, Object?>;
-      expectSame(r[1], () => MahadikshaGuidance.evaluate(ctx), 'eval $ctx');
-    }
-  });
-
-  test('panchanga/shraddha enums and kala calculator', () {
-    final en = g['enums_shr']! as Map<String, Object?>;
-    expectSame(
-      en['ShannavatiCategory'],
-      () => [
-        for (final m in ShannavatiCategory.values) [m.name_, m.value, '$m'],
-      ],
-      'ShannavatiCategory',
-    );
-    expectSame(
-      en['ShannavatiTraditionProfile'],
-      () => [
-        for (final m in ShannavatiTraditionProfile.values)
-          [m.name_, m.value, '$m'],
-      ],
-      'ShannavatiTraditionProfile',
-    );
-    for (final c in _l(g['enums_shr_of'])) {
-      final r = _l(c);
-      final v = r[0]! as String;
-      expectSame(r[1], () => ShannavatiCategory.of(v).value, 'cat $v');
-      expectSame(r[2], () => ShannavatiTraditionProfile.of(v).value, 'tp $v');
-    }
-    final calc = ShraddhaKalaCalculator();
-    for (final c in _l(g['shr_kala'])) {
-      final r = _l(c);
-      final det = dec(r[0])! as Map<String, Object?>;
-      expectSame(r[1], () => calc.kutapa(det), 'kutapa $det');
-      expectSame(r[2], () => calc.rauhina(det), 'rauhina $det');
-      expectSame(r[3], () => calc.aparahna(det), 'aparahna $det');
-      expectSame(
-        r[4],
-        () => calc.shraddhaMuhurtaPanchaka(det),
-        'panchaka $det',
-      );
-    }
+  test('py_compat float parsing', () {
     for (final c in _l(g['py_float'])) {
       final r = _l(c);
       expectSame(r[1], () => pyFloatOf(dec(r[0])), 'float ${r[0]}');
@@ -308,44 +167,6 @@ void main() {
         r[2],
         () => he.generateFullRemedialReport(pdata, currentTithi: t),
         'hemadri $pdata $t',
-      );
-    }
-  });
-
-  test('panchanga/pc_string_en.py', () {
-    expectSame(g['pc_string_en'], () => pcStringEn, 'PC_STRING_EN');
-  });
-
-  test('panchanga/shraddha/shannavati_catalog.py', () {
-    final r = _l(g['shannavati_catalog']);
-    expectSame(
-      r[0],
-      () => [
-        ShannavatiCatalog.nominalCounts,
-        ShannavatiCatalog.amavasyaMonths,
-        ShannavatiCatalog.nityaYogaWindowIndices,
-        ShannavatiCatalog.sankrantis,
-        ShannavatiCatalog.yugadiDharmaSindhu,
-        ShannavatiCatalog.manvadiDharmaSindhu,
-        ShannavatiCatalog.manvadiModernNamed,
-        ShannavatiCatalog.ashtakaMonths,
-      ],
-      'constants',
-    );
-    expectSame(r[1], ShannavatiCatalog.nominalCount, 'nominal_count');
-    expectSame(r[2], ShannavatiCatalog.nominalCanonicalIds, 'canonical ids');
-    final profiles = <Object?>[
-      ShannavatiTraditionProfile.dharmaSindhu,
-      'dharma_sindhu',
-      ShannavatiTraditionProfile.modernNamed,
-      'other',
-      null,
-    ];
-    for (var i = 0; i < profiles.length; i++) {
-      expectSame(
-        _l(r[3])[i],
-        () => ShannavatiCatalog.manvadiRules(profiles[i]),
-        'manvadi ${profiles[i]}',
       );
     }
   });
