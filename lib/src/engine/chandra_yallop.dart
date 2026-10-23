@@ -33,7 +33,7 @@ double rad2deg(double rad) => (rad / math.pi) * 180.0;
 int chandraYallopBaseFlags() => JME_CALC_HIGH_PRECISION;
 
 double chandraYallopNormDeg(double deg) {
-  var d = deg % 360.0;
+  var d = deg.remainder(360.0);
   if (d < 0.0) d += 360.0;
   return d;
 }
@@ -225,6 +225,13 @@ Map<String, dynamic>? chandraYallopPhenoMoon(JmeEph jme, double jd) {
     calloc.free(attr);
     calloc.free(err);
   }
+}
+
+/// Geocentric lunar semi-diameter (arcmin), TN 69 eq. (3.8).
+double chandraYallopSdGeocentricArcmin(double moonDistKm) {
+  final sinPi = math.min(1, chandraYallopWgs84AKm / math.max(moonDistKm, 1.0));
+  final parallaxArcmin = rad2deg(math.asin(sinPi)) * 60.0;
+  return chandraYallopMoonRadiusFactor * parallaxArcmin;
 }
 
 Map<String, double> chandraYallopWidthPrimeArcmin(
@@ -545,3 +552,16 @@ bool chandraYallopPasses(double q, String minCategory,
   if (rejectForDanjonGuard) return false;
   return q > chandraYallopMinQForCategory(minCategory);
 }
+
+/// Margin of q above the category floor (positive means pass by that amount).
+double chandraYallopQBoundaryMargin(double q, String minCategory) =>
+    q - chandraYallopMinQForCategory(minCategory);
+
+/// Near-boundary flag for coordinate-time verification sensitivity.
+String chandraYallopCoordinateConsistencySensitivity(
+  double qBoundaryMargin, [
+  double threshold = 0.001,
+]) =>
+    qBoundaryMargin.abs() < threshold
+        ? 'NEAR_BOUNDARY_REQUIRES_VERIFICATION'
+        : 'NOT_NEAR_BOUNDARY';
