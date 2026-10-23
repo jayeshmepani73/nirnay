@@ -16,8 +16,8 @@ Source: `jayeshmepani/astrology` at `dc50701` (main) (Python). Target: this app 
 ## Progress
 
 - Files in scope: 142 Python files, 97,395 lines (tests, scripts and outputs excluded).
-- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 76 files, 58,730 lines.
-- Lines ported: 58,730 of 97,395 (60.30%).
+- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 77 files, 59,002 lines.
+- Lines ported: 59,002 of 97,395 (60.58%).
 
 ## How parity is checked
 
@@ -35,6 +35,7 @@ Source: `jayeshmepani/astrology` at `dc50701` (main) (Python). Target: this app 
 11. `tool/astrology_parity/gen_layer6_goldens.py` writes `test/fixtures/astrology/layer6_goldens.json.gz` for `horoscope/bhava_chalit.py` `strengths/shadbala.py` and `dasha/mudda.py` from real JME house cusps, ayanamsa, positions, declinations, sunrise/sunset and equation of time on `data/de440.bsp` (including charts where Python raises); `test/astrology/layer6_parity_test.dart` checks them and fails if the kernel is missing.
 12. `tool/astrology_parity/gen_text_goldens.py` writes `test/fixtures/astrology/text_goldens.json.gz`: Python `str.upper()` over every code point, `str.strip()` and the `jme_compat._house_system` key lookup; `test/astrology/text_parity_test.dart` checks `pyUpper`, `pyStrip` and `houseSystemCode`.
 13. `tool/astrology_parity/gen_layer7_goldens.py` writes `test/fixtures/astrology/layer7_goldens.json.gz` for `strengths/avasthas.py` (Sayanaadi uses real sunrise on `data/de440.bsp`, including naive dates and polar charts where Python raises); `test/astrology/layer7_parity_test.dart` checks them.
+14. `tool/astrology_parity/gen_layer8_goldens.py` writes `test/fixtures/astrology/layer8_goldens.json.gz` for `jaimini/engine.py` (karakas with degree ties, arudhas, argala and the sign dashas, including NaN, infinite and missing longitudes); `test/astrology/layer8_parity_test.dart` checks them.
 
 Regenerate after changing astrology:
 
@@ -47,6 +48,7 @@ ASTROLOGY_DIR=../astrology python tool/astrology_parity/gen_layer4_goldens.py
 ASTROLOGY_DIR=../astrology python tool/astrology_parity/gen_layer5_goldens.py
 ASTROLOGY_DIR=../astrology python tool/astrology_parity/gen_layer6_goldens.py
 ASTROLOGY_DIR=../astrology python tool/astrology_parity/gen_layer7_goldens.py
+ASTROLOGY_DIR=../astrology python tool/astrology_parity/gen_layer8_goldens.py
 ASTROLOGY_DIR=../astrology python tool/astrology_parity/gen_text_goldens.py
 python tool/astrology_parity/export_pytz_data.py > lib/astrology/core/pytz_data.dart && dart format lib/astrology/core/pytz_data.dart
 flutter test test/astrology
@@ -202,7 +204,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | 100 | `astrology/jaimini/lagnas.py` | 212 | `astrology/constants.py`, `astrology/core.py` | `lib/astrology/jaimini/lagnas.dart` | not started | - |
 | 101 | `astrology/kp/aspects.py` | 79 | `astrology/core.py`, `astrology/horoscope/aspects.py` | `lib/astrology/kp/aspects.dart` | not started | - |
 | 102 | `astrology/nadi_systems/non_sage_nadi.py` | 84 | `astrology/constants.py`, `astrology/nadi_systems/core.py`, `astronomy/ephemeris.py` | `lib/astrology/nadi_systems/non_sage_nadi.dart` | not started | - |
-| 103 | `astrology/jaimini/engine.py` | 272 | `astrology/constants.py`, `astrology/utils.py`, `astronomy/ephemeris.py` | `lib/astrology/jaimini/engine.dart` | not started | - |
+| 103 | `astrology/jaimini/engine.py` | 272 | `astrology/constants.py`, `astrology/utils.py`, `astronomy/ephemeris.py` | `lib/astrology/jaimini/engine.dart` | parity-verified | `test/astrology/layer8_parity_test.dart` |
 | 104 | `astrology/nadi/transits.py` | 333 | `astrology/constants.py`, `astrology/utils.py` | `lib/astrology/nadi/transits.dart` | not started | - |
 | 105 | `astrology/jaimini/transits.py` | 393 | `astrology/constants.py`, `astrology/jaimini/engine.py`, `astrology/jaimini/longevity.py` | `lib/astrology/jaimini/transits.dart` | not started | - |
 | 106 | `astrology/nadi/engine.py` | 66 | `astrology/constants.py`, `astrology/nadi/transits.py` | `lib/astrology/nadi/engine.dart` | parity-verified | `test/astrology/layer5_parity_test.dart` |
