@@ -1222,4 +1222,355 @@ class YogaVerifier {
     }
     return alSign;
   }
+  // ---------------------------------------------------------------------------
+  // Section 5: Neechabhanga .. Chatra (Python lines 2194-2882). The
+  // `_check_sunapha`/`_check_anapha`/`_check_durudhara` here are the ones
+  // Python uses.
+  // ---------------------------------------------------------------------------
+
+  static const _core7 = [
+    'Sun',
+    'Moon',
+    'Mars',
+    'Mercury',
+    'Jupiter',
+    'Venus',
+    'Saturn',
+  ];
+
+  /// Houses of the seven classical planets, or null when one is missing
+  /// (the Python loops `return False` there).
+  Set<int>? _core7Houses(Map<String, Object?> ctx) {
+    final pl = _planets(ctx);
+    final out = <int>{};
+    for (final p in _core7) {
+      if (!pl.containsKey(p)) {
+        return null;
+      }
+      out.add(_houseOf(pl[p]!, ctx));
+    }
+    return out;
+  }
+
+  bool _core7SignsIn(List<int> signs, Map<String, Object?> ctx) {
+    final pl = _planets(ctx);
+    for (final p in _core7) {
+      if (!pl.containsKey(p)) {
+        return false;
+      }
+      if (!signs.contains(getSign(pl[p]!))) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  bool _core7HousesIn(Iterable<int> houses, Map<String, Object?> ctx) {
+    final pl = _planets(ctx);
+    for (final p in _core7) {
+      if (!pl.containsKey(p)) {
+        return false;
+      }
+      if (!houses.contains(_houseOf(pl[p]!, ctx))) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  Set<int> _housesOf(List<String> ps, Map<String, Object?> ctx) {
+    final pl = _planets(ctx);
+    return {
+      for (final p in ps)
+        if (pl.containsKey(p)) _houseOf(pl[p]!, ctx),
+    };
+  }
+
+  /// Whether [lon] is in a kendra from Lagna or (when Moon is truthy) Moon.
+  bool _kendraFromLagnaOrMoon(double lon, Map<String, Object?> ctx) {
+    var hit = false;
+    if (checkKendra(_houseOf(lon, ctx))) {
+      hit = true;
+    }
+    final mon = _lonOf('Moon', ctx);
+    if (mon != null) {
+      if (checkKendra(_rel(getSign(lon), getSign(mon)))) {
+        hit = true;
+      }
+    }
+    return hit;
+  }
+
+  bool checkNeechabhanga(Map<String, Object?> ctx) {
+    final pl = _planets(ctx);
+    final debilitated = [
+      for (final MapEntry(key: p, value: lon) in pl.entries)
+        if (planetsList.contains(p) &&
+            getPlanetDignity(p, lon) == 'Debilitated')
+          p,
+    ];
+    if (debilitated.isEmpty) {
+      return false;
+    }
+    const exaltsIn = <int, String>{
+      0: 'Sun',
+      1: 'Moon',
+      9: 'Mars',
+      5: 'Mercury',
+      3: 'Jupiter',
+      11: 'Venus',
+      6: 'Saturn',
+    };
+    for (final p in debilitated) {
+      var isCancelled = false;
+      final s = getSign(pl[p]!);
+      final lord = getSignLord(s);
+      if (lord != null && lord.isNotEmpty && pl.containsKey(lord)) {
+        if (_kendraFromLagnaOrMoon(pl[lord]!, ctx)) {
+          isCancelled = true;
+        }
+      }
+      if (isCancelled) {
+        return true;
+      }
+      final who = exaltsIn[s];
+      if (who != null && pl.containsKey(who)) {
+        if (_kendraFromLagnaOrMoon(pl[who]!, ctx)) {
+          isCancelled = true;
+        }
+      }
+      if (isCancelled) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  static const _lunarValid = ['Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
+  static const _lunarExclude = ['Sun', 'Rahu', 'Ketu', 'Moon'];
+
+  bool checkSunapha(Map<String, Object?> ctx) =>
+      checkAdjWithSubset('Moon', 2, _lunarExclude, ctx, _lunarValid);
+
+  bool checkAnapha(Map<String, Object?> ctx) =>
+      checkAdjWithSubset('Moon', 12, _lunarExclude, ctx, _lunarValid);
+
+  bool checkDurudhara(Map<String, Object?> ctx) {
+    final has2 = checkSunapha(ctx);
+    final has12 = checkAnapha(ctx);
+    return has2 && has12;
+  }
+
+  bool checkAdjWithSubset(
+    String centerP,
+    int offset,
+    List<String> exclude,
+    Map<String, Object?> ctx,
+    List<String>? planetSubset,
+  ) {
+    final cLon = _lonOf(centerP, ctx);
+    if (cLon == null) {
+      return false;
+    }
+    final target = pyIntMod(getSign(cLon) + (offset - 1), 12);
+    for (final MapEntry(key: p, value: lon) in _planets(ctx).entries) {
+      if (p == centerP || exclude.contains(p)) {
+        continue;
+      }
+      if (planetSubset != null &&
+          planetSubset.isNotEmpty &&
+          !planetSubset.contains(p)) {
+        continue;
+      }
+      if (getSign(lon) == target) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool checkYupa(Map<String, Object?> ctx) => check4ContinuousHouses(ctx, 1);
+
+  bool checkShakti(Map<String, Object?> ctx) => check4ContinuousHouses(ctx, 7);
+
+  bool checkDanda(Map<String, Object?> ctx) => check4ContinuousHouses(ctx, 10);
+
+  bool check4ContinuousHouses(Map<String, Object?> ctx, int startFrom) {
+    final occupied = _core7Houses(ctx);
+    if (occupied == null) {
+      return false;
+    }
+    final target = {
+      for (var i = 0; i < 4; i++) pyIntMod(startFrom - 1 + i, 12) + 1,
+    };
+    return target.containsAll(occupied);
+  }
+
+  bool checkNala(Map<String, Object?> ctx) => _core7SignsIn(dualSigns, ctx);
+
+  bool checkKamala(Map<String, Object?> ctx) =>
+      _core7HousesIn(kendraHouses, ctx);
+
+  bool checkVajra(Map<String, Object?> ctx) {
+    final bh = _housesOf(const ['Jupiter', 'Venus', 'Mercury', 'Moon'], ctx);
+    if (!bh.containsAll(const {1, 7})) {
+      return false;
+    }
+    final mh = _housesOf(naturalMaleficsWithoutNodes, ctx);
+    if (!mh.containsAll(const {4, 10})) {
+      return false;
+    }
+    return true;
+  }
+
+  bool checkHala(Map<String, Object?> ctx) {
+    final occupied = _core7Houses(ctx);
+    if (occupied == null) {
+      return false;
+    }
+    for (final validSet in const [
+      {2, 6, 10},
+      {3, 7, 11},
+      {4, 8, 12},
+    ]) {
+      if (validSet.containsAll(occupied)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool checkRajju(Map<String, Object?> ctx) => _core7SignsIn(movableSigns, ctx);
+
+  bool checkMusala(Map<String, Object?> ctx) => _core7SignsIn(fixedSigns, ctx);
+
+  bool checkYava(Map<String, Object?> ctx) {
+    final mh = _housesOf(const ['Sun', 'Mars', 'Saturn'], ctx);
+    if (!mh.containsAll(const {1, 7})) {
+      return false;
+    }
+    final bh = _housesOf(const ['Jupiter', 'Venus', 'Mercury'], ctx);
+    if (!bh.containsAll(const {4, 10})) {
+      return false;
+    }
+    return true;
+  }
+
+  bool checkVapi(Map<String, Object?> ctx) =>
+      _core7HousesIn([...panaparaHouses, 3, 6, 9, 12], ctx);
+
+  bool checkChakra(Map<String, Object?> ctx) {
+    final pl = _planets(ctx);
+    final occupied = <int>{};
+    for (final p in _core7) {
+      if (!pl.containsKey(p)) {
+        return false;
+      }
+      occupied.add(getSign(pl[p]!));
+    }
+    final lagnaSign = _ascSign(ctx);
+    final set1 = {for (var i = 0; i < 6; i++) pyIntMod(lagnaSign + i * 2, 12)};
+    final set2 = {
+      for (var i = 0; i < 6; i++) pyIntMod(lagnaSign + 1 + i * 2, 12),
+    };
+    return set1.containsAll(occupied) || set2.containsAll(occupied);
+  }
+
+  bool checkMatsya(Map<String, Object?> ctx) {
+    const benefics = ['Jupiter', 'Venus', 'Mercury'];
+    const malefics = ['Sun', 'Mars', 'Saturn'];
+    final bh = _housesOf(benefics, ctx);
+    if (!(bh.contains(1) && bh.contains(9))) {
+      return false;
+    }
+    final mh = _housesOf(malefics, ctx);
+    if (!(mh.contains(4) && mh.contains(8))) {
+      return false;
+    }
+    var hasBeneficIn5 = bh.contains(5);
+    final hasMaleficIn5 = mh.contains(5);
+    final pl = _planets(ctx);
+    if (pl.containsKey('Moon')) {
+      if (_houseOf(pl['Moon']!, ctx) == 5) {
+        hasBeneficIn5 = true;
+      }
+    }
+    return hasBeneficIn5 && hasMaleficIn5;
+  }
+
+  bool checkKurma(Map<String, Object?> ctx) {
+    final pl = _planets(ctx);
+    final beneficInTarget = <int, bool>{5: false, 6: false, 7: false};
+    for (final b in naturalBenefics) {
+      if (!pl.containsKey(b)) {
+        continue;
+      }
+      final bLon = pl[b]!;
+      final h = _houseOf(bLon, ctx);
+      if (const [5, 6, 7].contains(h)) {
+        final dig = getPlanetDignity(b, bLon);
+        if (const ['Exalted', 'Own', 'Moolatrikona'].contains(dig)) {
+          beneficInTarget[h] = true;
+        }
+      }
+    }
+    if (!beneficInTarget.values.every((v) => v)) {
+      return false;
+    }
+    final maleficInTarget = <int, bool>{1: false, 3: false, 11: false};
+    for (final m in naturalMalefics) {
+      if (m == 'Rahu' || m == 'Ketu') {
+        continue;
+      }
+      if (!pl.containsKey(m)) {
+        continue;
+      }
+      final mLon = pl[m]!;
+      final h = _houseOf(mLon, ctx);
+      if (const [1, 3, 11].contains(h)) {
+        final dig = getPlanetDignity(m, mLon);
+        if (const ['Exalted', 'Own'].contains(dig)) {
+          maleficInTarget[h] = true;
+        }
+      }
+    }
+    if (!maleficInTarget.values.every((v) => v)) {
+      return false;
+    }
+    return true;
+  }
+
+  bool checkVihaga(Map<String, Object?> ctx) =>
+      _core7HousesIn(const [4, 10], ctx);
+
+  bool checkGada(Map<String, Object?> ctx) {
+    final occupied = _core7Houses(ctx);
+    if (occupied == null) {
+      return false;
+    }
+    for (final pair in const [
+      {1, 4},
+      {4, 7},
+      {7, 10},
+      {10, 1},
+    ]) {
+      if (pair.containsAll(occupied)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool check7ConsecutiveHouses(Map<String, Object?> ctx, int startFrom) {
+    final target = {
+      for (var i = 0; i < 7; i++) pyIntMod(startFrom - 1 + i, 12) + 1,
+    };
+    return _core7HousesIn(target, ctx);
+  }
+
+  bool checkNauka(Map<String, Object?> ctx) => check7ConsecutiveHouses(ctx, 1);
+
+  bool checkKoota(Map<String, Object?> ctx) => check7ConsecutiveHouses(ctx, 4);
+
+  bool checkChatra(Map<String, Object?> ctx) => check7ConsecutiveHouses(ctx, 7);
 }

@@ -137,6 +137,76 @@ void main() {
     }
   });
 
+  test('section 5: Neechabhanga to Chatra', () {
+    final checks = <String, bool Function(YogaVerifier, Map<String, Object?>)>{
+      'neechabhanga': (v, c) => v.checkNeechabhanga(c),
+      'sunapha': (v, c) => v.checkSunapha(c),
+      'anapha': (v, c) => v.checkAnapha(c),
+      'durudhara': (v, c) => v.checkDurudhara(c),
+      'yupa': (v, c) => v.checkYupa(c),
+      'shakti': (v, c) => v.checkShakti(c),
+      'danda': (v, c) => v.checkDanda(c),
+      'nala': (v, c) => v.checkNala(c),
+      'kamala': (v, c) => v.checkKamala(c),
+      'vajra': (v, c) => v.checkVajra(c),
+      'hala': (v, c) => v.checkHala(c),
+      'rajju': (v, c) => v.checkRajju(c),
+      'musala': (v, c) => v.checkMusala(c),
+      'yava': (v, c) => v.checkYava(c),
+      'vapi': (v, c) => v.checkVapi(c),
+      'chakra': (v, c) => v.checkChakra(c),
+      'matsya': (v, c) => v.checkMatsya(c),
+      'kurma': (v, c) => v.checkKurma(c),
+      'vihaga': (v, c) => v.checkVihaga(c),
+      'gada': (v, c) => v.checkGada(c),
+      'nauka': (v, c) => v.checkNauka(c),
+      'koota': (v, c) => v.checkKoota(c),
+      'chatra': (v, c) => v.checkChatra(c),
+    };
+    expect([for (final n in _l(g['s5'])) n], checks.keys.toList());
+    final adj = _l(g['adj']);
+    const subs = <List<String>?>[
+      null,
+      [],
+      ['Mars', 'Jupiter']
+    ];
+    for (final r in _l(g['rows'])) {
+      final row = r! as Map<String, Object?>;
+      final v = YogaVerifier();
+      final ctx = _ctx(v, row);
+      final s = row['s5']! as Map<String, Object?>;
+      final x = row['s5x']! as Map<String, Object?>;
+      final w = '${row['planets']} ${row['asc']}';
+      for (final MapEntry(key: n, value: f) in checks.entries) {
+        expectSame(s[n], () => f(v, ctx), '$n $w');
+      }
+      var k = 0;
+      for (final a in adj) {
+        final t = a! as List<Object?>;
+        final ex = [for (final e in t[2]! as List<Object?>) e! as String];
+        for (final sub in subs) {
+          expectSame(
+            _l(x['adjSub'])[k++],
+            () => v.checkAdjWithSubset(
+              t[0]! as String,
+              t[1]! as int,
+              ex,
+              ctx,
+              sub,
+            ),
+            '$t $sub $w',
+          );
+        }
+      }
+      for (var h = -1; h < 14; h++) {
+        expectSame(_l(x['c4'])[h + 1], () => v.check4ContinuousHouses(ctx, h),
+            '$h $w');
+        expectSame(_l(x['c7'])[h + 1], () => v.check7ConsecutiveHouses(ctx, h),
+            '$h $w');
+      }
+    }
+  });
+
   test('verify_chart context', () {
     for (final r in _l(g['rows'])) {
       final row = r! as Map<String, Object?>;

@@ -108,6 +108,7 @@ S2 = ["lakshmi", "gouri", "saraswati", "shankha", "bheri", "mridanga", "budha_ad
       "chatussagara", "rajalakshana", "harihara_brahma", "adhi_yoga", "lagnadhi", "gaja_kesari",
       "kemadruma", "senadhipa", "amala", "asubha", "dharma_karmadhipati", "ubhayachari", "vesi", "vasi",
       "kalpadruma"]
+S5 = ["neechabhanga", "sunapha", "anapha", "durudhara", "yupa", "shakti", "danda", "nala", "kamala", "vajra", "hala", "rajju", "musala", "yava", "vapi", "chakra", "matsya", "kurma", "vihaga", "gada", "nauka", "koota", "chatra"]
 ADJ = [(c, o, e) for c in ["Moon", "Sun", "Mars", "Pluto"] for o in [1, 2, 12, 14, -1]
        for e in [[], ["Sun", "Rahu", "Ketu"]]]
 PARIV = ["Maha Parivartana", "Dainya Parivartana", "Khala Parivartana", "Dainya", "khala", "MAHA", "other",
@@ -125,10 +126,22 @@ def capture_ctx(v, *args, **kw):
     return box["ctx"]
 
 
+# Hand-picked placements (found by search) so that rarely formed yogas are
+# exercised: Yava, then Matsya.
+CRAFTED = [
+    ({"Sun": 315.0, "Moon": 195.0, "Mars": 75.0, "Mercury": 165.0, "Jupiter": 345.0, "Venus": 165.0,
+      "Saturn": 255.0, "Rahu": 75.0, "Ketu": 165.0}, 255.0),
+    ({"Sun": 45.0, "Moon": 255.0, "Mars": 135.0, "Mercury": 45.0, "Jupiter": 165.0, "Venus": 285.0,
+      "Saturn": 15.0, "Rahu": 135.0, "Ketu": 285.0}, 285.0),
+]
+
 rows = []
-for k in range(500):
-    pl = chart(k)
-    asc = lonv()
+for k in range(500 + len(CRAFTED)):
+    if k < 500:
+        pl = chart(k)
+        asc = lonv()
+    else:
+        pl, asc = CRAFTED[k - 500]
     kw = {}
     if k % 3 == 1:
         kw["planetary_states"] = states_for(pl)
@@ -176,8 +189,15 @@ for k in range(500):
         "adj": [err(lambda: v._check_adj(c, o, e, ctx)) for c, o, e in ADJ],
         "al": err(lambda: v._get_arudha_lagna(ctx)),
     }
+    row["s5"] = {n: err(lambda: getattr(v, "_check_" + n)(ctx)) for n in S5}
+    row["s5x"] = {
+        "adjSub": [err(lambda: v._check_adj_with_subset(c, o, e, ctx, sub)) for c, o, e in ADJ
+                   for sub in [None, [], ["Mars", "Jupiter"]]],
+        "c4": [err(lambda: v._check_4_continuous_houses(ctx, h)) for h in range(-1, 14)],
+        "c7": [err(lambda: v._check_7_consecutive_houses(ctx, h)) for h in range(-1, 14)],
+    }
     rows.append(row)
 
 with gzip.open(OUT, "wt") as fh:
-    json.dump({"adj": [list(a) for a in ADJ], "pariv": PARIV, "s2": S2, "names": NAMES, "maha": MAHA, "planets": PLANETS + ["Pluto"], "rows": rows}, fh)
+    json.dump({"s5": S5, "adj": [list(a) for a in ADJ], "pariv": PARIV, "s2": S2, "names": NAMES, "maha": MAHA, "planets": PLANETS + ["Pluto"], "rows": rows}, fh)
 print(OUT, os.path.getsize(OUT))
