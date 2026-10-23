@@ -104,7 +104,10 @@ NAMES = ["Gola", "yuga", "Sula", "Shoola Yoga", "kedara", "PASHA", "Damini", "Va
          "Sringataka", "Hala", "Kamala", "vapi", "Yupa", "Shara", "Arrow", "Shakti", "Danda", "Nauka", "Koota",
          "Chatra", "Chapa", "Chakra", "Samudra", "", "\u0130pasha", "GOLA\u03a3"]
 S2 = ["lakshmi", "gouri", "saraswati", "shankha", "bheri", "mridanga", "budha_aditya",
-      "chandra_mangala", "guru_mangala", "shakata", "parajata"]
+      "chandra_mangala", "guru_mangala", "shakata", "parajata", "subha", "kahala", "parvata",
+      "chatussagara", "rajalakshana", "harihara_brahma"]
+PARIV = ["Maha Parivartana", "Dainya Parivartana", "Khala Parivartana", "Dainya", "khala", "MAHA", "other",
+         "Parivartan", ""]
 MAHA = ["Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Sun", "Rahu"]
 
 
@@ -160,8 +163,13 @@ for k in range(500):
             ({}, {}), ({"description": "d"}, True)]],
     }
     row["s2"] = {n: err(lambda: getattr(v, "_check_" + n)(ctx)) for n in S2}
+    row["s3"] = {
+        "pariv": [err(lambda: v._check_parivartana(n, ctx)) for n in PARIV],
+        "benefic": [err(lambda: v._has_benefic_in_house(h, ctx)) for h in range(0, 14)],
+        "safe": [err(lambda: v._is_house_safe(h, ctx)) for h in range(0, 14)],
+    }
     rows.append(row)
 
 with gzip.open(OUT, "wt") as fh:
-    json.dump({"s2": S2, "names": NAMES, "maha": MAHA, "planets": PLANETS + ["Pluto"], "rows": rows}, fh)
+    json.dump({"pariv": PARIV, "s2": S2, "names": NAMES, "maha": MAHA, "planets": PLANETS + ["Pluto"], "rows": rows}, fh)
 print(OUT, os.path.getsize(OUT))

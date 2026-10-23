@@ -43,7 +43,7 @@ void main() {
   final maha = [for (final n in _l(g['maha'])) n! as String];
   final planets = [for (final n in _l(g['planets'])) n! as String];
 
-  test('section 2: Lakshmi to Parajata', () {
+  test('sections 2-3: Lakshmi to Harihara', () {
     final checks = <String, bool Function(YogaVerifier, Map<String, Object?>)>{
       'lakshmi': (v, c) => v.checkLakshmi(c),
       'gouri': (v, c) => v.checkGouri(c),
@@ -56,6 +56,12 @@ void main() {
       'guru_mangala': (v, c) => v.checkGuruMangala(c),
       'shakata': (v, c) => v.checkShakata(c),
       'parajata': (v, c) => v.checkParajata(c),
+      'subha': (v, c) => v.checkSubha(c),
+      'kahala': (v, c) => v.checkKahala(c),
+      'parvata': (v, c) => v.checkParvata(c),
+      'chatussagara': (v, c) => v.checkChatussagara(c),
+      'rajalakshana': (v, c) => v.checkRajalakshana(c),
+      'harihara_brahma': (v, c) => v.checkHarihara(c),
     };
     expect([for (final n in _l(g['s2'])) n], checks.keys.toList());
     final hits = <String, int>{};
@@ -75,6 +81,26 @@ void main() {
     // Every check fires at least once.
     for (final n in checks.keys) {
       expect(hits[n] ?? 0, greaterThan(0), reason: n);
+    }
+  });
+
+  test('section 3: Parivartana and house helpers', () {
+    final pariv = [for (final n in _l(g['pariv'])) n! as String];
+    for (final r in _l(g['rows'])) {
+      final row = r! as Map<String, Object?>;
+      final v = YogaVerifier();
+      final ctx = _ctx(v, row);
+      final s = row['s3']! as Map<String, Object?>;
+      final w = '${row['planets']} ${row['asc']}';
+      for (final (i, n) in pariv.indexed) {
+        expectSame(
+            _l(s['pariv'])[i], () => v.checkParivartana(n, ctx), '$n $w');
+      }
+      for (var h = 0; h < 14; h++) {
+        expectSame(
+            _l(s['benefic'])[h], () => v.hasBeneficInHouse(h, ctx), '$h $w');
+        expectSame(_l(s['safe'])[h], () => v.isHouseSafe(h, ctx), '$h $w');
+      }
     }
   });
 

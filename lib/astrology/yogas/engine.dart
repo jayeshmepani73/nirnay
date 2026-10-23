@@ -672,4 +672,232 @@ class YogaVerifier {
     }
     return true;
   }
+  // ---------------------------------------------------------------------------
+  // Section 3: Parivartana .. house safety (Python lines 1434-1749).
+  // ---------------------------------------------------------------------------
+
+  bool checkParivartana(String name, Map<String, Object?> ctx) {
+    final pl = _planets(ctx);
+    final owners = <String, String?>{};
+    const signLordsLocal = <int, String>{
+      0: 'Mars',
+      1: 'Venus',
+      2: 'Mercury',
+      3: 'Moon',
+      4: 'Sun',
+      5: 'Mercury',
+      6: 'Venus',
+      7: 'Mars',
+      8: 'Jupiter',
+      9: 'Saturn',
+      10: 'Saturn',
+      11: 'Jupiter',
+    };
+    for (final p in _core) {
+      if (!pl.containsKey(p)) {
+        continue;
+      }
+      owners[p] = signLordsLocal[getSign(pl[p]!)];
+    }
+
+    for (final p1 in _core) {
+      final lord1 = owners[p1];
+      if (lord1 == null || lord1.isEmpty) {
+        continue;
+      }
+      final p2 = lord1;
+      if (p2 == p1) {
+        continue;
+      }
+      if (!owners.containsKey(p2)) {
+        continue;
+      }
+      final lord2 = owners[p2];
+      if (lord2 == p1) {
+        final h1 = _houseOf(pl[p1]!, ctx);
+        final h2 = _houseOf(pl[p2]!, ctx);
+        const khalaHouse = [3];
+        final isDainya =
+            dusthanaHouses.contains(h1) || dusthanaHouses.contains(h2);
+        final isKhala = khalaHouse.contains(h1) || khalaHouse.contains(h2);
+        final isMaha = !(isDainya || isKhala);
+        final n = pyLower(name);
+        if (n.contains('dainya') && isDainya) {
+          return true;
+        }
+        if (n.contains('khala') && isKhala) {
+          return true;
+        }
+        if (n.contains('maha') && isMaha) {
+          return true;
+        }
+        if (n.contains('parivartana') || n.contains('parivartan')) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  bool checkSubha(Map<String, Object?> ctx) =>
+      hasBeneficInHouse(1, ctx) &&
+      hasBeneficInHouse(2, ctx) &&
+      hasBeneficInHouse(12, ctx);
+
+  bool checkKahala(Map<String, Object?> ctx) {
+    final asc = _ascSign(ctx);
+    final l1 = getHouseLord(1, asc);
+    if (!isStrong(l1, ctx)) {
+      return false;
+    }
+    final l4 = getHouseLord(4, asc);
+    final l9 = getHouseLord(9, asc);
+    if (l4 == null || l4.isEmpty || l9 == null || l9.isEmpty) {
+      return false;
+    }
+    final l4Lon = _lonOf(l4, ctx);
+    final l9Lon = _lonOf(l9, ctx);
+    if (l4Lon == null || l9Lon == null) {
+      return false;
+    }
+    final dist = pyIntMod(getSign(l4Lon) - getSign(l9Lon), 12) + 1;
+    return checkKendra(dist);
+  }
+
+  bool checkParvata(Map<String, Object?> ctx) {
+    final pl = _planets(ctx);
+    var opt1 = false;
+    if (isHouseSafe(6, ctx) && isHouseSafe(8, ctx)) {
+      var hasBeneficInKendra = false;
+      for (final p in naturalBenefics) {
+        if (!pl.containsKey(p)) {
+          continue;
+        }
+        if (kendraHouses.contains(_houseOf(pl[p]!, ctx))) {
+          hasBeneficInKendra = true;
+          break;
+        }
+      }
+      if (hasBeneficInKendra) {
+        opt1 = true;
+      }
+    }
+    if (opt1) {
+      return true;
+    }
+    final l1 = getHouseLord(1, _ascSign(ctx));
+    final l12 = getHouseLord(12, _ascSign(ctx));
+    if (l1 != null &&
+        l1.isNotEmpty &&
+        l12 != null &&
+        l12.isNotEmpty &&
+        pl.containsKey(l1) &&
+        pl.containsKey(l12)) {
+      final dist = pyIntMod(getSign(pl[l1]!) - getSign(pl[l12]!), 12) + 1;
+      if (checkKendra(dist)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool checkChatussagara(Map<String, Object?> ctx) =>
+      getOccupiedHouses(ctx).containsAll(const {1, 4, 7, 10});
+
+  bool checkRajalakshana(Map<String, Object?> ctx) {
+    final cond1 = hasBeneficInHouse(2, ctx) &&
+        hasBeneficInHouse(4, ctx) &&
+        hasBeneficInHouse(5, ctx);
+    if (cond1) {
+      return true;
+    }
+    final l10 = getHouseLord(10, _ascSign(ctx));
+    if (!isStrong(l10, ctx)) {
+      return false;
+    }
+    var isAssoc = false;
+    for (final ben in naturalBenefics) {
+      if (ben == l10) {
+        continue;
+      }
+      // isStrong(l10) held, so l10 names a planet in the chart.
+      if (isConjunct(l10!, ben, _planets(ctx))) {
+        isAssoc = true;
+        break;
+      }
+    }
+    return isAssoc;
+  }
+
+  bool checkHarihara(Map<String, Object?> ctx) {
+    final pl = _planets(ctx);
+    final l2 = getHouseLord(2, _ascSign(ctx));
+    if (l2 != null && l2.isNotEmpty && pl.containsKey(l2)) {
+      final l2S = getSign(pl[l2]!);
+      var hasBen812 = false;
+      for (final b in naturalBenefics) {
+        if (!pl.containsKey(b)) {
+          continue;
+        }
+        final hRel = pyIntMod(getSign(pl[b]!) - l2S, 12) + 1;
+        if (hRel == 8 || hRel == 12) {
+          hasBen812 = true;
+          break;
+        }
+      }
+      if (hasBen812) {
+        return true;
+      }
+    }
+    final l7 = getHouseLord(7, _ascSign(ctx));
+    if (l7 != null && l7.isNotEmpty && pl.containsKey(l7)) {
+      final l7S = getSign(pl[l7]!);
+      for (final tp in const ['Jupiter', 'Moon', 'Mercury']) {
+        if (!pl.containsKey(tp)) {
+          continue;
+        }
+        final hRel = pyIntMod(getSign(pl[tp]!) - l7S, 12) + 1;
+        if (const [4, 8, 9].contains(hRel)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  bool hasBeneficInHouse(int houseNum, Map<String, Object?> ctx) {
+    final pl = _planets(ctx);
+    for (final p in naturalBenefics) {
+      if (!pl.containsKey(p)) {
+        continue;
+      }
+      if (_houseOf(pl[p]!, ctx) == houseNum) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool isHouseSafe(int houseNum, Map<String, Object?> ctx) {
+    var maleficsPresent = false;
+    var planetsPresent = false;
+    for (final MapEntry(key: p, value: lon) in _planets(ctx).entries) {
+      if (!planetsList.contains(p)) {
+        continue;
+      }
+      if (_houseOf(lon, ctx) == houseNum) {
+        planetsPresent = true;
+        if (naturalMalefics.contains(p)) {
+          maleficsPresent = true;
+        }
+      }
+    }
+    if (!planetsPresent) {
+      return true; // Vacant = Safe
+    }
+    if (maleficsPresent) {
+      return false;
+    }
+    return true;
+  }
 }
