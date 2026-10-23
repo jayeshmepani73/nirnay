@@ -2,9 +2,9 @@
 
 import '../astronomy/sun_times.dart' show getSunriseSunset;
 import '../core/constants_data.dart';
-import '../core/core.dart' show getHouseNumFromLagna, getNavamsaSign;
+import '../core/core.dart' show getHouseNumFromLagna;
 import '../core/py_compat.dart';
-import '../dasha/mudda.dart' show getNakshatraInfo;
+import '../core/zodiac_division.dart' show nakshatraIndex, zodiacSegment;
 import '../horoscope/relationships.dart' show compoundRelation;
 import '../utils.dart'
     show checkAspectByPlanet, checkConjunction, getPlanetDignity;
@@ -74,6 +74,29 @@ String getJagradadiAvastha(
 // 3. SAYANAADI AVASTHA (Activity / Mood)
 // -----------------------------------------------------------------------------
 
+/// Python `sayanaadi_remainder` (BPHS ch.45 v.30-32): remainder of
+/// (S*P*N + A + G + R) / 12, with 0 taken as 12 (Nidra).
+int sayanaadiRemainder(int s, int p, int n, int a, int g, int r) {
+  final rem = pyIntMod(s * p * n + a + g + r, 12);
+  return rem == 0 ? 12 : rem;
+}
+
+/// Python `sayanaadi_ghatis`: Ghatis since sunrise, a part-Ghati counted
+/// whole, exact microseconds (1 Ghati = 1440 s); before sunrise counts from
+/// the previous sunrise.
+int sayanaadiGhatis(PyDateTime birthDt, PyDateTime sunrise) {
+  var us = birthDt.differenceMicros(sunrise);
+  if (us < 0) {
+    us += 86400 * 1000000;
+  }
+  const ghatiMicros = 1440000000;
+  var q = us ~/ ghatiMicros;
+  if (us > 0 && us.remainder(ghatiMicros) != 0) {
+    q += 1;
+  }
+  return q;
+}
+
 /// The 12 Sayanaadi Avasthas and the sub-state (Drishti, Cheshta,
 /// Vicheshta). Returns null for planets outside `PLANET_INDICES` or when
 /// the Moon longitude is falsy, as Python does.
@@ -87,47 +110,25 @@ Map<String, Object>? getSayanaadiAvastha(
     return null;
   }
 
-  // C: as in Python, the second item of get_nakshatra_info (the pada).
-  final (_, nakIdxP, _) = getNakshatraInfo(lon);
-  final c = nakIdxP + 1;
-
+  final s = nakshatraIndex(lon) + 1;
   final p = planetIndices[planet]!;
-
-  final a = getNavamsaSign(lon) + 1;
+  final n = pyIntMod(zodiacSegment(lon, 108), 9) + 1;
 
   final birthPlanets = pyMapGet(birthData, 'planets') as Map<String, double>;
   final moonLon = birthPlanets['Moon'];
   if (moonLon == null || moonLon == 0.0) {
     return null;
   }
-  final (_, nakIdxM, _) = getNakshatraInfo(moonLon);
-  final m = nakIdxM + 1;
+  final a = nakshatraIndex(moonLon) + 1;
 
   final (sunrise, _) = getSunriseSunset(birthData);
-
-  final diff =
-      (pyMapGet(birthData, 'date') as PyDateTime).differenceMicros(sunrise);
-  var minutesElapsed = pyTotalSeconds(diff) / 60.0;
-
-  if (minutesElapsed < 0) {
-    minutesElapsed += 24 * 60;
-  }
-
-  final g = minutesElapsed / 24.0; // Ghatis
+  final g = sayanaadiGhatis(pyMapGet(birthData, 'date') as PyDateTime, sunrise);
 
   final ascLon = pyMapGet(birthData, 'ascendant') as num;
-  final l = pyInt(ascLon / 30 + 1);
+  final r = pyInt(ascLon / 30 + 1);
 
-  final prod = c * p * a;
-
-  final gInt = pyInt(g) + 1;
-
-  final total = prod + m + gInt + l;
-
-  var remainder = pyIntMod(total, 12);
-  if (remainder == 0) {
-    remainder = 12;
-  }
+  final total = s * p * n + a + g + r;
+  final remainder = sayanaadiRemainder(s, p, n, a, g, r);
 
   final primaryState = pyListIndex(sayanaadiAvasthasList, remainder - 1);
 
@@ -161,12 +162,12 @@ Map<String, Object>? getSayanaadiAvastha(
     'sub_state': subState,
     'description': subDesc,
     'calc_details': <String, int>{
-      'C': c,
+      'S': s,
       'P': p,
+      'N': n,
       'A': a,
-      'M': m,
-      'G': gInt,
-      'L': l,
+      'G': g,
+      'R': r,
       'Total': total,
       'Rem': remainder,
     },

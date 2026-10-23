@@ -61,11 +61,11 @@ angles = edge + [rng.uniform(-1000, 1000) for _ in range(400)]
 cases: dict = {}
 cases["unary"] = [[enc(a), err(lambda: bc.norm360(a)), err(lambda: bc.sign_index(a)),
                    err(lambda: bc.deg_in_sign(a)), err(lambda: bc._bhava_sign_type(a)),
-                   err(lambda: bc._drishti_value_curve(a)),
-                   [err(lambda: bc._visesha_drishti_bonus(p, a)) for p in ("Mars", "Jupiter", "Saturn", "Sun")],
+                   err(lambda: float(bc.drishti_value(bc.drishti_kendra(a, 0.0)))),
+                   [err(lambda: float(bc.total_drishti(p, a, 0.0))) for p in ("Mars", "Jupiter", "Saturn", "Sun")],
                    err(lambda: bc.calculate_bhava_midpoints(a))] for a in angles]
 specials = [90.0, 90.0 + 1e-9, 90.0 + 2e-9, 270.0, 120.0, 240.0 - 1e-10, 60.0, 300.0, 60.000000001]
-cases["visesha"] = [[p, enc(a), enc(bc._visesha_drishti_bonus(p, a))] for p in ("Mars", "Jupiter", "Saturn")
+cases["visesha"] = [[p, enc(a), enc(float(bc.total_drishti(p, a, 0.0)))] for p in ("Mars", "Jupiter", "Saturn")
                     for a in specials]
 pairs = [(rng.choice(angles), rng.choice(angles)) for _ in range(500)] + [(e1, e2) for e1 in edge[:8] for e2 in edge[:8]]
 cases["binary"] = [[enc(a), enc(b), err(lambda: bc.forward_arc(a, b)), err(lambda: bc.midpoint_circular(a, b))]
@@ -202,6 +202,12 @@ for k in range(70):
                  "get_shodashvarga_bhav_table", "get_permanent_table", "get_temporal_table",
                  "get_friendship_table", "get_drig_bala_matrix"):
         row[name] = err(lambda: getattr(mk(), name)())
+    row["options"] = [
+        err(lambda: sb.ShadbalaCalculator(planets, asc, jd, birth, saptavargaja_scheme="Sripati").saptavargaja_bala()),
+        err(lambda: sb.ShadbalaCalculator(planets, asc, jd, birth, drik_bala_method="Raman").drik_bala()),
+        err(lambda: sb.ShadbalaCalculator(planets, asc, jd, birth, saptavargaja_scheme="Other")),
+        err(lambda: sb.ShadbalaCalculator(planets, asc, jd, birth, drik_bala_method="Other")),
+    ]
     row["vimsopaka"] = {sch: err(lambda: sb.VimshopakaCalculator(planets).get_vimsopaka_breakdown(sch))
                         for sch in ("Shodashavarga", "Shadvarga", "Saptavarga", "Dashavarga", "nope")}
     row["vimsopaka_default"] = err(lambda: sb.VimshopakaCalculator(planets).get_vimsopaka_breakdown())

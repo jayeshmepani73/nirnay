@@ -831,6 +831,24 @@ const Map<String, double> sthanaBalaPoints = <String, double>{
   'Debilitated': 0.0,
 };
 
+/// Saptavargaja points after Sripati (Raman, Graha and Bhava Balas, Art.30).
+const Map<String, double> sthanaBalaPointsSripati = <String, double>{
+  'Moolatrikona': 45.0,
+  'Own': 30.0,
+  'GreatFriend': 22.5,
+  'Friend': 15.0,
+  'Neutral': 7.5,
+  'Enemy': 3.75,
+  'GreatEnemy': 1.875,
+  'Debilitated': 0.0,
+};
+
+const Map<String, Map<String, double>> saptavargajaSchemes =
+    <String, Map<String, double>>{
+  'BPHS': sthanaBalaPoints,
+  'Sripati': sthanaBalaPointsSripati,
+};
+
 const Map<String, double> vargaBalaScore = <String, double>{
   'Moolatrikona': 45.0,
   'Own': 30.0,

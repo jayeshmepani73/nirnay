@@ -13,18 +13,17 @@ import '../core/constants_data.dart'
         exaltationSigns,
         jmePlanetIds,
         minimumShadbalaRequirements,
-        moolatrikonaRanges,
         naisargikaBalaValues,
+        saptavargajaSchemes,
         shadbalaGrahas,
         signLords,
-        sthanaBalaPoints,
         vargaViswaPoints,
         vimshopakaWeights;
 import '../core/core.dart'
     show getAngularDistance, getSign, getSignLon, normalize;
 import '../core/py_compat.dart';
-import '../horoscope/bhava_chalit.dart'
-    show drishtiValueCurve, viseshaDrishtiBonus;
+import '../core/py_fraction.dart';
+import '../horoscope/bhava_chalit.dart' show totalDrishti;
 import '../horoscope/divisional.dart' show divisional;
 import '../horoscope/relationships.dart'
     show compoundRelation, ownSignsOf, permanentRelation, temporaryRelation;
@@ -92,18 +91,32 @@ class ShadbalaCalculator {
     Map<String, num> planets,
     num ascendant,
     num jdUt,
-    Map<String, Object?>? birthData,
-  )   : allBodies = {
+    Map<String, Object?>? birthData, {
+    this.saptavargajaScheme = 'BPHS',
+    this.drikBalaMethod = 'BPHS',
+  })  : allBodies = {
           for (final MapEntry(:key, :value) in planets.entries)
             key: value.toDouble(),
         },
         asc = ascendant.toDouble(),
         jd = jdUt.toDouble(),
         birth = birthData == null || birthData.isEmpty ? {} : birthData {
+    if (!saptavargajaSchemes.containsKey(saptavargajaScheme)) {
+      throw PyValueError('Unknown saptavargaja scheme: $saptavargajaScheme');
+    }
+    if (drikBalaMethod != 'BPHS' && drikBalaMethod != 'Raman') {
+      throw PyValueError('Unknown drik bala method: $drikBalaMethod');
+    }
     tz = _tzHoursFromBirth(birth);
     lat = pyFloatOf(_coord('latitude', 'lat'));
     lon = pyFloatOf(_coord('longitude', 'lon'));
   }
+
+  /// Saptavargaja points scale: 'BPHS' (default) or 'Sripati'.
+  final String saptavargajaScheme;
+
+  /// Drik Bala summing: 'BPHS' (default, ch.27 v.19) or 'Raman' (Art.120).
+  final String drikBalaMethod;
 
   final Map<String, double> allBodies;
   late final Map<String, double> planets = {
@@ -143,23 +156,15 @@ class ShadbalaCalculator {
   }
 
   Map<String, double> saptavargajaBala() {
-    const scores = sthanaBalaPoints;
+    final scores = saptavargajaSchemes[saptavargajaScheme]!;
     const vargas = [1, 2, 3, 7, 9, 12, 30];
     final out = {for (final p in shadbalaGrahas) p: 0.0};
     for (final p in shadbalaGrahas) {
       var total = 0.0;
       for (final vNum in vargas) {
         final signIdx = divisional(_p(p), vNum).$1;
-        var isMt = false;
-        if (vNum == 1) {
-          isMt = getMoolatrikonaStatus(p, _p(p));
-        } else if (moolatrikonaRanges.containsKey(p)) {
-          final mtSign = moolatrikonaRanges[p]!.$1;
-          if (signIdx == mtSign) {
-            isMt = true;
-          }
-        }
-        if (isMt) {
+        // Moolatrikona (45) only in the Rasi (GBB Art.30).
+        if (vNum == 1 && getMoolatrikonaStatus(p, _p(p))) {
           total += scores['Moolatrikona']!;
           continue;
         }
@@ -546,64 +551,30 @@ class ShadbalaCalculator {
 
   // ========================== DRIK BALA ==========================
 
-  static double _special(String aspector, double dist) {
-    var specialVal = 0.0;
-    void consider(double centre) {
-      if ((dist - centre).abs() < 30) {
-        specialVal = pyMax(
-          specialVal,
-          drishtiValueCurve(180.0 - (dist - centre).abs()),
-        );
-      }
-    }
-
-    if (aspector == 'Mars') {
-      consider(90);
-      consider(210);
-    } else if (aspector == 'Jupiter') {
-      consider(120);
-      consider(240);
-    } else if (aspector == 'Saturn') {
-      consider(60);
-      consider(270);
-    }
-    return specialVal;
-  }
-
+  /// Python `drik_bala`: directional aspects (GBB Art.114/115); BPHS
+  /// ch.27 v.19 summing by default, GBB Art.120 with 'Raman'.
   Map<String, double> drikBala() {
     final mSign = getSign(_p('Mercury'));
     final mercuryBenefic =
         ['Jupiter', 'Venus'].any((b) => getSign(_p(b)) == mSign);
     final out = {for (final p in shadbalaGrahas) p: 0.0};
     for (final aspected in shadbalaGrahas) {
-      var netScore = 0.0;
+      var net = PyFraction.zero;
       for (final aspector in shadbalaGrahas) {
         if (aspector == aspected) {
           continue;
         }
-        final dist = normalize(_p(aspected) - _p(aspector));
-        var raw = 0.0;
-        if (0 < dist && dist <= 180) {
-          raw = drishtiValueCurve(dist);
-        }
-        final specialVal = _special(aspector, dist);
-        if (specialVal > raw) {
-          raw = specialVal;
-        }
-        if (raw == 0) {
-          continue;
-        }
+        final raw = totalDrishti(aspector, _p(aspected), _p(aspector));
         final isBen = const {'Jupiter', 'Venus', 'Moon'}.contains(aspector) ||
             (aspector == 'Mercury' && mercuryBenefic);
-        if (aspector == 'Jupiter' || aspector == 'Mercury') {
-          netScore += raw;
-        } else if (isBen) {
-          netScore += raw / 4.0;
+        if (drikBalaMethod == 'BPHS' &&
+            (aspector == 'Jupiter' || aspector == 'Mercury')) {
+          net += raw;
         } else {
-          netScore -= raw / 4.0;
+          net += isBen ? raw.divInt(4) : -raw.divInt(4);
         }
       }
-      out[aspected] = netScore;
+      out[aspected] = net.toDouble();
     }
     return out;
   }
@@ -741,20 +712,13 @@ class ShadbalaCalculator {
     final matrix = <String, Map<String, double>>{};
     for (final aspected in shadbalaGrahas) {
       final row = <String, double>{};
-      final lon2 = _p(aspected);
       for (final aspector in shadbalaGrahas) {
         if (aspector == aspected) {
           row[aspector] = 0.0;
           continue;
         }
-        final lon1 = _p(aspector);
-        final ang = normalize(lon2 - lon1);
-        var raw = drishtiValueCurve(ang) + viseshaDrishtiBonus(aspector, ang);
-        final specialVal = _special(aspector, ang);
-        if (specialVal > raw) {
-          raw = specialVal;
-        }
-        row[aspector] = raw;
+        row[aspector] =
+            totalDrishti(aspector, _p(aspected), _p(aspector)).toDouble();
       }
       matrix[aspected] = row;
     }
@@ -833,13 +797,9 @@ double calculateAspectVirupas(
   double aspectedLon, [
   String? aspectorName,
 ]) {
-  final diff = normalize(aspectedLon - aspectorLon);
-  var val = drishtiValueCurve(diff);
-  if (aspectorName != null && aspectorName.isNotEmpty) {
-    val += viseshaDrishtiBonus(aspectorName, diff);
+  var val = totalDrishti(aspectorName ?? '', aspectedLon, aspectorLon);
+  if (val.compareToInt(60) > 0) {
+    val = PyFraction.fromInt(60);
   }
-  if (val > 60.0) {
-    val = 60.0;
-  }
-  return val;
+  return val.toDouble();
 }

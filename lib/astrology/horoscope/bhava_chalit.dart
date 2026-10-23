@@ -7,6 +7,7 @@ import '../astronomy/jme_compat.dart' as jme;
 import '../core/constants_data.dart' show signLords, zodiacSigns;
 import '../core/core.dart' show normalize;
 import '../core/py_compat.dart';
+import '../core/py_fraction.dart';
 
 /// Python `norm360`.
 double norm360(double x) => pyMod(x, 360);
@@ -197,48 +198,66 @@ bool isMercuryBenefic(Map<String, double> planets) {
   return true;
 }
 
-/// Python `_drishti_value_curve`: Parashari drishti value (0..60).
-double drishtiValueCurve(double angle) {
-  var a = pyMod(angle, 360);
-  if (a > 180.0) {
-    a = 360.0 - a;
+PyFraction _f(int v) => PyFraction.fromInt(v);
+
+/// Python `drishti_kendra`: aspected minus aspecting longitude, mod 360
+/// (GBB Art.114), exact.
+PyFraction drishtiKendra(double aspectedLon, double aspectingLon) =>
+    (PyFraction.fromDouble(aspectedLon) - PyFraction.fromDouble(aspectingLon))
+        .modInt(360);
+
+/// Python `drishti_value`: six-piece Drishti curve in Virupas (GBB Art.114).
+PyFraction drishtiValue(PyFraction dk) {
+  bool inRange(int lo, int hi) =>
+      dk.compareToInt(lo) >= 0 && dk.compareToInt(hi) < 0;
+  if (inRange(30, 60)) {
+    return dk.subInt(30).divInt(2);
   }
-  if (a < 30.0) {
-    return 0;
+  if (inRange(60, 90)) {
+    return dk.subInt(60).addInt(15);
   }
-  if (a < 60.0) {
-    return (a - 30.0) / 2.0;
+  if (inRange(90, 120)) {
+    return (_f(120) - dk).divInt(2).addInt(30);
   }
-  if (a < 90.0) {
-    return (a - 60.0) + 15.0;
+  if (inRange(120, 150)) {
+    return _f(150) - dk;
   }
-  if (a < 120.0) {
-    return ((120.0 - a) / 2.0) + 30.0;
+  if (inRange(150, 180)) {
+    return dk.subInt(150).mulInt(2);
   }
-  if (a < 150.0) {
-    return 150.0 - a;
+  if (inRange(180, 300)) {
+    return (_f(300) - dk).divInt(2);
   }
-  return (a - 150.0) * 2.0;
+  return PyFraction.zero;
 }
 
-/// Python `_visesha_drishti_bonus`: Mars/Jupiter/Saturn special aspects.
-double viseshaDrishtiBonus(String planet, double angle) {
-  var a = pyMod(angle, 360);
-  if (a > 180.0) {
-    a = 360.0 - a;
+/// Python `VISESHA_DRISHTI`: flat special-aspect additions (GBB Art.115).
+const Map<String, (int, List<(int, int)>)> viseshaDrishti = {
+  'Mars': (15, [(90, 120), (210, 240)]),
+  'Jupiter': (30, [(120, 150), (240, 270)]),
+  'Saturn': (45, [(60, 90), (270, 300)]),
+};
+
+/// Python `visesha_drishti_bonus`.
+PyFraction viseshaDrishtiBonus(String planet, PyFraction dk) {
+  final spec = viseshaDrishti[planet];
+  if (spec == null) {
+    return PyFraction.zero;
   }
-  // Tolerance as written in Python bhava_chalit.py.
-  const tol = 1e-9;
-  if (planet == 'Mars' && (a - 90.0).abs() <= tol) {
-    return 15;
+  final (bonus, ranges) = spec;
+  for (final (lo, hi) in ranges) {
+    if (dk.compareToInt(lo) >= 0 && dk.compareToInt(hi) < 0) {
+      return _f(bonus);
+    }
   }
-  if (planet == 'Jupiter' && (a - 120.0).abs() <= tol) {
-    return 30;
-  }
-  if (planet == 'Saturn' && (a - 60.0).abs() <= tol) {
-    return 45;
-  }
-  return 0;
+  return PyFraction.zero;
+}
+
+/// Python `total_drishti`: Drishti value plus special addition, exact.
+PyFraction totalDrishti(
+    String planet, double aspectedLon, double aspectingLon) {
+  final dk = drishtiKendra(aspectedLon, aspectingLon);
+  return drishtiValue(dk) + viseshaDrishtiBonus(planet, dk);
 }
 
 /// Bhava Drishti Bala (Raman Art. 132).
@@ -259,12 +278,12 @@ Map<int, double> calculateBhavaDrishtiBala(
   for (var i = 0; i < 12; i++) {
     final bhavaNum = i + 1;
     final bhLon = pyListIndex(midpoints, i);
-    var total = 0.0;
+    var total = PyFraction.zero;
     for (final MapEntry(key: p, value: plon) in planets.entries) {
-      final ang = norm360(bhLon - plon);
-      var v = drishtiValueCurve(ang) + viseshaDrishtiBonus(p, ang);
-      final w = (p == 'Jupiter' || p == 'Mercury') ? 1.0 : 0.25;
-      v *= w;
+      var v = totalDrishti(p, bhLon, plon);
+      if (p != 'Jupiter' && p != 'Mercury') {
+        v = v.divInt(4);
+      }
       final isBenefic =
           beneficPlanets.contains(p) || (p == 'Mercury' && mercuryBenefic);
       final isMalefic =
@@ -277,7 +296,7 @@ Map<int, double> calculateBhavaDrishtiBala(
         total += v;
       }
     }
-    out[bhavaNum] = total;
+    out[bhavaNum] = total.toDouble();
   }
   return out;
 }

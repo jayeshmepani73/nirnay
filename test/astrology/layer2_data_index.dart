@@ -66,6 +66,8 @@ const Map<String, Map<String, Object?>> dataIndex = {
     'MINIMUM_SHADBALA_REQUIREMENTS': c.minimumShadbalaRequirements,
     'DIG_BALA_ANGLES': c.digBalaAngles,
     'STHANA_BALA_POINTS': c.sthanaBalaPoints,
+    'STHANA_BALA_POINTS_SRIPATI': c.sthanaBalaPointsSripati,
+    'SAPTAVARGAJA_SCHEMES': c.saptavargajaSchemes,
     'VARGA_BALA_SCORE': c.vargaBalaScore,
     'MEAN_DAILY_MOTION': c.meanDailyMotion,
     'D60_DEITIES': c.d60Deities,

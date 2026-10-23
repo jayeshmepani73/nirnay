@@ -27,16 +27,20 @@ void main() {
       expectSame(r[2], () => signIndex(a), 'signIndex $a');
       expectSame(r[3], () => degInSign(a), 'degInSign $a');
       expectSame(r[4], () => bhavaSignType(a), 'signType $a');
-      expectSame(r[5], () => drishtiValueCurve(a), 'curve $a');
+      expectSame(
+          r[5], () => drishtiValue(drishtiKendra(a, 0)).toDouble(), 'curve $a');
       final ps = ['Mars', 'Jupiter', 'Saturn', 'Sun'];
       for (var i = 0; i < 4; i++) {
-        expectSame(_l(r[6])[i], () => viseshaDrishtiBonus(ps[i], a), 'v $a');
+        expectSame(
+            _l(r[6])[i], () => totalDrishti(ps[i], a, 0).toDouble(), 'v $a');
       }
       expectSame(r[7], () => calculateBhavaMidpoints(a), 'mids $a');
     }
     for (final row in _l(g['visesha'])) {
       final r = _l(row);
-      expectSame(r[2], () => viseshaDrishtiBonus(r[0]! as String, f(r[1])),
+      expectSame(
+          r[2],
+          () => totalDrishti(r[0]! as String, f(r[1]), 0).toDouble(),
           'visesha $r');
     }
     for (final row in _l(g['binary'])) {
@@ -207,6 +211,29 @@ void main() {
         for (final MapEntry(:key, value: fn) in methods.entries) {
           expectSame(c[key], () => fn(mk()), '$where $key');
         }
+        final opts = _l(c['options']);
+        expectSame(
+            opts[0],
+            () => ShadbalaCalculator(planets, asc, jd, birth,
+                    saptavargajaScheme: 'Sripati')
+                .saptavargajaBala(),
+            '$where sripati');
+        expectSame(
+            opts[1],
+            () => ShadbalaCalculator(planets, asc, jd, birth,
+                    drikBalaMethod: 'Raman')
+                .drikBala(),
+            '$where raman');
+        expectSame(
+            opts[2],
+            () => ShadbalaCalculator(planets, asc, jd, birth,
+                saptavargajaScheme: 'Other'),
+            '$where bad scheme');
+        expectSame(
+            opts[3],
+            () => ShadbalaCalculator(planets, asc, jd, birth,
+                drikBalaMethod: 'Other'),
+            '$where bad drik');
         final vim = c['vimsopaka']! as Map<String, Object?>;
         for (final MapEntry(key: sch, :value) in vim.entries) {
           expectSame(
