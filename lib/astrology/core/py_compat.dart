@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart' show immutable;
 import 'dart:typed_data';
 
 import 'py_localtime.dart';
+import 'py_upper_data.dart';
 
 /// Python `OverflowError`.
 class PyOverflowError implements Exception {
@@ -1396,8 +1397,9 @@ String pyRepr(Object? v) => switch (v) {
       final bool b => b ? 'True' : 'False',
       final double d => pyReprFloat(d),
       final int i => '$i',
-      final Map<Object?, Object?> m =>
-        '{${[for (final e in m.entries) '${pyRepr(e.key)}: ${pyRepr(e.value)}'].join(', ')}}',
+      final Map<Object?, Object?> m => '{${[
+          for (final e in m.entries) '${pyRepr(e.key)}: ${pyRepr(e.value)}'
+        ].join(', ')}}',
       final List<Object?> l => '[${[for (final x in l) pyRepr(x)].join(', ')}]',
       _ => throw UnsupportedError('repr of ${v.runtimeType} not ported'),
     };
@@ -1438,4 +1440,19 @@ class PyAttributeError implements Exception {
   final String message;
   @override
   String toString() => 'AttributeError: $message';
+}
+
+/// Python `str.upper()`: full Unicode case mapping per code point, including
+/// one-to-many mappings such as 'ß' -> 'SS'.
+String pyUpper(String s) {
+  final b = StringBuffer();
+  for (final r in s.runes) {
+    final m = pyUpperMap[r];
+    if (m == null) {
+      b.writeCharCode(r);
+    } else {
+      m.forEach(b.writeCharCode);
+    }
+  }
+  return b.toString();
 }

@@ -1,7 +1,8 @@
 """Golden fixtures for astrology/dasha_transit_integration.py,
 astrology/doshas/engine.py, astrology/horoscope/varga_deities.py,
 astrology/horoscope/vastu_math.py, astrology/ashtakavarga/engine.py,
-astrology/horoscope/relationships.py and astrology/strengths/combustion.py (no kernel
+astrology/horoscope/relationships.py, astrology/strengths/combustion.py and
+astrology/horoscope/horoscope.py (no kernel
 needed).
 
     ASTROLOGY_DIR=/path/to/astrology python tool/astrology_parity/gen_layer5_goldens.py
@@ -24,6 +25,7 @@ os.chdir(os.path.abspath(ASTRO))
 from astrology import dasha_transit_integration as dti  # noqa: E402
 from astrology.doshas import engine as doshas  # noqa: E402
 from astrology.ashtakavarga import engine as ashtaka  # noqa: E402
+from astrology.horoscope import horoscope as hs  # noqa: E402
 from astrology.horoscope import relationships as rel  # noqa: E402
 from astrology.horoscope import varga_deities  # noqa: E402
 from astrology.strengths import combustion  # noqa: E402
@@ -234,6 +236,60 @@ for i in range(2500):
                        "orb": err(lambda: combustion.get_combustion_orb(p, r)),
                        "all": err(lambda: combustion.get_all_combust_planets(planets, retro))})
 
+NAMES = ["User", "", "Ramesh Kumar", "jayesh mepani", "A B C", "Zoë Ångström", "ßtraße", "ﬁnn", "ıi", "Ψυχή", "123 !?", "x" * 40]
+TITHIS = ["Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashti", "Saptami", "Ashtami", "Navami", "Dashami",
+          "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi", "Purnima", "Amavasya", "Nanda", "Bhadra", "Jaya", "Rikta",
+          "Purna", "Unknown", ""]
+VARAS = ["Ravivara", "Somavara", "Mangalvara", "Mangalavara", "Budhavara", "Guruvara", "Shukravara", "Shanivara", "X"]
+YOGAS = ["Vishkumbha", "Priti", "Atiganda", "Shula", "Ganda", "Vyaghata", "Vajra", "Vyatipata", "Parigha", "Vaidhriti", "Siddhi", ""]
+KARANAS = ["Bava", "Balava", "Vishti", "Shakuni", "Chatushpada", "Naga", "Kimstughna", "Taitila", ""]
+
+
+def maybe(d, key, val):
+    if rng.random() > 0.1:
+        d[key] = val
+
+
+hs_cases = []
+for i in range(2500):
+    sig = rng.randint(-2, 13) if rng.random() < 0.1 else rng.randint(0, 11)
+    nak = rng.randint(-3, 28) if rng.random() < 0.1 else rng.randint(0, 26)
+    pada = rng.randint(-1, 5)
+    ml = moon_lon() if rng.random() > 0.1 else rng.choice([285, 270, 299, 284.99999999999994, 285.0])
+    lag = rng.randint(-1, 12) if rng.random() < 0.05 else rng.randint(0, 11)
+    bd = rng.choice([None, (), (rng.randint(1, 31), rng.randint(1, 12), rng.randint(1900, 2100)),
+                     (rng.randint(0, 99), rng.randint(0, 99), rng.randint(0, 9999))])
+    name = rng.choice(NAMES)
+    pd = {}
+    t = {}
+    maybe(t, "name", rng.choice(TITHIS))
+    maybe(t, "index", rng.randint(1, 30))
+    maybe(pd, "Tithi", t)
+    for key, vals in (("Vara", VARAS), ("Yoga", YOGAS), ("Karana", KARANAS)):
+        x = {}
+        maybe(x, "name", rng.choice(vals))
+        maybe(pd, key, x)
+    nk = {}
+    maybe(nk, "name", rng.choice(["Ashwini", "Rohini", ""]))
+    maybe(nk, "lord", rng.choice(["Ketu", "Moon", None, 3]))
+    maybe(pd, "Nakshatra", nk)
+    piles = [rng.randint(0, 108) for _ in range(2)]
+    piles.append(108 - sum(piles) if rng.random() > 0.1 else rng.randint(0, 50))
+    nn = rng.choice([rng.randint(-2, 110), rng.uniform(0, 110), math.nan])
+    pidx = nak if rng.random() < 0.5 else rng.randint(0, 12)
+    method = rng.choice(["nakshatra", "house"])
+    hs_cases.append({
+        "ml": enc(ml), "sig": sig, "nak": nak, "pada": pada, "lag": lag, "bd": enc(bd), "name": name,
+        "pd": enc(pd), "piles": piles, "nn": enc(nn), "pidx": pidx, "method": method,
+        "avk": err(lambda: hs.calculate_avkahada_chakra(ml, sig, nak, pada)),
+        "paya": err(lambda: hs.get_paya(pidx, method)),
+        "ghatak": err(lambda: hs.get_ghatak_details(sig)),
+        "fav": err(lambda: hs.get_favourable_points(lag, sig, name, bd)),
+        "pred": err(lambda: hs.get_panchanga_predictions(pd)),
+        "ashta": err(lambda: hs.generate_ashtamangala_number(*piles)),
+        "nav": err(lambda: hs.calculate_navamsa_prasna_degree(nn)),
+    })
+
 commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
                         check=True).stdout.strip()
 with gzip.open(OUT, "wt", encoding="utf-8") as fh:
@@ -242,6 +298,7 @@ with gzip.open(OUT, "wt", encoding="utf-8") as fh:
                                                    "vastu": vastu_cases,
                                                    "ashtaka": av_cases, "kakshya": kakshya_cases,
                                                    "rel": rel_cases, "sign_index": sign_cases,
-                                                   "combustion": comb_cases}}, fh,
+                                                   "combustion": comb_cases,
+                                                   "horoscope": hs_cases}}, fh,
               separators=(",", ":"))
 print(len(cases), "cases from astrology", commit)

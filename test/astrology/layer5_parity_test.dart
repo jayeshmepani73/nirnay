@@ -1,12 +1,13 @@
 // Parity: astrology/dasha_transit_integration.py, doshas/engine.py and
 // horoscope/varga_deities.py, horoscope/vastu_math.py and
 // ashtakavarga/engine.py, horoscope/relationships.py and
-// strengths/combustion.py against Python goldens
+// strengths/combustion.py and horoscope/horoscope.py against Python goldens
 // (tool/astrology_parity/gen_layer5_goldens.py).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nirnay_flutter/astrology/dasha_transit_integration.dart';
 import 'package:nirnay_flutter/astrology/ashtakavarga/engine.dart';
 import 'package:nirnay_flutter/astrology/doshas/engine.dart' as doshas;
+import 'package:nirnay_flutter/astrology/horoscope/horoscope.dart';
 import 'package:nirnay_flutter/astrology/horoscope/relationships.dart';
 import 'package:nirnay_flutter/astrology/horoscope/varga_deities.dart';
 import 'package:nirnay_flutter/astrology/strengths/combustion.dart';
@@ -176,6 +177,40 @@ void main() {
       expectSame(row['orb'],
           () => getCombustionOrb(p, isRetrograde: retrograde), where);
       expectSame(row['all'], () => getAllCombustPlanets(planets, retro), where);
+    }
+  });
+
+  test('horoscope/horoscope.py', () {
+    final rows = _l(g['horoscope']);
+    expect(rows, hasLength(2500));
+    for (final r in rows) {
+      final row = r! as Map<String, Object?>;
+      final ml = _dec(row['ml'])! as num;
+      final sig = row['sig']! as int;
+      final nak = row['nak']! as int;
+      final pada = row['pada']! as int;
+      final lag = row['lag']! as int;
+      final bd = (_dec(row['bd']) as List<Object?>?)?.cast<int>();
+      final name = row['name']! as String;
+      final pd = _dec(row['pd'])! as Map<String, Object?>;
+      final piles = _l(row['piles']).cast<int>();
+      final nn = _dec(row['nn'])! as num;
+      final where = '$ml $sig $nak $pada $lag $bd $name $pd $piles $nn';
+      expectSame(
+          row['avk'], () => calculateAvkahadaChakra(ml, sig, nak, pada), where);
+      expectSame(row['paya'],
+          () => getPaya(row['pidx']! as int, row['method']! as String), where);
+      expectSame(row['ghatak'], () => getGhatakDetails(sig), where);
+      expectSame(
+          row['fav'],
+          () => getFavourablePoints(lag, sig, nameStr: name, birthDate: bd),
+          where);
+      expectSame(row['pred'], () => getPanchangaPredictions(pd), where);
+      expectSame(
+          row['ashta'],
+          () => generateAshtamangalaNumber(piles[0], piles[1], piles[2]),
+          where);
+      expectSame(row['nav'], () => calculateNavamsaPrasnaDegree(nn), where);
     }
   });
 }
