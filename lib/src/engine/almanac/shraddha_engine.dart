@@ -1840,10 +1840,6 @@ Map<String, double>? _deriveTargetInterval(
       'end_jd': ctxTomorrow['tithi_end_jd']!,
     };
   }
-  // When both sunrises carry the same tithi the next tithi starts after
-  // tomorrow's sunrise and belongs to the following day pair.
-  if (todayAbs == tomorrowAbs) return null;
-
   final todayPlusOne = (todayAbs % 30) + 1;
   if (todayPlusOne == targetAbs) {
     final targetStart = ctxToday['tithi_end_jd']!;

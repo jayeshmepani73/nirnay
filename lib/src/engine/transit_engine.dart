@@ -59,7 +59,7 @@ class TransitEngine {
       f1 = _signedDiff(angleFn(jd2), targetAngle);
 
       if (f0 == 0.0) {
-        return settleAngleCrossing(jd1, targetAngle, angleFn);
+        return jd1;
       }
 
       if ((f1 - f0).abs() < 180.0 &&
@@ -94,10 +94,10 @@ class TransitEngine {
       final fMid = _signedDiff(angleFn(mid), targetAngle);
 
       if (fMid.abs() < 1e-6) {
-        return settleAngleCrossing(mid, targetAngle, angleFn);
+        return mid;
       }
 
-      if (fLow * fMid < 0) {
+      if ((fLow < 0 && fMid > 0) || (fLow > 0 && fMid < 0)) {
         high = mid;
         fHigh = fMid;
       } else {
@@ -106,40 +106,7 @@ class TransitEngine {
       }
     }
 
-    return settleAngleCrossing((low + high) / 2.0, targetAngle, angleFn);
-  }
-
-  static const double _crossingSettleHalfWidthDays = 1.0e-5;
-
-  /// Settle a crossing estimate onto the first double at which the angle has
-  /// reached the target. Searches started from different days stop their secant
-  /// iterations at slightly different points; bisecting a fixed-width bracket down
-  /// to adjacent doubles makes every caller land on the same instant.
-  static double settleAngleCrossing(
-    double estimate,
-    double targetAngle,
-    double Function(double jd) angleFn,
-  ) {
-    var low = estimate - _crossingSettleHalfWidthDays;
-    var high = estimate + _crossingSettleHalfWidthDays;
-    final lowBefore = _signedDiff(angleFn(low), targetAngle) < 0.0;
-    final highBefore = _signedDiff(angleFn(high), targetAngle) < 0.0;
-    if (lowBefore == highBefore) {
-      return estimate;
-    }
-    while (true) {
-      final mid = (low + high) / 2.0;
-      if (mid <= low || mid >= high) {
-        break;
-      }
-      final offset = _signedDiff(angleFn(mid), targetAngle);
-      if ((offset < 0.0) == lowBefore && offset != 0.0) {
-        low = mid;
-      } else {
-        high = mid;
-      }
-    }
-    return high;
+    return (low + high) / 2.0;
   }
 
   static double _signedDiff(double angle, double target) {

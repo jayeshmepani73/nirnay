@@ -933,7 +933,7 @@ class SpecialYogaEngine {
       jd2 = jd1 + step;
       f1 = _signedDiff(angleFn(jd2), targetAngle);
       if (f0 == 0.0) {
-        return TransitEngine.settleAngleCrossing(jd1, targetAngle, angleFn);
+        return jd1;
       }
       if (f0 == 0.0 ||
           ((f1 - f0).abs() < 180.0 &&
@@ -965,7 +965,7 @@ class SpecialYogaEngine {
       }
       final fMid = _signedDiff(angleFn(mid), targetAngle);
       if (fMid.abs() < 1e-6) {
-        return TransitEngine.settleAngleCrossing(mid, targetAngle, angleFn);
+        return mid;
       }
       if ((fLow < 0 && fMid > 0) || (fLow > 0 && fMid < 0)) {
         high = mid;
@@ -975,8 +975,7 @@ class SpecialYogaEngine {
         fLow = fMid;
       }
     }
-    return TransitEngine.settleAngleCrossing(
-        (low + high) / 2.0, targetAngle, angleFn);
+    return (low + high) / 2.0;
   }
 
   // Mirrors TransitEngine::signedDiff.

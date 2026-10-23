@@ -141,26 +141,6 @@ class PanchangService {
               (window['end_jd'] as double) > rangeStartJd)
           .toList(growable: false);
 
-  Map<String, dynamic> _activeWindowAtJd(
-    List<Map<String, dynamic>> windows,
-    double jd, {
-    required int fallbackIndex,
-  }) {
-    for (final window in windows) {
-      final startJd = window['start_jd'] as double;
-      final endJd = window['end_jd'] as double;
-      if (startJd <= jd && endJd > jd) {
-        return window;
-      }
-    }
-
-    return {
-      'index': fallbackIndex,
-      'start_jd': jd,
-      'end_jd': jd,
-    };
-  }
-
   List<Map<String, dynamic>> _formatNamedWindows(
     List<Map<String, dynamic>> windows,
     String Function(int index) nameBuilder, {
@@ -988,10 +968,19 @@ class PanchangService {
       );
     }
 
-    final activeTithiWindow = _activeWindowAtJd(
-      tithiWindows,
+    // PanchangService::getFestivalSnapshot: tithi bounds are the angle
+    // crossings searched outward from this day's sunrise.
+    final tithiStartJd = TransitEngine.findAngleCrossing(
       sunrise,
-      fallbackIndex: tithiIndex,
+      (tithiIndex - 1) * 12.0,
+      -1,
+      (jd) => TransitEngine.getMoonSunAngle(jme, jd),
+    );
+    final tithiEndJd = TransitEngine.findAngleCrossing(
+      sunrise,
+      tithiIndex * 12.0,
+      1,
+      (jd) => TransitEngine.getMoonSunAngle(jme, jd),
     );
 
     // Find the nakshatra window active at sunrise for Varjyam/Amrita calculations
@@ -1244,9 +1233,9 @@ class PanchangService {
         'moon_sun_elongation_at_sunset_degrees': moonSunAngleAtSunset,
         'moon_illumination_at_sunset_fraction': moonIlluminationAtSunset,
         'moon_illumination_at_sunset_percent': moonIlluminationAtSunset * 100.0,
-        'tithi_start_jd': activeTithiWindow['start_jd'],
-        'tithi_end_jd': activeTithiWindow['end_jd'],
-        'prev_tithi_end_jd': activeTithiWindow['start_jd'],
+        'tithi_start_jd': tithiStartJd,
+        'tithi_end_jd': tithiEndJd,
+        'prev_tithi_end_jd': tithiStartJd,
         'tithi_index_abs': tithiIndex,
         'tithi_index_phase': tithiIndex > 15 ? tithiIndex - 15 : tithiIndex,
         'paksha': paksha,
@@ -2431,71 +2420,11 @@ class PanchangService {
         }
 
         // Named-ekadashi → ISKCON (panchang-core FestivalDerivedObservances).
-        final iskconKey = 'ISKCON Ekadashi_$dateStr';
-        if (!seen.contains(iskconKey)) {
-          for (final item in items) {
-            final itemDate = item['date']?.toString() ??
-                item['standard_date']?.toString() ??
-                '';
-            if (itemDate != dateStr) continue;
-
-            final rawName =
-                (item['name_key'] ?? item['original_name'] ?? item['name'])
-                        ?.toString() ??
-                    '';
-            if (rawName.isEmpty ||
-                rawName == 'ISKCON Ekadashi' ||
-                rawName == 'Mahadwadashi' ||
-                !rawName.contains('Ekadashi')) {
-              continue;
-            }
-
-            final resolution = item['resolution'] as Map<String, dynamic>? ??
-                item['decision'] as Map<String, dynamic>? ??
-                const {};
-            final observanceDate =
-                resolution['observance_date']?.toString() ?? itemDate;
-            if (observanceDate != dateStr) continue;
-
-            final decision =
-                resolution['decision'] as Map<String, dynamic>? ?? resolution;
-            final ekadashiSelection =
-                decision['ekadashi_selection'] as Map<String, dynamic>? ??
-                    const {};
-            final fastingDay =
-                ekadashiSelection['fasting_day']?.toString() ?? '';
-            if (fastingDay.isNotEmpty &&
-                fastingDay != 'Today' &&
-                !fastingDay.startsWith('Tomorrow')) {
-              continue;
-            }
-
-            final winningReason = (item['rules_applied']
-                        as Map<String, dynamic>?)?['winning_reason_key']
-                    ?.toString() ??
-                (item['rules_applied']
-                        as Map<String, dynamic>?)?['winning_reason']
-                    ?.toString() ??
-                decision['winning_reason']?.toString() ??
-                '';
-            final shiftsToNextDay =
-                winningReason == 'target_tithi_entry_before_madhyahna';
-            final derivedDate = shiftsToNextDay
-                ? date
-                    .add(const Duration(days: 1))
-                    .toIso8601String()
-                    .split('T')
-                    .first
-                : dateStr;
-            final derivedKey = 'ISKCON Ekadashi_$derivedDate';
-            if (seen.contains(derivedKey)) break;
-
-            seen.add(derivedKey);
-            items.add({
+        Map<String, dynamic> iskconItem(String day, String reason) => {
               'name': 'ISKCON Ekadashi',
               'name_key': 'ISKCON Ekadashi',
               'original_name': 'ISKCON Ekadashi',
-              'date': derivedDate,
+              'date': day,
               'description':
                   'Vaishnava / ISKCON Ekadashi fasting day resolved from sunrise and Arunodaya rules',
               'deity': 'Vishnu',
@@ -2503,16 +2432,82 @@ class PanchangService {
               'fasting': true,
               'is_major': true,
               'observance_note': null,
-              'decision': {
-                'winning_reason': fastingDay.isNotEmpty
-                    ? 'vaishnava_ekadashi_from_named_ekadashi_selection'
-                    : 'vaishnava_ekadashi_from_named_ekadashi',
-              },
+              'decision': {'winning_reason': reason},
               'detail': {
                 'Month_Amanta':
                     todayDetails['Hindu_Calendar']?['Month_Amanta']?.toString(),
               },
-            });
+            };
+        final namedEkadashiToday = <Map<String, dynamic>>[];
+        for (final item in items) {
+          final itemDate = item['date']?.toString() ??
+              item['standard_date']?.toString() ??
+              '';
+          if (itemDate != dateStr) continue;
+          final rawName =
+              (item['name_key'] ?? item['original_name'] ?? item['name'])
+                      ?.toString() ??
+                  '';
+          if (rawName.isEmpty ||
+              rawName == 'ISKCON Ekadashi' ||
+              rawName == 'Mahadwadashi' ||
+              !rawName.contains('Ekadashi')) {
+            continue;
+          }
+          final resolution = item['resolution'] as Map<String, dynamic>? ??
+              item['decision'] as Map<String, dynamic>? ??
+              const {};
+          final observanceDate =
+              resolution['observance_date']?.toString() ?? itemDate;
+          if (observanceDate != dateStr) continue;
+          namedEkadashiToday.add(item);
+        }
+        Map<String, dynamic> decisionOf(Map<String, dynamic> item) {
+          final resolution = item['resolution'] as Map<String, dynamic>? ??
+              item['decision'] as Map<String, dynamic>? ??
+              const {};
+          return resolution['decision'] as Map<String, dynamic>? ?? resolution;
+        }
+
+        final iskconKey = 'ISKCON Ekadashi_$dateStr';
+        for (final item in namedEkadashiToday) {
+          if (seen.contains(iskconKey)) break;
+          final ekadashiSelection =
+              decisionOf(item)['ekadashi_selection'] as Map<String, dynamic>? ??
+                  const {};
+          final fastingDay = ekadashiSelection['fasting_day']?.toString() ?? '';
+          if (fastingDay != 'Today' && !fastingDay.startsWith('Tomorrow')) {
+            continue;
+          }
+          seen.add(iskconKey);
+          items.add(iskconItem(
+              dateStr, 'vaishnava_ekadashi_from_named_ekadashi_selection'));
+        }
+        if (!seen.contains(iskconKey)) {
+          for (final item in namedEkadashiToday) {
+            final rulesApplied = item['rules_applied'] as Map<String, dynamic>?;
+            final winningReason =
+                rulesApplied?['winning_reason_key']?.toString() ??
+                    rulesApplied?['winning_reason']?.toString() ??
+                    decisionOf(item)['winning_reason']?.toString() ??
+                    '';
+            if (winningReason == 'target_tithi_entry_before_madhyahna') {
+              final nextDay = date
+                  .add(const Duration(days: 1))
+                  .toIso8601String()
+                  .split('T')
+                  .first;
+              final nextKey = 'ISKCON Ekadashi_$nextDay';
+              if (!seen.contains(nextKey)) {
+                seen.add(nextKey);
+                items.add(iskconItem(nextDay,
+                    'vaishnava_ekadashi_from_entry_day_named_ekadashi'));
+              }
+              continue;
+            }
+            seen.add(iskconKey);
+            items.add(
+                iskconItem(dateStr, 'vaishnava_ekadashi_from_named_ekadashi'));
             break;
           }
         }

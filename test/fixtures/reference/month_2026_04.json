@@ -1,6 +1,6 @@
 {
     "meta": {
-        "generated_at": "2026-10-16T04:14:56+00:00",
+        "generated_at": "2026-10-23T11:11:54+00:00",
         "year": 2026,
         "month": 4,
         "calendar_type": "amanta",
@@ -43,8 +43,8 @@
                     "type": "tithi",
                     "index": 14,
                     "phase_index": 14,
-                    "start_jd": 2461130.5600332143,
-                    "end_jd": 2461131.5671785627,
+                    "start_jd": 2461130.560033215,
+                    "end_jd": 2461131.5671785623,
                     "start_iso": "31/03/2026 06:56:26 AM",
                     "end_iso": "01/04/2026 07:06:44 AM"
                 },
@@ -53,8 +53,8 @@
                     "type": "tithi",
                     "index": 15,
                     "phase_index": 15,
-                    "start_jd": 2461131.5671785627,
-                    "end_jd": 2461132.591644003,
+                    "start_jd": 2461131.5671785623,
+                    "end_jd": 2461132.591644004,
                     "start_iso": "01/04/2026 07:06:44 AM",
                     "end_iso": "02/04/2026 07:41:58 AM"
                 }
@@ -70,8 +70,8 @@
                     "type": "nakshatra",
                     "index": 11,
                     "phase_index": null,
-                    "start_jd": 2461130.909207704,
-                    "end_jd": 2461131.948516674,
+                    "start_jd": 2461130.9092077035,
+                    "end_jd": 2461131.9485166743,
                     "start_iso": "31/03/2026 03:19:15 PM",
                     "end_iso": "01/04/2026 04:15:51 PM"
                 },
@@ -80,8 +80,8 @@
                     "type": "nakshatra",
                     "index": 12,
                     "phase_index": null,
-                    "start_jd": 2461131.948516674,
-                    "end_jd": 2461133.0048872083,
+                    "start_jd": 2461131.9485166734,
+                    "end_jd": 2461133.004887209,
                     "start_iso": "01/04/2026 04:15:51 PM",
                     "end_iso": "02/04/2026 05:37:02 PM"
                 }
@@ -92,8 +92,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461131.426764498,
-                    "end_jd": 2461131.6871113004,
+                    "start_jd": 2461131.4267644985,
+                    "end_jd": 2461131.687111301,
                     "start_iso": "01/04/2026 03:44:32 AM",
                     "end_iso": "01/04/2026 09:59:26 AM"
                 },
@@ -103,7 +103,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461131.6871113004,
-                    "end_jd": 2461131.948516674,
+                    "end_jd": 2461131.948516675,
                     "start_iso": "01/04/2026 09:59:26 AM",
                     "end_iso": "01/04/2026 04:15:51 PM"
                 },
@@ -112,8 +112,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461131.948516674,
-                    "end_jd": 2461132.21098966,
+                    "start_jd": 2461131.9485166734,
+                    "end_jd": 2461132.210989661,
                     "start_iso": "01/04/2026 04:15:51 PM",
                     "end_iso": "01/04/2026 10:33:49 PM"
                 },
@@ -123,7 +123,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461132.21098966,
-                    "end_jd": 2461132.4745383086,
+                    "end_jd": 2461132.47453831,
                     "start_iso": "01/04/2026 10:33:49 PM",
                     "end_iso": "02/04/2026 04:53:20 AM"
                 },
@@ -133,7 +133,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461132.4745383086,
-                    "end_jd": 2461132.7391692456,
+                    "end_jd": 2461132.739169247,
                     "start_iso": "02/04/2026 04:53:20 AM",
                     "end_iso": "02/04/2026 11:14:24 AM"
                 }
@@ -149,7 +149,7 @@
                     "index": 11,
                     "phase_index": null,
                     "start_jd": 2461130.922376309,
-                    "end_jd": 2461131.887110722,
+                    "end_jd": 2461131.887110723,
                     "start_iso": "31/03/2026 03:38:13 PM",
                     "end_iso": "01/04/2026 02:47:26 PM"
                 },
@@ -159,7 +159,7 @@
                     "index": 12,
                     "phase_index": null,
                     "start_jd": 2461131.887110722,
-                    "end_jd": 2461132.865502205,
+                    "end_jd": 2461132.8655022057,
                     "start_iso": "01/04/2026 02:47:26 PM",
                     "end_iso": "02/04/2026 02:16:19 PM"
                 }
@@ -174,8 +174,8 @@
                     "type": "karana",
                     "index": 28,
                     "phase_index": null,
-                    "start_jd": 2461131.0614834307,
-                    "end_jd": 2461131.5671785627,
+                    "start_jd": 2461131.061483431,
+                    "end_jd": 2461131.5671785623,
                     "start_iso": "31/03/2026 06:58:32 PM",
                     "end_iso": "01/04/2026 07:06:44 AM"
                 },
@@ -184,7 +184,7 @@
                     "type": "karana",
                     "index": 29,
                     "phase_index": null,
-                    "start_jd": 2461131.5671785627,
+                    "start_jd": 2461131.5671785623,
                     "end_jd": 2461132.07720546,
                     "start_iso": "01/04/2026 07:06:44 AM",
                     "end_iso": "01/04/2026 07:21:10 PM"
@@ -374,7 +374,7 @@
                         "tithi_at_sunrise_tomorrow": true,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461131.5671785627,
+                        "target_tithi_start_jd": 2461131.567178563,
                         "target_tithi_end_jd": 2461132.591644003,
                         "standard_date": "2026-04-02",
                         "observance_date": "2026-04-01",
@@ -472,7 +472,7 @@
                         "tithi_at_sunrise_tomorrow": true,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461131.5671785627,
+                        "target_tithi_start_jd": 2461131.567178563,
                         "target_tithi_end_jd": 2461132.591644003,
                         "standard_date": "2026-04-02",
                         "observance_date": "2026-04-01",
@@ -573,7 +573,7 @@
                         "tithi_at_sunrise_tomorrow": true,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461131.5671785627,
+                        "target_tithi_start_jd": 2461131.567178563,
                         "target_tithi_end_jd": 2461132.591644003,
                         "standard_date": "2026-04-02",
                         "observance_date": "2026-04-01",
@@ -699,13 +699,13 @@
                         "karmakala_type": "purvahna",
                         "tithi_at_karmakala_today": true,
                         "tithi_at_karmakala_tomorrow": true,
-                        "tithi_coverage_seconds_today": 20920.272164046764,
+                        "tithi_coverage_seconds_today": 20920.27212381363,
                         "tithi_coverage_seconds_tomorrow": 3582.041846215725,
                         "tithi_at_sunrise_today": false,
                         "tithi_at_sunrise_tomorrow": true,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461131.5671785627,
+                        "target_tithi_start_jd": 2461131.567178563,
                         "target_tithi_end_jd": 2461132.591644003,
                         "standard_date": "2026-04-02",
                         "observance_date": "2026-04-01",
@@ -718,8 +718,8 @@
                             "prefer_growth_before_score": false,
                             "winning_reason": "target tithi at karmakala",
                             "winning_score": 1240,
-                            "winning_window_overlap_seconds": 20920.272164046764,
-                            "winning_window_coverage_ratio": 0.9368474581122984,
+                            "winning_window_overlap_seconds": 20920.27212381363,
+                            "winning_window_coverage_ratio": 0.9368474563105861,
                             "bhadra_decision": {
                                 "applicable": false,
                                 "rejected": false,
@@ -741,8 +741,8 @@
                         "prefer_growth_before_score": false,
                         "winning_reason": "target tithi at karmakala",
                         "winning_score": 1240,
-                        "winning_window_overlap_seconds": 20920.272164046764,
-                        "winning_window_coverage_ratio": 0.9368474581122984,
+                        "winning_window_overlap_seconds": 20920.27212381363,
+                        "winning_window_coverage_ratio": 0.9368474563105861,
                         "bhadra_decision": {
                             "applicable": false,
                             "rejected": false,
@@ -813,7 +813,7 @@
                     "type": "tithi",
                     "index": 15,
                     "phase_index": 15,
-                    "start_jd": 2461131.5671785627,
+                    "start_jd": 2461131.567178563,
                     "end_jd": 2461132.591644003,
                     "start_iso": "01/04/2026 07:06:44 AM",
                     "end_iso": "02/04/2026 07:41:58 AM"
@@ -823,8 +823,8 @@
                     "type": "tithi",
                     "index": 16,
                     "phase_index": 1,
-                    "start_jd": 2461132.591644003,
-                    "end_jd": 2461133.633967214,
+                    "start_jd": 2461132.5916440026,
+                    "end_jd": 2461133.6339672143,
                     "start_iso": "02/04/2026 07:41:58 AM",
                     "end_iso": "03/04/2026 08:42:54 AM"
                 }
@@ -841,7 +841,7 @@
                     "index": 12,
                     "phase_index": null,
                     "start_jd": 2461131.948516674,
-                    "end_jd": 2461133.0048872083,
+                    "end_jd": 2461133.004887209,
                     "start_iso": "01/04/2026 04:15:51 PM",
                     "end_iso": "02/04/2026 05:37:02 PM"
                 },
@@ -850,8 +850,8 @@
                     "type": "nakshatra",
                     "index": 13,
                     "phase_index": null,
-                    "start_jd": 2461133.0048872083,
-                    "end_jd": 2461134.078628721,
+                    "start_jd": 2461133.004887208,
+                    "end_jd": 2461134.078628722,
                     "start_iso": "02/04/2026 05:37:02 PM",
                     "end_iso": "03/04/2026 07:23:13 PM"
                 }
@@ -862,8 +862,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461132.4745383086,
-                    "end_jd": 2461132.7391692456,
+                    "start_jd": 2461132.474538309,
+                    "end_jd": 2461132.7391692465,
                     "start_iso": "02/04/2026 04:53:20 AM",
                     "end_iso": "02/04/2026 11:14:24 AM"
                 },
@@ -873,7 +873,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461132.7391692456,
-                    "end_jd": 2461133.0048872083,
+                    "end_jd": 2461133.0048872093,
                     "start_iso": "02/04/2026 11:14:24 AM",
                     "end_iso": "02/04/2026 05:37:02 PM"
                 },
@@ -882,8 +882,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461133.0048872083,
-                    "end_jd": 2461133.2716945354,
+                    "start_jd": 2461133.004887208,
+                    "end_jd": 2461133.271694537,
                     "start_iso": "02/04/2026 05:37:02 PM",
                     "end_iso": "03/04/2026 12:01:14 AM"
                 },
@@ -893,7 +893,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461133.2716945354,
-                    "end_jd": 2461133.5395906353,
+                    "end_jd": 2461133.5395906363,
                     "start_iso": "03/04/2026 12:01:14 AM",
                     "end_iso": "03/04/2026 06:27:00 AM"
                 },
@@ -902,8 +902,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461133.5395906353,
-                    "end_jd": 2461133.8085714183,
+                    "start_jd": 2461133.539590635,
+                    "end_jd": 2461133.808571419,
                     "start_iso": "03/04/2026 06:27:00 AM",
                     "end_iso": "03/04/2026 12:54:20 PM"
                 }
@@ -919,7 +919,7 @@
                     "index": 12,
                     "phase_index": null,
                     "start_jd": 2461131.887110722,
-                    "end_jd": 2461132.865502205,
+                    "end_jd": 2461132.865502206,
                     "start_iso": "01/04/2026 02:47:26 PM",
                     "end_iso": "02/04/2026 02:16:19 PM"
                 },
@@ -928,8 +928,8 @@
                     "type": "yoga",
                     "index": 13,
                     "phase_index": null,
-                    "start_jd": 2461132.865502205,
-                    "end_jd": 2461133.857776911,
+                    "start_jd": 2461132.8655022047,
+                    "end_jd": 2461133.8577769115,
                     "start_iso": "02/04/2026 02:16:19 PM",
                     "end_iso": "03/04/2026 02:05:11 PM"
                 }
@@ -944,7 +944,7 @@
                     "type": "karana",
                     "index": 30,
                     "phase_index": null,
-                    "start_jd": 2461132.07720546,
+                    "start_jd": 2461132.0772054605,
                     "end_jd": 2461132.591644003,
                     "start_iso": "01/04/2026 07:21:10 PM",
                     "end_iso": "02/04/2026 07:41:58 AM"
@@ -954,7 +954,7 @@
                     "type": "karana",
                     "index": 31,
                     "phase_index": null,
-                    "start_jd": 2461132.591644003,
+                    "start_jd": 2461132.5916440026,
                     "end_jd": 2461133.1105553135,
                     "start_iso": "02/04/2026 07:41:58 AM",
                     "end_iso": "02/04/2026 08:09:11 PM"
@@ -1141,7 +1141,7 @@
                         "tithi_at_sunrise_tomorrow": false,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461131.5671785627,
+                        "target_tithi_start_jd": 2461131.567178563,
                         "target_tithi_end_jd": 2461132.591644003,
                         "standard_date": "2026-04-02",
                         "observance_date": "2026-04-02",
@@ -1253,7 +1253,7 @@
                         "tithi_at_sunrise_tomorrow": false,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461131.5671785627,
+                        "target_tithi_start_jd": 2461131.567178563,
                         "target_tithi_end_jd": 2461132.591644003,
                         "standard_date": "2026-04-02",
                         "observance_date": "2026-04-02",
@@ -1394,7 +1394,7 @@
                         "tithi_at_sunrise_tomorrow": false,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461131.5671785627,
+                        "target_tithi_start_jd": 2461131.567178563,
                         "target_tithi_end_jd": 2461132.591644003,
                         "standard_date": "2026-04-02",
                         "observance_date": "2026-04-02",
@@ -1483,8 +1483,8 @@
                     "type": "tithi",
                     "index": 16,
                     "phase_index": 1,
-                    "start_jd": 2461132.591644003,
-                    "end_jd": 2461133.633967214,
+                    "start_jd": 2461132.5916440035,
+                    "end_jd": 2461133.6339672143,
                     "start_iso": "02/04/2026 07:41:58 AM",
                     "end_iso": "03/04/2026 08:42:54 AM"
                 },
@@ -1511,7 +1511,7 @@
                     "index": 13,
                     "phase_index": null,
                     "start_jd": 2461133.0048872083,
-                    "end_jd": 2461134.078628721,
+                    "end_jd": 2461134.0786287216,
                     "start_iso": "02/04/2026 05:37:02 PM",
                     "end_iso": "03/04/2026 07:23:13 PM"
                 },
@@ -1532,8 +1532,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461133.5395906353,
-                    "end_jd": 2461133.8085714183,
+                    "start_jd": 2461133.539590635,
+                    "end_jd": 2461133.808571419,
                     "start_iso": "03/04/2026 06:27:00 AM",
                     "end_iso": "03/04/2026 12:54:20 PM"
                 },
@@ -1542,8 +1542,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461133.8085714183,
-                    "end_jd": 2461134.078628721,
+                    "start_jd": 2461133.808571418,
+                    "end_jd": 2461134.0786287226,
                     "start_iso": "03/04/2026 12:54:20 PM",
                     "end_iso": "03/04/2026 07:23:13 PM"
                 },
@@ -1553,7 +1553,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461134.078628721,
-                    "end_jd": 2461134.349749718,
+                    "end_jd": 2461134.349749719,
                     "start_iso": "03/04/2026 07:23:13 PM",
                     "end_iso": "04/04/2026 01:53:38 AM"
                 },
@@ -1562,8 +1562,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461134.349749718,
-                    "end_jd": 2461134.621916331,
+                    "start_jd": 2461134.3497497174,
+                    "end_jd": 2461134.6219163314,
                     "start_iso": "04/04/2026 01:53:38 AM",
                     "end_iso": "04/04/2026 08:25:33 AM"
                 }
@@ -1578,8 +1578,8 @@
                     "type": "yoga",
                     "index": 13,
                     "phase_index": null,
-                    "start_jd": 2461132.865502205,
-                    "end_jd": 2461133.857776911,
+                    "start_jd": 2461132.8655022047,
+                    "end_jd": 2461133.857776912,
                     "start_iso": "02/04/2026 02:16:19 PM",
                     "end_iso": "03/04/2026 02:05:11 PM"
                 },
@@ -1588,8 +1588,8 @@
                     "type": "yoga",
                     "index": 14,
                     "phase_index": null,
-                    "start_jd": 2461133.857776911,
-                    "end_jd": 2461134.863686565,
+                    "start_jd": 2461133.8577769105,
+                    "end_jd": 2461134.863686566,
                     "start_iso": "03/04/2026 02:05:11 PM",
                     "end_iso": "04/04/2026 02:13:42 PM"
                 }
@@ -1604,8 +1604,8 @@
                     "type": "karana",
                     "index": 32,
                     "phase_index": null,
-                    "start_jd": 2461133.1105553135,
-                    "end_jd": 2461133.633967214,
+                    "start_jd": 2461133.110555315,
+                    "end_jd": 2461133.6339672143,
                     "start_iso": "02/04/2026 08:09:11 PM",
                     "end_iso": "03/04/2026 08:42:54 AM"
                 },
@@ -1625,7 +1625,7 @@
                     "index": 34,
                     "phase_index": null,
                     "start_jd": 2461134.1618574094,
-                    "end_jd": 2461134.694135156,
+                    "end_jd": 2461134.6941351555,
                     "start_iso": "03/04/2026 09:23:04 PM",
                     "end_iso": "04/04/2026 10:09:33 AM"
                 }
@@ -1810,8 +1810,8 @@
                     "type": "tithi",
                     "index": 17,
                     "phase_index": 2,
-                    "start_jd": 2461133.633967214,
-                    "end_jd": 2461134.694135156,
+                    "start_jd": 2461133.6339672147,
+                    "end_jd": 2461134.6941351565,
                     "start_iso": "03/04/2026 08:42:54 AM",
                     "end_iso": "04/04/2026 10:09:33 AM"
                 },
@@ -1820,8 +1820,8 @@
                     "type": "tithi",
                     "index": 18,
                     "phase_index": 3,
-                    "start_jd": 2461134.694135156,
-                    "end_jd": 2461135.7710359,
+                    "start_jd": 2461134.6941351555,
+                    "end_jd": 2461135.7710358994,
                     "start_iso": "04/04/2026 10:09:33 AM",
                     "end_iso": "05/04/2026 12:00:17 PM"
                 }
@@ -1837,8 +1837,8 @@
                     "type": "nakshatra",
                     "index": 14,
                     "phase_index": null,
-                    "start_jd": 2461134.078628721,
-                    "end_jd": 2461135.169284423,
+                    "start_jd": 2461134.0786287216,
+                    "end_jd": 2461135.1692844224,
                     "start_iso": "03/04/2026 07:23:13 PM",
                     "end_iso": "04/04/2026 09:33:46 PM"
                 },
@@ -1847,7 +1847,7 @@
                     "type": "nakshatra",
                     "index": 15,
                     "phase_index": null,
-                    "start_jd": 2461135.169284423,
+                    "start_jd": 2461135.1692844224,
                     "end_jd": 2461136.275061841,
                     "start_iso": "04/04/2026 09:33:46 PM",
                     "end_iso": "06/04/2026 12:06:05 AM"
@@ -1859,8 +1859,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461134.349749718,
-                    "end_jd": 2461134.621916331,
+                    "start_jd": 2461134.3497497183,
+                    "end_jd": 2461134.6219163304,
                     "start_iso": "04/04/2026 01:53:38 AM",
                     "end_iso": "04/04/2026 08:25:33 AM"
                 },
@@ -1870,7 +1870,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461134.621916331,
-                    "end_jd": 2461134.8951046583,
+                    "end_jd": 2461134.8951046593,
                     "start_iso": "04/04/2026 08:25:33 AM",
                     "end_iso": "04/04/2026 02:58:57 PM"
                 },
@@ -1879,8 +1879,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461134.8951046583,
-                    "end_jd": 2461135.169284423,
+                    "start_jd": 2461134.895104658,
+                    "end_jd": 2461135.1692844233,
                     "start_iso": "04/04/2026 02:58:57 PM",
                     "end_iso": "04/04/2026 09:33:46 PM"
                 },
@@ -1889,8 +1889,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461135.169284423,
-                    "end_jd": 2461135.444418456,
+                    "start_jd": 2461135.1692844224,
+                    "end_jd": 2461135.444418457,
                     "start_iso": "04/04/2026 09:33:46 PM",
                     "end_iso": "05/04/2026 04:09:57 AM"
                 },
@@ -1900,7 +1900,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461135.444418456,
-                    "end_jd": 2461135.7204622347,
+                    "end_jd": 2461135.720462235,
                     "start_iso": "05/04/2026 04:09:57 AM",
                     "end_iso": "05/04/2026 10:47:27 AM"
                 }
@@ -1915,8 +1915,8 @@
                     "type": "yoga",
                     "index": 14,
                     "phase_index": null,
-                    "start_jd": 2461133.857776911,
-                    "end_jd": 2461134.863686565,
+                    "start_jd": 2461133.8577769105,
+                    "end_jd": 2461134.863686566,
                     "start_iso": "03/04/2026 02:05:11 PM",
                     "end_iso": "04/04/2026 02:13:42 PM"
                 },
@@ -1941,8 +1941,8 @@
                     "type": "karana",
                     "index": 34,
                     "phase_index": null,
-                    "start_jd": 2461134.1618574094,
-                    "end_jd": 2461134.694135156,
+                    "start_jd": 2461134.1618574103,
+                    "end_jd": 2461134.6941351565,
                     "start_iso": "03/04/2026 09:23:04 PM",
                     "end_iso": "04/04/2026 10:09:33 AM"
                 },
@@ -1951,8 +1951,8 @@
                     "type": "karana",
                     "index": 35,
                     "phase_index": null,
-                    "start_jd": 2461134.694135156,
-                    "end_jd": 2461135.2306224266,
+                    "start_jd": 2461134.6941351555,
+                    "end_jd": 2461135.230622426,
                     "start_iso": "04/04/2026 10:09:33 AM",
                     "end_iso": "04/04/2026 11:02:05 PM"
                 },
@@ -1961,7 +1961,7 @@
                     "type": "karana",
                     "index": 36,
                     "phase_index": null,
-                    "start_jd": 2461135.2306224266,
+                    "start_jd": 2461135.230622426,
                     "end_jd": 2461135.7710359,
                     "start_iso": "04/04/2026 11:02:05 PM",
                     "end_iso": "05/04/2026 12:00:17 PM"
@@ -2147,8 +2147,8 @@
                     "type": "tithi",
                     "index": 18,
                     "phase_index": 3,
-                    "start_jd": 2461134.694135156,
-                    "end_jd": 2461135.7710359,
+                    "start_jd": 2461134.694135157,
+                    "end_jd": 2461135.7710359003,
                     "start_iso": "04/04/2026 10:09:33 AM",
                     "end_iso": "05/04/2026 12:00:17 PM"
                 },
@@ -2157,7 +2157,7 @@
                     "type": "tithi",
                     "index": 19,
                     "phase_index": 4,
-                    "start_jd": 2461135.7710359,
+                    "start_jd": 2461135.7710358994,
                     "end_jd": 2461136.861892338,
                     "start_iso": "05/04/2026 12:00:17 PM",
                     "end_iso": "06/04/2026 02:11:07 PM"
@@ -2174,7 +2174,7 @@
                     "type": "nakshatra",
                     "index": 15,
                     "phase_index": null,
-                    "start_jd": 2461135.169284423,
+                    "start_jd": 2461135.1692844233,
                     "end_jd": 2461136.275061841,
                     "start_iso": "04/04/2026 09:33:46 PM",
                     "end_iso": "06/04/2026 12:06:05 AM"
@@ -2197,7 +2197,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461135.444418456,
-                    "end_jd": 2461135.7204622347,
+                    "end_jd": 2461135.720462235,
                     "start_iso": "05/04/2026 04:09:57 AM",
                     "end_iso": "05/04/2026 10:47:27 AM"
                 },
@@ -2216,8 +2216,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461135.997363481,
-                    "end_jd": 2461136.275061841,
+                    "start_jd": 2461135.9973634807,
+                    "end_jd": 2461136.2750618416,
                     "start_iso": "05/04/2026 05:26:12 PM",
                     "end_iso": "06/04/2026 12:06:05 AM"
                 },
@@ -2242,7 +2242,7 @@
                     "type": "yoga",
                     "index": 15,
                     "phase_index": null,
-                    "start_jd": 2461134.863686565,
+                    "start_jd": 2461134.8636865653,
                     "end_jd": 2461135.882159091,
                     "start_iso": "04/04/2026 02:13:42 PM",
                     "end_iso": "05/04/2026 02:40:18 PM"
@@ -2252,7 +2252,7 @@
                     "type": "yoga",
                     "index": 16,
                     "phase_index": null,
-                    "start_jd": 2461135.882159091,
+                    "start_jd": 2461135.8821590906,
                     "end_jd": 2461136.910969674,
                     "start_iso": "05/04/2026 02:40:18 PM",
                     "end_iso": "06/04/2026 03:21:47 PM"
@@ -2268,8 +2268,8 @@
                     "type": "karana",
                     "index": 36,
                     "phase_index": null,
-                    "start_jd": 2461135.2306224266,
-                    "end_jd": 2461135.7710359,
+                    "start_jd": 2461135.2306224275,
+                    "end_jd": 2461135.7710359003,
                     "start_iso": "04/04/2026 11:02:05 PM",
                     "end_iso": "05/04/2026 12:00:17 PM"
                 },
@@ -2278,7 +2278,7 @@
                     "type": "karana",
                     "index": 37,
                     "phase_index": null,
-                    "start_jd": 2461135.7710359,
+                    "start_jd": 2461135.7710358994,
                     "end_jd": 2461136.3149713627,
                     "start_iso": "05/04/2026 12:00:17 PM",
                     "end_iso": "06/04/2026 01:03:33 AM"
@@ -2631,7 +2631,7 @@
                     "type": "nakshatra",
                     "index": 16,
                     "phase_index": null,
-                    "start_jd": 2461136.275061841,
+                    "start_jd": 2461136.2750618416,
                     "end_jd": 2461137.392326942,
                     "start_iso": "06/04/2026 12:06:05 AM",
                     "end_iso": "07/04/2026 02:54:57 AM"
@@ -2642,7 +2642,7 @@
                     "index": 17,
                     "phase_index": null,
                     "start_jd": 2461137.392326942,
-                    "end_jd": 2461138.5153631303,
+                    "end_jd": 2461138.51536313,
                     "start_iso": "07/04/2026 02:54:57 AM",
                     "end_iso": "08/04/2026 05:52:07 AM"
                 }
@@ -2653,7 +2653,7 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461136.275061841,
+                    "start_jd": 2461136.2750618416,
                     "end_jd": 2461136.553488657,
                     "start_iso": "06/04/2026 12:06:05 AM",
                     "end_iso": "06/04/2026 06:47:01 AM"
@@ -2683,7 +2683,7 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461137.112210878,
+                    "start_jd": 2461137.1122108777,
                     "end_jd": 2461137.392326942,
                     "start_iso": "06/04/2026 08:11:35 PM",
                     "end_iso": "07/04/2026 02:54:57 AM"
@@ -2709,7 +2709,7 @@
                     "type": "yoga",
                     "index": 16,
                     "phase_index": null,
-                    "start_jd": 2461135.882159091,
+                    "start_jd": 2461135.8821590906,
                     "end_jd": 2461136.910969674,
                     "start_iso": "05/04/2026 02:40:18 PM",
                     "end_iso": "06/04/2026 03:21:47 PM"
@@ -2735,7 +2735,7 @@
                     "type": "karana",
                     "index": 38,
                     "phase_index": null,
-                    "start_jd": 2461136.3149713627,
+                    "start_jd": 2461136.314971363,
                     "end_jd": 2461136.861892338,
                     "start_iso": "06/04/2026 01:03:33 AM",
                     "end_iso": "06/04/2026 02:11:07 PM"
@@ -2746,7 +2746,7 @@
                     "index": 39,
                     "phase_index": null,
                     "start_jd": 2461136.861892338,
-                    "end_jd": 2461137.411124801,
+                    "end_jd": 2461137.4111248003,
                     "start_iso": "06/04/2026 02:11:07 PM",
                     "end_iso": "07/04/2026 03:22:01 AM"
                 },
@@ -2755,7 +2755,7 @@
                     "type": "karana",
                     "index": 40,
                     "phase_index": null,
-                    "start_jd": 2461137.411124801,
+                    "start_jd": 2461137.4111248003,
                     "end_jd": 2461137.9618596924,
                     "start_iso": "07/04/2026 03:22:01 AM",
                     "end_iso": "07/04/2026 04:35:04 PM"
@@ -2953,7 +2953,7 @@
                     "index": 21,
                     "phase_index": 6,
                     "start_jd": 2461137.9618596924,
-                    "end_jd": 2461139.064004371,
+                    "end_jd": 2461139.0640043705,
                     "start_iso": "07/04/2026 04:35:04 PM",
                     "end_iso": "08/04/2026 07:02:09 PM"
                 }
@@ -2970,7 +2970,7 @@
                     "index": 17,
                     "phase_index": null,
                     "start_jd": 2461137.392326942,
-                    "end_jd": 2461138.5153631303,
+                    "end_jd": 2461138.51536313,
                     "start_iso": "07/04/2026 02:54:57 AM",
                     "end_iso": "08/04/2026 05:52:07 AM"
                 },
@@ -2979,8 +2979,8 @@
                     "type": "nakshatra",
                     "index": 18,
                     "phase_index": null,
-                    "start_jd": 2461138.5153631303,
-                    "end_jd": 2461139.6365908855,
+                    "start_jd": 2461138.51536313,
+                    "end_jd": 2461139.636590885,
                     "start_iso": "08/04/2026 05:52:07 AM",
                     "end_iso": "09/04/2026 08:46:41 AM"
                 }
@@ -3002,7 +3002,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461137.6728131697,
-                    "end_jd": 2461137.95356006,
+                    "end_jd": 2461137.9535600594,
                     "start_iso": "07/04/2026 09:38:51 AM",
                     "end_iso": "07/04/2026 04:23:07 PM"
                 },
@@ -3011,8 +3011,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461137.95356006,
-                    "end_jd": 2461138.2344510336,
+                    "start_jd": 2461137.9535600594,
+                    "end_jd": 2461138.234451033,
                     "start_iso": "07/04/2026 04:23:07 PM",
                     "end_iso": "07/04/2026 11:07:36 PM"
                 },
@@ -3021,8 +3021,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461138.2344510336,
-                    "end_jd": 2461138.5153631303,
+                    "start_jd": 2461138.234451033,
+                    "end_jd": 2461138.51536313,
                     "start_iso": "07/04/2026 11:07:36 PM",
                     "end_iso": "08/04/2026 05:52:07 AM"
                 },
@@ -3031,8 +3031,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461138.5153631303,
-                    "end_jd": 2461138.7961678514,
+                    "start_jd": 2461138.51536313,
+                    "end_jd": 2461138.796167851,
                     "start_iso": "08/04/2026 05:52:07 AM",
                     "end_iso": "08/04/2026 12:36:28 PM"
                 }
@@ -3058,7 +3058,7 @@
                     "index": 18,
                     "phase_index": null,
                     "start_jd": 2461137.946530576,
-                    "end_jd": 2461138.983902759,
+                    "end_jd": 2461138.9839027585,
                     "start_iso": "07/04/2026 04:13:00 PM",
                     "end_iso": "08/04/2026 05:06:49 PM"
                 }
@@ -3073,7 +3073,7 @@
                     "type": "karana",
                     "index": 40,
                     "phase_index": null,
-                    "start_jd": 2461137.411124801,
+                    "start_jd": 2461137.4111248003,
                     "end_jd": 2461137.9618596924,
                     "start_iso": "07/04/2026 03:22:01 AM",
                     "end_iso": "07/04/2026 04:35:04 PM"
@@ -3094,7 +3094,7 @@
                     "index": 42,
                     "phase_index": null,
                     "start_jd": 2461138.513164494,
-                    "end_jd": 2461139.064004371,
+                    "end_jd": 2461139.0640043705,
                     "start_iso": "08/04/2026 05:48:57 AM",
                     "end_iso": "08/04/2026 07:02:09 PM"
                 }
@@ -3308,7 +3308,7 @@
                     "index": 21,
                     "phase_index": 6,
                     "start_jd": 2461137.9618596924,
-                    "end_jd": 2461139.064004371,
+                    "end_jd": 2461139.0640043705,
                     "start_iso": "07/04/2026 04:35:04 PM",
                     "end_iso": "08/04/2026 07:02:09 PM"
                 },
@@ -3317,8 +3317,8 @@
                     "type": "tithi",
                     "index": 22,
                     "phase_index": 7,
-                    "start_jd": 2461139.064004371,
-                    "end_jd": 2461140.1598273455,
+                    "start_jd": 2461139.0640043705,
+                    "end_jd": 2461140.159827345,
                     "start_iso": "08/04/2026 07:02:09 PM",
                     "end_iso": "09/04/2026 09:20:09 PM"
                 }
@@ -3334,8 +3334,8 @@
                     "type": "nakshatra",
                     "index": 18,
                     "phase_index": null,
-                    "start_jd": 2461138.5153631303,
-                    "end_jd": 2461139.6365908855,
+                    "start_jd": 2461138.51536313,
+                    "end_jd": 2461139.636590885,
                     "start_iso": "08/04/2026 05:52:07 AM",
                     "end_iso": "09/04/2026 08:46:41 AM"
                 }
@@ -3346,8 +3346,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461138.5153631303,
-                    "end_jd": 2461138.7961678514,
+                    "start_jd": 2461138.51536313,
+                    "end_jd": 2461138.796167851,
                     "start_iso": "08/04/2026 05:52:07 AM",
                     "end_iso": "08/04/2026 12:36:28 PM"
                 },
@@ -3356,7 +3356,7 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461138.7961678514,
+                    "start_jd": 2461138.796167851,
                     "end_jd": 2461139.076732129,
                     "start_iso": "08/04/2026 12:36:28 PM",
                     "end_iso": "08/04/2026 07:20:29 PM"
@@ -3367,7 +3367,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461139.076732129,
-                    "end_jd": 2461139.356919418,
+                    "end_jd": 2461139.3569194176,
                     "start_iso": "08/04/2026 07:20:29 PM",
                     "end_iso": "09/04/2026 02:03:57 AM"
                 },
@@ -3376,8 +3376,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461139.356919418,
-                    "end_jd": 2461139.6365908855,
+                    "start_jd": 2461139.3569194176,
+                    "end_jd": 2461139.636590885,
                     "start_iso": "09/04/2026 02:03:57 AM",
                     "end_iso": "09/04/2026 08:46:41 AM"
                 }
@@ -3393,7 +3393,7 @@
                     "index": 18,
                     "phase_index": null,
                     "start_jd": 2461137.946530576,
-                    "end_jd": 2461138.983902759,
+                    "end_jd": 2461138.9839027585,
                     "start_iso": "07/04/2026 04:13:00 PM",
                     "end_iso": "08/04/2026 05:06:49 PM"
                 },
@@ -3402,8 +3402,8 @@
                     "type": "yoga",
                     "index": 19,
                     "phase_index": null,
-                    "start_jd": 2461138.983902759,
-                    "end_jd": 2461140.0170999314,
+                    "start_jd": 2461138.9839027585,
+                    "end_jd": 2461140.017099931,
                     "start_iso": "08/04/2026 05:06:49 PM",
                     "end_iso": "09/04/2026 05:54:37 PM"
                 }
@@ -3419,7 +3419,7 @@
                     "index": 42,
                     "phase_index": null,
                     "start_jd": 2461138.513164494,
-                    "end_jd": 2461139.064004371,
+                    "end_jd": 2461139.0640043705,
                     "start_iso": "08/04/2026 05:48:57 AM",
                     "end_iso": "08/04/2026 07:02:09 PM"
                 },
@@ -3428,8 +3428,8 @@
                     "type": "karana",
                     "index": 43,
                     "phase_index": null,
-                    "start_jd": 2461139.064004371,
-                    "end_jd": 2461139.613272406,
+                    "start_jd": 2461139.0640043705,
+                    "end_jd": 2461139.6132724057,
                     "start_iso": "08/04/2026 07:02:09 PM",
                     "end_iso": "09/04/2026 08:13:06 AM"
                 }
@@ -3614,8 +3614,8 @@
                     "type": "tithi",
                     "index": 22,
                     "phase_index": 7,
-                    "start_jd": 2461139.064004371,
-                    "end_jd": 2461140.1598273455,
+                    "start_jd": 2461139.0640043705,
+                    "end_jd": 2461140.159827345,
                     "start_iso": "08/04/2026 07:02:09 PM",
                     "end_iso": "09/04/2026 09:20:09 PM"
                 },
@@ -3624,8 +3624,8 @@
                     "type": "tithi",
                     "index": 23,
                     "phase_index": 8,
-                    "start_jd": 2461140.1598273455,
-                    "end_jd": 2461141.240318572,
+                    "start_jd": 2461140.159827345,
+                    "end_jd": 2461141.2403185694,
                     "start_iso": "09/04/2026 09:20:09 PM",
                     "end_iso": "10/04/2026 11:16:03 PM"
                 }
@@ -3641,8 +3641,8 @@
                     "type": "nakshatra",
                     "index": 18,
                     "phase_index": null,
-                    "start_jd": 2461138.5153631303,
-                    "end_jd": 2461139.6365908855,
+                    "start_jd": 2461138.51536313,
+                    "end_jd": 2461139.636590885,
                     "start_iso": "08/04/2026 05:52:07 AM",
                     "end_iso": "09/04/2026 08:46:41 AM"
                 },
@@ -3651,8 +3651,8 @@
                     "type": "nakshatra",
                     "index": 19,
                     "phase_index": null,
-                    "start_jd": 2461139.6365908855,
-                    "end_jd": 2461140.7473343536,
+                    "start_jd": 2461139.636590885,
+                    "end_jd": 2461140.7473343527,
                     "start_iso": "09/04/2026 08:46:41 AM",
                     "end_iso": "10/04/2026 11:26:09 AM"
                 }
@@ -3663,8 +3663,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461139.356919418,
-                    "end_jd": 2461139.6365908855,
+                    "start_jd": 2461139.3569194176,
+                    "end_jd": 2461139.636590885,
                     "start_iso": "09/04/2026 02:03:57 AM",
                     "end_iso": "09/04/2026 08:46:41 AM"
                 },
@@ -3673,8 +3673,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461139.6365908855,
-                    "end_jd": 2461139.915606682,
+                    "start_jd": 2461139.636590885,
+                    "end_jd": 2461139.9156066813,
                     "start_iso": "09/04/2026 08:46:41 AM",
                     "end_iso": "09/04/2026 03:28:28 PM"
                 },
@@ -3683,8 +3683,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461139.915606682,
-                    "end_jd": 2461140.193827269,
+                    "start_jd": 2461139.9156066817,
+                    "end_jd": 2461140.1938272687,
                     "start_iso": "09/04/2026 03:28:28 PM",
                     "end_iso": "09/04/2026 10:09:06 PM"
                 },
@@ -3694,7 +3694,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461140.193827269,
-                    "end_jd": 2461140.471114774,
+                    "end_jd": 2461140.471114772,
                     "start_iso": "09/04/2026 10:09:06 PM",
                     "end_iso": "10/04/2026 04:48:24 AM"
                 },
@@ -3703,8 +3703,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461140.471114774,
-                    "end_jd": 2461140.7473343536,
+                    "start_jd": 2461140.4711147733,
+                    "end_jd": 2461140.7473343513,
                     "start_iso": "10/04/2026 04:48:24 AM",
                     "end_iso": "10/04/2026 11:26:09 AM"
                 }
@@ -3719,8 +3719,8 @@
                     "type": "yoga",
                     "index": 19,
                     "phase_index": null,
-                    "start_jd": 2461138.983902759,
-                    "end_jd": 2461140.0170999314,
+                    "start_jd": 2461138.9839027585,
+                    "end_jd": 2461140.017099931,
                     "start_iso": "08/04/2026 05:06:49 PM",
                     "end_iso": "09/04/2026 05:54:37 PM"
                 },
@@ -3730,7 +3730,7 @@
                     "index": 20,
                     "phase_index": null,
                     "start_jd": 2461140.0170999314,
-                    "end_jd": 2461141.03967948,
+                    "end_jd": 2461141.039679478,
                     "start_iso": "09/04/2026 05:54:37 PM",
                     "end_iso": "10/04/2026 06:27:08 PM"
                 }
@@ -3745,8 +3745,8 @@
                     "type": "karana",
                     "index": 43,
                     "phase_index": null,
-                    "start_jd": 2461139.064004371,
-                    "end_jd": 2461139.613272406,
+                    "start_jd": 2461139.0640043705,
+                    "end_jd": 2461139.6132724057,
                     "start_iso": "08/04/2026 07:02:09 PM",
                     "end_iso": "09/04/2026 08:13:06 AM"
                 },
@@ -3755,8 +3755,8 @@
                     "type": "karana",
                     "index": 44,
                     "phase_index": null,
-                    "start_jd": 2461139.613272406,
-                    "end_jd": 2461140.1598273455,
+                    "start_jd": 2461139.6132724057,
+                    "end_jd": 2461140.159827345,
                     "start_iso": "09/04/2026 08:13:06 AM",
                     "end_iso": "09/04/2026 09:20:09 PM"
                 },
@@ -3765,8 +3765,8 @@
                     "type": "karana",
                     "index": 45,
                     "phase_index": null,
-                    "start_jd": 2461140.1598273455,
-                    "end_jd": 2461140.702536228,
+                    "start_jd": 2461140.159827345,
+                    "end_jd": 2461140.7025362276,
                     "start_iso": "09/04/2026 09:20:09 PM",
                     "end_iso": "10/04/2026 10:21:39 AM"
                 }
@@ -3969,8 +3969,8 @@
                         "tithi_at_sunrise_tomorrow": true,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461140.1598273455,
-                        "target_tithi_end_jd": 2461141.240318572,
+                        "target_tithi_start_jd": 2461140.1598273446,
+                        "target_tithi_end_jd": 2461141.2403185703,
                         "standard_date": "2026-04-10",
                         "observance_date": "2026-04-09",
                         "observance_note": "Exception: Standard Dark Half (waning) tithi 8 falls on 2026-04-10 at sunrise, but due to tradition/ritual requiring Nishitha presence, it is celebrated on 2026-04-09.",
@@ -4059,8 +4059,8 @@
                     "type": "tithi",
                     "index": 23,
                     "phase_index": 8,
-                    "start_jd": 2461140.1598273455,
-                    "end_jd": 2461141.240318572,
+                    "start_jd": 2461140.1598273446,
+                    "end_jd": 2461141.2403185703,
                     "start_iso": "09/04/2026 09:20:09 PM",
                     "end_iso": "10/04/2026 11:16:03 PM"
                 },
@@ -4070,7 +4070,7 @@
                     "index": 24,
                     "phase_index": 9,
                     "start_jd": 2461141.240318572,
-                    "end_jd": 2461142.297291514,
+                    "end_jd": 2461142.297291513,
                     "start_iso": "10/04/2026 11:16:03 PM",
                     "end_iso": "12/04/2026 12:38:05 AM"
                 }
@@ -4086,8 +4086,8 @@
                     "type": "nakshatra",
                     "index": 19,
                     "phase_index": null,
-                    "start_jd": 2461139.6365908855,
-                    "end_jd": 2461140.7473343536,
+                    "start_jd": 2461139.636590885,
+                    "end_jd": 2461140.747334352,
                     "start_iso": "09/04/2026 08:46:41 AM",
                     "end_iso": "10/04/2026 11:26:09 AM"
                 },
@@ -4096,8 +4096,8 @@
                     "type": "nakshatra",
                     "index": 20,
                     "phase_index": null,
-                    "start_jd": 2461140.7473343536,
-                    "end_jd": 2461141.839015803,
+                    "start_jd": 2461140.747334353,
+                    "end_jd": 2461141.8390158005,
                     "start_iso": "10/04/2026 11:26:09 AM",
                     "end_iso": "11/04/2026 01:38:10 PM"
                 }
@@ -4108,8 +4108,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461140.471114774,
-                    "end_jd": 2461140.7473343536,
+                    "start_jd": 2461140.4711147733,
+                    "end_jd": 2461140.747334352,
                     "start_iso": "10/04/2026 04:48:24 AM",
                     "end_iso": "10/04/2026 11:26:09 AM"
                 },
@@ -4118,8 +4118,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461140.7473343536,
-                    "end_jd": 2461141.0223555295,
+                    "start_jd": 2461140.747334353,
+                    "end_jd": 2461141.0223555267,
                     "start_iso": "10/04/2026 11:26:09 AM",
                     "end_iso": "10/04/2026 06:02:11 PM"
                 },
@@ -4128,8 +4128,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461141.0223555295,
-                    "end_jd": 2461141.2960534752,
+                    "start_jd": 2461141.022355529,
+                    "end_jd": 2461141.2960534724,
                     "start_iso": "10/04/2026 06:02:11 PM",
                     "end_iso": "11/04/2026 12:36:19 AM"
                 },
@@ -4139,7 +4139,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461141.2960534752,
-                    "end_jd": 2461141.5683102286,
+                    "end_jd": 2461141.568310225,
                     "start_iso": "11/04/2026 12:36:19 AM",
                     "end_iso": "11/04/2026 07:08:22 AM"
                 }
@@ -4154,8 +4154,8 @@
                     "type": "yoga",
                     "index": 20,
                     "phase_index": null,
-                    "start_jd": 2461140.0170999314,
-                    "end_jd": 2461141.03967948,
+                    "start_jd": 2461140.017099931,
+                    "end_jd": 2461141.039679479,
                     "start_iso": "09/04/2026 05:54:37 PM",
                     "end_iso": "10/04/2026 06:27:08 PM"
                 },
@@ -4165,7 +4165,7 @@
                     "index": 21,
                     "phase_index": null,
                     "start_jd": 2461141.03967948,
-                    "end_jd": 2461142.0455162665,
+                    "end_jd": 2461142.0455162628,
                     "start_iso": "10/04/2026 06:27:08 PM",
                     "end_iso": "11/04/2026 06:35:32 PM"
                 }
@@ -4180,8 +4180,8 @@
                     "type": "karana",
                     "index": 45,
                     "phase_index": null,
-                    "start_jd": 2461140.1598273455,
-                    "end_jd": 2461140.702536228,
+                    "start_jd": 2461140.1598273446,
+                    "end_jd": 2461140.7025362267,
                     "start_iso": "09/04/2026 09:20:09 PM",
                     "end_iso": "10/04/2026 10:21:39 AM"
                 },
@@ -4190,7 +4190,7 @@
                     "type": "karana",
                     "index": 46,
                     "phase_index": null,
-                    "start_jd": 2461140.702536228,
+                    "start_jd": 2461140.7025362276,
                     "end_jd": 2461141.240318572,
                     "start_iso": "10/04/2026 10:21:39 AM",
                     "end_iso": "10/04/2026 11:16:03 PM"
@@ -4428,8 +4428,8 @@
                         "tithi_at_sunrise_tomorrow": false,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461140.1598273455,
-                        "target_tithi_end_jd": 2461141.240318572,
+                        "target_tithi_start_jd": 2461140.1598273446,
+                        "target_tithi_end_jd": 2461141.2403185703,
                         "standard_date": "2026-04-10",
                         "observance_date": "2026-04-10",
                         "decision": {
@@ -4517,8 +4517,8 @@
                     "type": "tithi",
                     "index": 24,
                     "phase_index": 9,
-                    "start_jd": 2461141.240318572,
-                    "end_jd": 2461142.297291514,
+                    "start_jd": 2461141.240318569,
+                    "end_jd": 2461142.2972915075,
                     "start_iso": "10/04/2026 11:16:03 PM",
                     "end_iso": "12/04/2026 12:38:05 AM"
                 },
@@ -4527,8 +4527,8 @@
                     "type": "tithi",
                     "index": 25,
                     "phase_index": 10,
-                    "start_jd": 2461142.297291514,
-                    "end_jd": 2461143.3245986644,
+                    "start_jd": 2461142.2972915135,
+                    "end_jd": 2461143.3245986556,
                     "start_iso": "12/04/2026 12:38:05 AM",
                     "end_iso": "13/04/2026 01:17:25 AM"
                 }
@@ -4544,8 +4544,8 @@
                     "type": "nakshatra",
                     "index": 20,
                     "phase_index": null,
-                    "start_jd": 2461140.7473343536,
-                    "end_jd": 2461141.839015803,
+                    "start_jd": 2461140.747334352,
+                    "end_jd": 2461141.839015799,
                     "start_iso": "10/04/2026 11:26:09 AM",
                     "end_iso": "11/04/2026 01:38:10 PM"
                 },
@@ -4555,7 +4555,7 @@
                     "index": 21,
                     "phase_index": null,
                     "start_jd": 2461141.839015803,
-                    "end_jd": 2461142.9044578723,
+                    "end_jd": 2461142.9044578657,
                     "start_iso": "11/04/2026 01:38:10 PM",
                     "end_iso": "12/04/2026 03:12:25 PM"
                 }
@@ -4566,7 +4566,7 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461141.2960534752,
+                    "start_jd": 2461141.2960534734,
                     "end_jd": 2461141.5683102286,
                     "start_iso": "11/04/2026 12:36:19 AM",
                     "end_iso": "11/04/2026 07:08:22 AM"
@@ -4577,7 +4577,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461141.5683102286,
-                    "end_jd": 2461141.839015803,
+                    "end_jd": 2461141.8390157986,
                     "start_iso": "11/04/2026 07:08:22 AM",
                     "end_iso": "11/04/2026 01:38:10 PM"
                 },
@@ -4587,7 +4587,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461141.839015803,
-                    "end_jd": 2461142.108069187,
+                    "end_jd": 2461142.108069182,
                     "start_iso": "11/04/2026 01:38:10 PM",
                     "end_iso": "11/04/2026 08:05:37 PM"
                 },
@@ -4596,8 +4596,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461142.108069187,
-                    "end_jd": 2461142.375379209,
+                    "start_jd": 2461142.1080691866,
+                    "end_jd": 2461142.3753792034,
                     "start_iso": "11/04/2026 08:05:37 PM",
                     "end_iso": "12/04/2026 02:30:32 AM"
                 },
@@ -4606,8 +4606,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461142.375379209,
-                    "end_jd": 2461142.6408652607,
+                    "start_jd": 2461142.3753792085,
+                    "end_jd": 2461142.6408652547,
                     "start_iso": "12/04/2026 02:30:32 AM",
                     "end_iso": "12/04/2026 08:52:50 AM"
                 }
@@ -4622,8 +4622,8 @@
                     "type": "yoga",
                     "index": 21,
                     "phase_index": null,
-                    "start_jd": 2461141.03967948,
-                    "end_jd": 2461142.0455162665,
+                    "start_jd": 2461141.039679479,
+                    "end_jd": 2461142.045516263,
                     "start_iso": "10/04/2026 06:27:08 PM",
                     "end_iso": "11/04/2026 06:35:32 PM"
                 },
@@ -4633,7 +4633,7 @@
                     "index": 22,
                     "phase_index": null,
                     "start_jd": 2461142.0455162665,
-                    "end_jd": 2461143.0295817787,
+                    "end_jd": 2461143.0295817726,
                     "start_iso": "11/04/2026 06:35:32 PM",
                     "end_iso": "12/04/2026 06:12:35 PM"
                 }
@@ -4648,8 +4648,8 @@
                     "type": "karana",
                     "index": 47,
                     "phase_index": null,
-                    "start_jd": 2461141.240318572,
-                    "end_jd": 2461141.772188506,
+                    "start_jd": 2461141.240318569,
+                    "end_jd": 2461141.7721885014,
                     "start_iso": "10/04/2026 11:16:03 PM",
                     "end_iso": "11/04/2026 12:01:57 PM"
                 },
@@ -4659,7 +4659,7 @@
                     "index": 48,
                     "phase_index": null,
                     "start_jd": 2461141.772188506,
-                    "end_jd": 2461142.297291514,
+                    "end_jd": 2461142.297291513,
                     "start_iso": "11/04/2026 12:01:57 PM",
                     "end_iso": "12/04/2026 12:38:05 AM"
                 },
@@ -4668,8 +4668,8 @@
                     "type": "karana",
                     "index": 49,
                     "phase_index": null,
-                    "start_jd": 2461142.297291514,
-                    "end_jd": 2461142.814933217,
+                    "start_jd": 2461142.2972915135,
+                    "end_jd": 2461142.8149332153,
                     "start_iso": "12/04/2026 12:38:05 AM",
                     "end_iso": "12/04/2026 01:03:30 PM"
                 }
@@ -4854,8 +4854,8 @@
                     "type": "tithi",
                     "index": 25,
                     "phase_index": 10,
-                    "start_jd": 2461142.297291514,
-                    "end_jd": 2461143.3245986644,
+                    "start_jd": 2461142.297291504,
+                    "end_jd": 2461143.3245986556,
                     "start_iso": "12/04/2026 12:38:05 AM",
                     "end_iso": "13/04/2026 01:17:25 AM"
                 },
@@ -4865,7 +4865,7 @@
                     "index": 26,
                     "phase_index": 11,
                     "start_jd": 2461143.3245986644,
-                    "end_jd": 2461144.3188854386,
+                    "end_jd": 2461144.318885428,
                     "start_iso": "13/04/2026 01:17:25 AM",
                     "end_iso": "14/04/2026 01:09:11 AM"
                 }
@@ -4881,8 +4881,8 @@
                     "type": "nakshatra",
                     "index": 21,
                     "phase_index": null,
-                    "start_jd": 2461141.839015803,
-                    "end_jd": 2461142.9044578723,
+                    "start_jd": 2461141.839015802,
+                    "end_jd": 2461142.904457862,
                     "start_iso": "11/04/2026 01:38:10 PM",
                     "end_iso": "12/04/2026 03:12:25 PM"
                 },
@@ -4891,8 +4891,8 @@
                     "type": "nakshatra",
                     "index": 22,
                     "phase_index": null,
-                    "start_jd": 2461142.9044578723,
-                    "end_jd": 2461143.938913849,
+                    "start_jd": 2461142.904457872,
+                    "end_jd": 2461143.9389138366,
                     "start_iso": "12/04/2026 03:12:25 PM",
                     "end_iso": "13/04/2026 04:02:02 PM"
                 }
@@ -4903,8 +4903,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461142.375379209,
-                    "end_jd": 2461142.6408652607,
+                    "start_jd": 2461142.3753792048,
+                    "end_jd": 2461142.640865258,
                     "start_iso": "12/04/2026 02:30:32 AM",
                     "end_iso": "12/04/2026 08:52:50 AM"
                 },
@@ -4913,8 +4913,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461142.6408652607,
-                    "end_jd": 2461142.9044578723,
+                    "start_jd": 2461142.6408652603,
+                    "end_jd": 2461142.9044578653,
                     "start_iso": "12/04/2026 08:52:50 AM",
                     "end_iso": "12/04/2026 03:12:25 PM"
                 },
@@ -4923,8 +4923,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461142.9044578723,
-                    "end_jd": 2461143.166099133,
+                    "start_jd": 2461142.904457872,
+                    "end_jd": 2461143.166099126,
                     "start_iso": "12/04/2026 03:12:25 PM",
                     "end_iso": "12/04/2026 09:29:10 PM"
                 },
@@ -4933,8 +4933,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461143.166099133,
-                    "end_jd": 2461143.425742967,
+                    "start_jd": 2461143.1660991325,
+                    "end_jd": 2461143.425742959,
                     "start_iso": "12/04/2026 09:29:10 PM",
                     "end_iso": "13/04/2026 03:43:04 AM"
                 },
@@ -4943,8 +4943,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461143.425742967,
-                    "end_jd": 2461143.6833552597,
+                    "start_jd": 2461143.4257429666,
+                    "end_jd": 2461143.6833552513,
                     "start_iso": "13/04/2026 03:43:04 AM",
                     "end_iso": "13/04/2026 09:54:01 AM"
                 }
@@ -4959,8 +4959,8 @@
                     "type": "yoga",
                     "index": 22,
                     "phase_index": null,
-                    "start_jd": 2461142.0455162665,
-                    "end_jd": 2461143.0295817787,
+                    "start_jd": 2461142.0455162623,
+                    "end_jd": 2461143.0295817726,
                     "start_iso": "11/04/2026 06:35:32 PM",
                     "end_iso": "12/04/2026 06:12:35 PM"
                 },
@@ -4970,7 +4970,7 @@
                     "index": 23,
                     "phase_index": null,
                     "start_jd": 2461143.0295817787,
-                    "end_jd": 2461143.988546181,
+                    "end_jd": 2461143.9885461736,
                     "start_iso": "12/04/2026 06:12:35 PM",
                     "end_iso": "13/04/2026 05:13:30 PM"
                 }
@@ -4985,8 +4985,8 @@
                     "type": "karana",
                     "index": 49,
                     "phase_index": null,
-                    "start_jd": 2461142.297291514,
-                    "end_jd": 2461142.814933217,
+                    "start_jd": 2461142.297291504,
+                    "end_jd": 2461142.814933203,
                     "start_iso": "12/04/2026 12:38:05 AM",
                     "end_iso": "12/04/2026 01:03:30 PM"
                 },
@@ -4995,8 +4995,8 @@
                     "type": "karana",
                     "index": 50,
                     "phase_index": null,
-                    "start_jd": 2461142.814933217,
-                    "end_jd": 2461143.3245986644,
+                    "start_jd": 2461142.8149332167,
+                    "end_jd": 2461143.324598661,
                     "start_iso": "12/04/2026 01:03:30 PM",
                     "end_iso": "13/04/2026 01:17:25 AM"
                 },
@@ -5006,7 +5006,7 @@
                     "index": 51,
                     "phase_index": null,
                     "start_jd": 2461143.3245986644,
-                    "end_jd": 2461143.8259617533,
+                    "end_jd": 2461143.8259617477,
                     "start_iso": "13/04/2026 01:17:25 AM",
                     "end_iso": "13/04/2026 01:19:23 PM"
                 }
@@ -5192,8 +5192,8 @@
                     "type": "tithi",
                     "index": 26,
                     "phase_index": 11,
-                    "start_jd": 2461143.3245986644,
-                    "end_jd": 2461144.3188854386,
+                    "start_jd": 2461143.324598654,
+                    "end_jd": 2461144.3188854284,
                     "start_iso": "13/04/2026 01:17:25 AM",
                     "end_iso": "14/04/2026 01:09:11 AM"
                 },
@@ -5203,7 +5203,7 @@
                     "index": 27,
                     "phase_index": 12,
                     "start_jd": 2461144.3188854386,
-                    "end_jd": 2461145.2797601917,
+                    "end_jd": 2461145.2797601745,
                     "start_iso": "14/04/2026 01:09:11 AM",
                     "end_iso": "15/04/2026 12:12:51 AM"
                 }
@@ -5219,8 +5219,8 @@
                     "type": "nakshatra",
                     "index": 22,
                     "phase_index": null,
-                    "start_jd": 2461142.9044578723,
-                    "end_jd": 2461143.938913849,
+                    "start_jd": 2461142.904457872,
+                    "end_jd": 2461143.9389138375,
                     "start_iso": "12/04/2026 03:12:25 PM",
                     "end_iso": "13/04/2026 04:02:02 PM"
                 },
@@ -5230,7 +5230,7 @@
                     "index": 23,
                     "phase_index": null,
                     "start_jd": 2461143.938913849,
-                    "end_jd": 2461144.9405758544,
+                    "end_jd": 2461144.9405758367,
                     "start_iso": "13/04/2026 04:02:02 PM",
                     "end_iso": "14/04/2026 04:04:25 PM"
                 }
@@ -5241,8 +5241,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461143.425742967,
-                    "end_jd": 2461143.6833552597,
+                    "start_jd": 2461143.4257429643,
+                    "end_jd": 2461143.683355252,
                     "start_iso": "13/04/2026 03:43:04 AM",
                     "end_iso": "13/04/2026 09:54:01 AM"
                 },
@@ -5251,8 +5251,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461143.6833552597,
-                    "end_jd": 2461143.938913849,
+                    "start_jd": 2461143.6833552592,
+                    "end_jd": 2461143.938913841,
                     "start_iso": "13/04/2026 09:54:01 AM",
                     "end_iso": "13/04/2026 04:02:02 PM"
                 },
@@ -5262,7 +5262,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461143.938913849,
-                    "end_jd": 2461144.1924083973,
+                    "end_jd": 2461144.1924083885,
                     "start_iso": "13/04/2026 04:02:02 PM",
                     "end_iso": "13/04/2026 10:07:04 PM"
                 },
@@ -5271,8 +5271,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461144.1924083973,
-                    "end_jd": 2461144.4438401377,
+                    "start_jd": 2461144.192408397,
+                    "end_jd": 2461144.4438401284,
                     "start_iso": "13/04/2026 10:07:04 PM",
                     "end_iso": "14/04/2026 04:09:07 AM"
                 },
@@ -5281,8 +5281,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461144.4438401377,
-                    "end_jd": 2461144.693221535,
+                    "start_jd": 2461144.443840137,
+                    "end_jd": 2461144.6932215258,
                     "start_iso": "14/04/2026 04:09:07 AM",
                     "end_iso": "14/04/2026 10:08:14 AM"
                 }
@@ -5297,8 +5297,8 @@
                     "type": "yoga",
                     "index": 23,
                     "phase_index": null,
-                    "start_jd": 2461143.0295817787,
-                    "end_jd": 2461143.988546181,
+                    "start_jd": 2461143.0295817726,
+                    "end_jd": 2461143.9885461703,
                     "start_iso": "12/04/2026 06:12:35 PM",
                     "end_iso": "13/04/2026 05:13:30 PM"
                 },
@@ -5307,8 +5307,8 @@
                     "type": "yoga",
                     "index": 24,
                     "phase_index": null,
-                    "start_jd": 2461143.988546181,
-                    "end_jd": 2461144.9210888026,
+                    "start_jd": 2461143.9885461805,
+                    "end_jd": 2461144.9210887994,
                     "start_iso": "13/04/2026 05:13:30 PM",
                     "end_iso": "14/04/2026 03:36:22 PM"
                 }
@@ -5323,8 +5323,8 @@
                     "type": "karana",
                     "index": 51,
                     "phase_index": null,
-                    "start_jd": 2461143.3245986644,
-                    "end_jd": 2461143.8259617533,
+                    "start_jd": 2461143.324598654,
+                    "end_jd": 2461143.8259617356,
                     "start_iso": "13/04/2026 01:17:25 AM",
                     "end_iso": "13/04/2026 01:19:23 PM"
                 },
@@ -5334,7 +5334,7 @@
                     "index": 52,
                     "phase_index": null,
                     "start_jd": 2461143.8259617533,
-                    "end_jd": 2461144.3188854386,
+                    "end_jd": 2461144.31888543,
                     "start_iso": "13/04/2026 01:19:23 PM",
                     "end_iso": "14/04/2026 01:09:11 AM"
                 },
@@ -5344,7 +5344,7 @@
                     "index": 53,
                     "phase_index": null,
                     "start_jd": 2461144.3188854386,
-                    "end_jd": 2461144.8034141427,
+                    "end_jd": 2461144.803414131,
                     "start_iso": "14/04/2026 01:09:11 AM",
                     "end_iso": "14/04/2026 12:46:54 PM"
                 }
@@ -5518,8 +5518,8 @@
                         "tithi_at_sunrise_tomorrow": false,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461143.3245986644,
-                        "target_tithi_end_jd": 2461144.3188854386,
+                        "target_tithi_start_jd": 2461143.324598654,
+                        "target_tithi_end_jd": 2461144.3188854284,
                         "standard_date": "2026-04-13",
                         "observance_date": "2026-04-13",
                         "decision": {
@@ -5539,9 +5539,9 @@
                             },
                             "ekadashi_selection": {
                                 "tradition": "Vaishnava",
-                                "ekadashi_start_jd": 2461143.3245986644,
-                                "ekadashi_end_jd": 2461144.3188854386,
-                                "dashami_end_jd": 2461143.3245986644,
+                                "ekadashi_start_jd": 2461143.324598654,
+                                "ekadashi_end_jd": 2461144.3188854284,
+                                "dashami_end_jd": 2461143.324598654,
                                 "sunrise_jd": 2461143.5430208333,
                                 "arunodaya_jd": 2461143.40976929,
                                 "arunodaya_ghatikas": 4.0,
@@ -5596,9 +5596,9 @@
                         },
                         "ekadashi_selection": {
                             "tradition": "Vaishnava",
-                            "ekadashi_start_jd": 2461143.3245986644,
-                            "ekadashi_end_jd": 2461144.3188854386,
-                            "dashami_end_jd": 2461143.3245986644,
+                            "ekadashi_start_jd": 2461143.324598654,
+                            "ekadashi_end_jd": 2461144.3188854284,
+                            "dashami_end_jd": 2461143.324598654,
                             "sunrise_jd": 2461143.5430208333,
                             "arunodaya_jd": 2461143.40976929,
                             "arunodaya_ghatikas": 4.0,
@@ -5716,8 +5716,8 @@
                         "tithi_at_sunrise_tomorrow": false,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461143.3245986644,
-                        "target_tithi_end_jd": 2461144.3188854386,
+                        "target_tithi_start_jd": 2461143.324598654,
+                        "target_tithi_end_jd": 2461144.3188854284,
                         "standard_date": "2026-04-13",
                         "observance_date": "2026-04-13",
                         "decision": {
@@ -5843,8 +5843,8 @@
                     "type": "tithi",
                     "index": 27,
                     "phase_index": 12,
-                    "start_jd": 2461144.3188854386,
-                    "end_jd": 2461145.2797601917,
+                    "start_jd": 2461144.318885427,
+                    "end_jd": 2461145.2797601875,
                     "start_iso": "14/04/2026 01:09:11 AM",
                     "end_iso": "15/04/2026 12:12:51 AM"
                 },
@@ -5853,8 +5853,8 @@
                     "type": "tithi",
                     "index": 28,
                     "phase_index": 13,
-                    "start_jd": 2461145.2797601917,
-                    "end_jd": 2461146.2094853884,
+                    "start_jd": 2461145.279760191,
+                    "end_jd": 2461146.209485371,
                     "start_iso": "15/04/2026 12:12:51 AM",
                     "end_iso": "15/04/2026 10:31:39 PM"
                 }
@@ -5870,8 +5870,8 @@
                     "type": "nakshatra",
                     "index": 23,
                     "phase_index": null,
-                    "start_jd": 2461143.938913849,
-                    "end_jd": 2461144.9405758544,
+                    "start_jd": 2461143.9389138464,
+                    "end_jd": 2461144.940575841,
                     "start_iso": "13/04/2026 04:02:02 PM",
                     "end_iso": "14/04/2026 04:04:25 PM"
                 },
@@ -5881,7 +5881,7 @@
                     "index": 24,
                     "phase_index": null,
                     "start_jd": 2461144.9405758544,
-                    "end_jd": 2461145.9105362413,
+                    "end_jd": 2461145.910536233,
                     "start_iso": "14/04/2026 04:04:25 PM",
                     "end_iso": "15/04/2026 03:21:10 PM"
                 }
@@ -5892,8 +5892,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461144.4438401377,
-                    "end_jd": 2461144.693221535,
+                    "start_jd": 2461144.443840133,
+                    "end_jd": 2461144.693221526,
                     "start_iso": "14/04/2026 04:09:07 AM",
                     "end_iso": "14/04/2026 10:08:14 AM"
                 },
@@ -5902,8 +5902,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461144.693221535,
-                    "end_jd": 2461144.9405758544,
+                    "start_jd": 2461144.6932215346,
+                    "end_jd": 2461144.940575845,
                     "start_iso": "14/04/2026 10:08:14 AM",
                     "end_iso": "14/04/2026 04:04:25 PM"
                 },
@@ -5913,7 +5913,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461144.9405758544,
-                    "end_jd": 2461145.185936662,
+                    "end_jd": 2461145.1859366526,
                     "start_iso": "14/04/2026 04:04:25 PM",
                     "end_iso": "14/04/2026 09:57:44 PM"
                 },
@@ -5922,8 +5922,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461145.185936662,
-                    "end_jd": 2461145.429347269,
+                    "start_jd": 2461145.1859366614,
+                    "end_jd": 2461145.42934726,
                     "start_iso": "14/04/2026 09:57:44 PM",
                     "end_iso": "15/04/2026 03:48:15 AM"
                 },
@@ -5932,8 +5932,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461145.429347269,
-                    "end_jd": 2461145.6708601345,
+                    "start_jd": 2461145.4293472683,
+                    "end_jd": 2461145.670860126,
                     "start_iso": "15/04/2026 03:48:15 AM",
                     "end_iso": "15/04/2026 09:36:02 AM"
                 }
@@ -5948,8 +5948,8 @@
                     "type": "yoga",
                     "index": 24,
                     "phase_index": null,
-                    "start_jd": 2461143.988546181,
-                    "end_jd": 2461144.9210888026,
+                    "start_jd": 2461143.9885461736,
+                    "end_jd": 2461144.9210887877,
                     "start_iso": "13/04/2026 05:13:30 PM",
                     "end_iso": "14/04/2026 03:36:22 PM"
                 },
@@ -5958,8 +5958,8 @@
                     "type": "yoga",
                     "index": 25,
                     "phase_index": null,
-                    "start_jd": 2461144.9210888026,
-                    "end_jd": 2461145.8279034276,
+                    "start_jd": 2461144.921088802,
+                    "end_jd": 2461145.827903427,
                     "start_iso": "14/04/2026 03:36:22 PM",
                     "end_iso": "15/04/2026 01:22:10 PM"
                 }
@@ -5974,8 +5974,8 @@
                     "type": "karana",
                     "index": 53,
                     "phase_index": null,
-                    "start_jd": 2461144.3188854386,
-                    "end_jd": 2461144.8034141427,
+                    "start_jd": 2461144.318885427,
+                    "end_jd": 2461144.8034141217,
                     "start_iso": "14/04/2026 01:09:11 AM",
                     "end_iso": "14/04/2026 12:46:54 PM"
                 },
@@ -5985,7 +5985,7 @@
                     "index": 54,
                     "phase_index": null,
                     "start_jd": 2461144.8034141427,
-                    "end_jd": 2461145.2797601917,
+                    "end_jd": 2461145.2797601772,
                     "start_iso": "14/04/2026 12:46:54 PM",
                     "end_iso": "15/04/2026 12:12:51 AM"
                 },
@@ -5994,8 +5994,8 @@
                     "type": "karana",
                     "index": 55,
                     "phase_index": null,
-                    "start_jd": 2461145.2797601917,
-                    "end_jd": 2461145.7482862268,
+                    "start_jd": 2461145.279760191,
+                    "end_jd": 2461145.7482862193,
                     "start_iso": "15/04/2026 12:12:51 AM",
                     "end_iso": "15/04/2026 11:27:31 AM"
                 }
@@ -6299,8 +6299,8 @@
                         "tithi_at_sunrise_tomorrow": false,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461144.3188854386,
-                        "target_tithi_end_jd": 2461145.2797601917,
+                        "target_tithi_start_jd": 2461144.318885427,
+                        "target_tithi_end_jd": 2461145.2797601875,
                         "standard_date": "2026-04-14",
                         "observance_date": "2026-04-14",
                         "decision": {
@@ -6412,7 +6412,7 @@
                     "type": "tithi",
                     "index": 28,
                     "phase_index": 13,
-                    "start_jd": 2461145.2797601917,
+                    "start_jd": 2461145.279760178,
                     "end_jd": 2461146.2094853884,
                     "start_iso": "15/04/2026 12:12:51 AM",
                     "end_iso": "15/04/2026 10:31:39 PM"
@@ -6423,7 +6423,7 @@
                     "index": 29,
                     "phase_index": 14,
                     "start_jd": 2461146.2094853884,
-                    "end_jd": 2461147.112405192,
+                    "end_jd": 2461147.112405186,
                     "start_iso": "15/04/2026 10:31:39 PM",
                     "end_iso": "16/04/2026 08:11:51 PM"
                 }
@@ -6439,8 +6439,8 @@
                     "type": "nakshatra",
                     "index": 24,
                     "phase_index": null,
-                    "start_jd": 2461144.9405758544,
-                    "end_jd": 2461145.9105362413,
+                    "start_jd": 2461144.9405758507,
+                    "end_jd": 2461145.910536227,
                     "start_iso": "14/04/2026 04:04:25 PM",
                     "end_iso": "15/04/2026 03:21:10 PM"
                 },
@@ -6449,8 +6449,8 @@
                     "type": "nakshatra",
                     "index": 25,
                     "phase_index": null,
-                    "start_jd": 2461145.9105362413,
-                    "end_jd": 2461146.8523545866,
+                    "start_jd": 2461145.910536241,
+                    "end_jd": 2461146.8523545843,
                     "start_iso": "15/04/2026 03:21:10 PM",
                     "end_iso": "16/04/2026 01:57:23 PM"
                 }
@@ -6461,8 +6461,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461145.429347269,
-                    "end_jd": 2461145.6708601345,
+                    "start_jd": 2461145.4293472636,
+                    "end_jd": 2461145.6708601313,
                     "start_iso": "15/04/2026 03:48:15 AM",
                     "end_iso": "15/04/2026 09:36:02 AM"
                 },
@@ -6472,7 +6472,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461145.6708601345,
-                    "end_jd": 2461145.9105362413,
+                    "end_jd": 2461145.910536233,
                     "start_iso": "15/04/2026 09:36:02 AM",
                     "end_iso": "15/04/2026 03:21:10 PM"
                 },
@@ -6481,8 +6481,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461145.9105362413,
-                    "end_jd": 2461146.148444444,
+                    "start_jd": 2461145.910536241,
+                    "end_jd": 2461146.148444436,
                     "start_iso": "15/04/2026 03:21:10 PM",
                     "end_iso": "15/04/2026 09:03:45 PM"
                 },
@@ -6491,8 +6491,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461146.148444444,
-                    "end_jd": 2461146.384660821,
+                    "start_jd": 2461146.1484444435,
+                    "end_jd": 2461146.384660814,
                     "start_iso": "15/04/2026 09:03:45 PM",
                     "end_iso": "16/04/2026 02:43:54 AM"
                 },
@@ -6502,7 +6502,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461146.384660821,
-                    "end_jd": 2461146.6192680155,
+                    "end_jd": 2461146.619268009,
                     "start_iso": "16/04/2026 02:43:54 AM",
                     "end_iso": "16/04/2026 08:21:44 AM"
                 }
@@ -6517,8 +6517,8 @@
                     "type": "yoga",
                     "index": 25,
                     "phase_index": null,
-                    "start_jd": 2461144.9210888026,
-                    "end_jd": 2461145.8279034276,
+                    "start_jd": 2461144.9210887942,
+                    "end_jd": 2461145.82790342,
                     "start_iso": "14/04/2026 03:36:22 PM",
                     "end_iso": "15/04/2026 01:22:10 PM"
                 },
@@ -6528,7 +6528,7 @@
                     "index": 26,
                     "phase_index": null,
                     "start_jd": 2461145.8279034276,
-                    "end_jd": 2461146.7114661233,
+                    "end_jd": 2461146.711466123,
                     "start_iso": "15/04/2026 01:22:10 PM",
                     "end_iso": "16/04/2026 10:34:30 AM"
                 }
@@ -6543,8 +6543,8 @@
                     "type": "karana",
                     "index": 55,
                     "phase_index": null,
-                    "start_jd": 2461145.2797601917,
-                    "end_jd": 2461145.7482862268,
+                    "start_jd": 2461145.279760178,
+                    "end_jd": 2461145.748286217,
                     "start_iso": "15/04/2026 12:12:51 AM",
                     "end_iso": "15/04/2026 11:27:31 AM"
                 },
@@ -6554,7 +6554,7 @@
                     "index": 56,
                     "phase_index": null,
                     "start_jd": 2461145.7482862268,
-                    "end_jd": 2461146.2094853884,
+                    "end_jd": 2461146.2094853804,
                     "start_iso": "15/04/2026 11:27:31 AM",
                     "end_iso": "15/04/2026 10:31:39 PM"
                 },
@@ -6564,7 +6564,7 @@
                     "index": 57,
                     "phase_index": null,
                     "start_jd": 2461146.2094853884,
-                    "end_jd": 2461146.6639607595,
+                    "end_jd": 2461146.6639607516,
                     "start_iso": "15/04/2026 10:31:39 PM",
                     "end_iso": "16/04/2026 09:26:06 AM"
                 }
@@ -6765,7 +6765,7 @@
                         "tithi_at_sunrise_tomorrow": false,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461145.2797601917,
+                        "target_tithi_start_jd": 2461145.279760178,
                         "target_tithi_end_jd": 2461146.2094853884,
                         "standard_date": "2026-04-15",
                         "observance_date": "2026-04-15",
@@ -6862,8 +6862,8 @@
                         "tithi_at_sunrise_tomorrow": true,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461146.2094853884,
-                        "target_tithi_end_jd": 2461147.112405192,
+                        "target_tithi_start_jd": 2461146.209485374,
+                        "target_tithi_end_jd": 2461147.1124051893,
                         "standard_date": "2026-04-16",
                         "observance_date": "2026-04-15",
                         "observance_note": "Exception: Standard Dark Half (waning) tithi 14 falls on 2026-04-16 at sunrise, but due to tradition/ritual requiring Nishitha presence, it is celebrated on 2026-04-15.",
@@ -7035,8 +7035,8 @@
                     "type": "tithi",
                     "index": 29,
                     "phase_index": 14,
-                    "start_jd": 2461146.2094853884,
-                    "end_jd": 2461147.112405192,
+                    "start_jd": 2461146.209485374,
+                    "end_jd": 2461147.1124051893,
                     "start_iso": "15/04/2026 10:31:39 PM",
                     "end_iso": "16/04/2026 08:11:51 PM"
                 },
@@ -7045,8 +7045,8 @@
                     "type": "tithi",
                     "index": 30,
                     "phase_index": 15,
-                    "start_jd": 2461147.112405192,
-                    "end_jd": 2461147.994308731,
+                    "start_jd": 2461147.1124051916,
+                    "end_jd": 2461147.9943087297,
                     "start_iso": "16/04/2026 08:11:51 PM",
                     "end_iso": "17/04/2026 05:21:48 PM"
                 }
@@ -7062,8 +7062,8 @@
                     "type": "nakshatra",
                     "index": 25,
                     "phase_index": null,
-                    "start_jd": 2461145.9105362413,
-                    "end_jd": 2461146.8523545866,
+                    "start_jd": 2461145.9105362375,
+                    "end_jd": 2461146.852354581,
                     "start_iso": "15/04/2026 03:21:10 PM",
                     "end_iso": "16/04/2026 01:57:23 PM"
                 },
@@ -7073,7 +7073,7 @@
                     "index": 26,
                     "phase_index": null,
                     "start_jd": 2461146.8523545866,
-                    "end_jd": 2461147.7714377483,
+                    "end_jd": 2461147.771437748,
                     "start_iso": "16/04/2026 01:57:23 PM",
                     "end_iso": "17/04/2026 12:00:52 PM"
                 }
@@ -7084,8 +7084,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461146.384660821,
-                    "end_jd": 2461146.6192680155,
+                    "start_jd": 2461146.384660818,
+                    "end_jd": 2461146.6192680146,
                     "start_iso": "16/04/2026 02:43:54 AM",
                     "end_iso": "16/04/2026 08:21:44 AM"
                 },
@@ -7095,7 +7095,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461146.6192680155,
-                    "end_jd": 2461146.8523545866,
+                    "end_jd": 2461146.8523545805,
                     "start_iso": "16/04/2026 08:21:44 AM",
                     "end_iso": "16/04/2026 01:57:23 PM"
                 },
@@ -7105,7 +7105,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461146.8523545866,
-                    "end_jd": 2461147.0840143757,
+                    "end_jd": 2461147.08401437,
                     "start_iso": "16/04/2026 01:57:23 PM",
                     "end_iso": "16/04/2026 07:30:58 PM"
                 },
@@ -7114,8 +7114,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461147.0840143757,
-                    "end_jd": 2461147.3143458813,
+                    "start_jd": 2461147.084014375,
+                    "end_jd": 2461147.3143458767,
                     "start_iso": "16/04/2026 07:30:58 PM",
                     "end_iso": "17/04/2026 01:02:39 AM"
                 },
@@ -7124,8 +7124,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461147.3143458813,
-                    "end_jd": 2461147.543451661,
+                    "start_jd": 2461147.314345881,
+                    "end_jd": 2461147.543451659,
                     "start_iso": "17/04/2026 01:02:39 AM",
                     "end_iso": "17/04/2026 06:32:34 AM"
                 }
@@ -7140,8 +7140,8 @@
                     "type": "yoga",
                     "index": 26,
                     "phase_index": null,
-                    "start_jd": 2461145.8279034276,
-                    "end_jd": 2461146.7114661233,
+                    "start_jd": 2461145.8279034207,
+                    "end_jd": 2461146.711466121,
                     "start_iso": "15/04/2026 01:22:10 PM",
                     "end_iso": "16/04/2026 10:34:30 AM"
                 },
@@ -7150,8 +7150,8 @@
                     "type": "yoga",
                     "index": 27,
                     "phase_index": null,
-                    "start_jd": 2461146.7114661233,
-                    "end_jd": 2461147.5756664695,
+                    "start_jd": 2461146.711466123,
+                    "end_jd": 2461147.575666469,
                     "start_iso": "16/04/2026 10:34:30 AM",
                     "end_iso": "17/04/2026 07:18:57 AM"
                 }
@@ -7166,8 +7166,8 @@
                     "type": "karana",
                     "index": 57,
                     "phase_index": null,
-                    "start_jd": 2461146.2094853884,
-                    "end_jd": 2461146.6639607595,
+                    "start_jd": 2461146.209485374,
+                    "end_jd": 2461146.6639607563,
                     "start_iso": "15/04/2026 10:31:39 PM",
                     "end_iso": "16/04/2026 09:26:06 AM"
                 },
@@ -7176,8 +7176,8 @@
                     "type": "karana",
                     "index": 58,
                     "phase_index": null,
-                    "start_jd": 2461146.6639607595,
-                    "end_jd": 2461147.112405192,
+                    "start_jd": 2461146.663960759,
+                    "end_jd": 2461147.1124051847,
                     "start_iso": "16/04/2026 09:26:06 AM",
                     "end_iso": "16/04/2026 08:11:51 PM"
                 },
@@ -7186,8 +7186,8 @@
                     "type": "karana",
                     "index": 59,
                     "phase_index": null,
-                    "start_jd": 2461147.112405192,
-                    "end_jd": 2461147.55558226,
+                    "start_jd": 2461147.1124051916,
+                    "end_jd": 2461147.5555822537,
                     "start_iso": "16/04/2026 08:11:51 PM",
                     "end_iso": "17/04/2026 06:50:02 AM"
                 }
@@ -7461,8 +7461,8 @@
                     "type": "tithi",
                     "index": 30,
                     "phase_index": 15,
-                    "start_jd": 2461147.112405192,
-                    "end_jd": 2461147.994308731,
+                    "start_jd": 2461147.112405186,
+                    "end_jd": 2461147.994308729,
                     "start_iso": "16/04/2026 08:11:51 PM",
                     "end_iso": "17/04/2026 05:21:48 PM"
                 },
@@ -7488,8 +7488,8 @@
                     "type": "nakshatra",
                     "index": 26,
                     "phase_index": null,
-                    "start_jd": 2461146.8523545866,
-                    "end_jd": 2461147.7714377483,
+                    "start_jd": 2461146.8523545843,
+                    "end_jd": 2461147.771437747,
                     "start_iso": "16/04/2026 01:57:23 PM",
                     "end_iso": "17/04/2026 12:00:52 PM"
                 },
@@ -7510,7 +7510,7 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461147.3143458813,
+                    "start_jd": 2461147.3143458776,
                     "end_jd": 2461147.543451661,
                     "start_iso": "17/04/2026 01:02:39 AM",
                     "end_iso": "17/04/2026 06:32:34 AM"
@@ -7521,7 +7521,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461147.543451661,
-                    "end_jd": 2461147.7714377483,
+                    "end_jd": 2461147.771437747,
                     "start_iso": "17/04/2026 06:32:34 AM",
                     "end_iso": "17/04/2026 12:00:52 PM"
                 },
@@ -7531,7 +7531,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461147.7714377483,
-                    "end_jd": 2461147.998413095,
+                    "end_jd": 2461147.9984130934,
                     "start_iso": "17/04/2026 12:00:52 PM",
                     "end_iso": "17/04/2026 05:27:42 PM"
                 },
@@ -7540,8 +7540,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461147.998413095,
-                    "end_jd": 2461148.2244890323,
+                    "start_jd": 2461147.9984130943,
+                    "end_jd": 2461148.224489031,
                     "start_iso": "17/04/2026 05:27:42 PM",
                     "end_iso": "17/04/2026 10:53:15 PM"
                 },
@@ -7550,8 +7550,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461148.2244890323,
-                    "end_jd": 2461148.4497787547,
+                    "start_jd": 2461148.224489032,
+                    "end_jd": 2461148.449778754,
                     "start_iso": "17/04/2026 10:53:15 PM",
                     "end_iso": "18/04/2026 04:17:40 AM"
                 },
@@ -7560,8 +7560,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461148.4497787547,
-                    "end_jd": 2461148.6743968255,
+                    "start_jd": 2461148.4497787543,
+                    "end_jd": 2461148.674396825,
                     "start_iso": "18/04/2026 04:17:40 AM",
                     "end_iso": "18/04/2026 09:41:07 AM"
                 }
@@ -7576,7 +7576,7 @@
                     "type": "yoga",
                     "index": 27,
                     "phase_index": null,
-                    "start_jd": 2461146.7114661233,
+                    "start_jd": 2461146.711466121,
                     "end_jd": 2461147.5756664695,
                     "start_iso": "16/04/2026 10:34:30 AM",
                     "end_iso": "17/04/2026 07:18:57 AM"
@@ -7587,7 +7587,7 @@
                     "index": 1,
                     "phase_index": null,
                     "start_jd": 2461147.5756664695,
-                    "end_jd": 2461148.4253922338,
+                    "end_jd": 2461148.4253922333,
                     "start_iso": "17/04/2026 07:18:57 AM",
                     "end_iso": "18/04/2026 03:42:33 AM"
                 },
@@ -7596,8 +7596,8 @@
                     "type": "yoga",
                     "index": 2,
                     "phase_index": null,
-                    "start_jd": 2461148.4253922338,
-                    "end_jd": 2461149.266124517,
+                    "start_jd": 2461148.4253922333,
+                    "end_jd": 2461149.2661245167,
                     "start_iso": "18/04/2026 03:42:33 AM",
                     "end_iso": "18/04/2026 11:53:13 PM"
                 }
@@ -7612,8 +7612,8 @@
                     "type": "karana",
                     "index": 59,
                     "phase_index": null,
-                    "start_jd": 2461147.112405192,
-                    "end_jd": 2461147.55558226,
+                    "start_jd": 2461147.112405186,
+                    "end_jd": 2461147.5555822593,
                     "start_iso": "16/04/2026 08:11:51 PM",
                     "end_iso": "17/04/2026 06:50:02 AM"
                 },
@@ -7622,8 +7622,8 @@
                     "type": "karana",
                     "index": 60,
                     "phase_index": null,
-                    "start_jd": 2461147.55558226,
-                    "end_jd": 2461147.994308731,
+                    "start_jd": 2461147.5555822593,
+                    "end_jd": 2461147.994308729,
                     "start_iso": "17/04/2026 06:50:02 AM",
                     "end_iso": "17/04/2026 05:21:48 PM"
                 },
@@ -7633,7 +7633,7 @@
                     "index": 1,
                     "phase_index": null,
                     "start_jd": 2461147.994308731,
-                    "end_jd": 2461148.429438701,
+                    "end_jd": 2461148.429438699,
                     "start_iso": "17/04/2026 05:21:48 PM",
                     "end_iso": "18/04/2026 03:48:23 AM"
                 },
@@ -7642,8 +7642,8 @@
                     "type": "karana",
                     "index": 2,
                     "phase_index": null,
-                    "start_jd": 2461148.429438701,
-                    "end_jd": 2461148.8618492936,
+                    "start_jd": 2461148.4294387004,
+                    "end_jd": 2461148.861849293,
                     "start_iso": "18/04/2026 03:48:23 AM",
                     "end_iso": "18/04/2026 02:11:03 PM"
                 }
@@ -7818,8 +7818,8 @@
                         "tithi_at_sunrise_tomorrow": false,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461147.112405192,
-                        "target_tithi_end_jd": 2461147.994308731,
+                        "target_tithi_start_jd": 2461147.112405186,
+                        "target_tithi_end_jd": 2461147.994308729,
                         "standard_date": "2026-04-17",
                         "observance_date": "2026-04-17",
                         "decision": {
@@ -7956,8 +7956,8 @@
                         "tithi_at_sunrise_tomorrow": false,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461147.112405192,
-                        "target_tithi_end_jd": 2461147.994308731,
+                        "target_tithi_start_jd": 2461147.112405186,
+                        "target_tithi_end_jd": 2461147.994308729,
                         "standard_date": "2026-04-17",
                         "observance_date": "2026-04-17",
                         "decision": {
@@ -8104,8 +8104,8 @@
                     "type": "tithi",
                     "index": 1,
                     "phase_index": 1,
-                    "start_jd": 2461147.994308731,
-                    "end_jd": 2461148.8618492936,
+                    "start_jd": 2461147.9943087297,
+                    "end_jd": 2461148.861849293,
                     "start_iso": "17/04/2026 05:21:48 PM",
                     "end_iso": "18/04/2026 02:11:03 PM"
                 },
@@ -8131,8 +8131,8 @@
                     "type": "nakshatra",
                     "index": 0,
                     "phase_index": null,
-                    "start_jd": 2461147.7714377483,
-                    "end_jd": 2461148.6743968255,
+                    "start_jd": 2461147.771437748,
+                    "end_jd": 2461148.674396825,
                     "start_iso": "17/04/2026 12:00:52 PM",
                     "end_iso": "18/04/2026 09:41:07 AM"
                 },
@@ -8142,7 +8142,7 @@
                     "index": 1,
                     "phase_index": null,
                     "start_jd": 2461148.6743968255,
-                    "end_jd": 2461149.5684653847,
+                    "end_jd": 2461149.5684653693,
                     "start_iso": "18/04/2026 09:41:07 AM",
                     "end_iso": "19/04/2026 07:08:35 AM"
                 }
@@ -8153,8 +8153,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461148.4497787547,
-                    "end_jd": 2461148.6743968255,
+                    "start_jd": 2461148.4497787543,
+                    "end_jd": 2461148.674396825,
                     "start_iso": "18/04/2026 04:17:40 AM",
                     "end_iso": "18/04/2026 09:41:07 AM"
                 },
@@ -8164,7 +8164,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461148.6743968255,
-                    "end_jd": 2461148.898458697,
+                    "end_jd": 2461148.8984586964,
                     "start_iso": "18/04/2026 09:41:07 AM",
                     "end_iso": "18/04/2026 03:03:46 PM"
                 },
@@ -8173,8 +8173,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461148.898458697,
-                    "end_jd": 2461149.122080248,
+                    "start_jd": 2461148.8984586964,
+                    "end_jd": 2461149.1220802474,
                     "start_iso": "18/04/2026 03:03:46 PM",
                     "end_iso": "18/04/2026 08:25:47 PM"
                 },
@@ -8209,8 +8209,8 @@
                     "type": "yoga",
                     "index": 2,
                     "phase_index": null,
-                    "start_jd": 2461148.4253922338,
-                    "end_jd": 2461149.266124517,
+                    "start_jd": 2461148.4253922333,
+                    "end_jd": 2461149.2661245167,
                     "start_iso": "18/04/2026 03:42:33 AM",
                     "end_iso": "18/04/2026 11:53:13 PM"
                 },
@@ -8219,8 +8219,8 @@
                     "type": "yoga",
                     "index": 3,
                     "phase_index": null,
-                    "start_jd": 2461149.266124517,
-                    "end_jd": 2461150.103566499,
+                    "start_jd": 2461149.2661245167,
+                    "end_jd": 2461150.1035664985,
                     "start_iso": "18/04/2026 11:53:13 PM",
                     "end_iso": "19/04/2026 07:59:08 PM"
                 }
@@ -8235,8 +8235,8 @@
                     "type": "karana",
                     "index": 2,
                     "phase_index": null,
-                    "start_jd": 2461148.429438701,
-                    "end_jd": 2461148.8618492936,
+                    "start_jd": 2461148.4294387,
+                    "end_jd": 2461148.861849293,
                     "start_iso": "18/04/2026 03:48:23 AM",
                     "end_iso": "18/04/2026 02:11:03 PM"
                 },
@@ -8488,8 +8488,8 @@
                         "tithi_at_sunrise_tomorrow": false,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461147.994308731,
-                        "target_tithi_end_jd": 2461148.8618492936,
+                        "target_tithi_start_jd": 2461147.9943087297,
+                        "target_tithi_end_jd": 2461148.861849293,
                         "standard_date": "2026-04-18",
                         "observance_date": "2026-04-18",
                         "decision": {
@@ -8605,7 +8605,7 @@
                         "tithi_at_sunrise_tomorrow": false,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461148.8618492936,
+                        "target_tithi_start_jd": 2461148.861849293,
                         "target_tithi_end_jd": 2461149.722059556,
                         "standard_date": "2026-04-18",
                         "observance_date": "2026-04-18",
@@ -8616,7 +8616,7 @@
                             "winning_score": 1568,
                             "winning_window_overlap_seconds": 4089.999984204769,
                             "winning_window_coverage_ratio": 1.0,
-                            "target_tithi_daylight_overlap_seconds": 18186.221051216125,
+                            "target_tithi_daylight_overlap_seconds": 18186.22109144926,
                             "moon_visibility_start_jd": 2461149.072337963,
                             "moon_visibility_end_jd": 2461149.119675926,
                             "moon_visibility_seconds": 4089.999984204769,
@@ -8794,7 +8794,7 @@
                                         "calculation_basis": "directed_moon_minus_sun_ecliptic_longitude_at_local_sunset"
                                     },
                                     "dharma_sindhu": {
-                                        "dvitiya_start_jd": 2461148.8618492936,
+                                        "dvitiya_start_jd": 2461148.861849293,
                                         "dvitiya_end_jd": 2461149.722059556,
                                         "dvitiya_interval_available": true,
                                         "aparahna_start_jd": 2461148.859393519,
@@ -9098,7 +9098,7 @@
                                     "calculation_basis": "directed_moon_minus_sun_ecliptic_longitude_at_local_sunset"
                                 },
                                 "dharma_sindhu": {
-                                    "dvitiya_start_jd": 2461148.8618492936,
+                                    "dvitiya_start_jd": 2461148.861849293,
                                     "dvitiya_end_jd": 2461149.722059556,
                                     "dvitiya_interval_available": true,
                                     "aparahna_start_jd": 2461148.859393519,
@@ -9148,7 +9148,7 @@
                         "winning_score": 1568,
                         "winning_window_overlap_seconds": 4089.999984204769,
                         "winning_window_coverage_ratio": 1.0,
-                        "target_tithi_daylight_overlap_seconds": 18186.221051216125,
+                        "target_tithi_daylight_overlap_seconds": 18186.22109144926,
                         "moon_visibility_start_jd": 2461149.072337963,
                         "moon_visibility_end_jd": 2461149.119675926,
                         "moon_visibility_seconds": 4089.999984204769,
@@ -9326,7 +9326,7 @@
                                     "calculation_basis": "directed_moon_minus_sun_ecliptic_longitude_at_local_sunset"
                                 },
                                 "dharma_sindhu": {
-                                    "dvitiya_start_jd": 2461148.8618492936,
+                                    "dvitiya_start_jd": 2461148.861849293,
                                     "dvitiya_end_jd": 2461149.722059556,
                                     "dvitiya_interval_available": true,
                                     "aparahna_start_jd": 2461148.859393519,
@@ -9630,7 +9630,7 @@
                                 "calculation_basis": "directed_moon_minus_sun_ecliptic_longitude_at_local_sunset"
                             },
                             "dharma_sindhu": {
-                                "dvitiya_start_jd": 2461148.8618492936,
+                                "dvitiya_start_jd": 2461148.861849293,
                                 "dvitiya_end_jd": 2461149.722059556,
                                 "dvitiya_interval_available": true,
                                 "aparahna_start_jd": 2461148.859393519,
@@ -9837,7 +9837,7 @@
                     "index": 2,
                     "phase_index": null,
                     "start_jd": 2461149.5684653847,
-                    "end_jd": 2461150.46099585,
+                    "end_jd": 2461150.4609958497,
                     "start_iso": "19/04/2026 07:08:35 AM",
                     "end_iso": "20/04/2026 04:33:50 AM"
                 },
@@ -9846,7 +9846,7 @@
                     "type": "nakshatra",
                     "index": 3,
                     "phase_index": null,
-                    "start_jd": 2461150.46099585,
+                    "start_jd": 2461150.4609958497,
                     "end_jd": 2461151.359014436,
                     "start_iso": "20/04/2026 04:33:50 AM",
                     "end_iso": "21/04/2026 02:06:58 AM"
@@ -9869,7 +9869,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461149.5684653847,
-                    "end_jd": 2461149.79145891,
+                    "end_jd": 2461149.7914589094,
                     "start_iso": "19/04/2026 07:08:35 AM",
                     "end_iso": "19/04/2026 12:29:42 PM"
                 },
@@ -9878,7 +9878,7 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461149.79145891,
+                    "start_jd": 2461149.7914589094,
                     "end_jd": 2461150.014471154,
                     "start_iso": "19/04/2026 12:29:42 PM",
                     "end_iso": "19/04/2026 05:50:50 PM"
@@ -9889,7 +9889,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461150.014471154,
-                    "end_jd": 2461150.237613657,
+                    "end_jd": 2461150.2376136566,
                     "start_iso": "19/04/2026 05:50:50 PM",
                     "end_iso": "19/04/2026 11:12:09 PM"
                 },
@@ -9898,7 +9898,7 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461150.237613657,
+                    "start_jd": 2461150.2376136566,
                     "end_jd": 2461150.46099585,
                     "start_iso": "19/04/2026 11:12:09 PM",
                     "end_iso": "20/04/2026 04:33:50 AM"
@@ -9908,7 +9908,7 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461150.46099585,
+                    "start_jd": 2461150.4609958497,
                     "end_jd": 2461150.6847246676,
                     "start_iso": "20/04/2026 04:33:50 AM",
                     "end_iso": "20/04/2026 09:56:00 AM"
@@ -9924,8 +9924,8 @@
                     "type": "yoga",
                     "index": 3,
                     "phase_index": null,
-                    "start_jd": 2461149.266124517,
-                    "end_jd": 2461150.103566499,
+                    "start_jd": 2461149.2661245167,
+                    "end_jd": 2461150.1035664985,
                     "start_iso": "18/04/2026 11:53:13 PM",
                     "end_iso": "19/04/2026 07:59:08 PM"
                 },
@@ -9934,7 +9934,7 @@
                     "type": "yoga",
                     "index": 4,
                     "phase_index": null,
-                    "start_jd": 2461150.103566499,
+                    "start_jd": 2461150.1035664985,
                     "end_jd": 2461150.943305962,
                     "start_iso": "19/04/2026 07:59:08 PM",
                     "end_iso": "20/04/2026 04:08:21 PM"
@@ -9961,7 +9961,7 @@
                     "index": 5,
                     "phase_index": null,
                     "start_jd": 2461149.722059556,
-                    "end_jd": 2461150.1516174288,
+                    "end_jd": 2461150.1516174283,
                     "start_iso": "19/04/2026 10:49:45 AM",
                     "end_iso": "19/04/2026 09:08:19 PM"
                 },
@@ -9970,7 +9970,7 @@
                     "type": "karana",
                     "index": 6,
                     "phase_index": null,
-                    "start_jd": 2461150.1516174288,
+                    "start_jd": 2461150.1516174283,
                     "end_jd": 2461150.581950681,
                     "start_iso": "19/04/2026 09:08:19 PM",
                     "end_iso": "20/04/2026 07:28:00 AM"
@@ -10177,13 +10177,13 @@
                         "tithi_at_karmakala_today": true,
                         "tithi_at_karmakala_tomorrow": true,
                         "tithi_coverage_seconds_today": 7253.054402768612,
-                        "tithi_coverage_seconds_tomorrow": 3727.538824081421,
+                        "tithi_coverage_seconds_tomorrow": 3727.5387838482857,
                         "tithi_at_sunrise_today": false,
                         "tithi_at_sunrise_tomorrow": true,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
                         "target_tithi_start_jd": 2461149.722059556,
-                        "target_tithi_end_jd": 2461150.581950681,
+                        "target_tithi_end_jd": 2461150.5819506804,
                         "standard_date": "2026-04-20",
                         "observance_date": "2026-04-19",
                         "observance_note": "Exception: Standard Bright Half (waxing) tithi 3 falls on 2026-04-20 at sunrise, but due to tradition/ritual requiring Purvahna presence, it is celebrated on 2026-04-19.",
@@ -10287,7 +10287,7 @@
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
                         "target_tithi_start_jd": 2461149.722059556,
-                        "target_tithi_end_jd": 2461150.581950681,
+                        "target_tithi_end_jd": 2461150.5819506804,
                         "standard_date": "2026-04-20",
                         "observance_date": "2026-04-19",
                         "observance_note": "Exception: Standard Bright Half (waxing) tithi 3 falls on 2026-04-20 at sunrise, but due to tradition/ritual requiring Pradosha presence, it is celebrated on 2026-04-19.",
@@ -10398,13 +10398,13 @@
                         "tithi_at_karmakala_today": true,
                         "tithi_at_karmakala_tomorrow": true,
                         "tithi_coverage_seconds_today": 7253.054402768612,
-                        "tithi_coverage_seconds_tomorrow": 3727.538824081421,
+                        "tithi_coverage_seconds_tomorrow": 3727.5387838482857,
                         "tithi_at_sunrise_today": false,
                         "tithi_at_sunrise_tomorrow": true,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
                         "target_tithi_start_jd": 2461149.722059556,
-                        "target_tithi_end_jd": 2461150.581950681,
+                        "target_tithi_end_jd": 2461150.5819506804,
                         "standard_date": "2026-04-20",
                         "observance_date": "2026-04-19",
                         "observance_note": "Exception: Standard Bright Half (waxing) tithi 3 falls on 2026-04-20 at sunrise, but due to tradition/ritual requiring Purvahna presence, it is celebrated on 2026-04-19.",
@@ -10730,7 +10730,7 @@
                     "name": "Fourth Lunar Day of Bright Half",
                     "paksha": "Shukla",
                     "paksha_name": "Bright Half (waxing)",
-                    "start_jd": 2461150.581950681,
+                    "start_jd": 2461150.5819506804,
                     "end_jd": 2461151.448161722,
                     "start_iso": "20/04/2026 07:28:00 AM",
                     "end_iso": "21/04/2026 04:15:21 AM"
@@ -10743,7 +10743,7 @@
                     "index": 3,
                     "phase_index": 3,
                     "start_jd": 2461149.722059556,
-                    "end_jd": 2461150.581950681,
+                    "end_jd": 2461150.5819506804,
                     "start_iso": "19/04/2026 10:49:45 AM",
                     "end_iso": "20/04/2026 07:28:00 AM"
                 },
@@ -10752,7 +10752,7 @@
                     "type": "tithi",
                     "index": 4,
                     "phase_index": 4,
-                    "start_jd": 2461150.581950681,
+                    "start_jd": 2461150.5819506804,
                     "end_jd": 2461151.448161722,
                     "start_iso": "20/04/2026 07:28:00 AM",
                     "end_iso": "21/04/2026 04:15:21 AM"
@@ -10762,8 +10762,8 @@
                     "type": "tithi",
                     "index": 5,
                     "phase_index": 5,
-                    "start_jd": 2461151.448161722,
-                    "end_jd": 2461152.3266288834,
+                    "start_jd": 2461151.4481617217,
+                    "end_jd": 2461152.3266288848,
                     "start_iso": "21/04/2026 04:15:21 AM",
                     "end_iso": "22/04/2026 01:20:20 AM"
                 }
@@ -10779,7 +10779,7 @@
                     "type": "nakshatra",
                     "index": 3,
                     "phase_index": null,
-                    "start_jd": 2461150.46099585,
+                    "start_jd": 2461150.4609958497,
                     "end_jd": 2461151.359014436,
                     "start_iso": "20/04/2026 04:33:50 AM",
                     "end_iso": "21/04/2026 02:06:58 AM"
@@ -10801,7 +10801,7 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461150.46099585,
+                    "start_jd": 2461150.4609958497,
                     "end_jd": 2461150.6847246676,
                     "start_iso": "20/04/2026 04:33:50 AM",
                     "end_iso": "20/04/2026 09:56:00 AM"
@@ -10811,7 +10811,7 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461150.6847246676,
+                    "start_jd": 2461150.684724667,
                     "end_jd": 2461150.9089041464,
                     "start_iso": "20/04/2026 09:56:00 AM",
                     "end_iso": "20/04/2026 03:18:49 PM"
@@ -10821,7 +10821,7 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461150.9089041464,
+                    "start_jd": 2461150.908904146,
                     "end_jd": 2461151.13363504,
                     "start_iso": "20/04/2026 03:18:49 PM",
                     "end_iso": "20/04/2026 08:42:26 PM"
@@ -10831,8 +10831,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461151.13363504,
-                    "end_jd": 2461151.359014436,
+                    "start_jd": 2461151.1336350394,
+                    "end_jd": 2461151.3590144366,
                     "start_iso": "20/04/2026 08:42:26 PM",
                     "end_iso": "21/04/2026 02:06:58 AM"
                 },
@@ -10842,7 +10842,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461151.359014436,
-                    "end_jd": 2461151.5851353803,
+                    "end_jd": 2461151.5851353807,
                     "start_iso": "21/04/2026 02:06:58 AM",
                     "end_iso": "21/04/2026 07:32:35 AM"
                 }
@@ -10857,8 +10857,8 @@
                     "type": "yoga",
                     "index": 4,
                     "phase_index": null,
-                    "start_jd": 2461150.103566499,
-                    "end_jd": 2461150.943305962,
+                    "start_jd": 2461150.1035664985,
+                    "end_jd": 2461150.9433059623,
                     "start_iso": "19/04/2026 07:59:08 PM",
                     "end_iso": "20/04/2026 04:08:21 PM"
                 },
@@ -10868,7 +10868,7 @@
                     "index": 5,
                     "phase_index": null,
                     "start_jd": 2461150.943305962,
-                    "end_jd": 2461151.7905036756,
+                    "end_jd": 2461151.790503676,
                     "start_iso": "20/04/2026 04:08:21 PM",
                     "end_iso": "21/04/2026 12:28:19 PM"
                 }
@@ -10883,8 +10883,8 @@
                     "type": "karana",
                     "index": 6,
                     "phase_index": null,
-                    "start_jd": 2461150.1516174288,
-                    "end_jd": 2461150.581950681,
+                    "start_jd": 2461150.1516174283,
+                    "end_jd": 2461150.5819506804,
                     "start_iso": "19/04/2026 09:08:19 PM",
                     "end_iso": "20/04/2026 07:28:00 AM"
                 },
@@ -10893,8 +10893,8 @@
                     "type": "karana",
                     "index": 7,
                     "phase_index": null,
-                    "start_jd": 2461150.581950681,
-                    "end_jd": 2461151.013874904,
+                    "start_jd": 2461150.5819506804,
+                    "end_jd": 2461151.0138749043,
                     "start_iso": "20/04/2026 07:28:00 AM",
                     "end_iso": "20/04/2026 05:49:58 PM"
                 },
@@ -10904,7 +10904,7 @@
                     "index": 8,
                     "phase_index": null,
                     "start_jd": 2461151.013874904,
-                    "end_jd": 2461151.448161722,
+                    "end_jd": 2461151.448161724,
                     "start_iso": "20/04/2026 05:49:58 PM",
                     "end_iso": "21/04/2026 04:15:21 AM"
                 },
@@ -10913,8 +10913,8 @@
                     "type": "karana",
                     "index": 9,
                     "phase_index": null,
-                    "start_jd": 2461151.448161722,
-                    "end_jd": 2461151.88552861,
+                    "start_jd": 2461151.4481617217,
+                    "end_jd": 2461151.885528613,
                     "start_iso": "21/04/2026 04:15:21 AM",
                     "end_iso": "21/04/2026 02:45:09 PM"
                 }
@@ -11093,7 +11093,7 @@
                         "tithi_at_sunrise_tomorrow": false,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": true,
-                        "target_tithi_start_jd": 2461150.581950681,
+                        "target_tithi_start_jd": 2461150.5819506804,
                         "target_tithi_end_jd": 2461151.448161722,
                         "standard_date": "2026-04-20",
                         "observance_date": "2026-04-20",
@@ -11274,7 +11274,7 @@
                         "tithi_at_sunrise_tomorrow": false,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": true,
-                        "target_tithi_start_jd": 2461150.581950681,
+                        "target_tithi_start_jd": 2461150.5819506804,
                         "target_tithi_end_jd": 2461151.448161722,
                         "standard_date": "2026-04-20",
                         "observance_date": "2026-04-20",
@@ -11373,7 +11373,7 @@
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
                         "target_tithi_start_jd": 2461149.722059556,
-                        "target_tithi_end_jd": 2461150.581950681,
+                        "target_tithi_end_jd": 2461150.5819506804,
                         "standard_date": "2026-04-20",
                         "observance_date": "2026-04-20",
                         "decision": {
@@ -11471,7 +11471,7 @@
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
                         "target_tithi_start_jd": 2461149.722059556,
-                        "target_tithi_end_jd": 2461150.581950681,
+                        "target_tithi_end_jd": 2461150.5819506804,
                         "standard_date": "2026-04-20",
                         "observance_date": "2026-04-20",
                         "decision": {
@@ -11629,7 +11629,7 @@
                     "index": 6,
                     "phase_index": 6,
                     "start_jd": 2461152.3266288834,
-                    "end_jd": 2461153.222265299,
+                    "end_jd": 2461153.2222653027,
                     "start_iso": "22/04/2026 01:20:20 AM",
                     "end_iso": "22/04/2026 10:50:03 PM"
                 }
@@ -11645,8 +11645,8 @@
                     "type": "nakshatra",
                     "index": 4,
                     "phase_index": null,
-                    "start_jd": 2461151.359014436,
-                    "end_jd": 2461152.2688096934,
+                    "start_jd": 2461151.3590144366,
+                    "end_jd": 2461152.268809694,
                     "start_iso": "21/04/2026 02:06:58 AM",
                     "end_iso": "21/04/2026 11:57:05 PM"
                 },
@@ -11656,7 +11656,7 @@
                     "index": 5,
                     "phase_index": null,
                     "start_jd": 2461152.2688096934,
-                    "end_jd": 2461153.195549413,
+                    "end_jd": 2461153.195549414,
                     "start_iso": "21/04/2026 11:57:05 PM",
                     "end_iso": "22/04/2026 10:11:35 PM"
                 }
@@ -11667,7 +11667,7 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461151.359014436,
+                    "start_jd": 2461151.3590144366,
                     "end_jd": 2461151.5851353803,
                     "start_iso": "21/04/2026 02:06:58 AM",
                     "end_iso": "21/04/2026 07:32:35 AM"
@@ -11678,7 +11678,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461151.5851353803,
-                    "end_jd": 2461151.8120865077,
+                    "end_jd": 2461151.8120865095,
                     "start_iso": "21/04/2026 07:32:35 AM",
                     "end_iso": "21/04/2026 12:59:24 PM"
                 },
@@ -11688,7 +11688,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461151.8120865077,
-                    "end_jd": 2461152.0399516895,
+                    "end_jd": 2461152.039951692,
                     "start_iso": "21/04/2026 12:59:24 PM",
                     "end_iso": "21/04/2026 06:27:31 PM"
                 },
@@ -11698,7 +11698,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461152.0399516895,
-                    "end_jd": 2461152.2688096934,
+                    "end_jd": 2461152.2688096957,
                     "start_iso": "21/04/2026 06:27:31 PM",
                     "end_iso": "21/04/2026 11:57:05 PM"
                 },
@@ -11708,7 +11708,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461152.2688096934,
-                    "end_jd": 2461152.4987338623,
+                    "end_jd": 2461152.498733865,
                     "start_iso": "21/04/2026 11:57:05 PM",
                     "end_iso": "22/04/2026 05:28:10 AM"
                 },
@@ -11717,8 +11717,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461152.4987338623,
-                    "end_jd": 2461152.7297918187,
+                    "start_jd": 2461152.498733862,
+                    "end_jd": 2461152.7297918214,
                     "start_iso": "22/04/2026 05:28:10 AM",
                     "end_iso": "22/04/2026 11:00:54 AM"
                 }
@@ -11734,7 +11734,7 @@
                     "index": 5,
                     "phase_index": null,
                     "start_jd": 2461150.943305962,
-                    "end_jd": 2461151.7905036756,
+                    "end_jd": 2461151.790503677,
                     "start_iso": "20/04/2026 04:08:21 PM",
                     "end_iso": "21/04/2026 12:28:19 PM"
                 },
@@ -11760,7 +11760,7 @@
                     "index": 9,
                     "phase_index": null,
                     "start_jd": 2461151.448161722,
-                    "end_jd": 2461151.88552861,
+                    "end_jd": 2461151.8855286124,
                     "start_iso": "21/04/2026 04:15:21 AM",
                     "end_iso": "21/04/2026 02:45:09 PM"
                 },
@@ -11770,7 +11770,7 @@
                     "index": 10,
                     "phase_index": null,
                     "start_jd": 2461151.88552861,
-                    "end_jd": 2461152.3266288834,
+                    "end_jd": 2461152.326628887,
                     "start_iso": "21/04/2026 02:45:09 PM",
                     "end_iso": "22/04/2026 01:20:20 AM"
                 },
@@ -11780,7 +11780,7 @@
                     "index": 11,
                     "phase_index": null,
                     "start_jd": 2461152.3266288834,
-                    "end_jd": 2461152.772042102,
+                    "end_jd": 2461152.7720421064,
                     "start_iso": "22/04/2026 01:20:20 AM",
                     "end_iso": "22/04/2026 12:01:44 PM"
                 }
@@ -12161,7 +12161,7 @@
                     "type": "tithi",
                     "index": 6,
                     "phase_index": 6,
-                    "start_jd": 2461152.3266288834,
+                    "start_jd": 2461152.3266288876,
                     "end_jd": 2461153.222265299,
                     "start_iso": "22/04/2026 01:20:20 AM",
                     "end_iso": "22/04/2026 10:50:03 PM"
@@ -12172,7 +12172,7 @@
                     "index": 7,
                     "phase_index": 7,
                     "start_jd": 2461153.222265299,
-                    "end_jd": 2461154.1386745917,
+                    "end_jd": 2461154.1386745977,
                     "start_iso": "22/04/2026 10:50:03 PM",
                     "end_iso": "23/04/2026 08:49:41 PM"
                 }
@@ -12188,8 +12188,8 @@
                     "type": "nakshatra",
                     "index": 5,
                     "phase_index": null,
-                    "start_jd": 2461152.2688096934,
-                    "end_jd": 2461153.195549413,
+                    "start_jd": 2461152.2688096967,
+                    "end_jd": 2461153.195549415,
                     "start_iso": "21/04/2026 11:57:05 PM",
                     "end_iso": "22/04/2026 10:11:35 PM"
                 },
@@ -12199,7 +12199,7 @@
                     "index": 6,
                     "phase_index": null,
                     "start_jd": 2461153.195549413,
-                    "end_jd": 2461154.1429557493,
+                    "end_jd": 2461154.1429557516,
                     "start_iso": "22/04/2026 10:11:35 PM",
                     "end_iso": "23/04/2026 08:55:51 PM"
                 }
@@ -12211,7 +12211,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461152.4987338623,
-                    "end_jd": 2461152.7297918187,
+                    "end_jd": 2461152.7297918205,
                     "start_iso": "22/04/2026 05:28:10 AM",
                     "end_iso": "22/04/2026 11:00:54 AM"
                 },
@@ -12220,8 +12220,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461152.7297918187,
-                    "end_jd": 2461152.9620451974,
+                    "start_jd": 2461152.729791818,
+                    "end_jd": 2461152.9620452006,
                     "start_iso": "22/04/2026 11:00:54 AM",
                     "end_iso": "22/04/2026 04:35:20 PM"
                 },
@@ -12230,8 +12230,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461152.9620451974,
-                    "end_jd": 2461153.195549413,
+                    "start_jd": 2461152.962045197,
+                    "end_jd": 2461153.195549417,
                     "start_iso": "22/04/2026 04:35:20 PM",
                     "end_iso": "22/04/2026 10:11:35 PM"
                 },
@@ -12241,7 +12241,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461153.195549413,
-                    "end_jd": 2461153.4303534683,
+                    "end_jd": 2461153.430353472,
                     "start_iso": "22/04/2026 10:11:35 PM",
                     "end_iso": "23/04/2026 03:49:42 AM"
                 },
@@ -12250,8 +12250,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461153.4303534683,
-                    "end_jd": 2461153.666499803,
+                    "start_jd": 2461153.430353468,
+                    "end_jd": 2461153.6664998066,
                     "start_iso": "23/04/2026 03:49:42 AM",
                     "end_iso": "23/04/2026 09:29:45 AM"
                 }
@@ -12266,7 +12266,7 @@
                     "type": "yoga",
                     "index": 6,
                     "phase_index": null,
-                    "start_jd": 2461151.7905036756,
+                    "start_jd": 2461151.790503676,
                     "end_jd": 2461152.649605241,
                     "start_iso": "21/04/2026 12:28:19 PM",
                     "end_iso": "22/04/2026 09:05:25 AM"
@@ -12276,8 +12276,8 @@
                     "type": "yoga",
                     "index": 7,
                     "phase_index": null,
-                    "start_jd": 2461152.649605241,
-                    "end_jd": 2461153.5240893224,
+                    "start_jd": 2461152.6496052407,
+                    "end_jd": 2461153.524089323,
                     "start_iso": "22/04/2026 09:05:25 AM",
                     "end_iso": "23/04/2026 06:04:41 AM"
                 },
@@ -12286,8 +12286,8 @@
                     "type": "yoga",
                     "index": 8,
                     "phase_index": null,
-                    "start_jd": 2461153.5240893224,
-                    "end_jd": 2461154.4162835153,
+                    "start_jd": 2461153.524089322,
+                    "end_jd": 2461154.416283515,
                     "start_iso": "23/04/2026 06:04:41 AM",
                     "end_iso": "24/04/2026 03:29:26 AM"
                 }
@@ -12302,8 +12302,8 @@
                     "type": "karana",
                     "index": 11,
                     "phase_index": null,
-                    "start_jd": 2461152.3266288834,
-                    "end_jd": 2461152.772042102,
+                    "start_jd": 2461152.3266288876,
+                    "end_jd": 2461152.7720421064,
                     "start_iso": "22/04/2026 01:20:20 AM",
                     "end_iso": "22/04/2026 12:01:44 PM"
                 },
@@ -12312,8 +12312,8 @@
                     "type": "karana",
                     "index": 12,
                     "phase_index": null,
-                    "start_jd": 2461152.772042102,
-                    "end_jd": 2461153.222265299,
+                    "start_jd": 2461152.7720421017,
+                    "end_jd": 2461153.2222653045,
                     "start_iso": "22/04/2026 12:01:44 PM",
                     "end_iso": "22/04/2026 10:50:03 PM"
                 },
@@ -12323,7 +12323,7 @@
                     "index": 13,
                     "phase_index": null,
                     "start_jd": 2461153.222265299,
-                    "end_jd": 2461153.6777055627,
+                    "end_jd": 2461153.6777055683,
                     "start_iso": "22/04/2026 10:50:03 PM",
                     "end_iso": "23/04/2026 09:45:53 AM"
                 }
@@ -12574,8 +12574,8 @@
                     "type": "tithi",
                     "index": 7,
                     "phase_index": 7,
-                    "start_jd": 2461153.222265299,
-                    "end_jd": 2461154.1386745917,
+                    "start_jd": 2461153.2222653036,
+                    "end_jd": 2461154.138674592,
                     "start_iso": "22/04/2026 10:50:03 PM",
                     "end_iso": "23/04/2026 08:49:41 PM"
                 },
@@ -12584,8 +12584,8 @@
                     "type": "tithi",
                     "index": 8,
                     "phase_index": 8,
-                    "start_jd": 2461154.1386745917,
-                    "end_jd": 2461155.0779549847,
+                    "start_jd": 2461154.138674591,
+                    "end_jd": 2461155.0779549927,
                     "start_iso": "23/04/2026 08:49:41 PM",
                     "end_iso": "24/04/2026 07:22:15 PM"
                 }
@@ -12601,8 +12601,8 @@
                     "type": "nakshatra",
                     "index": 6,
                     "phase_index": null,
-                    "start_jd": 2461153.195549413,
-                    "end_jd": 2461154.1429557493,
+                    "start_jd": 2461153.1955494173,
+                    "end_jd": 2461154.1429557516,
                     "start_iso": "22/04/2026 10:11:35 PM",
                     "end_iso": "23/04/2026 08:55:51 PM"
                 },
@@ -12612,7 +12612,7 @@
                     "index": 7,
                     "phase_index": null,
                     "start_jd": 2461154.1429557493,
-                    "end_jd": 2461155.113103519,
+                    "end_jd": 2461155.113103523,
                     "start_iso": "23/04/2026 08:55:51 PM",
                     "end_iso": "24/04/2026 08:12:52 PM"
                 }
@@ -12623,8 +12623,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461153.4303534683,
-                    "end_jd": 2461153.666499803,
+                    "start_jd": 2461153.4303534697,
+                    "end_jd": 2461153.666499804,
                     "start_iso": "23/04/2026 03:49:42 AM",
                     "end_iso": "23/04/2026 09:29:45 AM"
                 },
@@ -12633,8 +12633,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461153.666499803,
-                    "end_jd": 2461153.9040242014,
+                    "start_jd": 2461153.6664998024,
+                    "end_jd": 2461153.9040242056,
                     "start_iso": "23/04/2026 09:29:45 AM",
                     "end_iso": "23/04/2026 03:11:47 PM"
                 },
@@ -12644,7 +12644,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461153.9040242014,
-                    "end_jd": 2461154.1429557493,
+                    "end_jd": 2461154.142955754,
                     "start_iso": "23/04/2026 03:11:47 PM",
                     "end_iso": "23/04/2026 08:55:51 PM"
                 },
@@ -12654,7 +12654,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461154.1429557493,
-                    "end_jd": 2461154.383316852,
+                    "end_jd": 2461154.383316857,
                     "start_iso": "23/04/2026 08:55:51 PM",
                     "end_iso": "24/04/2026 02:41:58 AM"
                 },
@@ -12664,7 +12664,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461154.383316852,
-                    "end_jd": 2461154.6251233183,
+                    "end_jd": 2461154.625123323,
                     "start_iso": "24/04/2026 02:41:58 AM",
                     "end_iso": "24/04/2026 08:30:10 AM"
                 }
@@ -12679,8 +12679,8 @@
                     "type": "yoga",
                     "index": 8,
                     "phase_index": null,
-                    "start_jd": 2461153.5240893224,
-                    "end_jd": 2461154.4162835153,
+                    "start_jd": 2461153.524089322,
+                    "end_jd": 2461154.416283515,
                     "start_iso": "23/04/2026 06:04:41 AM",
                     "end_iso": "24/04/2026 03:29:26 AM"
                 },
@@ -12689,7 +12689,7 @@
                     "type": "yoga",
                     "index": 9,
                     "phase_index": null,
-                    "start_jd": 2461154.4162835153,
+                    "start_jd": 2461154.416283515,
                     "end_jd": 2461155.3272903743,
                     "start_iso": "24/04/2026 03:29:26 AM",
                     "end_iso": "25/04/2026 01:21:17 AM"
@@ -12705,8 +12705,8 @@
                     "type": "karana",
                     "index": 13,
                     "phase_index": null,
-                    "start_jd": 2461153.222265299,
-                    "end_jd": 2461153.6777055627,
+                    "start_jd": 2461153.2222653036,
+                    "end_jd": 2461153.677705565,
                     "start_iso": "22/04/2026 10:50:03 PM",
                     "end_iso": "23/04/2026 09:45:53 AM"
                 },
@@ -12716,7 +12716,7 @@
                     "index": 14,
                     "phase_index": null,
                     "start_jd": 2461153.6777055627,
-                    "end_jd": 2461154.1386745917,
+                    "end_jd": 2461154.1386745973,
                     "start_iso": "23/04/2026 09:45:53 AM",
                     "end_iso": "23/04/2026 08:49:41 PM"
                 },
@@ -12725,8 +12725,8 @@
                     "type": "karana",
                     "index": 15,
                     "phase_index": null,
-                    "start_jd": 2461154.1386745917,
-                    "end_jd": 2461154.6053858614,
+                    "start_jd": 2461154.138674591,
+                    "end_jd": 2461154.605385867,
                     "start_iso": "23/04/2026 08:49:41 PM",
                     "end_iso": "24/04/2026 08:01:45 AM"
                 }
@@ -12943,8 +12943,8 @@
                         "tithi_at_sunrise_tomorrow": false,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461153.222265299,
-                        "target_tithi_end_jd": 2461154.1386745917,
+                        "target_tithi_start_jd": 2461153.2222653036,
+                        "target_tithi_end_jd": 2461154.138674592,
                         "standard_date": "2026-04-23",
                         "observance_date": "2026-04-23",
                         "decision": {
@@ -13057,8 +13057,8 @@
                     "type": "tithi",
                     "index": 8,
                     "phase_index": 8,
-                    "start_jd": 2461154.1386745917,
-                    "end_jd": 2461155.0779549847,
+                    "start_jd": 2461154.138674599,
+                    "end_jd": 2461155.0779549866,
                     "start_iso": "23/04/2026 08:49:41 PM",
                     "end_iso": "24/04/2026 07:22:15 PM"
                 },
@@ -13067,8 +13067,8 @@
                     "type": "tithi",
                     "index": 9,
                     "phase_index": 9,
-                    "start_jd": 2461155.0779549847,
-                    "end_jd": 2461156.0406673346,
+                    "start_jd": 2461155.0779549843,
+                    "end_jd": 2461156.0406673383,
                     "start_iso": "24/04/2026 07:22:15 PM",
                     "end_iso": "25/04/2026 06:28:33 PM"
                 }
@@ -13084,8 +13084,8 @@
                     "type": "nakshatra",
                     "index": 7,
                     "phase_index": null,
-                    "start_jd": 2461154.1429557493,
-                    "end_jd": 2461155.113103519,
+                    "start_jd": 2461154.1429557577,
+                    "end_jd": 2461155.113103521,
                     "start_iso": "23/04/2026 08:55:51 PM",
                     "end_iso": "24/04/2026 08:12:52 PM"
                 },
@@ -13094,8 +13094,8 @@
                     "type": "nakshatra",
                     "index": 8,
                     "phase_index": null,
-                    "start_jd": 2461155.113103519,
-                    "end_jd": 2461156.1064190622,
+                    "start_jd": 2461155.1131035187,
+                    "end_jd": 2461156.1064190674,
                     "start_iso": "24/04/2026 08:12:52 PM",
                     "end_iso": "25/04/2026 08:03:14 PM"
                 }
@@ -13106,8 +13106,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461154.383316852,
-                    "end_jd": 2461154.6251233183,
+                    "start_jd": 2461154.3833168545,
+                    "end_jd": 2461154.625123319,
                     "start_iso": "24/04/2026 02:41:58 AM",
                     "end_iso": "24/04/2026 08:30:10 AM"
                 },
@@ -13117,7 +13117,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461154.6251233183,
-                    "end_jd": 2461154.8683845024,
+                    "end_jd": 2461154.868384507,
                     "start_iso": "24/04/2026 08:30:10 AM",
                     "end_iso": "24/04/2026 02:20:28 PM"
                 },
@@ -13126,8 +13126,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461154.8683845024,
-                    "end_jd": 2461155.113103519,
+                    "start_jd": 2461154.868384502,
+                    "end_jd": 2461155.113103524,
                     "start_iso": "24/04/2026 02:20:28 PM",
                     "end_iso": "24/04/2026 08:12:52 PM"
                 },
@@ -13136,8 +13136,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461155.113103519,
-                    "end_jd": 2461155.359277521,
+                    "start_jd": 2461155.1131035187,
+                    "end_jd": 2461155.3592775255,
                     "start_iso": "24/04/2026 08:12:52 PM",
                     "end_iso": "25/04/2026 02:07:21 AM"
                 },
@@ -13147,7 +13147,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461155.359277521,
-                    "end_jd": 2461155.6068980377,
+                    "end_jd": 2461155.6068980424,
                     "start_iso": "25/04/2026 02:07:21 AM",
                     "end_iso": "25/04/2026 08:03:55 AM"
                 }
@@ -13162,8 +13162,8 @@
                     "type": "yoga",
                     "index": 9,
                     "phase_index": null,
-                    "start_jd": 2461154.4162835153,
-                    "end_jd": 2461155.3272903743,
+                    "start_jd": 2461154.4162835167,
+                    "end_jd": 2461155.327290375,
                     "start_iso": "24/04/2026 03:29:26 AM",
                     "end_iso": "25/04/2026 01:21:17 AM"
                 },
@@ -13173,7 +13173,7 @@
                     "index": 10,
                     "phase_index": null,
                     "start_jd": 2461155.3272903743,
-                    "end_jd": 2461156.257059662,
+                    "end_jd": 2461156.2570596626,
                     "start_iso": "25/04/2026 01:21:17 AM",
                     "end_iso": "25/04/2026 11:40:09 PM"
                 }
@@ -13188,8 +13188,8 @@
                     "type": "karana",
                     "index": 15,
                     "phase_index": null,
-                    "start_jd": 2461154.1386745917,
-                    "end_jd": 2461154.6053858614,
+                    "start_jd": 2461154.138674599,
+                    "end_jd": 2461154.605385862,
                     "start_iso": "23/04/2026 08:49:41 PM",
                     "end_iso": "24/04/2026 08:01:45 AM"
                 },
@@ -13198,8 +13198,8 @@
                     "type": "karana",
                     "index": 16,
                     "phase_index": null,
-                    "start_jd": 2461154.6053858614,
-                    "end_jd": 2461155.0779549847,
+                    "start_jd": 2461154.605385861,
+                    "end_jd": 2461155.07795499,
                     "start_iso": "24/04/2026 08:01:45 AM",
                     "end_iso": "24/04/2026 07:22:15 PM"
                 },
@@ -13208,8 +13208,8 @@
                     "type": "karana",
                     "index": 17,
                     "phase_index": null,
-                    "start_jd": 2461155.0779549847,
-                    "end_jd": 2461155.556403656,
+                    "start_jd": 2461155.0779549843,
+                    "end_jd": 2461155.5564036584,
                     "start_iso": "24/04/2026 07:22:15 PM",
                     "end_iso": "25/04/2026 06:51:13 AM"
                 }
@@ -13409,8 +13409,8 @@
                         "tithi_at_sunrise_tomorrow": false,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461154.1386745917,
-                        "target_tithi_end_jd": 2461155.0779549847,
+                        "target_tithi_start_jd": 2461154.138674599,
+                        "target_tithi_end_jd": 2461155.0779549866,
                         "standard_date": "2026-04-24",
                         "observance_date": "2026-04-24",
                         "decision": {
@@ -13507,8 +13507,8 @@
                         "tithi_at_sunrise_tomorrow": false,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461154.1386745917,
-                        "target_tithi_end_jd": 2461155.0779549847,
+                        "target_tithi_start_jd": 2461154.138674599,
+                        "target_tithi_end_jd": 2461155.0779549866,
                         "standard_date": "2026-04-24",
                         "observance_date": "2026-04-24",
                         "decision": {
@@ -13596,8 +13596,8 @@
                     "type": "tithi",
                     "index": 9,
                     "phase_index": 9,
-                    "start_jd": 2461155.0779549847,
-                    "end_jd": 2461156.0406673346,
+                    "start_jd": 2461155.0779549885,
+                    "end_jd": 2461156.040667336,
                     "start_iso": "24/04/2026 07:22:15 PM",
                     "end_iso": "25/04/2026 06:28:33 PM"
                 },
@@ -13606,8 +13606,8 @@
                     "type": "tithi",
                     "index": 10,
                     "phase_index": 10,
-                    "start_jd": 2461156.0406673346,
-                    "end_jd": 2461157.026020609,
+                    "start_jd": 2461156.040667334,
+                    "end_jd": 2461157.0260206126,
                     "start_iso": "25/04/2026 06:28:33 PM",
                     "end_iso": "26/04/2026 06:07:28 PM"
                 }
@@ -13623,8 +13623,8 @@
                     "type": "nakshatra",
                     "index": 8,
                     "phase_index": null,
-                    "start_jd": 2461155.113103519,
-                    "end_jd": 2461156.1064190622,
+                    "start_jd": 2461155.1131035257,
+                    "end_jd": 2461156.106419064,
                     "start_iso": "24/04/2026 08:12:52 PM",
                     "end_iso": "25/04/2026 08:03:14 PM"
                 },
@@ -13634,7 +13634,7 @@
                     "index": 9,
                     "phase_index": null,
                     "start_jd": 2461156.1064190622,
-                    "end_jd": 2461157.121925824,
+                    "end_jd": 2461157.121925826,
                     "start_iso": "25/04/2026 08:03:14 PM",
                     "end_iso": "26/04/2026 08:25:34 PM"
                 }
@@ -13645,7 +13645,7 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461155.359277521,
+                    "start_jd": 2461155.3592775227,
                     "end_jd": 2461155.6068980377,
                     "start_iso": "25/04/2026 02:07:21 AM",
                     "end_iso": "25/04/2026 08:03:55 AM"
@@ -13655,8 +13655,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461155.6068980377,
-                    "end_jd": 2461155.855951374,
+                    "start_jd": 2461155.6068980373,
+                    "end_jd": 2461155.855951378,
                     "start_iso": "25/04/2026 08:03:55 AM",
                     "end_iso": "25/04/2026 02:02:34 PM"
                 },
@@ -13665,8 +13665,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461155.855951374,
-                    "end_jd": 2461156.1064190622,
+                    "start_jd": 2461155.8559513735,
+                    "end_jd": 2461156.106419067,
                     "start_iso": "25/04/2026 02:02:34 PM",
                     "end_iso": "25/04/2026 08:03:14 PM"
                 },
@@ -13676,7 +13676,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461156.1064190622,
-                    "end_jd": 2461156.358278361,
+                    "end_jd": 2461156.3582783653,
                     "start_iso": "25/04/2026 08:03:14 PM",
                     "end_iso": "26/04/2026 02:05:55 AM"
                 },
@@ -13685,8 +13685,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461156.358278361,
-                    "end_jd": 2461156.61150279,
+                    "start_jd": 2461156.3582783607,
+                    "end_jd": 2461156.611502794,
                     "start_iso": "26/04/2026 02:05:55 AM",
                     "end_iso": "26/04/2026 08:10:33 AM"
                 }
@@ -13701,8 +13701,8 @@
                     "type": "yoga",
                     "index": 10,
                     "phase_index": null,
-                    "start_jd": 2461155.3272903743,
-                    "end_jd": 2461156.257059662,
+                    "start_jd": 2461155.327290376,
+                    "end_jd": 2461156.2570596626,
                     "start_iso": "25/04/2026 01:21:17 AM",
                     "end_iso": "25/04/2026 11:40:09 PM"
                 },
@@ -13712,7 +13712,7 @@
                     "index": 11,
                     "phase_index": null,
                     "start_jd": 2461156.257059662,
-                    "end_jd": 2461157.2046136456,
+                    "end_jd": 2461157.204613647,
                     "start_iso": "25/04/2026 11:40:09 PM",
                     "end_iso": "26/04/2026 10:24:38 PM"
                 }
@@ -13727,7 +13727,7 @@
                     "type": "karana",
                     "index": 17,
                     "phase_index": null,
-                    "start_jd": 2461155.0779549847,
+                    "start_jd": 2461155.0779549885,
                     "end_jd": 2461155.556403656,
                     "start_iso": "24/04/2026 07:22:15 PM",
                     "end_iso": "25/04/2026 06:51:13 AM"
@@ -13738,7 +13738,7 @@
                     "index": 18,
                     "phase_index": null,
                     "start_jd": 2461155.556403656,
-                    "end_jd": 2461156.0406673346,
+                    "end_jd": 2461156.0406673364,
                     "start_iso": "25/04/2026 06:51:13 AM",
                     "end_iso": "25/04/2026 06:28:33 PM"
                 },
@@ -13747,8 +13747,8 @@
                     "type": "karana",
                     "index": 19,
                     "phase_index": null,
-                    "start_jd": 2461156.0406673346,
-                    "end_jd": 2461156.5306064547,
+                    "start_jd": 2461156.040667334,
+                    "end_jd": 2461156.530606456,
                     "start_iso": "25/04/2026 06:28:33 PM",
                     "end_iso": "26/04/2026 06:14:04 AM"
                 },
@@ -13757,8 +13757,8 @@
                     "type": "karana",
                     "index": 20,
                     "phase_index": null,
-                    "start_jd": 2461156.5306064547,
-                    "end_jd": 2461157.026020609,
+                    "start_jd": 2461156.5306064542,
+                    "end_jd": 2461157.0260206102,
                     "start_iso": "26/04/2026 06:14:04 AM",
                     "end_iso": "26/04/2026 06:07:28 PM"
                 }
@@ -13929,8 +13929,8 @@
                         "tithi_at_sunrise_tomorrow": false,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461155.0779549847,
-                        "target_tithi_end_jd": 2461156.0406673346,
+                        "target_tithi_start_jd": 2461155.0779549885,
+                        "target_tithi_end_jd": 2461156.040667336,
                         "standard_date": "2026-04-25",
                         "observance_date": "2026-04-25",
                         "decision": {
@@ -14073,8 +14073,8 @@
                         "tithi_at_sunrise_tomorrow": false,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461155.0779549847,
-                        "target_tithi_end_jd": 2461156.0406673346,
+                        "target_tithi_start_jd": 2461155.0779549885,
+                        "target_tithi_end_jd": 2461156.040667336,
                         "standard_date": "2026-04-25",
                         "observance_date": "2026-04-25",
                         "decision": {
@@ -14195,8 +14195,8 @@
                         "tithi_at_sunrise_tomorrow": false,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461155.0779549847,
-                        "target_tithi_end_jd": 2461156.0406673346,
+                        "target_tithi_start_jd": 2461155.0779549885,
+                        "target_tithi_end_jd": 2461156.040667336,
                         "standard_date": "2026-04-25",
                         "observance_date": "2026-04-25",
                         "decision": {
@@ -14284,8 +14284,8 @@
                     "type": "tithi",
                     "index": 10,
                     "phase_index": 10,
-                    "start_jd": 2461156.0406673346,
-                    "end_jd": 2461157.026020609,
+                    "start_jd": 2461156.040667336,
+                    "end_jd": 2461157.0260206102,
                     "start_iso": "25/04/2026 06:28:33 PM",
                     "end_iso": "26/04/2026 06:07:28 PM"
                 },
@@ -14295,7 +14295,7 @@
                     "index": 11,
                     "phase_index": 11,
                     "start_jd": 2461157.026020609,
-                    "end_jd": 2461158.032266404,
+                    "end_jd": 2461158.0322664054,
                     "start_iso": "26/04/2026 06:07:28 PM",
                     "end_iso": "27/04/2026 06:16:27 PM"
                 }
@@ -14311,8 +14311,8 @@
                     "type": "nakshatra",
                     "index": 9,
                     "phase_index": null,
-                    "start_jd": 2461156.1064190622,
-                    "end_jd": 2461157.121925824,
+                    "start_jd": 2461156.1064190674,
+                    "end_jd": 2461157.1219258243,
                     "start_iso": "25/04/2026 08:03:14 PM",
                     "end_iso": "26/04/2026 08:25:34 PM"
                 },
@@ -14322,7 +14322,7 @@
                     "index": 10,
                     "phase_index": null,
                     "start_jd": 2461157.121925824,
-                    "end_jd": 2461158.1577073825,
+                    "end_jd": 2461158.1577073843,
                     "start_iso": "26/04/2026 08:25:34 PM",
                     "end_iso": "27/04/2026 09:17:05 PM"
                 }
@@ -14333,8 +14333,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461156.358278361,
-                    "end_jd": 2461156.61150279,
+                    "start_jd": 2461156.3582783625,
+                    "end_jd": 2461156.6115027904,
                     "start_iso": "26/04/2026 02:05:55 AM",
                     "end_iso": "26/04/2026 08:10:33 AM"
                 },
@@ -14344,7 +14344,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461156.61150279,
-                    "end_jd": 2461156.866062694,
+                    "end_jd": 2461156.8660626956,
                     "start_iso": "26/04/2026 08:10:33 AM",
                     "end_iso": "26/04/2026 02:17:07 PM"
                 },
@@ -14353,8 +14353,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461156.866062694,
-                    "end_jd": 2461157.121925824,
+                    "start_jd": 2461156.8660626938,
+                    "end_jd": 2461157.1219258257,
                     "start_iso": "26/04/2026 02:17:07 PM",
                     "end_iso": "26/04/2026 08:25:34 PM"
                 },
@@ -14364,7 +14364,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461157.121925824,
-                    "end_jd": 2461157.3790579215,
+                    "end_jd": 2461157.379057923,
                     "start_iso": "26/04/2026 08:25:34 PM",
                     "end_iso": "27/04/2026 02:35:50 AM"
                 },
@@ -14374,7 +14374,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461157.3790579215,
-                    "end_jd": 2461157.6374233025,
+                    "end_jd": 2461157.637423304,
                     "start_iso": "27/04/2026 02:35:50 AM",
                     "end_iso": "27/04/2026 08:47:53 AM"
                 }
@@ -14389,8 +14389,8 @@
                     "type": "yoga",
                     "index": 11,
                     "phase_index": null,
-                    "start_jd": 2461156.257059662,
-                    "end_jd": 2461157.2046136456,
+                    "start_jd": 2461156.2570596654,
+                    "end_jd": 2461157.204613646,
                     "start_iso": "25/04/2026 11:40:09 PM",
                     "end_iso": "26/04/2026 10:24:38 PM"
                 },
@@ -14400,7 +14400,7 @@
                     "index": 12,
                     "phase_index": null,
                     "start_jd": 2461157.2046136456,
-                    "end_jd": 2461158.168387538,
+                    "end_jd": 2461158.1683875383,
                     "start_iso": "26/04/2026 10:24:38 PM",
                     "end_iso": "27/04/2026 09:32:28 PM"
                 }
@@ -14415,8 +14415,8 @@
                     "type": "karana",
                     "index": 20,
                     "phase_index": null,
-                    "start_jd": 2461156.5306064547,
-                    "end_jd": 2461157.026020609,
+                    "start_jd": 2461156.5306064542,
+                    "end_jd": 2461157.0260206102,
                     "start_iso": "26/04/2026 06:14:04 AM",
                     "end_iso": "26/04/2026 06:07:28 PM"
                 },
@@ -14426,7 +14426,7 @@
                     "index": 21,
                     "phase_index": null,
                     "start_jd": 2461157.026020609,
-                    "end_jd": 2461157.526664775,
+                    "end_jd": 2461157.526664776,
                     "start_iso": "26/04/2026 06:07:28 PM",
                     "end_iso": "27/04/2026 06:08:23 AM"
                 },
@@ -14436,7 +14436,7 @@
                     "index": 22,
                     "phase_index": null,
                     "start_jd": 2461157.526664775,
-                    "end_jd": 2461158.032266404,
+                    "end_jd": 2461158.0322664045,
                     "start_iso": "27/04/2026 06:08:23 AM",
                     "end_iso": "27/04/2026 06:16:27 PM"
                 }
@@ -14677,8 +14677,8 @@
                     "type": "tithi",
                     "index": 11,
                     "phase_index": 11,
-                    "start_jd": 2461157.026020609,
-                    "end_jd": 2461158.032266404,
+                    "start_jd": 2461157.02602061,
+                    "end_jd": 2461158.0322664045,
                     "start_iso": "26/04/2026 06:07:28 PM",
                     "end_iso": "27/04/2026 06:16:27 PM"
                 },
@@ -14688,7 +14688,7 @@
                     "index": 12,
                     "phase_index": 12,
                     "start_jd": 2461158.032266404,
-                    "end_jd": 2461159.057212135,
+                    "end_jd": 2461159.0572121358,
                     "start_iso": "27/04/2026 06:16:27 PM",
                     "end_iso": "28/04/2026 06:52:23 PM"
                 }
@@ -14704,8 +14704,8 @@
                     "type": "nakshatra",
                     "index": 10,
                     "phase_index": null,
-                    "start_jd": 2461157.121925824,
-                    "end_jd": 2461158.1577073825,
+                    "start_jd": 2461157.1219258257,
+                    "end_jd": 2461158.157707382,
                     "start_iso": "26/04/2026 08:25:34 PM",
                     "end_iso": "27/04/2026 09:17:05 PM"
                 },
@@ -14714,8 +14714,8 @@
                     "type": "nakshatra",
                     "index": 11,
                     "phase_index": null,
-                    "start_jd": 2461158.1577073825,
-                    "end_jd": 2461159.2114706747,
+                    "start_jd": 2461158.157707382,
+                    "end_jd": 2461159.211470675,
                     "start_iso": "27/04/2026 09:17:05 PM",
                     "end_iso": "28/04/2026 10:34:31 PM"
                 }
@@ -14726,8 +14726,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461157.3790579215,
-                    "end_jd": 2461157.6374233025,
+                    "start_jd": 2461157.3790579224,
+                    "end_jd": 2461157.637423303,
                     "start_iso": "27/04/2026 02:35:50 AM",
                     "end_iso": "27/04/2026 08:47:53 AM"
                 },
@@ -14736,8 +14736,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461157.6374233025,
-                    "end_jd": 2461157.8969854168,
+                    "start_jd": 2461157.637423302,
+                    "end_jd": 2461157.8969854177,
                     "start_iso": "27/04/2026 08:47:53 AM",
                     "end_iso": "27/04/2026 03:01:39 PM"
                 },
@@ -14746,8 +14746,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461157.8969854168,
-                    "end_jd": 2461158.1577073825,
+                    "start_jd": 2461157.8969854163,
+                    "end_jd": 2461158.1577073834,
                     "start_iso": "27/04/2026 03:01:39 PM",
                     "end_iso": "27/04/2026 09:17:05 PM"
                 },
@@ -14756,8 +14756,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461158.1577073825,
-                    "end_jd": 2461158.4195524803,
+                    "start_jd": 2461158.157707382,
+                    "end_jd": 2461158.4195524813,
                     "start_iso": "27/04/2026 09:17:05 PM",
                     "end_iso": "28/04/2026 03:34:09 AM"
                 },
@@ -14766,8 +14766,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461158.4195524803,
-                    "end_jd": 2461158.682484595,
+                    "start_jd": 2461158.41955248,
+                    "end_jd": 2461158.682484596,
                     "start_iso": "28/04/2026 03:34:09 AM",
                     "end_iso": "28/04/2026 09:52:46 AM"
                 }
@@ -14782,7 +14782,7 @@
                     "type": "yoga",
                     "index": 12,
                     "phase_index": null,
-                    "start_jd": 2461157.2046136456,
+                    "start_jd": 2461157.204613648,
                     "end_jd": 2461158.168387538,
                     "start_iso": "26/04/2026 10:24:38 PM",
                     "end_iso": "27/04/2026 09:32:28 PM"
@@ -14793,7 +14793,7 @@
                     "index": 13,
                     "phase_index": null,
                     "start_jd": 2461158.168387538,
-                    "end_jd": 2461159.146606124,
+                    "end_jd": 2461159.1466061245,
                     "start_iso": "27/04/2026 09:32:28 PM",
                     "end_iso": "28/04/2026 09:01:06 PM"
                 }
@@ -14809,7 +14809,7 @@
                     "index": 22,
                     "phase_index": null,
                     "start_jd": 2461157.526664775,
-                    "end_jd": 2461158.032266404,
+                    "end_jd": 2461158.0322664045,
                     "start_iso": "27/04/2026 06:08:23 AM",
                     "end_iso": "27/04/2026 06:16:27 PM"
                 },
@@ -14993,8 +14993,8 @@
                         "tithi_at_sunrise_tomorrow": false,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461157.026020609,
-                        "target_tithi_end_jd": 2461158.032266404,
+                        "target_tithi_start_jd": 2461157.02602061,
+                        "target_tithi_end_jd": 2461158.0322664045,
                         "standard_date": "2026-04-27",
                         "observance_date": "2026-04-27",
                         "decision": {
@@ -15014,9 +15014,9 @@
                             },
                             "ekadashi_selection": {
                                 "tradition": "Vaishnava",
-                                "ekadashi_start_jd": 2461157.026020609,
-                                "ekadashi_end_jd": 2461158.032266404,
-                                "dashami_end_jd": 2461157.026020609,
+                                "ekadashi_start_jd": 2461157.02602061,
+                                "ekadashi_end_jd": 2461158.0322664045,
+                                "dashami_end_jd": 2461157.02602061,
                                 "sunrise_jd": 2461157.5349537036,
                                 "arunodaya_jd": 2461157.4016882717,
                                 "arunodaya_ghatikas": 4.0,
@@ -15071,9 +15071,9 @@
                         },
                         "ekadashi_selection": {
                             "tradition": "Vaishnava",
-                            "ekadashi_start_jd": 2461157.026020609,
-                            "ekadashi_end_jd": 2461158.032266404,
-                            "dashami_end_jd": 2461157.026020609,
+                            "ekadashi_start_jd": 2461157.02602061,
+                            "ekadashi_end_jd": 2461158.0322664045,
+                            "dashami_end_jd": 2461157.02602061,
                             "sunrise_jd": 2461157.5349537036,
                             "arunodaya_jd": 2461157.4016882717,
                             "arunodaya_ghatikas": 4.0,
@@ -15213,7 +15213,7 @@
                     "type": "tithi",
                     "index": 12,
                     "phase_index": 12,
-                    "start_jd": 2461158.032266404,
+                    "start_jd": 2461158.0322664045,
                     "end_jd": 2461159.057212135,
                     "start_iso": "27/04/2026 06:16:27 PM",
                     "end_iso": "28/04/2026 06:52:23 PM"
@@ -15240,7 +15240,7 @@
                     "type": "nakshatra",
                     "index": 11,
                     "phase_index": null,
-                    "start_jd": 2461158.1577073825,
+                    "start_jd": 2461158.1577073834,
                     "end_jd": 2461159.2114706747,
                     "start_iso": "27/04/2026 09:17:05 PM",
                     "end_iso": "28/04/2026 10:34:31 PM"
@@ -15251,7 +15251,7 @@
                     "index": 12,
                     "phase_index": null,
                     "start_jd": 2461159.2114706747,
-                    "end_jd": 2461160.281040541,
+                    "end_jd": 2461160.2810405414,
                     "start_iso": "28/04/2026 10:34:31 PM",
                     "end_iso": "30/04/2026 12:14:41 AM"
                 }
@@ -15272,8 +15272,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461158.682484595,
-                    "end_jd": 2461158.9464685996,
+                    "start_jd": 2461158.6824845946,
+                    "end_jd": 2461158.9464686005,
                     "start_iso": "28/04/2026 09:52:46 AM",
                     "end_iso": "28/04/2026 04:12:54 PM"
                 },
@@ -15282,8 +15282,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461158.9464685996,
-                    "end_jd": 2461159.2114706747,
+                    "start_jd": 2461158.946468599,
+                    "end_jd": 2461159.2114706757,
                     "start_iso": "28/04/2026 04:12:54 PM",
                     "end_iso": "28/04/2026 10:34:31 PM"
                 },
@@ -15293,7 +15293,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461159.2114706747,
-                    "end_jd": 2461159.477458552,
+                    "end_jd": 2461159.4774585525,
                     "start_iso": "28/04/2026 10:34:31 PM",
                     "end_iso": "29/04/2026 04:57:32 AM"
                 },
@@ -15302,8 +15302,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461159.477458552,
-                    "end_jd": 2461159.7444016817,
+                    "start_jd": 2461159.4774585515,
+                    "end_jd": 2461159.7444016826,
                     "start_iso": "29/04/2026 04:57:32 AM",
                     "end_iso": "29/04/2026 11:21:56 AM"
                 }
@@ -15318,7 +15318,7 @@
                     "type": "yoga",
                     "index": 13,
                     "phase_index": null,
-                    "start_jd": 2461158.168387538,
+                    "start_jd": 2461158.168387539,
                     "end_jd": 2461159.146606124,
                     "start_iso": "27/04/2026 09:32:28 PM",
                     "end_iso": "28/04/2026 09:01:06 PM"
@@ -15329,7 +15329,7 @@
                     "index": 14,
                     "phase_index": null,
                     "start_jd": 2461159.146606124,
-                    "end_jd": 2461160.1376005304,
+                    "end_jd": 2461160.137600531,
                     "start_iso": "28/04/2026 09:01:06 PM",
                     "end_iso": "29/04/2026 08:48:08 PM"
                 }
@@ -15344,8 +15344,8 @@
                     "type": "karana",
                     "index": 23,
                     "phase_index": null,
-                    "start_jd": 2461158.032266404,
-                    "end_jd": 2461158.5425420436,
+                    "start_jd": 2461158.0322664045,
+                    "end_jd": 2461158.542542043,
                     "start_iso": "27/04/2026 06:16:27 PM",
                     "end_iso": "28/04/2026 06:31:15 AM"
                 },
@@ -15354,8 +15354,8 @@
                     "type": "karana",
                     "index": 24,
                     "phase_index": null,
-                    "start_jd": 2461158.5425420436,
-                    "end_jd": 2461159.057212135,
+                    "start_jd": 2461158.542542043,
+                    "end_jd": 2461159.0572121353,
                     "start_iso": "28/04/2026 06:31:15 AM",
                     "end_iso": "28/04/2026 06:52:23 PM"
                 },
@@ -15540,13 +15540,13 @@
                         "tithi_at_karmakala_today": true,
                         "tithi_at_karmakala_tomorrow": true,
                         "tithi_coverage_seconds_today": 7925.599980354309,
-                        "tithi_coverage_seconds_tomorrow": 1997.0003932714462,
+                        "tithi_coverage_seconds_tomorrow": 1996.967200934887,
                         "tithi_at_sunrise_today": false,
                         "tithi_at_sunrise_tomorrow": true,
                         "is_tithi_vriddhi": false,
                         "is_tithi_kshaya": false,
-                        "target_tithi_start_jd": 2461159.057212135,
-                        "target_tithi_end_jd": 2461160.098703708,
+                        "target_tithi_start_jd": 2461159.0572121353,
+                        "target_tithi_end_jd": 2461160.098703324,
                         "standard_date": "2026-04-29",
                         "observance_date": "2026-04-28",
                         "observance_note": "Exception: Standard Bright Half (waxing) tithi 13 falls on 2026-04-29 at sunrise, but due to tradition/ritual requiring Pradosha presence, it is celebrated on 2026-04-28.",
@@ -15659,18 +15659,18 @@
                     "type": "tithi",
                     "index": 13,
                     "phase_index": 13,
-                    "start_jd": 2461159.057212135,
-                    "end_jd": 2461160.098703708,
+                    "start_jd": 2461159.0572121353,
+                    "end_jd": 2461160.0987033243,
                     "start_iso": "28/04/2026 06:52:23 PM",
-                    "end_iso": "29/04/2026 07:52:08 PM"
+                    "end_iso": "29/04/2026 07:52:07 PM"
                 },
                 {
                     "name": "Fourteenth Lunar Day of Bright Half",
                     "type": "tithi",
                     "index": 14,
                     "phase_index": 14,
-                    "start_jd": 2461160.098703708,
-                    "end_jd": 2461161.154926732,
+                    "start_jd": 2461160.0987037076,
+                    "end_jd": 2461161.1549267317,
                     "start_iso": "29/04/2026 07:52:08 PM",
                     "end_iso": "30/04/2026 09:13:05 PM"
                 }
@@ -15686,7 +15686,7 @@
                     "type": "nakshatra",
                     "index": 12,
                     "phase_index": null,
-                    "start_jd": 2461159.2114706747,
+                    "start_jd": 2461159.211470676,
                     "end_jd": 2461160.281040541,
                     "start_iso": "28/04/2026 10:34:31 PM",
                     "end_iso": "30/04/2026 12:14:41 AM"
@@ -15696,7 +15696,7 @@
                     "type": "nakshatra",
                     "index": 13,
                     "phase_index": null,
-                    "start_jd": 2461160.281040541,
+                    "start_jd": 2461160.2810405404,
                     "end_jd": 2461161.3646315257,
                     "start_iso": "30/04/2026 12:14:41 AM",
                     "end_iso": "01/05/2026 02:15:04 AM"
@@ -15708,8 +15708,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461159.477458552,
-                    "end_jd": 2461159.7444016817,
+                    "start_jd": 2461159.4774585515,
+                    "end_jd": 2461159.744401682,
                     "start_iso": "29/04/2026 04:57:32 AM",
                     "end_iso": "29/04/2026 11:21:56 AM"
                 },
@@ -15719,7 +15719,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461159.7444016817,
-                    "end_jd": 2461160.0122713214,
+                    "end_jd": 2461160.012271322,
                     "start_iso": "29/04/2026 11:21:56 AM",
                     "end_iso": "29/04/2026 05:47:40 PM"
                 },
@@ -15728,8 +15728,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461160.0122713214,
-                    "end_jd": 2461160.281040541,
+                    "start_jd": 2461160.012271321,
+                    "end_jd": 2461160.2810405414,
                     "start_iso": "29/04/2026 05:47:40 PM",
                     "end_iso": "30/04/2026 12:14:41 AM"
                 },
@@ -15738,8 +15738,8 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461160.281040541,
-                    "end_jd": 2461160.550684145,
+                    "start_jd": 2461160.2810405404,
+                    "end_jd": 2461160.550684146,
                     "start_iso": "30/04/2026 12:14:41 AM",
                     "end_iso": "30/04/2026 06:42:59 AM"
                 }
@@ -15754,7 +15754,7 @@
                     "type": "yoga",
                     "index": 14,
                     "phase_index": null,
-                    "start_jd": 2461159.146606124,
+                    "start_jd": 2461159.146606125,
                     "end_jd": 2461160.1376005304,
                     "start_iso": "28/04/2026 09:01:06 PM",
                     "end_iso": "29/04/2026 08:48:08 PM"
@@ -15780,7 +15780,7 @@
                     "type": "karana",
                     "index": 25,
                     "phase_index": null,
-                    "start_jd": 2461159.057212135,
+                    "start_jd": 2461159.0572121353,
                     "end_jd": 2461159.5760128093,
                     "start_iso": "28/04/2026 06:52:23 PM",
                     "end_iso": "29/04/2026 07:19:27 AM"
@@ -15791,7 +15791,7 @@
                     "index": 26,
                     "phase_index": null,
                     "start_jd": 2461159.5760128093,
-                    "end_jd": 2461160.098703708,
+                    "end_jd": 2461160.0987037076,
                     "start_iso": "29/04/2026 07:19:27 AM",
                     "end_iso": "29/04/2026 07:52:08 PM"
                 },
@@ -15800,7 +15800,7 @@
                     "type": "karana",
                     "index": 27,
                     "phase_index": null,
-                    "start_jd": 2461160.098703708,
+                    "start_jd": 2461160.0987037076,
                     "end_jd": 2461160.6250712005,
                     "start_iso": "29/04/2026 07:52:08 PM",
                     "end_iso": "30/04/2026 08:30:06 AM"
@@ -15996,8 +15996,8 @@
                     "type": "tithi",
                     "index": 15,
                     "phase_index": 15,
-                    "start_jd": 2461161.154926732,
-                    "end_jd": 2461162.224429723,
+                    "start_jd": 2461161.1549267317,
+                    "end_jd": 2461162.2244297224,
                     "start_iso": "30/04/2026 09:13:05 PM",
                     "end_iso": "01/05/2026 10:53:10 PM"
                 }
@@ -16013,8 +16013,8 @@
                     "type": "nakshatra",
                     "index": 13,
                     "phase_index": null,
-                    "start_jd": 2461160.281040541,
-                    "end_jd": 2461161.3646315257,
+                    "start_jd": 2461160.2810405414,
+                    "end_jd": 2461161.364631526,
                     "start_iso": "30/04/2026 12:14:41 AM",
                     "end_iso": "01/05/2026 02:15:04 AM"
                 },
@@ -16035,7 +16035,7 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461160.281040541,
+                    "start_jd": 2461160.2810405414,
                     "end_jd": 2461160.550684145,
                     "start_iso": "30/04/2026 12:14:41 AM",
                     "end_iso": "30/04/2026 06:42:59 AM"
@@ -16046,7 +16046,7 @@
                     "index": null,
                     "phase_index": null,
                     "start_jd": 2461160.550684145,
-                    "end_jd": 2461160.8211785196,
+                    "end_jd": 2461160.82117852,
                     "start_iso": "30/04/2026 06:42:59 AM",
                     "end_iso": "30/04/2026 01:12:29 PM"
                 },
@@ -16055,7 +16055,7 @@
                     "type": "pada",
                     "index": null,
                     "phase_index": null,
-                    "start_jd": 2461160.8211785196,
+                    "start_jd": 2461160.821178519,
                     "end_jd": 2461161.092501391,
                     "start_iso": "30/04/2026 01:12:29 PM",
                     "end_iso": "30/04/2026 07:43:12 PM"
@@ -16091,8 +16091,8 @@
                     "type": "yoga",
                     "index": 15,
                     "phase_index": null,
-                    "start_jd": 2461160.1376005304,
-                    "end_jd": 2461161.139984154,
+                    "start_jd": 2461160.1376005313,
+                    "end_jd": 2461161.1399841537,
                     "start_iso": "29/04/2026 08:48:08 PM",
                     "end_iso": "30/04/2026 08:51:34 PM"
                 },
@@ -16101,7 +16101,7 @@
                     "type": "yoga",
                     "index": 16,
                     "phase_index": null,
-                    "start_jd": 2461161.139984154,
+                    "start_jd": 2461161.1399841537,
                     "end_jd": 2461162.152645424,
                     "start_iso": "30/04/2026 08:51:34 PM",
                     "end_iso": "01/05/2026 09:09:48 PM"
@@ -16128,7 +16128,7 @@
                     "index": 28,
                     "phase_index": null,
                     "start_jd": 2461160.6250712005,
-                    "end_jd": 2461161.154926732,
+                    "end_jd": 2461161.1549267317,
                     "start_iso": "30/04/2026 08:30:06 AM",
                     "end_iso": "30/04/2026 09:13:05 PM"
                 },
@@ -16137,8 +16137,8 @@
                     "type": "karana",
                     "index": 29,
                     "phase_index": null,
-                    "start_jd": 2461161.154926732,
-                    "end_jd": 2461161.6881003384,
+                    "start_jd": 2461161.1549267317,
+                    "end_jd": 2461161.688100338,
                     "start_iso": "30/04/2026 09:13:05 PM",
                     "end_iso": "01/05/2026 10:00:51 AM"
                 }
@@ -16564,11 +16564,11 @@
         ],
         "sayana_ayana_windows": [
             {
-                "name": "Uttarayana (Northward Course)",
+                "name": "Dakshinayana (Southward Course)",
                 "start_iso": "21/12/2025 08:33:03 PM",
-                "end_iso": "21/06/2026 01:54:28 PM",
+                "end_iso": "01/11/2026 07:09:34 AM",
                 "astronomical_start_iso": "21/12/2025 08:33:03 PM",
-                "astronomical_end_iso": "21/06/2026 01:54:28 PM",
+                "astronomical_end_iso": "01/11/2026 07:09:34 AM",
                 "assignment_rule": "continuous_astronomical"
             }
         ],
