@@ -1,8 +1,10 @@
-// Parity: astrology/horoscope/bhava_chalit.py and strengths/shadbala.py
-// against kernel-backed Python
+// Parity: astrology/horoscope/bhava_chalit.py, strengths/shadbala.py and
+// dasha/mudda.py against kernel-backed Python
 // goldens (tool/astrology_parity/gen_layer6_goldens.py).
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nirnay_flutter/astrology/dasha/mudda.dart';
 import 'package:nirnay_flutter/astrology/horoscope/bhava_chalit.dart';
+import 'package:nirnay_flutter/astrology/shadbala.dart' as compat;
 import 'package:nirnay_flutter/astrology/strengths/shadbala.dart';
 
 import 'parity_support.dart';
@@ -220,5 +222,23 @@ void main() {
             '$where ishta');
       }
     });
+  });
+
+  test('mudda', () {
+    for (final row in _l(g['mudda_info'])) {
+      final r = _l(row);
+      expectSame(r[1], () => getNakshatraInfo(f(r[0])), 'info $r');
+    }
+    for (final row in _l(g['mudda'])) {
+      final r = _l(row);
+      final y = r[2] is int ? r[2]! as int : f(r[2]);
+      expectSame(r[3], () => calculateMuddaDasha(f(r[0]), dt(r[1]), y),
+          'mudda ${r.take(3)}');
+    }
+  });
+
+  test('astrology/shadbala.py re-exports strengths/shadbala.py', () {
+    expect(compat.calculateAspectVirupas(0, 90, 'Mars'),
+        calculateAspectVirupas(0, 90, 'Mars'));
   });
 }

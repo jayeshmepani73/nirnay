@@ -1,5 +1,5 @@
 """Golden fixtures for astrology/horoscope/bhava_chalit.py and
-astrology/strengths/shadbala.py (kernel-backed:
+astrology/strengths/shadbala.py and astrology/dasha/mudda.py (kernel-backed:
 the astrology checkout must have data/de440.bsp, its default kernel).
 
     ASTROLOGY_DIR=/path/to/astrology python tool/astrology_parity/gen_layer6_goldens.py
@@ -7,6 +7,7 @@ the astrology checkout must have data/de440.bsp, its default kernel).
 
 from __future__ import annotations
 
+import datetime
 import gzip
 import json
 import os
@@ -19,6 +20,7 @@ sys.path.insert(0, os.path.abspath(ASTRO))
 os.chdir(os.path.abspath(ASTRO))
 
 from astrology.horoscope import bhava_chalit as bc  # noqa: E402
+from astrology.dasha import mudda  # noqa: E402
 from astrology.strengths import shadbala as sb  # noqa: E402
 from astronomy import jme_compat as jme  # noqa: E402
 
@@ -37,6 +39,11 @@ def enc(v):
         return [enc(x) for x in v]
     if isinstance(v, dict):
         return {"map": [[enc(k), enc(x)] for k, x in v.items()]}
+    if isinstance(v, datetime.datetime):
+        off = v.utcoffset()
+        return {"dt": [v.year, v.month, v.day, v.hour, v.minute, v.second, v.microsecond,
+                       None if off is None else off // datetime.timedelta(microseconds=1),
+                       None if v.tzinfo is None else v.tzname()]}
     raise TypeError(type(v))
 
 
@@ -201,6 +208,18 @@ for k in range(70):
     row["ishta"] = err(lambda: sb.calculate_ishta_kashta_phala(planets, jd))
     sbrows.append(row)
 cases["shadbala"] = sbrows
+
+# ---------------- mudda ----------------
+mdts = [datetime.datetime(2026, 10, 23, 20, 31), datetime.datetime(1, 1, 1), datetime.datetime(9999, 6, 1),
+        datetime.datetime(2000, 1, 1, 12, tzinfo=datetime.timezone.utc),
+        datetime.datetime(1999, 12, 31, 23, 59, 59, 999999, tzinfo=datetime.timezone(datetime.timedelta(hours=5, minutes=30)))]
+mdts += [datetime.datetime(rng.randint(1, 9998), rng.randint(1, 12), rng.randint(1, 28), rng.randint(0, 23),
+                           rng.randint(0, 59), rng.randint(0, 59), rng.randint(0, 999999)) for _ in range(60)]
+mlons = [0.0, 13.333333333333334, 13.333333333333332, 359.99999999999994, 360.0, -0.0, -5.0, 400.0,
+         float("nan"), float("inf")] + [rng.uniform(0, 360) for _ in range(150)]
+cases["mudda_info"] = [[enc(x), err(lambda: mudda.get_nakshatra_info(x))] for x in mlons]
+cases["mudda"] = [[enc(x), enc(d), enc(y), err(lambda: mudda.calculate_mudda_dasha(x, d, y))]
+                  for x in mlons for d, y in [(rng.choice(mdts), rng.choice([1.0, 1, 2.5, 0.0, 0, 30, 1e4]))]]
 
 commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
 with gzip.open(OUT, "wt", encoding="utf-8", compresslevel=9) as fh:
