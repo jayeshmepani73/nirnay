@@ -14,6 +14,13 @@ const REF_LOCATIONS = [
 function ref_write(string $name, array $cases): void
 {
     $dir = __DIR__ . '/../../test/fixtures/dedup';
-    @mkdir($dir, 0777, true);
-    file_put_contents("compress.zlib://$dir/$name.json.gz", json_encode(['cases' => $cases], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+    if (!is_dir($dir)) {
+        mkdir($dir, 0777, true);
+    }
+    $core = getenv('PANCHANG_CORE_DIR') ?: __DIR__ . '/../../../panchang-core';
+    $commit = trim((string) shell_exec('git -C ' . escapeshellarg($core) . ' rev-parse HEAD'));
+    if (preg_match('/^[0-9a-f]{40}$/', $commit) !== 1) {
+        throw new RuntimeException("cannot resolve panchang-core commit in $core");
+    }
+    file_put_contents("compress.zlib://$dir/$name.json.gz", json_encode(['panchang_core_commit' => $commit, 'cases' => $cases], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
 }
