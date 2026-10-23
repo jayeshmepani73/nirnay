@@ -1,8 +1,10 @@
-// Parity: astrology/dasha_transit_integration.py and doshas/engine.py against Python goldens
+// Parity: astrology/dasha_transit_integration.py, doshas/engine.py and
+// horoscope/varga_deities.py against Python goldens
 // (tool/astrology_parity/gen_layer5_goldens.py).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nirnay_flutter/astrology/dasha_transit_integration.dart';
 import 'package:nirnay_flutter/astrology/doshas/engine.dart' as doshas;
+import 'package:nirnay_flutter/astrology/horoscope/varga_deities.dart';
 
 import 'parity_support.dart';
 
@@ -58,6 +60,27 @@ void main() {
       expectSame(row['kaalsarp'], () => doshas.checkKaalsarp(planets, asc), w);
       expectSame(row['mangal'], () => doshas.checkMangalDosha(planets, asc), w);
       expectSame(row['pitra'], () => doshas.checkPitraDosha(planets, asc), w);
+    }
+  });
+
+  test('horoscope/varga_deities.py', () {
+    final rows = _l(g['varga']);
+    expect(rows, hasLength(4000));
+    for (final r in rows) {
+      final row = r! as Map<String, Object?>;
+      final v = row['v']! as int;
+      final lon = _dec(row['lon'])! as num;
+      expectSame(row['deity'], () => getVargaDeity(v, lon), 'D$v $lon');
+    }
+    final all = _l(g['varga_all']);
+    expect(all, hasLength(60));
+    for (final r in all) {
+      final row = r! as Map<String, Object?>;
+      final planets = (_dec(row['planets'])! as Map<String, Object?>)
+          .map((k, v) => MapEntry(k, v! as num));
+      final asc = _dec(row['asc'])! as num;
+      expectSame(row['report'], () => calculateAllVargaDeities(planets, asc),
+          '$planets $asc');
     }
   });
 }

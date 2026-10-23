@@ -1,5 +1,6 @@
-"""Golden fixtures for astrology/dasha_transit_integration.py and
-astrology/doshas/engine.py (no kernel needed).
+"""Golden fixtures for astrology/dasha_transit_integration.py,
+astrology/doshas/engine.py and astrology/horoscope/varga_deities.py (no kernel
+needed).
 
     ASTROLOGY_DIR=/path/to/astrology python tool/astrology_parity/gen_layer5_goldens.py
 """
@@ -20,6 +21,7 @@ os.chdir(os.path.abspath(ASTRO))
 
 from astrology import dasha_transit_integration as dti  # noqa: E402
 from astrology.doshas import engine as doshas  # noqa: E402
+from astrology.horoscope import varga_deities  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
                    "test", "fixtures", "astrology", "layer5_goldens.json.gz")
@@ -113,9 +115,34 @@ for i in range(1500):
         "pitra": err(lambda: doshas.check_pitra_dosha(planets, asc)),
     })
 
+VARGAS = [1, 2, 3, 4, 5, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60, 0, 81]
+varga_cases = []
+for i in range(4000):
+    v = VARGAS[i % len(VARGAS)]
+    r = rng.random()
+    if r < 0.3:
+        # Division boundaries, where float rounding decides the part.
+        n = rng.choice([2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 40, 45, 60])
+        k = rng.randint(0, n)
+        x = rng.randint(0, 11) * 30 + k * (30 / n)
+        x = rng.choice([x, math.nextafter(x, -math.inf), math.nextafter(x, math.inf)])
+    elif r < 0.35:
+        x = rng.choice([5, 10, 12, 18, 20, 25]) + 30 * rng.randint(0, 11) + rng.choice([0, 0.0, -1e-12, 1e-12])
+    else:
+        x = moon_lon()
+    varga_cases.append({"v": v, "lon": enc(x),
+                        "deity": err(lambda: varga_deities.get_varga_deity(v, x))})
+all_cases = []
+for i in range(60):
+    planets = {p: moon_lon() for p in PLANETS if rng.random() > 0.2}
+    asc = moon_lon()
+    all_cases.append({"planets": enc(planets), "asc": enc(asc),
+                      "report": err(lambda: varga_deities.calculate_all_varga_deities(planets, asc))})
+
 commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
                         check=True).stdout.strip()
 with gzip.open(OUT, "wt", encoding="utf-8") as fh:
-    json.dump({"astrology_commit": commit, "cases": {"dti": cases, "doshas": dosha_cases}}, fh,
+    json.dump({"astrology_commit": commit, "cases": {"dti": cases, "doshas": dosha_cases,
+                                                   "varga": varga_cases, "varga_all": all_cases}}, fh,
               separators=(",", ":"))
 print(len(cases), "cases from astrology", commit)
