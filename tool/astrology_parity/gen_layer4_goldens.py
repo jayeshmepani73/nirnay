@@ -2,8 +2,7 @@
 astrology/astronomy/surya_siddhanta.py, astrology/panchanga/dharma_sindhu.py,
 mahadiksha_guidance.py and shraddha/{shannavati_category,
 shannavati_tradition_profile, shraddha_kala_calculator}.py and
-muhurta_chintamani.py, festival_engine.py, pc_string_en.py,
-festival_family_orchestrator.py and shraddha/shannavati_catalog.py (no kernel) and astronomy/service.py and
+muhurta_chintamani.py, pc_string_en.py and shraddha/shannavati_catalog.py (no kernel) and astronomy/service.py and
 astronomy/retro_combust.py (need de440.bsp, astrology's default kernel).
 
 The panchanga/muhurta/* calculators go to one gzip file per module under
@@ -60,6 +59,13 @@ def err(fn):
 
 
 G = {}
+
+def errm(fn):
+    try:
+        return enc(fn())
+    except (Exception, SystemExit) as e:  # noqa: BLE001
+        return {"error": type(e).__name__, "message": str(e)}
+
 
 # ---- astrology/astronomy/surya_siddhanta.py --------------------------------
 e = ss.SuryaSiddhantaEngine()
@@ -310,166 +316,10 @@ for _ in range(400):
     hr.append([enc(pdata), enc(t), err(lambda: he.generate_full_remedial_report(pdata, t))])
 G["mc_hemadri"] = hr
 
-# ---- panchanga/festival_engine.py ------------------------------------------
-from astrology.panchanga.festival_engine import FestivalRuleEngine  # noqa: E402
-
-fe = FestivalRuleEngine()
-KK = ["sunrise", "madhyahna", "aparahna", "pradosha", "nishitha", "midnight", "moonrise", "other"]
-NAKS = ["Rohini", "rohini", "Shravana", "Ashwini", ""]
-
-
-def fe_day(sr):
-    ctx = {}
-    for k, v in [("sunrise_jd", sr), ("sunset_jd", sr + rng.uniform(0.4, 0.6)),
-                 ("next_sunrise_jd", sr + 1.0), ("prev_tithi_end_jd", sr + rng.uniform(-0.5, 0.5)),
-                 ("moonrise_jd", sr + rng.uniform(0, 1))]:
-        if rng.random() < 0.9:
-            ctx[k] = rng.choice([v, v, v, int(v)])
-    ints = []
-    t = sr - rng.uniform(0, 1)
-    for _ in range(rng.randint(0, 3)):
-        e = t + rng.uniform(0.6, 1.2)
-        ints.append({"index": rng.randint(1, 30), "start_jd": t, "end_jd": e})
-        t = e
-    if rng.random() < 0.2 and ints:
-        ints.append(dict(ints[0]))
-    ctx["tithi_intervals"] = ints
-    d = {"Resolution_Context": ctx}
-    if rng.random() < 0.8:
-        d["Nakshatra"] = {"name": rng.choice(NAKS)}
-    return d
-
-
-fe_rows = []
-for _ in range(1500):
-    sr = rng.uniform(2400000, 2500000)
-    today, tomorrow = fe_day(sr), fe_day(sr + 1.0)
-    if rng.random() < 0.05:
-        today = {}
-    pool = [i["index"] for i in today.get("Resolution_Context", {}).get("tithi_intervals", [])]
-    rule = {}
-    if rng.random() < 0.95:
-        rule["tithi"] = rng.choice(pool + [rng.randint(1, 30)]) if pool else rng.randint(1, 30)
-    for k, opts in [("paksha", ["Shukla", "Krishna", "Both"]), ("karmakala_type", KK),
-                    ("vriddhi_preference", ["first", "last"]), ("kshaya_preference", ["first", "last"]),
-                    ("prefer_first_karmakala", [True, False, 0, 1]), ("nakshatra", NAKS),
-                    ("weekday", [0, 1, 6, "3", 3.0])]:
-        if rng.random() < 0.5:
-            rule[k] = rng.choice(opts)
-    date = datetime.date(rng.randint(1, 9998), rng.randint(1, 12), rng.randint(1, 28))
-    fe_rows.append([enc(rule), [date.year, date.month, date.day], enc(today), enc(tomorrow),
-                    err(lambda: fe.resolve_major_festival("Fest", rule, date, today, tomorrow)),
-                    err(lambda: fe.resolve_nakshatra_based_festival("Fest", rule, date, today, tomorrow))])
-G["festival_engine"] = fe_rows
-
 # ---- panchanga/pc_string_en.py ---------------------------------------------
 from astrology.panchanga.pc_string_en import PC_STRING_EN  # noqa: E402
 
 G["pc_string_en"] = enc(PC_STRING_EN)
-
-# ---- panchanga/festival_family_orchestrator.py ------------------------------
-from astrology.panchanga.festival_family_orchestrator import FestivalFamilyOrchestrator  # noqa: E402
-
-
-def errm(fn):
-    try:
-        return enc(fn())
-    except (Exception, SystemExit) as e:  # noqa: BLE001
-        return {"error": type(e).__name__, "message": str(e)}
-
-
-# Rules for the rule-carrying variant (the shipped class has none).
-FFO_RULES = {
-    "holika_dahan": {"tithi": 15, "paksha": "Shukla", "karmakala_type": "night"},
-    "holi": {"tithi": 1, "paksha": "Krishna"},
-    "janmashtami": {"tithi": 8, "paksha": "Krishna"},
-    "dahi_handi": {},
-    "dhanteras": {"tithi": "13", "paksha": "Krishna", "karmakala_type": "pradosha"},
-    "diwali": {"tithi": 15.0, "paksha": "Krishna"},
-    "chhath_day1": {"paksha": "Shukla"},
-}
-
-
-class FfoWithRules(FestivalFamilyOrchestrator):
-    def get_event_rule(self, rule_key, tradition, region):
-        return FFO_RULES.get(rule_key)
-
-    def get_default_rule_for_tradition(self, rule_key, tradition):
-        return {"tithi": 8} if tradition == "Bengali" else None
-
-
-def ffo_sunrise():
-    roll = rng.random()
-    if roll < 0.7:
-        h = rng.randint(1, 12)
-        return (f"{rng.randint(1, 28):02d}/{rng.randint(1, 12):02d}/{rng.randint(1000, 9999)} "
-                f"{h:02d}:{rng.randint(0, 59):02d}:{rng.randint(0, 59):02d} {rng.choice(['AM', 'PM', 'am', 'Pm'])}")
-    return rng.choice([
-        "5/3/2026 6:41:2 pm", " 5/03/2026 06:41:02 AM", "31/02/2026 06:41:02 AM",
-        "29/02/2024 12:00:00 PM", "29/02/2023 12:00:00 PM", "05/03/2026 06:41:02 AMx",
-        "05/03/2026  06:41:60 PM", "05/03/2026 06:41:61 AM", "05/03/2026 06:41:62 AM",
-        "x", "05/03/26 06:41:02 AM", "05/03/2026\t12:00:00 am", "\u0665/03/2026 06:41:02 AM",
-        "05/03/2026 06:41:02\u2003AM", "05/03/\uff12\uff10\uff12\uff16 06:41:02 AM",
-        "05/03/2026 0\u0665:41:02 AM", "05/03/2026 00:41:02 AM", "05/13/2026 06:41:02 AM",
-        "05/03/0000 06:41:02 AM", "05/03/2026 6:41:02AM", "05/03/2026 06:41:02 PM \U0001F600",
-        "\U0001F600", "31/12/9999 11:59:59 PM", "01/01/0001 12:00:00 AM", 2026, 1.5,
-    ])
-
-
-def ffo_day():
-    if rng.random() < 0.03:
-        return None
-    d = {}
-    if rng.random() < 0.9:
-        t = {}
-        if rng.random() < 0.9:
-            t["index"] = rng.choice([1, 8, 13, 15, 15, 15, 30, "15", 15.0, True])
-        if rng.random() < 0.8:
-            t["paksha"] = rng.choice(["Shukla", "Shukla", "Krishna", "shukla"])
-        d["Tithi"] = t
-    if rng.random() < 0.9:
-        c = {}
-        jd = rng.uniform(2400000, 2500000)
-        for k in ["tithi_end_jd", "tithi_start_jd", "sunset_jd"]:
-            if rng.random() < 0.85:
-                c[k] = rng.choice([jd + rng.uniform(-0.5, 0.5), int(jd), str(jd)])
-        if rng.random() < 0.95:
-            c["sunrise_iso"] = ffo_sunrise()
-        d["Resolution_Context"] = c
-    return d
-
-
-ffo_rows = []
-for i in range(1500):
-    obj = FfoWithRules() if i % 3 else FestivalFamilyOrchestrator()
-    fam = rng.choice(list(FestivalFamilyOrchestrator.FESTIVAL_FAMILIES) + ["unknown"])
-    days = [ffo_day() for _ in range(rng.choice([0, 1, 2, 3, 5, 9, 15]))]
-    if fam == "pitru_paksha" and days:
-        days = [x for x in days if x is not None]
-    tradition = rng.choice([None, "", "Smarta", "Vaishnava", "Bengali"])
-    region = rng.choice([None, "", "North", "South"])
-    ffo_rows.append([i % 3 != 0, fam, enc(days), tradition, region,
-                     errm(lambda: obj.resolve_festival_family(fam, {}, days, tradition, region))])
-G["ffo_family"] = ffo_rows
-
-ffo = FestivalFamilyOrchestrator()
-ffo_misc = []
-for _ in range(600):
-    a, b = ffo_day() or {}, ffo_day() or {}
-    ti, tt = rng.choice([1, 14, 15]), rng.choice([1, 15])
-    pk = rng.choice(["Shukla", "Krishna"])
-    ca, cb = a.get("Resolution_Context", {}), b.get("Resolution_Context", {})
-    rule = {k: v for k, v in [("tithi", rng.choice([None, 8, "8", 9.0])), ("paksha", rng.choice([None, "Shukla", "Krishna"]))]
-            if rng.random() < 0.7}
-    evs = [{"observance_date": rng.choice(["2026-03-05", "2026-03-04", "2025-12-31", "\U0001F600", "\uffff"]),
-            "event_name": rng.choice(["A", "B"])} for _ in range(rng.randint(0, 4))]
-    ffo_misc.append([ti, tt, pk, enc(ca), enc(cb), enc(rule), enc(evs),
-                     errm(lambda: ffo.is_purnima_active_during_night(ti, tt, pk, ca, cb)),
-                     errm(lambda: ffo.check_tithi_match(rule, 8, "Krishna")),
-                     errm(lambda: ffo.build_celebration_summary(evs)),
-                     errm(lambda: ffo.get_panchang_for_offset([1, 2, 3], ti - 15))])
-G["ffo_misc"] = ffo_misc
-G["ffo_consts"] = [enc(FestivalFamilyOrchestrator.FESTIVAL_FAMILIES), enc(FestivalFamilyOrchestrator.EXCEPTION_LOGIC)]
 
 # ---- panchanga/muhurta/chogadiya_calculator.py -------------------------------
 import pytz  # noqa: E402

@@ -1,7 +1,7 @@
 // Parity: astronomy/surya_siddhanta.py, astronomy/service.py and
 // astronomy/retro_combust.py, panchanga/dharma_sindhu.py,
 // panchanga/mahadiksha_guidance.py, panchanga/shraddha/* and
-// panchanga/muhurta_chintamani.py and panchanga/festival_engine.py against Python goldens
+// panchanga/muhurta_chintamani.py against Python goldens
 // (tool/astrology_parity/gen_layer4_goldens.py).
 import 'dart:convert';
 import 'dart:io';
@@ -13,8 +13,6 @@ import 'package:nirnay_flutter/astrology/astronomy/service.dart';
 import 'package:nirnay_flutter/astrology/astronomy/surya_siddhanta.dart';
 import 'package:nirnay_flutter/astrology/core/py_compat.dart';
 import 'package:nirnay_flutter/astrology/panchanga/dharma_sindhu.dart';
-import 'package:nirnay_flutter/astrology/panchanga/festival_engine.dart';
-import 'package:nirnay_flutter/astrology/panchanga/festival_family_orchestrator.dart';
 import 'package:nirnay_flutter/astrology/panchanga/mahadiksha_guidance.dart';
 import 'package:nirnay_flutter/astrology/panchanga/muhurta_chintamani.dart';
 import 'package:nirnay_flutter/astrology/panchanga/pc_string_en.dart';
@@ -314,96 +312,8 @@ void main() {
     }
   });
 
-  test('panchanga/festival_engine.py', () {
-    final fe = FestivalRuleEngine();
-    for (final c in _l(g['festival_engine'])) {
-      final r = _l(c);
-      final rule = dec(r[0])! as Map<String, Object?>;
-      final d = _l(r[1]);
-      final date = (d[0]! as int, d[1]! as int, d[2]! as int);
-      final today = dec(r[2])! as Map<String, Object?>;
-      final tomorrow = dec(r[3])! as Map<String, Object?>;
-      expectSame(
-        r[4],
-        () => fe.resolveMajorFestival('Fest', rule, date, today, tomorrow),
-        'major $rule $date',
-      );
-      expectSame(
-        r[5],
-        () => fe.resolveNakshatraBasedFestival(
-          'Fest',
-          rule,
-          date,
-          today,
-          tomorrow,
-        ),
-        'nak $rule $date',
-      );
-    }
-  });
-
   test('panchanga/pc_string_en.py', () {
     expectSame(g['pc_string_en'], () => pcStringEn, 'PC_STRING_EN');
-  });
-
-  test('panchanga/festival_family_orchestrator.py', () {
-    expectSame(
-      g['ffo_consts'],
-      () => [
-        FestivalFamilyOrchestrator.festivalFamilies,
-        FestivalFamilyOrchestrator.exceptionLogic,
-      ],
-      'constants',
-    );
-    for (final c in _l(g['ffo_family'])) {
-      final r = _l(c);
-      final obj =
-          r[0]! as bool ? _FfoWithRules() : FestivalFamilyOrchestrator();
-      final days = [
-        for (final d in _l(dec(r[2]))) d as Map<String, Object?>?,
-      ];
-      expectSame(
-        r[5],
-        () => obj.resolveFestivalFamily(
-          r[1]! as String,
-          <String, Object?>{},
-          days,
-          tradition: r[3] as String?,
-          region: r[4] as String?,
-        ),
-        'family $r',
-      );
-    }
-    final ffo = FestivalFamilyOrchestrator();
-    for (final c in _l(g['ffo_misc'])) {
-      final r = _l(c);
-      final ti = r[0]! as int;
-      final ca = dec(r[3])! as Map<String, Object?>;
-      final cb = dec(r[4])! as Map<String, Object?>;
-      final rule = dec(r[5])! as Map<String, Object?>;
-      final evs = [
-        for (final e in _l(dec(r[6]))) e! as Map<String, Object?>,
-      ];
-      expectSame(
-        r[7],
-        () => ffo.isPurnimaActiveDuringNight(
-            ti, r[1]! as int, r[2]! as String, ca, cb),
-        'purnima $r',
-      );
-      expectSame(
-          r[8], () => ffo.checkTithiMatch(rule, 8, 'Krishna'), 'match $r');
-      expectSame(r[9], () => ffo.buildCelebrationSummary(evs), 'summary $r');
-      expectSame(
-        r[10],
-        () => ffo.getPanchangForOffset(
-          [
-            for (final v in [1, 2, 3]) {'v': v},
-          ],
-          ti - 15,
-        )?['v'],
-        'offset $r',
-      );
-    }
   });
 
   test('panchanga/shraddha/shannavati_catalog.py', () {
@@ -499,35 +409,4 @@ void main() {
       );
     }
   });
-}
-
-const Map<String, Map<String, Object>> _ffoRules = {
-  'holika_dahan': {'tithi': 15, 'paksha': 'Shukla', 'karmakala_type': 'night'},
-  'holi': {'tithi': 1, 'paksha': 'Krishna'},
-  'janmashtami': {'tithi': 8, 'paksha': 'Krishna'},
-  'dahi_handi': {},
-  'dhanteras': {
-    'tithi': '13',
-    'paksha': 'Krishna',
-    'karmakala_type': 'pradosha',
-  },
-  'diwali': {'tithi': 15.0, 'paksha': 'Krishna'},
-  'chhath_day1': {'paksha': 'Shukla'},
-};
-
-class _FfoWithRules extends FestivalFamilyOrchestrator {
-  @override
-  Map<String, Object?>? getEventRule(
-    String ruleKey,
-    String tradition,
-    String region,
-  ) =>
-      _ffoRules[ruleKey];
-
-  @override
-  Map<String, Object?>? getDefaultRuleForTradition(
-    String ruleKey,
-    String tradition,
-  ) =>
-      tradition == 'Bengali' ? {'tithi': 8} : null;
 }

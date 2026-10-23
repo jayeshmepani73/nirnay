@@ -45,11 +45,6 @@ def data(obj, attrs, src, out):
         fh.write("\n".join(o))
 
 
-from astrology.panchanga.festival_family_orchestrator import FestivalFamilyOrchestrator as F  # noqa: E402
-
-data(F, ["FESTIVAL_FAMILIES", "EXCEPTION_LOGIC"], "astrology/panchanga/festival_family_orchestrator.py",
-     "lib/astrology/panchanga/festival_family_orchestrator_data.dart")
-
 from astrology.panchanga.muhurta.inauspicious_periods_calculator import InauspiciousPeriodsCalculator as IP  # noqa: E402
 
 data(IP, ["PERIOD_GHATIS", "NAKSHATRA_AMRITA_VARJYAM_OFFSETS"],
