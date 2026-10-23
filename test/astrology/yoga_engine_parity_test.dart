@@ -207,6 +207,47 @@ void main() {
     }
   });
 
+  test('section 6: Chapa to Pasha', () {
+    final checks = <String, bool Function(YogaVerifier, Map<String, Object?>)>{
+      'chapa': (v, c) => v.checkChapa(c),
+      'ardhachandra': (v, c) => v.checkArdhachandra(c),
+      'samudra': (v, c) => v.checkSamudra(c),
+      'sringataka': (v, c) => v.checkSringataka(c),
+      'sara': (v, c) => v.checkSara(c),
+      'vallaki': (v, c) => v.checkVallaki(c),
+      'brahma_trimurti': (v, c) => v.checkBrahmaTrimurti(c),
+      'hari_trimurti': (v, c) => v.checkHariTrimurti(c),
+      'hara': (v, c) => v.checkHara(c),
+      'vishnu': (v, c) => v.checkVishnu(c),
+      'bhrigu_mangala': (v, c) => v.checkBhriguMangala(c),
+      'gola': (v, c) => v.checkGola(c),
+      'yuga': (v, c) => v.checkYuga(c),
+      'soola': (v, c) => v.checkSoola(c),
+      'shoola_arishta': (v, c) => v.checkShoolaArishta(c),
+      'chamara': (v, c) => v.checkChamara(c),
+      'srinatha': (v, c) => v.checkSrinatha(c),
+      'mala': (v, c) => v.checkMala(c),
+      'siva': (v, c) => v.checkSiva(c),
+      'garga_moon_mercury_gemini': (v, c) => v.checkGargaMoonMercuryGemini(c),
+      'garga_sun_leo': (v, c) => v.checkGargaSunLeo(c),
+      'garga_saturn_libra': (v, c) => v.checkGargaSaturnLibra(c),
+      'kedara': (v, c) => v.checkKedara(c),
+      'pasha': (v, c) => v.checkPasha(c),
+    };
+    expect([for (final n in _l(g['s6'])) n], checks.keys.toList());
+    for (final r in _l(g['rows'])) {
+      final row = r! as Map<String, Object?>;
+      final v = YogaVerifier();
+      final ctx = _ctx(v, row);
+      final s = row['s6']! as Map<String, Object?>;
+      final w = '${row['planets']} ${row['asc']}';
+      for (final MapEntry(key: n, value: f) in checks.entries) {
+        expectSame(s[n], () => f(v, ctx), '$n $w');
+      }
+      expectSame(s['count'], () => v.countOccupiedSigns(ctx), w);
+    }
+  });
+
   test('verify_chart context', () {
     for (final r in _l(g['rows'])) {
       final row = r! as Map<String, Object?>;

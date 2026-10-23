@@ -24,6 +24,7 @@ import '../utils.dart'
         checkTrikona,
         getHouseLord,
         getPlanetDignity,
+        getPlanetInHouse,
         getSignLord,
         isConjunct;
 
@@ -1573,4 +1574,267 @@ class YogaVerifier {
   bool checkKoota(Map<String, Object?> ctx) => check7ConsecutiveHouses(ctx, 4);
 
   bool checkChatra(Map<String, Object?> ctx) => check7ConsecutiveHouses(ctx, 7);
+  // ---------------------------------------------------------------------------
+  // Section 6: Chapa .. Pasha (Python lines 2883-3470).
+  // ---------------------------------------------------------------------------
+
+  bool checkChapa(Map<String, Object?> ctx) => check7ConsecutiveHouses(ctx, 10);
+
+  bool checkArdhachandra(Map<String, Object?> ctx) =>
+      check7ConsecutiveHouses(ctx, 2);
+
+  bool checkSamudra(Map<String, Object?> ctx) {
+    final second = pyIntMod(_ascSign(ctx) + 1, 12);
+    final valid = [for (var i = 0; i < 6; i++) pyIntMod(second + i * 2, 12)];
+    return _core7SignsIn(valid, ctx);
+  }
+
+  bool checkSringataka(Map<String, Object?> ctx) =>
+      _core7HousesIn(trikonaHouses, ctx);
+
+  bool checkSara(Map<String, Object?> ctx) => check4ContinuousHouses(ctx, 4);
+
+  bool checkVallaki(Map<String, Object?> ctx) {
+    final pl = _planets(ctx);
+    final occ = <int>{};
+    for (final p in _core7) {
+      if (!pl.containsKey(p)) {
+        return false;
+      }
+      occ.add(getSign(pl[p]!));
+    }
+    return occ.length == 7;
+  }
+
+  static const _trimurtiBenefics = ['Jupiter', 'Venus', 'Mercury', 'Moon'];
+
+  bool _trimurti(int lordHouse, List<int> targets, Map<String, Object?> ctx) {
+    final pl = _planets(ctx);
+    final l = getHouseLord(lordHouse, _ascSign(ctx));
+    if (l == null || l.isEmpty || !pl.containsKey(l)) {
+      return false;
+    }
+    final lSign = getSign(pl[l]!);
+    for (final h in targets) {
+      final target = pyIntMod(lSign + h - 1, 12);
+      var hasBenefic = false;
+      for (final b in _trimurtiBenefics) {
+        if (pl.containsKey(b) && getSign(pl[b]!) == target) {
+          hasBenefic = true;
+          break;
+        }
+      }
+      if (!hasBenefic) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  bool checkBrahmaTrimurti(Map<String, Object?> ctx) =>
+      _trimurti(1, const [4, 10, 11], ctx);
+
+  bool checkHariTrimurti(Map<String, Object?> ctx) =>
+      _trimurti(2, const [2, 8, 12], ctx);
+
+  bool checkHara(Map<String, Object?> ctx) =>
+      _trimurti(7, const [4, 8, 9], ctx);
+
+  bool checkVishnu(Map<String, Object?> ctx) {
+    final pl = _planets(ctx);
+    final l9 = getHouseLord(9, _ascSign(ctx));
+    final l10 = getHouseLord(10, _ascSign(ctx));
+    if (l9 == null || l9.isEmpty || !pl.containsKey(l9)) {
+      return false;
+    }
+    if (l10 == null || l10.isEmpty || !pl.containsKey(l10)) {
+      return false;
+    }
+    if (getPlanetDignity(l9, pl[l9]!) != 'Exalted') {
+      return false;
+    }
+    final l10Sign = getSign(pl[l10]!);
+    if (checkKendra(getHouseNumFromLagna(l10Sign, _ascSign(ctx)))) {
+      return true;
+    }
+    for (final b in _trimurtiBenefics) {
+      if (pl.containsKey(b) && getSign(pl[b]!) == l10Sign) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool checkBhriguMangala(Map<String, Object?> ctx) {
+    final mars = _lonOf('Mars', ctx);
+    final venus = _lonOf('Venus', ctx);
+    if (mars == null || venus == null) {
+      return false;
+    }
+    return getSign(mars) == getSign(venus);
+  }
+
+  bool checkGola(Map<String, Object?> ctx) => countOccupiedSigns(ctx) == 1;
+
+  bool checkYuga(Map<String, Object?> ctx) => countOccupiedSigns(ctx) == 2;
+
+  bool checkSoola(Map<String, Object?> ctx) => countOccupiedSigns(ctx) == 3;
+
+  bool checkShoolaArishta(Map<String, Object?> ctx) {
+    for (final h in const [6, 8, 12]) {
+      final hp = getPlanetInHouse(h, _ascSign(ctx), _planets(ctx));
+      var hasMalefic = false;
+      for (final p in hp) {
+        if (const ['Sun', 'Mars', 'Saturn', 'Rahu', 'Ketu'].contains(p)) {
+          hasMalefic = true;
+          break;
+        }
+      }
+      if (!hasMalefic) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  int countOccupiedSigns(Map<String, Object?> ctx) {
+    final pl = _planets(ctx);
+    return {
+      for (final p in _core7)
+        if (pl.containsKey(p)) getSign(pl[p]!),
+    }.length;
+  }
+
+  bool checkChamara(Map<String, Object?> ctx) {
+    final pl = _planets(ctx);
+    final l1 = getHouseLord(1, _ascSign(ctx));
+    if (l1 == null || l1.isEmpty || !pl.containsKey(l1)) {
+      return false;
+    }
+    final l1Lon = pl[l1]!;
+    // Python compares against 'Own Sign' here, not 'Own'.
+    if (!const ['Exalted', 'Own Sign'].contains(getPlanetDignity(l1, l1Lon))) {
+      return false;
+    }
+    final l1Sign = getSign(l1Lon);
+    if (!checkKendra(getHouseNumFromLagna(l1Sign, _ascSign(ctx)))) {
+      return false;
+    }
+    final jup = _lonOf('Jupiter', ctx);
+    if (jup == null) {
+      return false;
+    }
+    final ju = getSign(jup);
+    final aspects = [
+      pyIntMod(ju + 4, 12),
+      pyIntMod(ju + 6, 12),
+      pyIntMod(ju + 8, 12),
+    ];
+    if (ju == l1Sign) {
+      return true;
+    }
+    return aspects.contains(l1Sign);
+  }
+
+  bool checkSrinatha(Map<String, Object?> ctx) {
+    final pl = _planets(ctx);
+    final asc = _ascSign(ctx);
+    final l7 = getHouseLord(7, asc);
+    if (l7 == null || l7.isEmpty || !pl.containsKey(l7)) {
+      return false;
+    }
+    final l7Lon = pl[l7]!;
+    if (getPlanetDignity(l7, l7Lon) != 'Exalted') {
+      return false;
+    }
+    if (getHouseNumFromLagna(getSign(l7Lon), asc) != 10) {
+      return false;
+    }
+    final l9 = getHouseLord(9, asc);
+    final l10 = getHouseLord(10, asc);
+    if (l9 == null || l9.isEmpty || l10 == null || l10.isEmpty) {
+      return false;
+    }
+    if (!pl.containsKey(l9) || !pl.containsKey(l10)) {
+      return false;
+    }
+    return getSign(pl[l9]!) == getSign(pl[l10]!);
+  }
+
+  bool checkMala(Map<String, Object?> ctx) {
+    final pl = _planets(ctx);
+    for (final b in _trimurtiBenefics) {
+      if (pl.containsKey(b)) {
+        if (!kendraHouses.contains(_houseOf(pl[b]!, ctx))) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  bool checkSiva(Map<String, Object?> ctx) {
+    final pl = _planets(ctx);
+    final asc = _ascSign(ctx);
+    final l5 = getHouseLord(5, asc);
+    final l9 = getHouseLord(9, asc);
+    final l10 = getHouseLord(10, asc);
+    if (!(l5 != null &&
+        l5.isNotEmpty &&
+        l9 != null &&
+        l9.isNotEmpty &&
+        l10 != null &&
+        l10.isNotEmpty)) {
+      return false;
+    }
+    if (!(pl.containsKey(l5) && pl.containsKey(l9) && pl.containsKey(l10))) {
+      return false;
+    }
+    if (_houseOf(pl[l5]!, ctx) != 9) {
+      return false;
+    }
+    final l9Lon = pl[l9]!;
+    final l9House = _houseOf(l9Lon, ctx);
+    final l9Deg = getPlanetDignity(l9, l9Lon);
+    if (!(l9House == 10 || l9Deg == 'Exalted')) {
+      return false;
+    }
+    if (_houseOf(pl[l10]!, ctx) != 5) {
+      return false;
+    }
+    return true;
+  }
+
+  bool checkGargaMoonMercuryGemini(Map<String, Object?> ctx) {
+    final mon = _lonOf('Moon', ctx);
+    final mer = _lonOf('Mercury', ctx);
+    if (mon == null || mer == null) {
+      return false;
+    }
+    if (getSign(mon) != 2 || getSign(mer) != 2) {
+      return false;
+    }
+    return _houseOf(mon, ctx) == 9;
+  }
+
+  bool _gargaSingle(String p, int sign, int house, Map<String, Object?> ctx) {
+    final lon = _lonOf(p, ctx);
+    if (lon == null) {
+      return false;
+    }
+    if (getSign(lon) != sign) {
+      return false;
+    }
+    return _houseOf(lon, ctx) == house;
+  }
+
+  bool checkGargaSunLeo(Map<String, Object?> ctx) =>
+      _gargaSingle('Sun', 4, 9, ctx);
+
+  bool checkGargaSaturnLibra(Map<String, Object?> ctx) =>
+      _gargaSingle('Saturn', 6, 6, ctx);
+
+  bool checkKedara(Map<String, Object?> ctx) => countOccupiedSigns(ctx) == 4;
+
+  bool checkPasha(Map<String, Object?> ctx) => countOccupiedSigns(ctx) == 5;
 }

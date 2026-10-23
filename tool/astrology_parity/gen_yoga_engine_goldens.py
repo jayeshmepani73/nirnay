@@ -108,6 +108,7 @@ S2 = ["lakshmi", "gouri", "saraswati", "shankha", "bheri", "mridanga", "budha_ad
       "chatussagara", "rajalakshana", "harihara_brahma", "adhi_yoga", "lagnadhi", "gaja_kesari",
       "kemadruma", "senadhipa", "amala", "asubha", "dharma_karmadhipati", "ubhayachari", "vesi", "vasi",
       "kalpadruma"]
+S6 = ["chapa", "ardhachandra", "samudra", "sringataka", "sara", "vallaki", "brahma_trimurti", "hari_trimurti", "hara", "vishnu", "bhrigu_mangala", "gola", "yuga", "soola", "shoola_arishta", "chamara", "srinatha", "mala", "siva", "garga_moon_mercury_gemini", "garga_sun_leo", "garga_saturn_libra", "kedara", "pasha"]
 S5 = ["neechabhanga", "sunapha", "anapha", "durudhara", "yupa", "shakti", "danda", "nala", "kamala", "vajra", "hala", "rajju", "musala", "yava", "vapi", "chakra", "matsya", "kurma", "vihaga", "gada", "nauka", "koota", "chatra"]
 ADJ = [(c, o, e) for c in ["Moon", "Sun", "Mars", "Pluto"] for o in [1, 2, 12, 14, -1]
        for e in [[], ["Sun", "Rahu", "Ketu"]]]
@@ -127,12 +128,16 @@ def capture_ctx(v, *args, **kw):
 
 
 # Hand-picked placements (found by search) so that rarely formed yogas are
-# exercised: Yava, then Matsya.
+# exercised: Yava, Matsya, Siva, then the Garga Moon-Mercury-Gemini yoga.
 CRAFTED = [
     ({"Sun": 315.0, "Moon": 195.0, "Mars": 75.0, "Mercury": 165.0, "Jupiter": 345.0, "Venus": 165.0,
       "Saturn": 255.0, "Rahu": 75.0, "Ketu": 165.0}, 255.0),
     ({"Sun": 45.0, "Moon": 255.0, "Mars": 135.0, "Mercury": 45.0, "Jupiter": 165.0, "Venus": 285.0,
       "Saturn": 15.0, "Rahu": 135.0, "Ketu": 285.0}, 285.0),
+    ({"Sun": 105.0, "Moon": 225.0, "Mars": 255.0, "Mercury": 75.0, "Jupiter": 105.0, "Venus": 105.0,
+      "Saturn": 75.0, "Rahu": 75.0, "Ketu": 195.0}, 345.0),
+    ({"Sun": 80.0, "Moon": 70.0, "Mars": 10.0, "Mercury": 75.0, "Jupiter": 200.0, "Venus": 100.0,
+      "Saturn": 300.0, "Rahu": 20.0, "Ketu": 200.0}, 195.0),
 ]
 
 rows = []
@@ -189,6 +194,8 @@ for k in range(500 + len(CRAFTED)):
         "adj": [err(lambda: v._check_adj(c, o, e, ctx)) for c, o, e in ADJ],
         "al": err(lambda: v._get_arudha_lagna(ctx)),
     }
+    row["s6"] = {n: err(lambda: getattr(v, "_check_" + n)(ctx)) for n in S6}
+    row["s6"]["count"] = err(lambda: v._count_occupied_signs(ctx))
     row["s5"] = {n: err(lambda: getattr(v, "_check_" + n)(ctx)) for n in S5}
     row["s5x"] = {
         "adjSub": [err(lambda: v._check_adj_with_subset(c, o, e, ctx, sub)) for c, o, e in ADJ
@@ -199,5 +206,5 @@ for k in range(500 + len(CRAFTED)):
     rows.append(row)
 
 with gzip.open(OUT, "wt") as fh:
-    json.dump({"s5": S5, "adj": [list(a) for a in ADJ], "pariv": PARIV, "s2": S2, "names": NAMES, "maha": MAHA, "planets": PLANETS + ["Pluto"], "rows": rows}, fh)
+    json.dump({"s6": S6, "s5": S5, "adj": [list(a) for a in ADJ], "pariv": PARIV, "s2": S2, "names": NAMES, "maha": MAHA, "planets": PLANETS + ["Pluto"], "rows": rows}, fh)
 print(OUT, os.path.getsize(OUT))
