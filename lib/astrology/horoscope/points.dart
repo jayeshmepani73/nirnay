@@ -35,7 +35,7 @@ import '../core/py_compat.dart';
 // ==============================================================================
 
 void _ensureSidereal() {
-  final sidMode = sidmMap[ayanamsa.toUpperCase()];
+  final sidMode = sidmMap[pyUpper(ayanamsa)];
   if (sidMode == null) {
     throw PyValueError('Unknown ayanamsa: $ayanamsa');
   }

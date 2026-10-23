@@ -1012,6 +1012,17 @@ T pyListIndex<T>(List<T> list, int i) {
   return list[j];
 }
 
+/// Python `str[i]`: indexes by code point; negative indices count from the
+/// end; out of range raises `IndexError` (here [RangeError]).
+String pyStrIndex(String s, int i) {
+  final cps = s.runes.toList();
+  final j = i < 0 ? cps.length + i : i;
+  if (j < 0 || j >= cps.length) {
+    throw RangeError('string index out of range');
+  }
+  return String.fromCharCode(cps[j]);
+}
+
 /// Python `d[key]`: raises `KeyError` (here [PyKeyError]) when missing.
 V pyMapGet<K, V>(Map<K, V> map, K key) {
   if (!map.containsKey(key)) {

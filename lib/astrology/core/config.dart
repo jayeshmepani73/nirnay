@@ -7,7 +7,7 @@ library;
 import '../astronomy/ephemeris.dart' show toJdUtc;
 import '../astronomy/jme_compat.dart' as jme;
 import 'constants.dart' show sidmMap;
-import 'py_compat.dart' show PyValueError;
+import 'py_compat.dart' show PyValueError, pyUpper;
 
 /// Time input modes:
 /// - Modern recorded birth time: use a normal IANA timezone only, e.g.
@@ -51,7 +51,7 @@ double get ayanamsaDeg {
     return _ayanamsaDeg!;
   }
   final (jdBirth, _) = toJdUtc(birth);
-  final siderealMode = sidmMap[ayanamsa.toUpperCase()];
+  final siderealMode = sidmMap[pyUpper(ayanamsa)];
   if (siderealMode == null) {
     throw PyValueError('Unknown ayanamsa: $ayanamsa');
   }

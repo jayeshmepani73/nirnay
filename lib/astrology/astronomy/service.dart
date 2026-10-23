@@ -126,7 +126,7 @@ class AstronomyService {
     String nodeMode = 'mean',
     double stationTolerance = 1e-6,
   }) {
-    final cacheKey = '${birthCacheKey(birth)}|node=${nodeMode.toUpperCase()}'
+    final cacheKey = '${birthCacheKey(birth)}|node=${pyUpper(nodeMode)}'
         '|tol=${pyFormatG(stationTolerance, 12)}';
     final cached = planetaryStateCache[cacheKey];
     if (cached != null) {
@@ -135,7 +135,7 @@ class AstronomyService {
     final jd = toJulianDayUtc(birth);
     setAyanamsa(jd);
     const flags = jme.flgJme | jme.flgSidereal | jme.flgSpeed;
-    final rId = nodeMode.toUpperCase() == 'TRUE' ? jme.trueNode : jme.meanNode;
+    final rId = pyUpper(nodeMode) == 'TRUE' ? jme.trueNode : jme.meanNode;
     final m = {
       'Sun': jme.sun,
       'Moon': jme.moon,
@@ -154,7 +154,7 @@ class AstronomyService {
       final lon = normalize(res[0]);
       final speed = res[3];
       final isRetro = name != 'Moon' &&
-          ((name == 'Rahu' && nodeMode.toUpperCase() == 'MEAN') || speed < 0.0);
+          ((name == 'Rahu' && pyUpper(nodeMode) == 'MEAN') || speed < 0.0);
       final sep = minimalAngularSeparation(lon, sunLon);
       final orb = name != 'Sun'
           ? (isRetro && combustionOrbsRetro.containsKey(name)

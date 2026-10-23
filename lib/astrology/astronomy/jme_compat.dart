@@ -186,11 +186,12 @@ void _requireKernelTime(double jdUt, String what) => using((a) {
       }
     });
 
-int _houseSystem(Object value) {
+/// Python `_house_system`: JME house-system id from an int or a code string.
+int houseSystemCode(Object value) {
   if (value is int) {
     return value;
   }
-  final key = (value as String)[0].toUpperCase();
+  final key = pyUpper(pyStrIndex(value as String, 0));
   return _houseSystems[key] ?? JME_HOUSE_PLACIDUS;
 }
 
@@ -304,7 +305,7 @@ void configureJmeCompat({
     );
   });
   _sidMode = (JME_SIDEREAL_TRUE_CITRA, 0.0, 0.0);
-  final requested = engine.trim().toUpperCase();
+  final requested = pyUpper(pyStrip(engine));
   if (requested == 'AUTO') {
     _setAstroModels('ENGINE=AUTO');
   } else if (requested == 'VSOP_ELP_MEEUS') {
@@ -553,7 +554,7 @@ final Pointer<Char> _calcUtSerr = malloc<Char>(256);
       final cusps = a<Double>(13);
       final ascmc = a<Double>(10);
       final rc = _jme.jme_houses(
-          jd, latitude, longitude, _houseSystem(hsys), cusps, ascmc);
+          jd, latitude, longitude, houseSystemCode(hsys), cusps, ascmc);
       if (rc < 0) {
         throw EphemerisError(
             'houses failed at JD ${pyReprFloat(jd)} UT (code $rc)');

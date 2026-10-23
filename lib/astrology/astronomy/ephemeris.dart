@@ -50,11 +50,11 @@ int pyIntOf(Object v) => v is int ? v : pyInt(v as double);
 
 void _setAyanamsa(double jd) {
   // USER keeps a fixed degree. Named modes, including True Citra, are computed.
-  if (config.ayanamsa.toUpperCase() == 'USER') {
+  if (pyUpper(config.ayanamsa) == 'USER') {
     jme.setSidMode(jme.sidmUser, jd, config.ayanamsaDeg);
     return;
   }
-  final mode = sidmMap[config.ayanamsa.toUpperCase()];
+  final mode = sidmMap[pyUpper(config.ayanamsa)];
   if (mode == null) {
     throw PyValueError('Unknown ayanamsa: ${config.ayanamsa}');
   }
