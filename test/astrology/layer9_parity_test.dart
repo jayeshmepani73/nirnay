@@ -14,6 +14,8 @@ import 'package:nirnay_flutter/astrology/divination/numerology.dart' as nu;
 import 'package:nirnay_flutter/astrology/nadi_systems/core.dart' as nc;
 import 'package:nirnay_flutter/astrology/tajika/patyayini.dart' as tp;
 import 'package:nirnay_flutter/astrology/tajika/sahams.dart' as ts;
+import 'package:nirnay_flutter/astrology/lalkitab/debts.dart' as lkd;
+import 'package:nirnay_flutter/astrology/nadi/panchapakshi.dart' as ppk;
 import 'parity_support.dart';
 
 final Map<String, Object?> g =
@@ -408,6 +410,30 @@ void main() {
           m['out'],
           () => ns.calculateNadiAmsa(f(m['lon']), m['st']! as String),
           '${m['lon']} ${m['st']}');
+    }
+  });
+
+  test('lalkitab/debts.py, nadi/panchapakshi.py', () {
+    final s = _m(g['debts_panchapakshi']);
+    final eng = lkd.LalKitabDebtEngine();
+    for (final r in _l(s['debts'])) {
+      final m = _m(r);
+      final inp = dec(m['in'])! as Map<String, Object?>;
+      expectSame(m['out'], () => eng.getDebts(inp), '$inp');
+    }
+    for (final r in _l(s['jan'])) {
+      final t = _l(r);
+      expectSame(t[2], () => ppk.getJanmaPakshi(t[0]! as int, t[1]! as bool),
+          '$t');
+    }
+    for (final r in _l(s['rows'])) {
+      final m = _m(r);
+      final a = _l(m['a']);
+      expectSame(
+          m['out'],
+          () => ppk.calculatePanchapakshi(dt(a[0]), dt(a[1]), dt(a[2]),
+              dt(a[3]), a[4]! as int, a[5]! as bool, a[6]! as int, a[7] as bool?),
+          '$a');
     }
   });
 }

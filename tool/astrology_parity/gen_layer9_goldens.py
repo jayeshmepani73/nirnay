@@ -397,8 +397,47 @@ def sec_exporters():
     OUTD["exporters"] = {"charts": charts, "bhava": bhava, "shad": shad, "gen": gen}
 
 
+# --- lalkitab/debts.py, nadi/panchapakshi.py -------------------------------
+def sec_debts_panchapakshi():
+    from astrology.lalkitab.debts import LalKitabDebtEngine
+    from astrology.nadi import panchapakshi as pp
+    eng = LalKitabDebtEngine()
+    debts = []
+    for k in range(600):
+        m = {}
+        for p in PLANETS:
+            r = rng.random()
+            if r < 0.1:
+                continue
+            m[p] = rng.choice([rng.randint(1, 12), rng.randint(1, 12), rng.randint(1, 12), 5.0, None, 0, 13])
+        debts.append({"in": enc(m), "out": err(lambda: eng.get_debts(m))})
+    jan = [[n, s, err(lambda: pp.get_janma_pakshi(n, s))] for n in range(-2, 31) for s in (True, False)]
+    base = datetime.datetime(2026, 1, 1, 6, 30)
+    rows = []
+    for k in range(1500):
+        sr = base + datetime.timedelta(days=rng.randint(0, 400), seconds=rng.randint(-3600, 3600),
+                                       microseconds=rng.randint(0, 999999))
+        ss = sr + datetime.timedelta(seconds=rng.uniform(9 * 3600, 14 * 3600))
+        nsr = ss + datetime.timedelta(seconds=rng.uniform(9 * 3600, 14 * 3600))
+        if k % 97 == 5:
+            ss = sr
+        if k % 89 == 7:
+            nsr = ss
+        dtv = sr + datetime.timedelta(seconds=rng.uniform(-6 * 3600, 30 * 3600))
+        if k % 50 == 3:
+            dtv = ss
+        nak = rng.randint(-1, 29)
+        bs = rng.random() < 0.5
+        wd = rng.randint(-8, 8)
+        cs = rng.choice([None, True, False])
+        rows.append({"a": enc([dtv, sr, ss, nsr, nak, bs, wd, cs]),
+                     "out": err(lambda: pp.calculate_panchapakshi(dtv, sr, ss, nsr, nak, bs, wd, cs))})
+    OUTD["debts_panchapakshi"] = {"debts": debts, "jan": jan, "rows": rows}
+
+
 SECTIONS = [sec_jaimini_yogas, sec_jaimini_strength_longevity, sec_dasha_engine,
-            sec_tajika_small, sec_numerology_nadi_core, sec_exporters]
+            sec_tajika_small, sec_numerology_nadi_core, sec_exporters,
+            sec_debts_panchapakshi]
 for s in SECTIONS:
     s()
 with gzip.open(OUT, "wt") as fh:

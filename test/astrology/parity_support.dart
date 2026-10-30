@@ -250,6 +250,7 @@ void expectSame(Object? expected, Object? Function() actualFn, String where) {
         final RangeError e => '${e.message}',
         final PyOverflowError e => e.message,
         final PyAttributeError e => e.message,
+        final PyZeroDivisionError e => e.message,
         _ => '$error',
       };
       expect(actualMessage, message, reason: where);
