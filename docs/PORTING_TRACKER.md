@@ -16,8 +16,8 @@ Source: `jayeshmepani/astrology` at `733e3fd` (main) (Python). Target: this app 
 ## Progress
 
 - Files in scope: 143 Python files, 98,146 lines (tests, scripts and outputs excluded).
-- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 101 files, 75,018 lines.
-- Lines ported: 75,018 of 98,146 (76.44%).
+- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 102 files, 75,250 lines.
+- Lines ported: 75,250 of 98,146 (76.67%).
 
 ## How parity is checked
 
@@ -211,7 +211,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | 104 | `astrology/nadi/transits.py` | 333 | `astrology/constants.py`, `astrology/utils.py` | `lib/astrology/nadi/transits.dart` | parity-verified | `test/astrology/layer9_parity_test.dart` |
 | 105 | `astrology/jaimini/transits.py` | 393 | `astrology/constants.py`, `astrology/jaimini/engine.py`, `astrology/jaimini/longevity.py` | `lib/astrology/jaimini/transits.dart` | parity-verified | `test/astrology/layer9_parity_test.dart` |
 | 106 | `astrology/nadi/engine.py` | 66 | `astrology/constants.py`, `astrology/nadi/transits.py` | `lib/astrology/nadi/engine.dart` | parity-verified | `test/astrology/layer9_parity_test.dart` |
-| 107 | `astrology/satyacharya/engine.py` | 232 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/divisional.py`, `astrology/panchanga/panchanga.py`, `astrology/rashmi/engine.py`, `astrology/strengths/shadbala.py` | `lib/astrology/satyacharya/engine.dart` | not started | - |
+| 107 | `astrology/satyacharya/engine.py` | 232 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/divisional.py`, `astrology/panchanga/panchanga.py`, `astrology/rashmi/engine.py`, `astrology/strengths/shadbala.py` | `lib/astrology/satyacharya/engine.dart` | parity-verified | `test/astrology/layer10_parity_test.dart` |
 | 108 | `astrology/jaimini/__init__.py` | 54 | `astrology/jaimini/engine.py`, `astrology/jaimini/transits.py` | `lib/astrology/jaimini/jaimini.dart` | parity-verified | `test/astrology/layer9_parity_test.dart` |
 | 109 | `astrology/nadi/__init__.py` | 27 | `astrology/nadi/engine.py`, `astrology/nadi/transits.py` | `-` | n/a (package marker) | - |
 | 110 | `astrology/jaimini/strength.py` | 156 | `astrology/constants.py`, `astrology/jaimini/__init__.py`, `astrology/utils.py` | `lib/astrology/jaimini/strength.dart` | parity-verified at 733e3fd | `test/astrology/layer9_parity_test.dart` |

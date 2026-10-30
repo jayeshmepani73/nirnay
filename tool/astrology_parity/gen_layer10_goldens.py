@@ -83,7 +83,44 @@ def sec_chart_generation():
     OUTD["chart_generation"] = rows
 
 
-SECTIONS = [sec_chart_generation]
+def lonv():
+    r = rng.random()
+    if r < 0.12:
+        return float(rng.randint(0, 11) * 30)
+    return rng.uniform(0, 360)
+
+
+# --- astrology/satyacharya/engine.py ----------------------------------------
+def sec_satyacharya():
+    from astrology.satyacharya import engine as se
+    from astrology.strengths.shadbala import ShadbalaCalculator
+    star = []
+    for k, b in enumerate(births(10)):
+        pl = {p: lonv() for p in PLANETS}
+        asc = lonv()
+        jd = rng.uniform(2378496.5, 2524593.5)
+        if k == 1:
+            pl["Moon"] = rng.uniform(0, 360)
+        star.append({"pl": enc(pl), "asc": enc(asc), "jd": enc(jd), "birth": enc(b),
+                     "out": err(lambda: se.determine_satyacharya_birth_star(
+                         pl, asc, ShadbalaCalculator(pl, asc, jd, b)))})
+    pure = []
+    for k in range(400):
+        pl = {p: lonv() for p in PLANETS if rng.random() > 0.04}
+        asc = lonv()
+        st = None
+        if k % 3:
+            st = {p: {"is_retrograde": rng.choice([True, False, 0, 1, "", "y"])} for p in PLANETS
+                  if rng.random() < 0.6}
+            if k % 7 == 1:
+                st = {}
+        pure.append({"pl": enc(pl), "asc": enc(asc), "st": enc(st),
+                     "ra": err(lambda: se.calculate_rashmi(pl, asc, st)),
+                     "lg": err(lambda: se.calculate_satyacharya_longevity(pl, asc, st))})
+    OUTD["satyacharya"] = {"star": star, "pure": pure}
+
+
+SECTIONS = [sec_chart_generation, sec_satyacharya]
 
 if __name__ == "__main__":
     only = set(sys.argv[1:])
