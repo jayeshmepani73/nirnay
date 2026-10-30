@@ -601,9 +601,31 @@ def sec_vastu():
     OUTD["vastu"] = rows
 
 
+def sec_samhita():
+    from astrology.mundane import samhita as sm
+    from astrology import runtime_clock
+    runtime_clock.configure_run(["x", "--now", "2026-03-04T05:06:07.123456Z"])
+    rows = []
+    for k in range(500):
+        pl = {p: rng.uniform(0, 359.99) for p in PLANETS if k % 5 or rng.random() < 0.6}
+        if k % 3 == 0 and "Mars" in pl:
+            for p in ["Mercury", "Jupiter", "Venus", "Saturn"]:
+                if p in pl and rng.random() < 0.6:
+                    pl[p] = (pl["Mars"] + rng.choice([rng.uniform(-5.5, 5.5), rng.uniform(-0.6, 0.6)])) % 360
+        if k % 4 == 0 and "Sun" in pl and "Rahu" in pl:
+            pl["Rahu"] = (pl["Sun"] + rng.uniform(-20, 20)) % 360
+        if k % 7 == 0 and "Venus" in pl:
+            pl["Venus"] = rng.uniform(158, 175)
+        lat = rng.choice([None, {}, {p: rng.uniform(-3, 3) for p in pl}, {"Mars": 1, "Venus": -1}])
+        sp = rng.choice([None, {}, {p: rng.uniform(-1, 2) for p in pl}, {"Mars": -1}])
+        rows.append([enc(pl), enc(lat), enc(sp), err(lambda pl=pl, lat=lat, sp=sp: sm.calculate_global_world_status(pl, lat, sp)),
+                     err(lambda pl=pl: sm.calculate_samhita_analysis(pl))])
+    OUTD["samhita"] = rows
+
+
 SECTIONS = [sec_chart_generation, sec_satyacharya, sec_kp_engine, sec_nadi_timing,
             sec_sage_nadi, sec_tajika_engine, sec_lalkitab_engine, sec_anka_yantra,
-            sec_prashna, sec_samudrika, sec_svara, sec_gemology, sec_ayurveda, sec_longevity, sec_death_prediction, sec_vastu]
+            sec_prashna, sec_samudrika, sec_svara, sec_gemology, sec_ayurveda, sec_longevity, sec_death_prediction, sec_vastu, sec_samhita]
 
 if __name__ == "__main__":
     only = set(sys.argv[1:])

@@ -12,7 +12,9 @@ import 'package:nirnay_flutter/astrology/divination/prashna.dart';
 import 'package:nirnay_flutter/astrology/medical/ayurveda.dart';
 import 'package:nirnay_flutter/astrology/medical/death_prediction.dart';
 import 'package:nirnay_flutter/astrology/medical/gemology.dart';
+import 'package:nirnay_flutter/astrology/mundane/samhita.dart';
 import 'package:nirnay_flutter/astrology/mundane/vastu.dart';
+import 'package:nirnay_flutter/astrology/core/runtime_clock.dart' as rc;
 import 'package:nirnay_flutter/astrology/medical/longevity.dart';
 import 'package:nirnay_flutter/astrology/medical/samudrika.dart';
 import 'package:nirnay_flutter/astrology/medical/svara.dart';
@@ -467,6 +469,23 @@ void main() {
       expectSame(
           t[4], () => calculateVastuPurushaAnalysis(a, b, d), '$a $b $d');
       expectSame(t[5], () => calculateVastuPurushaAnalysis(a, b), '$a $b');
+    }
+  });
+  test('mundane/samhita.py', () {
+    rc.configureRun(['x', '--now', '2026-03-04T05:06:07.123456Z'], const {});
+    Map<String, num>? nm(Object? v) => v == null
+        ? null
+        : {
+            for (final e in _l(_m(v)['map']))
+              _l(e)[0]! as String:
+                  isFloat(_l(e)[1]) ? f(_l(e)[1]) : _l(e)[1]! as int,
+          };
+    for (final r in _l(g['samhita'])) {
+      final t = _l(r);
+      final pl = pm(t[0]);
+      expectSame(t[3], () => calculateGlobalWorldStatus(pl, nm(t[1]), nm(t[2])),
+          '$pl');
+      expectSame(t[4], () => calculateSamhitaAnalysis(pl), '$pl');
     }
   });
 }
