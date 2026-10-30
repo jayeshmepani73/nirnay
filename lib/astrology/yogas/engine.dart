@@ -47,6 +47,7 @@ part 'engine_checks_a.dart';
 part 'engine_checks_b1.dart';
 part 'engine_checks_b2.dart';
 part 'engine_checks_b3.dart';
+part 'engine_library.dart';
 
 typedef Ctx = Map<String, Object?>;
 

@@ -1111,6 +1111,48 @@ TARGETED = [('indra_yoga',
                           'Rahu': 0.5,
                           'Ketu': 0.5}}})]
 
+DB_PATH = os.path.join("astrology", "yogas", "yogas_merged_comprehensive.json")
+with open(DB_PATH, encoding="utf-8") as fh:
+    DB = json.load(fh)["yogas"]
+ASSET = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
+                     "assets", "astrology", "yogas_merged_comprehensive.json")
+with open(ASSET, encoding="utf-8") as fh:
+    assert json.load(fh)["yogas"] == DB, "asset differs from the catalog"
+DB_INDEX = {d["name"]: i for i, d in enumerate(DB)}
+assert len(DB_INDEX) == len(DB)
+# allow_unsourced_rules variants for the verify_chart loop.
+VC_ALLOW = [None, True, "Pushkala Yoga", ["vasumati yoga", " RUDDA YOGA "], "no such yoga"]
+LIB_NAMES = [None, "", "  HARA YOGA  ", "Hari (Trimurti)", "unknown yoga", "vibhuka",
+             "sthira-rashi raja yoga", "garga hora — statement 39", "dharma-karma yoga (kashyapa)"]
+
+
+def vc_enc(results):
+    out = []
+    for r in results:
+        r = contacts_sorted(copy.deepcopy(r))
+        sa = r.get("strength_analysis")
+        if r["name"].lower().startswith("shankha") and isinstance(sa, dict):
+            sa.pop("pair", None)  # built from a Python set: hash order
+        e = enc(r)
+        e["map"] = [[a, {"desc": DB_INDEX[r["name"]]} if a == "description" else b]
+                    for a, b in e["map"]]
+        out.append(e)
+    return out
+
+
+def run_vc(pl, asc, kw, allow):
+    w = ye.YogaVerifier()
+    w.yogas = DB
+    kw2 = copy.deepcopy(kw)
+    if allow is not None:
+        kw2["yoga_options"] = dict(kw2.get("yoga_options") or {}, allow_unsourced_rules=allow)
+    try:
+        res = vc_enc(w.verify_chart(pl, asc, **kw2))
+    except Exception as e:  # noqa: BLE001
+        res = {"error": type(e).__name__, "message": str(e)}
+    return {"res": res, "ne": enc(w.not_evaluated)}
+
+
 rows = []
 for k in range(500 + len(CRAFTED) + len(TARGETED)):
     if k < 500:
@@ -1197,6 +1239,8 @@ for k in range(500 + len(CRAFTED) + len(TARGETED)):
                    for lab, m, a, kw2 in S9_CALLS} for e in S9_CTX + extras[2:]]
     row["tj"] = [{t: err(lambda: contacts_sorted(v._tajika_canonical(dict(copy.deepcopy(ctx), **e), t)))
                   for t in TAJIKA_KEYS} for e in [{}, extras[3]]]
+    row["vc"] = [run_vc(pl, asc, kw, VC_ALLOW[j]) for j in ([0, 1] if k % 5 else [0, 1, 2, 3, 4])]
+    row["lib"] = [err(lambda: contacts_sorted(v.check_library(n, copy.deepcopy(ctx)))) for n in LIB_NAMES]
     if k >= 500 + len(CRAFTED):
         got = [x.get(target) for x in row["s8"] + [y for c in row["s8c"] for y in c] + row["s9"]]
         assert any(x not in (False, None) and not (isinstance(x, dict) and "error" in x)
@@ -1210,5 +1254,5 @@ with gzip.open(OUT, "wt") as fh:
                "s7ctx": [{"map": [[a, enc(b)] for a, b in e.items()]} for e in S7_CTX],
                "s8": S8, "s8opts": [enc(o) for o in S8_OPTS],
                "s9": S9, "s9x": [[lab, a, enc(kw2)] for lab, _, a, kw2 in S9_CALLS],
-               "tj": TAJIKA_KEYS, "s9ctx": [{"map": [[a, enc(b)] for a, b in e.items()]} for e in S9_CTX], "rows": rows}, fh)
+               "tj": TAJIKA_KEYS, "vcAllow": VC_ALLOW, "libNames": LIB_NAMES, "s9ctx": [{"map": [[a, enc(b)] for a, b in e.items()]} for e in S9_CTX], "rows": rows}, fh)
 print(OUT, os.path.getsize(OUT))

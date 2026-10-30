@@ -1,5 +1,8 @@
 // Parity: astrology/yogas/engine.py (the sections ported so far) against
 // Python goldens (tool/astrology_parity/gen_yoga_engine_goldens.py).
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nirnay_flutter/astrology/yogas/engine.dart';
 
@@ -716,7 +719,113 @@ void main() {
       }
     }
   });
+  test('verify_chart over the catalog and check_library', () {
+    const asset = 'assets/astrology/yogas_merged_comprehensive.json';
+    final db = (jsonDecode(File(asset).readAsStringSync())
+        as Map<String, Object?>)['yogas']! as List<Object?>;
+    final allow = _l(g['vcAllow']);
+    final names = [for (final n in _l(g['libNames'])) n as String?];
+    var formed = 0;
+    for (final r in _l(g['rows'])) {
+      final row = r! as Map<String, Object?>;
+      final w = '${row['planets']} ${row['asc']} ${row['kw']}';
+      final kw = {for (final (k, x) in _entries(row['kw'])) k: x};
+      final vc = _l(row['vc']);
+      for (var j = 0; j < vc.length; j++) {
+        final want = vc[j]! as Map<String, Object?>;
+        var opts = kw['yoga_options'] == null
+            ? null
+            : _dec(kw['yoga_options'])! as Map<String, Object?>;
+        if (allow[j] != null) {
+          opts = {...?opts, 'allow_unsourced_rules': allow[j]};
+        }
+        final v = YogaVerifier()..yogas = db;
+        final res = want['res'];
+        if (res is List) {
+          formed += res.length;
+        }
+        expectSame(
+          _withDescriptions(res, db),
+          () => [
+            for (final x in v.verifyChart(
+              _pm(row['planets']),
+              f(row['asc']),
+              allBodies:
+                  kw['all_bodies'] == null ? null : _pm(kw['all_bodies']),
+              specialLagnas: kw['special_lagnas'] == null
+                  ? null
+                  : _pm(kw['special_lagnas']),
+              externalCharts: kw['external_charts'] == null
+                  ? null
+                  : {
+                      for (final (k, x) in _entries(kw['external_charts']))
+                        k: _pm(x),
+                    },
+              arudhas: kw['arudhas'] == null ? null : _pm(kw['arudhas']),
+              planetaryStates: kw['planetary_states'] == null
+                  ? null
+                  : {
+                      for (final (k, x) in _entries(kw['planetary_states']))
+                        k: {for (final (a, b) in _entries(x)) a: _dec(b)},
+                    },
+              chartType: (kw['chart_type'] ?? 'D1') as String,
+              yogaOptions: opts,
+            ))
+              _vcNormal(x),
+          ],
+          'vc$j $w',
+        );
+        expectSame(want['ne'], () => v.notEvaluated, 'ne$j $w');
+      }
+      final v = YogaVerifier();
+      final lib = _l(row['lib']);
+      for (var i = 0; i < names.length; i++) {
+        expectSame(
+          lib[i],
+          () => _contactsSorted(v.checkLibrary(names[i], _ctx(v, row))),
+          'lib ${names[i]} $w',
+        );
+      }
+    }
+    expect(formed, greaterThan(0));
+  });
 }
+
+/// Golden results carry the catalog index in place of the description.
+Object? _withDescriptions(Object? res, List<Object?> db) {
+  if (res is! List) {
+    return res;
+  }
+  return [
+    for (final e in res)
+      {
+        'map': [
+          for (final kv in _l((e! as Map)['map']))
+            _l(kv)[0] == 'description'
+                ? [
+                    'description',
+                    (db[(_l(kv)[1]! as Map)['desc']! as int]!
+                        as Map)['description'],
+                  ]
+                : kv,
+        ],
+      },
+  ];
+}
+
+/// The Shankha lord pair comes from a Python set and is left out; the
+/// kuttha contact lists are sorted.
+Object? _vcNormal(Map<String, Object?> r) {
+  final out = _contactsSorted(r)! as Map<String, Object?>;
+  final sa = out['strength_analysis'];
+  if (pyLowerName(out['name']).startsWith('shankha') &&
+      sa is Map<String, Object?>) {
+    sa.remove('pair');
+  }
+  return out;
+}
+
+String pyLowerName(Object? n) => (n as String? ?? '').toLowerCase();
 
 /// The kuttha contact lists come from Python sets; the goldens store them
 /// sorted.

@@ -33,3 +33,4 @@ flutter:
   assets:
     - assets/kernels/de440s.bsp
     - assets/images/
+    - assets/astrology/yogas_merged_comprehensive.json
