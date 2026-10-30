@@ -203,6 +203,7 @@ def sec_nadi_timing():
 # --- astrology/nadi_systems/sage_nadi.py ------------------------------------
 def sec_sage_nadi():
     from astrology.nadi_systems.sage_nadi import SageNadi
+    import astrology.nadi_systems as ns
     from astrology.nadi_systems.non_sage_nadi import NonSageNadi
     sn = SageNadi()
     nsn = NonSageNadi()
@@ -226,7 +227,8 @@ def sec_sage_nadi():
                     "ka": err(lambda: sn.calculate_kaushika_nadi(bd)),
                     "sh": err(lambda: sn.calculate_shuka_nadi(bd)),
                     "cn": err(lambda: nsn.calculate_chandra_kala_nadi(bd)),
-                    "pn": err(lambda: nsn.calculate_planetary_nadi(piv, bd)), "piv": piv})
+                    "pn": err(lambda: nsn.calculate_planetary_nadi(piv, bd)), "piv": piv,
+                    "all": err(lambda: ns.calculate_all_nadi_systems(bd))})
     OUTD["sage_nadi"] = out
 
 

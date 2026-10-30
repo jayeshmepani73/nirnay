@@ -9,8 +9,7 @@ import 'package:nirnay_flutter/astrology/strengths/shadbala.dart';
 import 'package:nirnay_flutter/astrology/core/py_compat.dart';
 import 'package:nirnay_flutter/astrology/kp/engine.dart' as kpe;
 import 'package:nirnay_flutter/astrology/nadi/timing.dart' as nt;
-import 'package:nirnay_flutter/astrology/nadi_systems/non_sage_nadi.dart';
-import 'package:nirnay_flutter/astrology/nadi_systems/sage_nadi.dart';
+import 'package:nirnay_flutter/astrology/nadi_systems/nadi_systems.dart';
 
 import 'parity_support.dart';
 
@@ -178,7 +177,7 @@ void main() {
     }
   });
 
-  test('nadi_systems/sage_nadi.py', () {
+  test('nadi_systems/sage_nadi.py, nadi_systems/__init__.py', () {
     final sn = SageNadi();
     final nsn = NonSageNadi();
     for (final r in _l(g['sage_nadi'])) {
@@ -196,6 +195,7 @@ void main() {
       expectSame(m['cn'], () => nsn.calculateChandraKalaNadi(bd), w);
       expectSame(m['pn'],
           () => nsn.calculatePlanetaryNadi(m['piv']! as String, bd), w);
+      expectSame(m['all'], () => calculateAllNadiSystems(bd), w);
     }
   });
 }
