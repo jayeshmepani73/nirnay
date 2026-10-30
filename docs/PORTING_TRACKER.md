@@ -16,8 +16,8 @@ Source: `jayeshmepani/astrology` at `dc50701` (main) (Python). Target: this app 
 ## Progress
 
 - Files in scope: 143 Python files, 97,989 lines (tests, scripts and outputs excluded).
-- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 82 files, 68,861 lines.
-- Lines ported: 68,861 of 97,989 (70.27%).
+- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 84 files, 69,286 lines.
+- Lines ported: 69,286 of 97,989 (70.71%).
 
 ## How parity is checked
 
@@ -214,8 +214,8 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | 107 | `astrology/satyacharya/engine.py` | 232 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/divisional.py`, `astrology/panchanga/panchanga.py`, `astrology/rashmi/engine.py`, `astrology/strengths/shadbala.py` | `lib/astrology/satyacharya/engine.dart` | not started | - |
 | 108 | `astrology/jaimini/__init__.py` | 54 | `astrology/jaimini/engine.py`, `astrology/jaimini/transits.py` | `-` | not started | - |
 | 109 | `astrology/nadi/__init__.py` | 27 | `astrology/nadi/engine.py`, `astrology/nadi/transits.py` | `-` | n/a (package marker) | - |
-| 110 | `astrology/jaimini/strength.py` | 156 | `astrology/constants.py`, `astrology/jaimini/__init__.py`, `astrology/utils.py` | `lib/astrology/jaimini/strength.dart` | not started | - |
-| 111 | `astrology/jaimini/longevity.py` | 269 | `astrology/constants.py`, `astrology/jaimini/__init__.py`, `astrology/jaimini/strength.py`, `astrology/utils.py` | `lib/astrology/jaimini/longevity.dart` | not started | - |
+| 110 | `astrology/jaimini/strength.py` | 156 | `astrology/constants.py`, `astrology/jaimini/__init__.py`, `astrology/utils.py` | `lib/astrology/jaimini/strength.dart` | parity-verified at 733e3fd | `test/astrology/layer9_parity_test.dart` |
+| 111 | `astrology/jaimini/longevity.py` | 269 | `astrology/constants.py`, `astrology/jaimini/__init__.py`, `astrology/jaimini/strength.py`, `astrology/utils.py` | `lib/astrology/jaimini/longevity.dart` | parity-verified at 733e3fd | `test/astrology/layer9_parity_test.dart` |
 | 112 | `astrology/kp/engine.py` | 519 | `astrology/constants.py`, `astrology/kp/aspects.py`, `astrology/panchanga/panchanga.py`, `astrology/utils.py`, `astronomy/__init__.py`, `astronomy/ephemeris.py`, `astronomy/jme_compat.py`, `astronomy/sun_times.py`, `config.py` | `lib/astrology/kp/engine.dart` | not started | - |
 | 113 | `astrology/nadi/timing.py` | 132 | `astrology/constants.py`, `astronomy/__init__.py`, `astronomy/ephemeris.py`, `astronomy/jme_compat.py`, `config.py` | `lib/astrology/nadi/timing.dart` | not started | - |
 | 114 | `astrology/nadi_systems/sage_nadi.py` | 308 | `astrology/constants.py`, `astrology/horoscope/divisional.py`, `astrology/nadi_systems/core.py`, `astrology/panchanga/panchanga.py`, `astrology/utils.py`, `astronomy/ephemeris.py`, `config.py` | `lib/astrology/nadi_systems/sage_nadi.dart` | not started | - |

@@ -99,7 +99,51 @@ def sec_jaimini_yogas():
     OUTD["jaimini_yogas"] = {"rows": rows, "asp": asp}
 
 
-SECTIONS = [sec_jaimini_yogas]
+def chart9(k):
+    pl = planets()
+    if k % 4 == 1:
+        base = rng.randint(0, 11)
+        for p in pl:
+            pl[p] = ((base + rng.choice([0, 1, 4, 6, 7])) % 12) * 30 + rng.uniform(0, 30)
+    if k % 6 == 2:
+        for p in list(pl):
+            if rng.random() < 0.3:
+                del pl[p]
+    return pl
+
+
+KARAKA_SETS = [None, {}, {"Atmakaraka": "Sun", "Darakaraka": "Moon", "Amatyakaraka": "Mars"},
+               {"Atmakaraka": "Rahu"}]
+
+
+# --- astrology/jaimini/strength.py and longevity.py ------------------------
+def sec_jaimini_strength_longevity():
+    from astrology.jaimini import longevity as jl
+    from astrology.jaimini import strength as js
+    rows = []
+    for k in range(800):
+        pl = chart9(k)
+        asc = lonv()
+        hl = lonv()
+        kar = KARAKA_SETS[k % len(KARAKA_SETS)]
+        gender = ["Male", "Female", "Other"][k % 3]
+        rows.append({
+            "pl": enc(pl), "asc": enc(asc), "hl": enc(hl), "kar": enc(kar), "gender": gender,
+            "occ": [err(lambda: js.get_sign_occupants(s, pl)) for s in range(12)],
+            "dig": [err(lambda: js.get_jaimini_dignity_score(p, pl[p])) for p in pl],
+            "rank": [err(lambda: js.get_chara_karaka_rank(p, kar or {})) for p in PLANETS],
+            "det": [err(lambda: js.get_sign_strength_details(s, pl, kar or {})) for s in range(12)],
+            "strong": [err(lambda: js.find_stronger_sign(a, b, pl, kar)) for a in range(12)
+                       for b in range(12)],
+            "brahma": err(lambda: jl.calculate_brahma(pl, asc, gender, kar)),
+            "mahesh": err(lambda: jl.calculate_maheshwara(pl, kar)),
+            "rudra": err(lambda: jl.calculate_rudra(pl, asc, kar)),
+            "pair3": err(lambda: jl.calculate_jaimini_3pair_longevity(pl, asc, hl)),
+        })
+    OUTD["jaimini_strength_longevity"] = {"rows": rows}
+
+
+SECTIONS = [sec_jaimini_yogas, sec_jaimini_strength_longevity]
 for s in SECTIONS:
     s()
 with gzip.open(OUT, "wt") as fh:

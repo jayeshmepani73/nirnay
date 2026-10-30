@@ -1,6 +1,8 @@
 // Parity: the smaller astrology modules ported after the yoga engine,
 // against Python goldens (tool/astrology_parity/gen_layer9_goldens.py).
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nirnay_flutter/astrology/jaimini/longevity.dart' as jl;
+import 'package:nirnay_flutter/astrology/jaimini/strength.dart' as js;
 import 'package:nirnay_flutter/astrology/jaimini/yogas.dart' as jy;
 
 import 'parity_support.dart';
@@ -61,6 +63,82 @@ void main() {
           specialLagnas: row['sl'] == null ? null : pm(row['sl']),
         ),
         w,
+      );
+    }
+  });
+
+  test('jaimini/strength.py and jaimini/longevity.py', () {
+    final s = _m(g['jaimini_strength_longevity']);
+    for (final r in _l(s['rows'])) {
+      final row = _m(r);
+      final pl = pm(row['pl']);
+      final asc = f(row['asc']);
+      final kar = row['kar'] == null
+          ? null
+          : {
+              for (final (k, x) in _entries(row['kar']))
+                k! as String: x! as String,
+            };
+      final karOr = kar ?? <String, String>{};
+      final w = '${row['pl']} ${row['asc']} ${row['kar']}';
+      final occ = _l(row['occ']);
+      final det = _l(row['det']);
+      for (var i = 0; i < 12; i++) {
+        expectSame(occ[i], () => js.getSignOccupants(i, pl), 'occ $i $w');
+        expectSame(
+          det[i],
+          () => js.getSignStrengthDetails(i, pl, karOr),
+          'det $i $w',
+        );
+      }
+      final dig = _l(row['dig']);
+      var j = 0;
+      for (final MapEntry(key: p, value: lon) in pl.entries) {
+        expectSame(dig[j++], () => js.getJaiminiDignityScore(p, lon), 'dig $p');
+      }
+      final rank = _l(row['rank']);
+      const planets = [
+        'Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', //
+        'Rahu', 'Ketu',
+      ];
+      for (var i = 0; i < planets.length; i++) {
+        expectSame(
+            rank[i], () => js.getCharaKarakaRank(planets[i], karOr), 'rank');
+      }
+      final strong = _l(row['strong']);
+      for (var a = 0; a < 12; a++) {
+        for (var b = 0; b < 12; b++) {
+          expectSame(
+            strong[a * 12 + b],
+            () => js.findStrongerSign(a, b, pl, kar),
+            'strong $a $b $w',
+          );
+        }
+      }
+      expectSame(
+        row['brahma'],
+        () => jl.calculateBrahma(
+          pl,
+          asc,
+          gender: row['gender']! as String,
+          karakas: kar,
+        ),
+        'brahma $w',
+      );
+      expectSame(
+        row['mahesh'],
+        () => jl.calculateMaheshwara(pl, karakas: kar),
+        'mahesh $w',
+      );
+      expectSame(
+        row['rudra'],
+        () => jl.calculateRudra(pl, asc, karakas: kar),
+        'rudra $w',
+      );
+      expectSame(
+        row['pair3'],
+        () => jl.calculateJaimini3pairLongevity(pl, asc, f(row['hl'])),
+        'pair3 $w',
       );
     }
   });
