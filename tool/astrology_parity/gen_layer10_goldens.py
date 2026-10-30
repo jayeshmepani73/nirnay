@@ -367,8 +367,28 @@ def sec_anka_yantra():
                            "def": enc(ae.generate_full_report())}
 
 
+def sec_prashna():
+    from astrology.divination.prashna import (calculate_arudha_rashi, calculate_chhatra_rashi,
+                                              calculate_prashna_analysis)
+    from astrology.constants import DIRECTIONAL_SIGNIFICATORS, MOOK_PRASHNA_RULES
+    ar = [[n, err(lambda n=n: calculate_arudha_rashi(n))] for n in range(-30, 120)]
+    ch = [[n, err(lambda n=n: calculate_chhatra_rashi(n))] for n in range(-14, 14)]
+    dirs = [None, "", "Q"] + list(DIRECTIONAL_SIGNIFICATORS)
+    nadis = [None, "", "Ida", "xPingalax"] + list(MOOK_PRASHNA_RULES)
+    lists = [None, [], ["Jupiter"], ["Venus", "Mercury"]]
+    an = []
+    for _ in range(400):
+        a = [rng.randint(-13, 13), rng.randint(-13, 13), rng.choice([None, 0, rng.randint(-20, 120)]),
+             rng.choice(dirs), rng.choice(nadis), rng.choice(lists), rng.choice(lists), rng.choice(lists),
+             rng.choice([None, rng.randint(-13, 13)])]
+        an.append([a, err(lambda a=a: calculate_prashna_analysis(*a))])
+    # err() already encodes its result.
+    OUTD["prashna"] = {"ar": ar, "ch": ch, "an": [[enc(a), o] for a, o in an]}
+
+
 SECTIONS = [sec_chart_generation, sec_satyacharya, sec_kp_engine, sec_nadi_timing,
-            sec_sage_nadi, sec_tajika_engine, sec_lalkitab_engine, sec_anka_yantra]
+            sec_sage_nadi, sec_tajika_engine, sec_lalkitab_engine, sec_anka_yantra,
+            sec_prashna]
 
 if __name__ == "__main__":
     only = set(sys.argv[1:])

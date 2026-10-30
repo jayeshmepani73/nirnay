@@ -8,6 +8,7 @@ import 'package:nirnay_flutter/astrology/strengths/shadbala.dart';
 
 import 'package:nirnay_flutter/astrology/core/py_compat.dart';
 import 'package:nirnay_flutter/astrology/divination/anka_yantra.dart';
+import 'package:nirnay_flutter/astrology/divination/prashna.dart';
 import 'package:nirnay_flutter/astrology/kp/engine.dart' as kpe;
 import 'package:nirnay_flutter/astrology/lalkitab/engine.dart' as le;
 import 'package:nirnay_flutter/astrology/nadi/timing.dart' as nt;
@@ -318,6 +319,33 @@ void main() {
           () => [ae.generateFullReport(t[0]! as int, t[1]! as String)], '$t');
     }
     expectSame(s['def'], ae.generateFullReport, 'default');
+  });
+  test('divination/prashna.py', () {
+    final s = _m(g['prashna']);
+    for (final r in _l(s['ar'])) {
+      final t = _l(r);
+      expectSame(t[1], () => calculateArudhaRashi(t[0]! as int), '$t');
+    }
+    for (final r in _l(s['ch'])) {
+      final t = _l(r);
+      expectSame(t[1], () => calculateChhatraRashi(t[0]! as int), '$t');
+    }
+    List<String>? sl(Object? v) => v == null ? null : _l(v).cast<String>();
+    for (final r in _l(s['an'])) {
+      final t = _l(r);
+      final a = _l(t[0]);
+      expectSame(
+          t[1],
+          () => calculatePrashnaAnalysis(a[0]! as int, a[1]! as int,
+              questionNumber: a[2] as int?,
+              questionDirection: a[3] as String?,
+              activeNadi: a[4] as String?,
+              planetsInKendra: sl(a[5]),
+              planetsInTrikona: sl(a[6]),
+              maleficsInDusthana: sl(a[7]),
+              lagnaLordSignIdx: a[8] as int?),
+          '$a');
+    }
   });
 }
 
