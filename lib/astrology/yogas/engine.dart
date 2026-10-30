@@ -13,6 +13,7 @@ import 'dart:math' as math;
 import '../core/constants_data.dart';
 import '../core/core.dart' show getHouseNumFromLagna, getSign;
 import '../core/py_compat.dart';
+import '../../src/engine/bhadra.dart' show BhadraEngine;
 import '../horoscope/aspects.dart'
     show getAspectsToPlanet, grahaDrishtiRules, hasMutualAspect;
 import '../horoscope/aspects.dart' as hasp
@@ -40,6 +41,8 @@ import '../strengths/shadbala.dart' show ShadbalaCalculator;
 part 'engine_retired.dart';
 part 'engine_gh.dart';
 part 'engine_checks_a.dart';
+part 'engine_checks_b1.dart';
+part 'engine_checks_b2.dart';
 
 typedef Ctx = Map<String, Object?>;
 

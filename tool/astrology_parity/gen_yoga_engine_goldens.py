@@ -195,6 +195,50 @@ ADJ = [(c, o, e) for c in ["Moon", "Sun", "Mars", "Pluto"] for o in [1, 2, 12, 1
        for e in [[], ["Sun", "Rahu", "Ketu"]]]
 MAHA = ["Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Sun", "Rahu"]
 
+S8 = ["jaimini_kemadruma", "brihat_dhana", "brahmanda_buddhi", "chandra_mouleeswara", "dattatreya",
+      "dharma_karma_saptarishi", "guru_chandra", "sthira_rashi_raja", "chatra_garga",
+      "surya_vyaya_daridra_garga", "garga_mula_raja", "tejo_agni", "vishesha_raja_garga",
+      "vimsati_dina_mrityu", "makuta", "suki_nadi", "nihsva", "mrityu", "kuhu", "pamara", "duskrti",
+      "nirbhagya", "dur", "daridra_phaladeepika", "daridra_11th_lord", "goluka_pravrajya",
+      "hamsa_pravrajya", "shakti_pravrajya", "muni_ayu", "bhadra_dosha", "gulika_dosha",
+      "jaimini_ayu", "parajata", "shashta_varsha_mrityu", "kaalsarp", "bahistree",
+      "suka_housing_deprivation", "suka_residence_ownership", "arishta_bhanga_kendra_shubha",
+      "jaimini_daridra"]
+# Verifier (class-level) option variants for the S8 checks (index 0 = defaults).
+S8_OPTS = [
+    {},
+    {"pd_bhava_mode": "lord_only", "node_aspects": True, "daridra_42_5_ripu": "enemy_sign",
+     "muni_varga_count": "at_least", "bhadra_jupiter_cancel": True, "parajata_mode": "karakamsa",
+     "arishta_bhanga_mode": "db_garga", "pravrajya_kendra_trikona": True,
+     "pravrajya_war_mode": "bj_15_2", "jaimini_kakshya": False, "shashta_mode": "any",
+     "shashta_garga_houses": (6, 8, 12), "gulika_houses": (1, 10), "kaalsarp_mode": "same_sign_breaks",
+     "jaimini_daridra_mode": "bphs_29_32", "pravrajya_jataka_tattva": True,
+     "moon_nature_mode": "ashtami_90", "krura_shashtyamsha_source": "santhanam",
+     "shashtyamsha_even_sign_rule": "swap_nature", "pravrajya_order_table": "saravali_20",
+     "pravrajya_pd_27_2": True},
+    {"arishta_hora_sara": True, "arishta_10_9_mode": "all_quantified", "arishta_10_9_nodes": True,
+     "arishta_moon_bhanga": True, "moon_full_mode": "shukla_any", "arishta_saravali_12_3": True,
+     "jb_16_12_mode": "disjunctive", "tripushkara_nakshatra": "tripada_nakshatras",
+     "arishta_sc_11": True, "shashta_mode": "saravali_10_7", "krura_shashtyamsha_source": "pd_3_5_etext",
+     "moon_benefic_association": True, "saravali_10_8_benefics": ("Jupiter",)},
+    {"arishta_moon_bhanga": True, "arishta_10_9_mode": "pvr", "shashta_mode": "jp_4_44",
+     "krura_shashtyamsha_source": "none", "arishta_bhanga_10_5": False, "arishta_bphs_10_9": False,
+     "pravrajya_order_table": "bphs_79"},
+]
+S8_VARGAS = ["D2", "D3", "D7", "D9", "D10", "D12", "D16", "D30", "D60"]
+
+
+def s8_extras(pl):
+    out = [{}, {"tithi": rng.randint(1, 30), "weekday": rng.randint(0, 6)},
+           {"karakas": {"Atmakaraka": rng.choice(PLANETS[:7])},
+            "arudhas": {"AL": lonv(), "A7": lonv()}}]
+    out.append({"charts": {d: {p: lonv() for p in pl} for d in S8_VARGAS},
+                "planetary_states": {p: {"shadbala": float(rng.randint(300, 600)),
+                                         "war_defeated": rng.random() < 0.3,
+                                         "is_combust": rng.random() < 0.2} for p in pl},
+                "yoga_options": {"strength_mode": "dignity"}})
+    return out
+
 
 def capture_ctx(v, *args, **kw):
     box = {}
@@ -287,11 +331,18 @@ for k in range(500 + len(CRAFTED)):
     row["s7x"] = {lab: err(lambda: getattr(v, m)(ctx, **a)) for lab, m, a in S7_CALLS}
     row["s7c"] = [{n: err(lambda: getattr(v, "_check_" + n)(dict(ctx, **extra)))
                    for n in S7_CTX_CHECKS} for extra in S7_CTX]
+    vs = [v] + [ye.YogaVerifier(None, o) for o in S8_OPTS[1:]]
+    row["s8"] = [{n: err(lambda: getattr(w, "_check_" + n)(copy.deepcopy(ctx))) for n in S8} for w in vs]
+    extras = s8_extras(pl)
+    row["s8ctx"] = [{"map": [[a, enc(b)] for a, b in e.items()]} for e in extras]
+    row["s8c"] = [[{n: err(lambda: getattr(w, "_check_" + n)(dict(copy.deepcopy(ctx), **e))) for n in S8}
+                   for w in vs] for e in extras]
     rows.append(row)
 
 with gzip.open(OUT, "wt") as fh:
     json.dump({"s6": S6, "s5": S5, "adj": [list(a) for a in ADJ], "s2": S2, "maha": MAHA,
                "extra": [lab for lab, _, _ in EXTRA_CALLS], "planets": PLANETS + ["Pluto"],
                "s7": S7, "s7x": [lab for lab, _, _ in S7_CALLS], "s7c": S7_CTX_CHECKS,
-               "s7ctx": [{"map": [[a, enc(b)] for a, b in e.items()]} for e in S7_CTX], "rows": rows}, fh)
+               "s7ctx": [{"map": [[a, enc(b)] for a, b in e.items()]} for e in S7_CTX],
+               "s8": S8, "s8opts": [enc(o) for o in S8_OPTS], "rows": rows}, fh)
 print(OUT, os.path.getsize(OUT))

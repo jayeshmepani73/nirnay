@@ -7,6 +7,17 @@ class BhadraEngine {
   static const double mukhaGhatis = 5;
   static const double puchhaGhatis = 3;
 
+  /// Karana numbers (1-60 from Shukla Pratipada) that are Vishti (Bhadra).
+  static const List<int> vishtiKaranas = [8, 15, 22, 29, 36, 43, 50, 57];
+
+  /// Karana number (1-60) for a Moon-Sun elongation in degrees.
+  static int karanaNumber(double angle) =>
+      math.min(60, (angle / 6.0).floor() + 1);
+
+  /// True when the Sun and Moon longitudes fall in a Vishti karana.
+  static bool isVishtiKarana(double sunLon, double moonLon) =>
+      vishtiKaranas.contains(karanaNumber((moonLon - sunLon) % 360.0));
+
   static List<Map<String, dynamic>> findBhadraPeriods(
     double jdStart,
     double jdEnd,
@@ -15,7 +26,6 @@ class BhadraEngine {
     double Function(double) getMoonSunAngle,
     double Function(double) getMoonLongitude,
   ) {
-    const vishtiKaranas = [8, 15, 22, 29, 36, 43, 50, 57];
     final bhadraPeriods = <Map<String, dynamic>>[];
 
     var currentJd = jdStart;

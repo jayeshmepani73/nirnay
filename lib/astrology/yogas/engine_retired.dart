@@ -1,8 +1,9 @@
 // Yoga checks ported from astrology dc50701 that astrology 733e3fd no longer
 // defines (or, for Parajata, defines later in the module with a different
-// rule that is not yet re-ported). They are kept unchanged here so no
-// ported code is lost; YogaVerifier no longer calls them, and they are not
-// part of the parity suite against 733e3fd.
+// rule, ported as checkParajata; the earlier rule is kept here as
+// checkParajataRetired). They are kept unchanged here so no ported code is
+// lost; YogaVerifier no longer calls them, and they are not part of the
+// parity suite against 733e3fd.
 part of 'engine.dart';
 
 extension RetiredYogaChecks on YogaVerifier {
@@ -235,7 +236,7 @@ extension RetiredYogaChecks on YogaVerifier {
   bool checkGuruMangala(Map<String, Object?> ctx) =>
       isConjunct('Jupiter', 'Mars', _planets(ctx));
 
-  bool checkParajata(Map<String, Object?> ctx) {
+  bool checkParajataRetired(Map<String, Object?> ctx) {
     final k = ctx['karakas'] as Map<String, String>?;
     if (k == null || k.isEmpty) {
       return false;

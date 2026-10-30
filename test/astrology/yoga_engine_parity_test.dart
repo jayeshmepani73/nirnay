@@ -78,6 +78,49 @@ Object? _noPair(Object? r) {
 
 typedef _Check = Object? Function(YogaVerifier, Map<String, Object?>);
 
+final Map<String, _Check> _s8 = {
+  'jaimini_kemadruma': (v, c) => v.checkJaiminiKemadruma(c),
+  'brihat_dhana': (v, c) => v.checkBrihatDhana(c),
+  'brahmanda_buddhi': (v, c) => v.checkBrahmandaBuddhi(c),
+  'chandra_mouleeswara': (v, c) => v.checkChandraMouleeswara(c),
+  'dattatreya': (v, c) => v.checkDattatreya(c),
+  'dharma_karma_saptarishi': (v, c) => v.checkDharmaKarmaSaptarishi(c),
+  'guru_chandra': (v, c) => v.checkGuruChandra(c),
+  'sthira_rashi_raja': (v, c) => v.checkSthiraRashiRaja(c),
+  'chatra_garga': (v, c) => v.checkChatraGarga(c),
+  'surya_vyaya_daridra_garga': (v, c) => v.checkSuryaVyayaDaridraGarga(c),
+  'garga_mula_raja': (v, c) => v.checkGargaMulaRaja(c),
+  'tejo_agni': (v, c) => v.checkTejoAgni(c),
+  'vishesha_raja_garga': (v, c) => v.checkVisheshaRajaGarga(c),
+  'vimsati_dina_mrityu': (v, c) => v.checkVimsatiDinaMrityu(c),
+  'makuta': (v, c) => v.checkMakuta(c),
+  'suki_nadi': (v, c) => v.checkSukiNadi(c),
+  'nihsva': (v, c) => v.checkNihsva(c),
+  'mrityu': (v, c) => v.checkMrityu(c),
+  'kuhu': (v, c) => v.checkKuhu(c),
+  'pamara': (v, c) => v.checkPamara(c),
+  'duskrti': (v, c) => v.checkDuskrti(c),
+  'nirbhagya': (v, c) => v.checkNirbhagya(c),
+  'dur': (v, c) => v.checkDur(c),
+  'daridra_phaladeepika': (v, c) => v.checkDaridraPhaladeepika(c),
+  'daridra_11th_lord': (v, c) => v.checkDaridra11thLord(c),
+  'goluka_pravrajya': (v, c) => v.checkGolukaPravrajya(c),
+  'hamsa_pravrajya': (v, c) => v.checkHamsaPravrajya(c),
+  'shakti_pravrajya': (v, c) => v.checkShaktiPravrajya(c),
+  'muni_ayu': (v, c) => v.checkMuniAyu(c),
+  'bhadra_dosha': (v, c) => v.checkBhadraDosha(c),
+  'gulika_dosha': (v, c) => v.checkGulikaDosha(c),
+  'jaimini_ayu': (v, c) => v.checkJaiminiAyu(c),
+  'parajata': (v, c) => v.checkParajata(c),
+  'shashta_varsha_mrityu': (v, c) => v.checkShashtaVarshaMrityu(c),
+  'kaalsarp': (v, c) => v.checkKaalsarp(c),
+  'bahistree': (v, c) => v.checkBahistree(c),
+  'suka_housing_deprivation': (v, c) => v.checkSukaHousingDeprivation(c),
+  'suka_residence_ownership': (v, c) => v.checkSukaResidenceOwnership(c),
+  'arishta_bhanga_kendra_shubha': (v, c) => v.checkArishtaBhangaKendraShubha(c),
+  'jaimini_daridra': (v, c) => v.checkJaiminiDaridra(c),
+};
+
 void main() {
   final maha = [for (final n in _l(g['maha'])) n! as String];
   final planets = [for (final n in _l(g['planets'])) n! as String];
@@ -473,6 +516,59 @@ void main() {
         for (final MapEntry(key: n, value: fn) in checks.entries) {
           final c = {...ctx, ...extras[i]};
           expectSame(s[n], () => fn(v, c), '$n $i ${row['planets']}');
+        }
+      }
+    }
+  });
+
+  test('section 8: arishta, pravrajya, ayu and daridra checks', () {
+    expect([for (final n in _l(g['s8'])) n], _s8.keys.toList());
+    final opts = [
+      for (final o in _l(g['s8opts']))
+        (_dec(o) ?? <String, Object?>{}) as Map<String, Object?>,
+    ];
+    final vs = [for (final o in opts) YogaVerifier(null, o)];
+    Map<String, Object?> extra(Object? e) {
+      final out = <String, Object?>{};
+      for (final (k, x) in _entries(e)) {
+        out[k] = switch (k) {
+          'charts' => <String, Map<String, double>>{
+              for (final (d, m) in _entries(x)) d: _pm(m),
+            },
+          'arudhas' => _pm(x),
+          'planetary_states' => <String, Map<String, Object?>>{
+              for (final (p, m) in _entries(x))
+                p: {for (final (a, b) in _entries(m)) a: _dec(b)},
+            },
+          _ => _dec(x),
+        };
+      }
+      return out;
+    }
+
+    for (final r in _l(g['rows'])) {
+      final row = r! as Map<String, Object?>;
+      final w = '${row['planets']} ${row['asc']} ${row['kw']}';
+      final want = _l(row['s8']);
+      for (var i = 0; i < vs.length; i++) {
+        final s = want[i]! as Map<String, Object?>;
+        for (final MapEntry(key: n, value: fn) in _s8.entries) {
+          expectSame(s[n], () => fn(vs[i], _ctx(vs[i], row)), '$n v$i $w');
+        }
+      }
+      final extras = [for (final e in _l(row['s8ctx'])) extra(e)];
+      final wantC = _l(row['s8c']);
+      for (var j = 0; j < extras.length; j++) {
+        final perV = _l(wantC[j]);
+        for (var i = 0; i < vs.length; i++) {
+          final s = perV[i]! as Map<String, Object?>;
+          for (final MapEntry(key: n, value: fn) in _s8.entries) {
+            expectSame(
+              s[n],
+              () => fn(vs[i], {..._ctx(vs[i], row), ...extras[j]}),
+              '$n v$i x$j $w',
+            );
+          }
         }
       }
     }
