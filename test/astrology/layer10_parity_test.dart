@@ -10,6 +10,7 @@ import 'package:nirnay_flutter/astrology/core/py_compat.dart';
 import 'package:nirnay_flutter/astrology/divination/anka_yantra.dart';
 import 'package:nirnay_flutter/astrology/divination/prashna.dart';
 import 'package:nirnay_flutter/astrology/medical/ayurveda.dart';
+import 'package:nirnay_flutter/astrology/medical/death_prediction.dart';
 import 'package:nirnay_flutter/astrology/medical/gemology.dart';
 import 'package:nirnay_flutter/astrology/medical/longevity.dart';
 import 'package:nirnay_flutter/astrology/medical/samudrika.dart';
@@ -431,6 +432,27 @@ void main() {
               pindayuResult: pr,
               amsayuResult: m['odd'] == true ? pr : null),
           '$a');
+    }
+  });
+  test('medical/death_prediction.py', () {
+    for (final r in _l(g['death_prediction'])) {
+      final m = _m(r);
+      final pl = pm(m['pl']);
+      final vd = dec(m['vd']) as List<Object?>?;
+      final yd = dec(m['yd']) as List<Object?>?;
+      final lr = dec(m['lr']) as Map<String, Object?>?;
+      final nt = dec(m['nt']) as Map<String, Object?>?;
+      final birth = m['birth'] == null ? null : dt(m['birth']);
+      expectSame(
+          m['out'],
+          () => DeathPredictionEngine(pl, f(m['asc']), f(m['moon']),
+                  vimsottariDasha: vd,
+                  yoginiDasha: yd,
+                  longevityReport: lr,
+                  nadiTransits: nt,
+                  birthDatetime: birth)
+              .generateFullDeathSynthesis(),
+          '$pl ${m['asc']} $lr');
     }
   });
 }

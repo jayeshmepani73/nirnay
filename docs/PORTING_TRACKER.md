@@ -16,8 +16,8 @@ Source: `jayeshmepani/astrology` at `733e3fd` (main) (Python). Target: this app 
 ## Progress
 
 - Files in scope: 143 Python files, 98,146 lines (tests, scripts and outputs excluded).
-- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 115 files, 79,265 lines.
-- Lines ported: 79,265 of 98,146 (80.76%).
+- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 116 files, 80,684 lines.
+- Lines ported: 80,684 of 98,146 (82.21%).
 
 ## How parity is checked
 
@@ -242,7 +242,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | 130 | `astrology/medical/gemology.py` | 216 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/aspects.py`, `astrology/strengths/combustion.py`, `astrology/utils.py` | `lib/astrology/medical/gemology.dart` | parity-verified | `test/astrology/layer10_parity_test.dart` |
 | 131 | `astrology/medical/longevity.py` | 664 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/divisional.py`, `astrology/utils.py` | `lib/astrology/medical/longevity.dart` | parity-verified | `test/astrology/layer10_parity_test.dart` |
 | 132 | `astrology/mundane/sakuna.py` | 181 | `astrology/constants.py`, `astrology/panchanga/muhurta/__init__.py`, `astrology/panchanga/panchanga.py`, `astronomy/ephemeris.py`, `astronomy/sun_times.py` | `lib/astrology/mundane/sakuna.dart` | not started | - |
-| 133 | `astrology/medical/death_prediction.py` | 1,419 | `astrology/constants.py`, `astrology/core.py`, `astrology/doshas/engine.py`, `astrology/horoscope/divisional.py`, `astrology/horoscope/points.py`, `astrology/strengths/avasthas.py`, `astrology/strengths/combustion.py` | `lib/astrology/medical/death_prediction.dart` | not started | - |
+| 133 | `astrology/medical/death_prediction.py` | 1,419 | `astrology/constants.py`, `astrology/core.py`, `astrology/doshas/engine.py`, `astrology/horoscope/divisional.py`, `astrology/horoscope/points.py`, `astrology/strengths/avasthas.py`, `astrology/strengths/combustion.py` | `lib/astrology/medical/death_prediction.dart` | parity-verified | `test/astrology/layer10_parity_test.dart` |
 | 134 | `astrology/relationship/master_engine.py` | 4,631 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/divisional.py`, `astrology/jaimini/engine.py`, `astrology/knowledge/houses.py`, `astrology/knowledge/nakshatras.py`, `astrology/knowledge/planets.py`, `astrology/knowledge/signs.py`, `astrology/runtime_clock.py`, `astrology/strengths/combustion.py`, `astrology/tajika/engine.py`, `astrology/utils.py`, `astrology/yogas/engine.py`, `astronomy/__init__.py`, `astronomy/jme_compat.py` | `lib/astrology/relationship/master_engine.dart` | not started | - |
 | 135 | `astrology/relationship/__init__.py` | 28 | `astrology/relationship/master_engine.py` | `-` | n/a (package marker) | - |
 | 140 | `astrology/matchmaking/engine.py` | 1,889 | - (reads `astrology/matchmaking/data/*.csv`) | `lib/astrology/matchmaking/engine.dart` | not started | - |

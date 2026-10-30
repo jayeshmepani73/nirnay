@@ -502,9 +502,93 @@ def sec_longevity():
     OUTD["longevity"] = rows
 
 
+def sec_death_prediction():
+    from astrology.medical.death_prediction import DeathPredictionEngine
+    from astrology.constants import SIGN_LORDS
+    rows = []
+
+    def ds(y, mo, d, h, mi, se, style):
+        base = f"{y:04d}-{mo:02d}-{d:02d} {h:02d}:{mi:02d}:{se:02d}"
+        return [base + "+05:30", base, base + ".123456+05:30", base + ".5",
+                f"{y}-{mo}-{d} {h}:{mi}:{se}", " " + base + " ", f"{y:04d}-{mo:02d}-{d:02d}",
+                base + "-05:00", base + "x", f"{y:04d}-02-30 01:00:00", base[:-2] + "61"][style]
+
+    bad = [False]
+
+    def style():
+        return 0 if not bad[0] or rng.random() < 0.97 else rng.randint(1, 10)
+
+    for k in range(300):
+        bad[0] = k % 5 == 0
+        pl = {p: rng.uniform(0, 359.99) for p in PLANETS if k % 10 or rng.random() < 0.7}
+        if k % 4 == 0 and "Sun" in pl:
+            for p in ["Mercury", "Venus", "Mars", "Saturn", "Jupiter"]:
+                if p in pl and rng.random() < 0.5:
+                    pl[p] = (pl["Sun"] + rng.uniform(-12, 12)) % 360
+        asc = rng.choice([rng.uniform(0, 359.99)] * 9 + [rng.uniform(-30, 0)])
+        moon = pl.get("Moon", rng.uniform(0, 359.99)) if rng.random() < 0.8 else rng.uniform(0, 359.99)
+        by = rng.randint(1940, 2010)
+        bm, bd = rng.randint(1, 12), rng.choice([1, 15, 28, 29, 30, 31])
+        birth = None
+        if rng.random() < 0.85:
+            try:
+                birth = datetime.datetime(by, bm, bd, rng.randint(0, 23), rng.randint(0, 59))
+            except ValueError:
+                birth = datetime.datetime(by, 2, 29) if rng.random() < 0.5 and by % 4 == 0 else datetime.datetime(by, bm, 1)
+        vd = None
+        if rng.random() < 0.85:
+            vd = []
+            y = by
+            for _ in range(rng.randint(3, 9)):
+                md = {"lord": rng.choice(PLANETS + [None]), "sub_periods": []}
+                if rng.random() < 0.3:
+                    md["lord"] = SIGN_LORDS[(int(asc / 30) + 1) % 12]
+                if rng.random() < 0.1:
+                    del md["sub_periods"]
+                yy = y
+                for _ in range(rng.randint(2, 9)):
+                    ad = {"lord": rng.choice(PLANETS), "sub_periods": []}
+                    if not bad[0] or rng.random() < 0.95:
+                        ad["start"] = ds(yy, rng.randint(1, 12), rng.randint(1, 28), rng.randint(0, 23), rng.randint(0, 59), rng.randint(0, 59), style())
+                        ad["end"] = ds(yy + 1, rng.randint(1, 12), rng.randint(1, 28), 0, 0, 0, style())
+                    for _ in range(rng.randint(0, 9)):
+                        pd = {"lord": rng.choice(PLANETS),
+                              "start": ds(yy, rng.randint(1, 12), rng.randint(1, 28), 1, 2, 3, style()),
+                              "end": ds(yy, rng.randint(1, 12), rng.randint(1, 28), 4, 5, 6, style())}
+                        ad["sub_periods"].append(pd)
+                    if "sub_periods" in md:
+                        md["sub_periods"].append(ad)
+                    yy += rng.randint(1, 4)
+                vd.append(md)
+                y += rng.randint(5, 20)
+        yd = rng.choice([None, [], [{"lord": rng.choice(PLANETS), "start": "2001-01-01", "end": "2005-01-01"} for _ in range(5)],
+                         [{"lord": rng.choice(PLANETS)} for _ in range(4)]])
+        sel = rng.choice([None, {}] + [{"Selected_Years": rng.choice([rng.uniform(10, 110)] * 4 + [rng.randint(5, 100)] * 3 + [31.9999, 64, 2.5, True, "70", None]),
+                                     "Method_Selected": rng.choice(["Pindayu", "Amsayu", None, 3]),
+                                     "Strengths_Virupas": rng.choice([None, {"Lagna": 400.5}]),
+                                     "Tied_Methods": rng.choice([None, [], ["Pindayu"], ["Pindayu", "Amsayu"]])}] * 6)
+        lr = rng.choice([None, {}, {"x": 1}] + [
+                         {"Pindayu": rng.choice([{"Total_Years": rng.uniform(20, 100)}, 55.5, 60, True, "x", {}, None]),
+                          "Amsayu": rng.choice([{"Total_Years": rng.randint(20, 100)}, 44.25, {"y": 1}]),
+                          "Nisargayu": rng.choice([{"Total_Years": 72.0}, 70]),
+                          "Jaimini_Lung_Factors": rng.choice([{}, {"Brahma": "Jupiter", "Maheshwara": {"planet": "Saturn"}, "Rudra": {"planet": "Mars", "x": 1}},
+                                                              {"Maheshwara": {"y": 2}, "Rudra": "Mars"}]),
+                          "BPHS_Selection": sel,
+                          "Shadbala_Virupas": rng.choice([None, {}, {p: rng.uniform(200, 600) for p in PLANETS},
+                                                          {p: rng.choice([400, 400.0, True, "a", None]) for p in PLANETS}])}] * 6)
+        nt = rng.choice([None, {}, {"Marriage": [{"planet": rng.choice(PLANETS), "date": "2020-01-01"} for _ in range(4)],
+                                    "Career": [{"planet": "Saturn"}]}])
+        args = dict(vimsottari_dasha=vd, yogini_dasha=yd, longevity_report=lr, nadi_transits=nt, birth_datetime=birth)
+        def run(pl=pl, asc=asc, moon=moon, args=args):
+            return DeathPredictionEngine(pl, asc, moon, **args).generate_full_death_synthesis()
+        rows.append({"pl": enc(pl), "asc": enc(asc), "moon": enc(moon), "vd": enc(vd), "yd": enc(yd), "lr": enc(lr),
+                     "nt": enc(nt), "birth": enc(birth), "out": err(run)})
+    OUTD["death_prediction"] = rows
+
+
 SECTIONS = [sec_chart_generation, sec_satyacharya, sec_kp_engine, sec_nadi_timing,
             sec_sage_nadi, sec_tajika_engine, sec_lalkitab_engine, sec_anka_yantra,
-            sec_prashna, sec_samudrika, sec_svara, sec_gemology, sec_ayurveda, sec_longevity]
+            sec_prashna, sec_samudrika, sec_svara, sec_gemology, sec_ayurveda, sec_longevity, sec_death_prediction]
 
 if __name__ == "__main__":
     only = set(sys.argv[1:])
