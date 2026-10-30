@@ -15,9 +15,9 @@ Source: `jayeshmepani/astrology` at `dc50701` (main) (Python). Target: this app 
 
 ## Progress
 
-- Files in scope: 143 Python files, 98,267 lines (tests, scripts and outputs excluded).
-- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 79 files, 68,637 lines.
-- Lines ported: 68,637 of 98,267 (69.85%).
+- Files in scope: 143 Python files, 97,989 lines (tests, scripts and outputs excluded).
+- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 82 files, 68,861 lines.
+- Lines ported: 68,861 of 97,989 (70.27%).
 
 ## How parity is checked
 
@@ -193,7 +193,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | # | Python file | Lines | Imports (in-project) | Target Dart file | Status | Parity test |
 |---|---|---:|---|---|---|---|
 | 89 | `astrology/bhrigu/__init__.py` | 0 | - | `-` | n/a (package marker) | - |
-| 90 | `astrology/jaimini/yogas.py` | 93 | `astrology/constants.py` | `lib/astrology/jaimini/yogas.dart` | not started (no Dart file yet) | - |
+| 90 | `astrology/jaimini/yogas.py` | 93 | `astrology/constants.py` | `lib/astrology/jaimini/yogas.dart` | parity-verified at 733e3fd | `test/astrology/layer9_parity_test.dart` |
 | 91 | `astrology/lalkitab/__init__.py` | 0 | - | `-` | n/a (package marker) | - |
 | 92 | `astrology/lalkitab/debts.py` | 198 | `astrology/constants.py` | `lib/astrology/lalkitab/debts.dart` | not started | - |
 | 93 | `astrology/nadi/panchapakshi.py` | 139 | `astrology/constants.py` | `lib/astrology/nadi/panchapakshi.dart` | not started | - |
