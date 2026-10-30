@@ -76,7 +76,111 @@ Object? _noPair(Object? r) {
   return r;
 }
 
+Map<String, Object?> _extra(Object? e) {
+  final out = <String, Object?>{};
+  for (final (k, x) in _entries(e)) {
+    out[k] = switch (k) {
+      'charts' => <String, Map<String, double>>{
+          for (final (d, m) in _entries(x)) d: _pm(m),
+        },
+      'arudhas' => _pm(x),
+      'planetary_states' => <String, Map<String, Object?>>{
+          for (final (p, m) in _entries(x))
+            p: {for (final (a, b) in _entries(m)) a: _dec(b)},
+        },
+      _ => _dec(x),
+    };
+  }
+  return out;
+}
+
 typedef _Check = Object? Function(YogaVerifier, Map<String, Object?>);
+
+final Map<String, _Check> _s9 = {
+  'sreemanta': (v, c) => v.checkSreemanta(c),
+  'lakshmi_narayana': (v, c) => v.checkLakshmiNarayana(c),
+  'karmadhipati': (v, c) => v.checkKarmadhipati(c),
+  'bhagya_yoga': (v, c) => v.checkBhagyaYoga(c),
+  'vidya_yoga': (v, c) => v.checkVidyaYoga(c),
+  'indra_yoga': (v, c) => v.checkIndraYoga(c),
+  'shakra_yoga': (v, c) => v.checkShakraYoga(c),
+  'vishwa_yoga': (v, c) => v.checkVishwaYoga(c),
+  'kala_yoga': (v, c) => v.checkKalaYoga(c),
+  'subhapada': (v, c) => v.checkSubhapada(c),
+  'narayana_angular': (v, c) => v.checkNarayanaAngular(c),
+  'shiva_yoga_raj': (v, c) => v.checkShivaYogaRaj(c),
+  'brahma_specific': (v, c) => v.checkBrahmaSpecific(c),
+  'hara_bphs': (v, c) => v.checkHaraBphs(c),
+  'kashyapa_dhana': (v, c) => v.checkKashyapaDhana(c),
+  'sivaraja': (v, c) => v.checkSivaraja(c),
+  'parama_raja': (v, c) => v.checkParamaRaja(c),
+  'viparita_uk': (v, c) => v.checkViparitaUk(c),
+  'vasumati_yoga': (v, c) => v.checkVasumatiYoga(c),
+  'devaloka_yoga': (v, c) => v.checkDevalokaYoga(c),
+  'gopura_yoga': (v, c) => v.checkGopuraYoga(c),
+  'simhasana_yoga': (v, c) => v.checkSimhasanaYoga(c),
+  'rashmi_yoga': (v, c) => v.checkRashmiYoga(c),
+  'paramparagat_vivah': (v, c) => v.checkParamparagatVivah(c),
+  'satkalatra_yoga': (v, c) => v.checkSatkalatraYoga(c),
+  'subharya_yoga': (v, c) => v.checkSubharyaYoga(c),
+  'kamboola': (v, c) => v.checkKamboola(c),
+  'gairi_kamboola': (v, c) => v.checkGairiKamboola(c),
+  'duphali_kuttha': (v, c) => v.checkDuphaliKuttha(c),
+  'dhenu': (v, c) => v.checkDhenu(c),
+  'saurya': (v, c) => v.checkSaurya(c),
+  'jaladhi': (v, c) => v.checkJaladhi(c),
+  'astra': (v, c) => v.checkAstra(c),
+  'kama': (v, c) => v.checkKama(c),
+  'asura': (v, c) => v.checkAsura(c),
+  'khyati': (v, c) => v.checkKhyati(c),
+  'subhakartari': (v, c) => v.checkSubhakartari(c),
+  'parijata_yoga': (v, c) => v.checkParijataYoga(c),
+  'dharma_karmadhipati_bhrigu': (v, c) => v.checkDharmaKarmadhipatiBhrigu(c),
+  'kantaka_nadi': (v, c) => v.checkKantakaNadi(c),
+  'saraswati_nadi': (v, c) => v.checkSaraswatiNadi(c),
+  'ashta_lakshmi': (v, c) => v.checkAshtaLakshmi(c),
+  'venus_node_raja': (v, c) => v.checkVenusNodeRaja(c),
+  'garga_arishta_mars_jup': (v, c) => v.checkGargaArishtaMarsJup(c),
+  'garga_arishta_rahu_moon': (v, c) => v.checkGargaArishtaRahuMoon(c),
+  'garga_dhana_4planets': (v, c) => v.checkGargaDhana4planets(c),
+  'garga_raja_jup_ven12': (v, c) => v.checkGargaRajaJupVen12(c),
+  'garga_raja_jup8_ven3': (v, c) => v.checkGargaRajaJup8Ven3(c),
+  'garga_raja_libra': (v, c) => v.checkGargaRajaLibra(c),
+  'garga_raja_moon_mer_gem9': (v, c) => v.checkGargaRajaMoonMerGem9(c),
+  'garga_raja_moon_sat2_jup_ari': (v, c) => v.checkGargaRajaMoonSat2JupAri(c),
+  'garga_raja_sat6_libra': (v, c) => v.checkGargaRajaSat6Libra(c),
+  'garga_raja_sun9_leo': (v, c) => v.checkGargaRajaSun9Leo(c),
+  'garga_raja_ven_jup_moon_pisces': (v, c) =>
+      v.checkGargaRajaVenJupMoonPisces(c),
+  'garga_shubha_jiva_lagna': (v, c) => v.checkGargaShubhaJivaLagna(c),
+  'chandratreya': (v, c) => v.checkChandratreya(c),
+  'pushkala_bharadvaja': (v, c) => v.checkPushkalaBharadvaja(c),
+  'brihaspati_raja': (v, c) => v.checkBrihaspatiRaja(c),
+  'gurumangala': (v, c) => v.checkGurumangala(c),
+  'kashyapa_dharma_karma': (v, c) => v.checkKashyapaDharmaKarma(c),
+  'jivatma': (v, c) => v.checkJivatma(c),
+  'karma_klesha': (v, c) => v.checkKarmaKlesha(c),
+  'kashyapa_pitra_dosha': (v, c) => v.checkKashyapaPitraDosha(c),
+  'pitra_matra': (v, c) => v.checkPitraMatra(c),
+  'brahmaloka': (v, c) => v.checkBrahmaloka(c),
+  'paravata_lomasa': (v, c) => v.checkParavataLomasa(c),
+  'parijata_lomasa': (v, c) => v.checkParijataLomasa(c),
+  'shakravahana': (v, c) => v.checkShakravahana(c),
+  'shridhama': (v, c) => v.checkShridhama(c),
+  'gauri': (v, c) => v.checkGauri(c),
+};
+
+final Map<String, _Check> _s9x = {
+  for (final h in const [6, 8, 12, 5])
+    'vn$h': (v, c) => v.checkViparitaNamed(h, c),
+  for (final h in const [6, 8, 12])
+    'vnm$h': (v, c) => v.checkViparitaNamed(h, c, requireMaleficOnBhava: true),
+  for (final h in const [6, 8, 12])
+    'vnu$h': (v, c) => v.checkViparitaNamed(h, c, school: 'uttara_kalamrita'),
+  for (final h in const [6, 8, 12]) 'vuk$h': (v, c) => v.checkViparitaUk(c, h),
+  for (var h = 1; h <= 12; h++) 'bg$h': (v, c) => v.checkBhavaYogaGeneric(h, c),
+  'gauri_alt': (v, c) => v.checkGauri(c, school: 'raman_alternate'),
+};
 
 final Map<String, _Check> _s8 = {
   'jaimini_kemadruma': (v, c) => v.checkJaiminiKemadruma(c),
@@ -457,7 +561,8 @@ void main() {
             occupationCounts: true,
             vargas: const ['D1', 'D9'],
           ),
-      'jaimini_ak_pk_39_6': (v, c) => v.checkJaiminiAkPk(c, school: 'bphs_39_6'),
+      'jaimini_ak_pk_39_6': (v, c) =>
+          v.checkJaiminiAkPk(c, school: 'bphs_39_6'),
       'parijata_own_d1': (v, c) =>
           v.checkParijataClassic(c, allowOwnSign: true, navamsaOf: 'D1'),
       'subhargala_legacy': (v, c) => v.checkSubhargala(c, school: 'legacy'),
@@ -472,8 +577,7 @@ void main() {
           v.checkSubhargala(c, minOrder: 2, reverseEven: 'never'),
       'poornargala_legacy': (v, c) => v.checkPoornargala(c, school: 'legacy'),
       'poornargala_any': (v, c) => v.checkPoornargala(c, minOrder: 1),
-      'tripadargala_legacy': (v, c) =>
-          v.checkTripadargala(c, school: 'legacy'),
+      'tripadargala_legacy': (v, c) => v.checkTripadargala(c, school: 'legacy'),
       'tripadargala_any': (v, c) =>
           v.checkTripadargala(c, minOrder: 1, rahuSpoils: false),
       'ardhargala_legacy': (v, c) => v.checkArdhargala(c, school: 'legacy'),
@@ -528,24 +632,6 @@ void main() {
         (_dec(o) ?? <String, Object?>{}) as Map<String, Object?>,
     ];
     final vs = [for (final o in opts) YogaVerifier(null, o)];
-    Map<String, Object?> extra(Object? e) {
-      final out = <String, Object?>{};
-      for (final (k, x) in _entries(e)) {
-        out[k] = switch (k) {
-          'charts' => <String, Map<String, double>>{
-              for (final (d, m) in _entries(x)) d: _pm(m),
-            },
-          'arudhas' => _pm(x),
-          'planetary_states' => <String, Map<String, Object?>>{
-              for (final (p, m) in _entries(x))
-                p: {for (final (a, b) in _entries(m)) a: _dec(b)},
-            },
-          _ => _dec(x),
-        };
-      }
-      return out;
-    }
-
     for (final r in _l(g['rows'])) {
       final row = r! as Map<String, Object?>;
       final w = '${row['planets']} ${row['asc']} ${row['kw']}';
@@ -556,7 +642,7 @@ void main() {
           expectSame(s[n], () => fn(vs[i], _ctx(vs[i], row)), '$n v$i $w');
         }
       }
-      final extras = [for (final e in _l(row['s8ctx'])) extra(e)];
+      final extras = [for (final e in _l(row['s8ctx'])) _extra(e)];
       final wantC = _l(row['s8c']);
       for (var j = 0; j < extras.length; j++) {
         final perV = _l(wantC[j]);
@@ -569,6 +655,37 @@ void main() {
               '$n v$i x$j $w',
             );
           }
+        }
+      }
+    }
+  });
+
+  test('section 9: named raja, dhana, tajika, bhava, garga and varga checks',
+      () {
+    expect([for (final n in _l(g['s9'])) n], _s9.keys.toList());
+    expect([for (final x in _l(g['s9x'])) _l(x).first], _s9x.keys.toList());
+    final base = [for (final e in _l(g['s9ctx'])) _extra(e)];
+    final v = YogaVerifier();
+    for (final r in _l(g['rows'])) {
+      final row = r! as Map<String, Object?>;
+      final w = '${row['planets']} ${row['asc']} ${row['kw']}';
+      final extras = [
+        ...base,
+        for (final e in _l(row['s8ctx']).skip(2)) _extra(e),
+      ];
+      final want = _l(row['s9']);
+      final wantX = _l(row['s9x']);
+      expect(want.length, extras.length);
+      for (var j = 0; j < extras.length; j++) {
+        final s = want[j]! as Map<String, Object?>;
+        final sx = wantX[j]! as Map<String, Object?>;
+        for (final MapEntry(key: n, value: fn) in _s9.entries) {
+          expectSame(
+              s[n], () => fn(v, {..._ctx(v, row), ...extras[j]}), '$n x$j $w');
+        }
+        for (final MapEntry(key: n, value: fn) in _s9x.entries) {
+          expectSame(
+              sx[n], () => fn(v, {..._ctx(v, row), ...extras[j]}), '$n x$j $w');
         }
       }
     }

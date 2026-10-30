@@ -26,7 +26,9 @@ import '../utils.dart'
     show
         checkDual,
         checkFixed,
+        checkIthasala,
         checkKendra,
+        checkTajikaOrb,
         checkMovable,
         checkTrikona,
         getHouseLord,
@@ -43,6 +45,7 @@ part 'engine_gh.dart';
 part 'engine_checks_a.dart';
 part 'engine_checks_b1.dart';
 part 'engine_checks_b2.dart';
+part 'engine_checks_b3.dart';
 
 typedef Ctx = Map<String, Object?>;
 
