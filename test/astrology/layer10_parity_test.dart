@@ -10,6 +10,7 @@ import 'package:nirnay_flutter/astrology/core/py_compat.dart';
 import 'package:nirnay_flutter/astrology/kp/engine.dart' as kpe;
 import 'package:nirnay_flutter/astrology/nadi/timing.dart' as nt;
 import 'package:nirnay_flutter/astrology/nadi_systems/nadi_systems.dart';
+import 'package:nirnay_flutter/astrology/tajika/engine.dart' as te;
 
 import 'parity_support.dart';
 
@@ -40,6 +41,9 @@ Map<String, double> pm(Object? v) => {
 Object? dec(Object? v) {
   if (isFloat(v)) {
     return f(v);
+  }
+  if (v is Map && v.containsKey('dt')) {
+    return dt(v);
   }
   if (v is Map && v.containsKey('map')) {
     return <String, Object?>{
@@ -196,6 +200,59 @@ void main() {
       expectSame(m['pn'],
           () => nsn.calculatePlanetaryNadi(m['piv']! as String, bd), w);
       expectSame(m['all'], () => calculateAllNadiSystems(bd), w);
+    }
+  });
+
+  test('tajika/engine.py', () {
+    final s = _m(g['tajika_engine']);
+    for (final r in _l(s['pure'])) {
+      final m = _m(r);
+      final pl = dec(m['pl'])! as Map<String, Object?>;
+      final asc = dec(m['asc'])! as num;
+      final isd = m['isd'];
+      final w = '$pl $asc $isd ${m['nm']}';
+      expectSame(m['pb'], () => te.calculatePanchavargiyaBala(pl, asc), w);
+      expectSame(m['ss'], () => te.calculateSahams(pl, asc, isd), w);
+      expectSame(m['s1'],
+          () => te.calculateSaham(m['nm']! as String, pl, asc, isd), w);
+      expectSame(m['ty'], () => te.calculateTajikaYogas(pl), w);
+      expectSame(m['hb'], () => te.calculateHarshaBala(pl, asc, isd), w);
+      expectSame(m['yd'], () => te.calculateYoginiAnnualDasha(asc), w);
+    }
+    for (final r in _l(s['rel'])) {
+      final t = _l(r);
+      final a = t[0]! as String;
+      final b = t[1]! as String;
+      final la = dec(t[2])! as num;
+      final lb = dec(t[3])! as num;
+      final w = '$t';
+      expectSame(t[4], () => te.getTemporalRelationship(a, la, b, lb), w);
+      expectSame(t[5], () => te.getNaturalRelationship(a, b), w);
+      expectSame(t[6], () => te.getCompoundRelationship(a, la, b, lb), w);
+    }
+    for (final r in _l(s['tri'])) {
+      final m = _m(r);
+      final nat = dec(m['nat'])! as Map<String, Object?>;
+      final al = dec(m['al'])! as num;
+      final by = m['by']! as int;
+      final cy = m['cy']! as int;
+      final w = '$by $cy $nat $al';
+      expectSame(
+          m['out'], () => te.calculateTripatakiVedha(by, cy, nat, al), w);
+    }
+    for (final r in _l(s['vp'])) {
+      final m = _m(r);
+      final bd = dec(m['bd'])! as Map<String, Object?>;
+      expectSame(
+          m['out'], () => te.calculateVarshpravesh(bd, m['ty']! as int), '$bd');
+    }
+    for (final r in _l(s['yl'])) {
+      final m = _m(r);
+      final vd = dec(m['vd'])! as Map<String, Object?>;
+      expectSame(
+          m['out'],
+          () => te.determineYearLord(vd, m['nal'], m['ms']! as int),
+          '$vd ${m['nal']} ${m['ms']}');
     }
   });
 }

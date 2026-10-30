@@ -232,8 +232,77 @@ def sec_sage_nadi():
     OUTD["sage_nadi"] = out
 
 
+# --- astrology/tajika/engine.py --------------------------------------------
+def sec_tajika_engine():
+    from astrology.constants import SAHAMS
+    from astrology.tajika import engine as te
+    tz = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+    tzm = datetime.timezone(datetime.timedelta(hours=-4))
+
+    def tlon():
+        return rng.choice([rng.uniform(0, 360), rng.uniform(0, 360), rng.uniform(0, 360),
+                           rng.randint(0, 359), rng.choice([0.0, 29.99, 30.0, 359.999, 3.333333333,
+                                                            190.0, 20, 360.5, -5.0])])
+    pure = []
+    for k in range(500):
+        pl = {p: tlon() for p in PLANETS if rng.random() > 0.08}
+        asc = tlon()
+        isd = rng.choice([True, False, 0, 1, None, "x"])
+        nm = rng.choice(list(SAHAMS) + ["Nope"])
+        pure.append({"pl": enc(pl), "asc": enc(asc), "isd": isd, "nm": nm,
+                     "pb": err(lambda: te.calculate_panchavargiya_bala(pl, asc)),
+                     "ss": err(lambda: te.calculate_sahams(pl, asc, isd)),
+                     "s1": err(lambda: te.calculate_saham(nm, pl, asc, isd)),
+                     "ty": err(lambda: te.calculate_tajika_yogas(pl)),
+                     "hb": err(lambda: te.calculate_harsha_bala(pl, asc, isd)),
+                     "yd": err(lambda: te.calculate_yogini_annual_dasha(asc))})
+    rel = []
+    for _ in range(300):
+        a, b = rng.choice(PLANETS), rng.choice(PLANETS + ["X"])
+        la, lb = tlon(), tlon()
+        rel.append([a, b, enc(la), enc(lb), te.get_temporal_relationship(a, la, b, lb),
+                    te.get_natural_relationship(a, b), te.get_compound_relationship(a, la, b, lb)])
+    tri = []
+    for k in range(200):
+        nat = {p: rng.choice([rng.randint(0, 11), rng.uniform(0, 12)]) for p in
+               ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu"]
+               if rng.random() > 0.15}
+        by = rng.randint(1900, 2030)
+        cy = by + rng.randint(-3, 100)
+        al = rng.choice([rng.randint(0, 11), rng.uniform(0, 12)])
+        tri.append({"by": by, "cy": cy, "nat": enc(nat), "al": enc(al),
+                    "out": err(lambda: te.calculate_tripataki_vedha(by, cy, nat, al)),
+                    "mu": enc(te.calculate_muntha(rng.choice([al, by % 12]), cy - by))})
+    vp = []
+    for k in range(12):
+        d = datetime.datetime(rng.randint(1950, 2030), rng.randint(1, 12), rng.randint(1, 28),
+                              rng.randint(0, 23), rng.randint(0, 59), rng.randint(0, 59),
+                              rng.randint(0, 999999))
+        if k == 3:
+            d = datetime.datetime(2000, 2, 29, 10, 0)
+        if k % 5 != 4:
+            d = d.replace(tzinfo=rng.choice([datetime.timezone.utc, tz, tzm]))
+        bd = {"planets": {"Sun": rng.uniform(0, 360)}, "date": d}
+        ty = d.year + rng.randint(0, 40)
+        vp.append({"bd": enc(bd), "ty": ty, "out": err(lambda: te.calculate_varshpravesh(bd, ty))})
+    yl = []
+    for k in range(30):
+        d = datetime.datetime(rng.randint(1950, 2030), rng.randint(1, 12), rng.randint(1, 28),
+                              rng.randint(0, 23), rng.randint(0, 59), rng.randint(0, 59))
+        if k % 6 != 5:
+            d = d.replace(tzinfo=datetime.timezone.utc)
+        vd = {"ascendant": rng.uniform(0, 360), "date": d, "latitude": rng.uniform(-55, 55),
+              "longitude": rng.uniform(-180, 180),
+              "planets": {p: rng.uniform(0, 360) for p in PLANETS if rng.random() > 0.05}}
+        nal = rng.choice(PLANETS[:7] + [None, ""])
+        ms = rng.randint(-3, 20)
+        yl.append({"vd": enc(vd), "nal": nal, "ms": ms,
+                   "out": err(lambda: te.determine_year_lord(vd, nal, ms))})
+    OUTD["tajika_engine"] = {"pure": pure, "rel": rel, "tri": tri, "vp": vp, "yl": yl}
+
+
 SECTIONS = [sec_chart_generation, sec_satyacharya, sec_kp_engine, sec_nadi_timing,
-            sec_sage_nadi]
+            sec_sage_nadi, sec_tajika_engine]
 
 if __name__ == "__main__":
     only = set(sys.argv[1:])
