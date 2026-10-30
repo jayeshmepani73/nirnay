@@ -408,9 +408,31 @@ def sec_samudrika():
     OUTD["samudrika"] = rows
 
 
+def sec_svara():
+    from astrology.medical.svara import calculate_svara_shastra
+    tz = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+    dirs = [None, "", "East", "West", "North", "South", "NE"]
+    rows = []
+    for k in range(600):
+        sr = datetime.datetime(rng.randint(1950, 2050), rng.randint(1, 12), rng.randint(1, 28),
+                               rng.randint(4, 7), rng.randint(0, 59), rng.randint(0, 59),
+                               rng.choice([0, rng.randint(0, 999999)]))
+        delta = rng.choice([rng.uniform(-3600, 86400), rng.randint(0, 24) * 3600 + 58 * 60,
+                            rng.randint(0, 24) * 3600 + rng.choice([0, 20, 36, 48, 56, 60]) * 60,
+                            rng.randint(0, 24) * 3600 + rng.choice([20, 36, 48, 56]) * 60 - 1e-6])
+        cur = sr + datetime.timedelta(seconds=delta)
+        if k % 5:
+            z = rng.choice([datetime.timezone.utc, tz])
+            sr = sr.replace(tzinfo=z)
+            cur = cur.replace(tzinfo=rng.choice([z, datetime.timezone.utc, tz]) if k % 7 else None)
+        a = [sr, cur, rng.randint(-5, 35), rng.choice(["Shukla", "Krishna", "shukla"]), rng.choice(dirs)]
+        rows.append([enc(a), err(lambda a=a: calculate_svara_shastra(*a))])
+    OUTD["svara"] = rows
+
+
 SECTIONS = [sec_chart_generation, sec_satyacharya, sec_kp_engine, sec_nadi_timing,
             sec_sage_nadi, sec_tajika_engine, sec_lalkitab_engine, sec_anka_yantra,
-            sec_prashna, sec_samudrika]
+            sec_prashna, sec_samudrika, sec_svara]
 
 if __name__ == "__main__":
     only = set(sys.argv[1:])

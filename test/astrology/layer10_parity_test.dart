@@ -10,6 +10,7 @@ import 'package:nirnay_flutter/astrology/core/py_compat.dart';
 import 'package:nirnay_flutter/astrology/divination/anka_yantra.dart';
 import 'package:nirnay_flutter/astrology/divination/prashna.dart';
 import 'package:nirnay_flutter/astrology/medical/samudrika.dart';
+import 'package:nirnay_flutter/astrology/medical/svara.dart';
 import 'package:nirnay_flutter/astrology/kp/engine.dart' as kpe;
 import 'package:nirnay_flutter/astrology/lalkitab/engine.dart' as le;
 import 'package:nirnay_flutter/astrology/nadi/timing.dart' as nt;
@@ -354,6 +355,18 @@ void main() {
       final m = (dec(t[0])! as Map<String, Object?>).cast<String, num>();
       final tr = (t[1]! as Map).cast<String, String>();
       expectSame(t[2], () => evaluateSamudrikaTraits(m, tr), '$m $tr');
+    }
+  });
+  test('medical/svara.py', () {
+    for (final r in _l(g['svara'])) {
+      final t = _l(r);
+      final a = _l(t[0]);
+      expectSame(
+          t[1],
+          () => calculateSvaraShastra(
+              dt(a[0]), dt(a[1]), a[2]! as int, a[3]! as String,
+              queryDirection: a[4] as String?),
+          '$a');
     }
   });
 }
