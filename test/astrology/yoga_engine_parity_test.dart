@@ -690,4 +690,44 @@ void main() {
       }
     }
   });
+
+  test('Tajika configurations for the natal significators', () {
+    final keys = [for (final k in _l(g['tj'])) k! as String];
+    final v = YogaVerifier();
+    for (final r in _l(g['rows'])) {
+      final row = r! as Map<String, Object?>;
+      final w = '${row['planets']} ${row['asc']} ${row['kw']}';
+      final extras = [
+        <String, Object?>{},
+        _extra(_l(row['s8ctx'])[3]),
+      ];
+      final want = _l(row['tj']);
+      for (var j = 0; j < extras.length; j++) {
+        final s = want[j]! as Map<String, Object?>;
+        for (final k in keys) {
+          expectSame(
+            s[k],
+            () => _contactsSorted(
+              v.tajikaCanonical({..._ctx(v, row), ...extras[j]}, k),
+            ),
+            '$k x$j $w',
+          );
+        }
+      }
+    }
+  });
+}
+
+/// The kuttha contact lists come from Python sets; the goldens store them
+/// sorted.
+Object? _contactsSorted(Object? r) {
+  if (r is Map<String, Object?>) {
+    return {
+      for (final MapEntry(key: k, value: x) in r.entries)
+        k: (k == 'benefic_contacts' || k == 'malefic_contacts') && x is List
+            ? ([...x.cast<String>()]..sort())
+            : _contactsSorted(x),
+    };
+  }
+  return r;
 }

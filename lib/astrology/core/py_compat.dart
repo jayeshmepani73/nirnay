@@ -1521,3 +1521,24 @@ String pyUpper(String s) {
   }
   return b.toString();
 }
+
+/// Python `sum(xs)` over floats with the default int start (CPython 3.12+):
+/// Neumaier compensated summation, the compensation added at the end when
+/// it is non-zero and finite.
+double pySum(Iterable<double> xs) {
+  var f = 0.0;
+  var c = 0.0;
+  for (final x in xs) {
+    final t = f + x;
+    if (f.abs() >= x.abs()) {
+      c += (f - t) + x;
+    } else {
+      c += (x - t) + f;
+    }
+    f = t;
+  }
+  if (c != 0.0 && c.isFinite) {
+    f += c;
+  }
+  return f;
+}

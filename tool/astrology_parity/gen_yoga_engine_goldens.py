@@ -282,6 +282,21 @@ S9_CTX = [
     {"pushkala_reading": "raman_optional", "shadbala": {"Mercury": 300, "Saturn": 400.5}},
 ]
 
+TAJIKA_KEYS = ["ikkavala", "induvara", "itthasala", "isarapha", "nakta", "yamaya", "manau",
+               "kamboola", "gairi_kamboola", "khallasara", "radda", "duhphali_kuttha",
+               "dutthottha_davira", "tambira", "kuttha", "duruhpha"]
+
+
+def contacts_sorted(r):
+    """Sort the kuttha contact lists, which Python builds from sets."""
+    if isinstance(r, dict):
+        for k in ("benefic_contacts", "malefic_contacts"):
+            if isinstance(r.get(k), list):
+                r[k] = sorted(r[k])
+        for x in r.values():
+            contacts_sorted(x)
+    return r
+
 
 def capture_ctx(v, *args, **kw):
     box = {}
@@ -1180,6 +1195,8 @@ for k in range(500 + len(CRAFTED) + len(TARGETED)):
                  for e in S9_CTX + extras[2:]]
     row["s9x"] = [{lab: err(lambda: getattr(v, m)(*[dict(copy.deepcopy(ctx), **e) if x == "CTX" else x for x in a], **kw2))
                    for lab, m, a, kw2 in S9_CALLS} for e in S9_CTX + extras[2:]]
+    row["tj"] = [{t: err(lambda: contacts_sorted(v._tajika_canonical(dict(copy.deepcopy(ctx), **e), t)))
+                  for t in TAJIKA_KEYS} for e in [{}, extras[3]]]
     if k >= 500 + len(CRAFTED):
         got = [x.get(target) for x in row["s8"] + [y for c in row["s8c"] for y in c] + row["s9"]]
         assert any(x not in (False, None) and not (isinstance(x, dict) and "error" in x)
@@ -1193,5 +1210,5 @@ with gzip.open(OUT, "wt") as fh:
                "s7ctx": [{"map": [[a, enc(b)] for a, b in e.items()]} for e in S7_CTX],
                "s8": S8, "s8opts": [enc(o) for o in S8_OPTS],
                "s9": S9, "s9x": [[lab, a, enc(kw2)] for lab, _, a, kw2 in S9_CALLS],
-               "s9ctx": [{"map": [[a, enc(b)] for a, b in e.items()]} for e in S9_CTX], "rows": rows}, fh)
+               "tj": TAJIKA_KEYS, "s9ctx": [{"map": [[a, enc(b)] for a, b in e.items()]} for e in S9_CTX], "rows": rows}, fh)
 print(OUT, os.path.getsize(OUT))

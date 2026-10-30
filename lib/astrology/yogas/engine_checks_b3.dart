@@ -476,6 +476,63 @@ extension ChecksB3 on YogaVerifier {
     return false;
   }
 
+  /// Tajika configurations of Hayanaratna ch. 3 for the natal significators:
+  /// lagna lord with 10th lord, and lagna lord with Moon for the
+  /// configurations that do not need the Moon as third planet. Returns the
+  /// analysis of the first formed pair.
+  Object tajikaCanonical(Ctx ctx, String key) {
+    final ch = tj.TajikaChart(
+      _planets(ctx),
+      ascLon: ctx['asc_lon'] as num?,
+      states: pyTruthy(ctx['planetary_states'])
+          ? ctx['planetary_states']! as Map<String, Object?>
+          : const <String, Object?>{},
+    );
+    final l = pyMapGet(ctx, 'asc_lord')! as String;
+    final k = getHouseLord(10, _ascSign(ctx))!;
+    final pairs = <(String, String)>[if (l != k) (l, k)];
+    if (!const ['kamboola', 'gairi_kamboola', 'khallasara'].contains(key) &&
+        l != 'Moon') {
+      pairs.add((l, 'Moon'));
+    }
+    for (final (a, b) in pairs) {
+      final res = tj.analyze(ch, a, b);
+      if (key == 'ikkavala' || key == 'induvara') {
+        final r = res['ikkavala_induvara']! as Map<String, Object?>;
+        return pyTruthy(r[key])
+            ? {...r, 'is_formed': true, 'configuration': key}
+            : false;
+      }
+      final r = pyMapGet(res, key) as Map<String, Object?>?;
+      if (key == 'kuttha' || key == 'duruhpha') {
+        final hit = <String, Object?>{
+          for (final MapEntry(key: p, value: v) in r!.entries)
+            if (pyTruthy((v! as Map<String, Object?>)['formed'])) p: v,
+        };
+        if (hit.isNotEmpty) {
+          return {
+            'pair': [a, b],
+            'is_formed': true,
+            'planets': hit,
+            'unverified': res['unverified_global'],
+          };
+        }
+        continue;
+      }
+      if (r != null &&
+          r.isNotEmpty &&
+          (pyTruthy(r['formed']) || key == 'itthasala' || key == 'isarapha')) {
+        return {
+          ...r,
+          'pair': [a, b],
+          'is_formed': true,
+          'unverified_global': res['unverified_global'],
+        };
+      }
+    }
+    return false;
+  }
+
   /// Runs [conditionFunc] on the lagna lord / 10th lord and lagna lord /
   /// Moon pairs and returns the first truthy result.
   Object checkTajikaPairCondition(

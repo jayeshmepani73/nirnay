@@ -39,6 +39,7 @@ import '../utils.dart'
         getRashiAspects,
         isConjunct;
 import '../strengths/shadbala.dart' show ShadbalaCalculator;
+import '../tajika/configurations.dart' as tj show TajikaChart, analyze;
 
 part 'engine_retired.dart';
 part 'engine_gh.dart';
