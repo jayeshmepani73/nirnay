@@ -22,6 +22,8 @@ import 'package:nirnay_flutter/astrology/jaimini/lagnas.dart' as jlg;
 import 'package:nirnay_flutter/astrology/kp/aspects.dart' as kpa;
 import 'package:nirnay_flutter/astrology/nadi_systems/non_sage_nadi.dart'
     as nsn;
+import 'package:nirnay_flutter/astrology/jaimini/transits.dart' as jtr;
+import 'package:nirnay_flutter/astrology/nadi/transits.dart' as ntr;
 import 'parity_support.dart';
 
 final Map<String, Object?> g =
@@ -583,6 +585,37 @@ void main() {
       final t = m['t']! as String;
       expectSame(m['ck'], () => nn.calculateChandraKalaNadi(bd), '$bd');
       expectSame(m['pn'], () => nn.calculatePlanetaryNadi(t, bd), '$t $bd');
+    }
+  });
+
+  test('nadi/transits.py, jaimini/transits.py', () {
+    final s = _m(g['transits']);
+    for (final r in _l(s['dirs'])) {
+      final t = _l(r);
+      expect(ntr.getDirection(t[0]! as int), t[1], reason: '$t');
+    }
+    for (final r in _l(s['rows'])) {
+      final m = _m(r);
+      final nat = pm(m['nat']);
+      final tr = pm(m['tr']);
+      final d9 = pm(m['d9']);
+      final asc = f(m['asc']);
+      final w = '$nat $tr $d9 $asc';
+      expectSame(m['bnn'], () => ntr.analyzeBnnTransits(nat, tr), w);
+      expectSame(m['dir'], () => ntr.checkDirectionalTransit(tr, nat), w);
+      expectSame(m['ntr'],
+          () => ntr.checkNavamsaTulyaRasiTransit(tr, nat, d9, asc), w);
+      expectSame(m['a600'], () => ntr.check600AmshaTransit(tr, nat), w);
+      expectSame(
+          m['prog'], () => ntr.checkBhriguProgression(nat, f(m['age'])), w);
+      expectSame(m['al'], () => jtr.checkArudhaLagnaTransit(tr, nat, asc), w);
+      expectSame(m['kl'], () => jtr.checkKarakamshaTransit(tr, nat, d9), w);
+      expectSame(m['ul'], () => jtr.checkUpapadaTransit(tr, nat, asc), w);
+      expectSame(
+          m['am'], () => jtr.checkAmshaLagnaTransit(tr, f(m['ascd9'])), w);
+      expectSame(m['tri'], () => jtr.checkTrinityTransit(tr, nat, asc), w);
+      expectSame(m['trig'],
+          () => jtr.checkTrinityTransit(tr, nat, asc, m['g']! as String), w);
     }
   });
 }

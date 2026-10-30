@@ -562,9 +562,51 @@ def sec_small4():
     OUTD["small4"] = {"bh": bh, "bcp": bcp, "vl": vl, "lg": lg, "tb": tb, "kp": kp, "ns": ns}
 
 
+# --- nadi/transits.py, jaimini/transits.py ----------------------------------
+def sec_transits():
+    from astrology.nadi import transits as nt
+    from astrology.jaimini import transits as jt
+    extra = ["Ascendant", "Uranus", "Neptune", "Pluto"]
+    rows = []
+    for k in range(500):
+        def pls(drop):
+            m = {p: lonv() for p in PLANETS if rng.random() > drop}
+            for e in extra:
+                if rng.random() < 0.15:
+                    m[e] = lonv()
+            if k % 17 == 5:
+                m = {p: v + 360 * rng.choice([-1, 1]) for p, v in m.items()}
+            return m
+        nat, tr, d9 = pls(0.05), pls(0.1), pls(0.1)
+        if k % 4 == 0:  # tight amsha matches
+            for p in ("Jupiter", "Saturn", "Rahu", "Ketu"):
+                if p in tr and nat:
+                    q = rng.choice(list(nat))
+                    tr[p] = (nat[q] + rng.choice([0, 120, 240]) + rng.uniform(-0.04, 0.04)) % 360
+        asc, ascd9 = lonv(), lonv()
+        age = rng.choice([rng.uniform(0, 100), -5.5, 0.0, 12.0, float("nan")])
+        g = rng.choice(["Male", "Female", "x"])
+        rows.append({"nat": enc(nat), "tr": enc(tr), "d9": enc(d9), "asc": enc(asc), "ascd9": enc(ascd9),
+                     "age": enc(age), "g": g,
+                     "bnn": err(lambda: nt.analyze_bnn_transits(nat, tr)),
+                     "dir": err(lambda: nt.check_directional_transit(tr, nat)),
+                     "ntr": err(lambda: nt.check_navamsa_tulya_rasi_transit(tr, nat, d9, asc)),
+                     "a600": err(lambda: nt.check_600_amsha_transit(tr, nat)),
+                     "prog": err(lambda: nt.check_bhrigu_progression(nat, age)),
+                     "al": err(lambda: jt.check_arudha_lagna_transit(tr, nat, asc)),
+                     "kl": err(lambda: jt.check_karakamsha_transit(tr, nat, d9)),
+                     "ul": err(lambda: jt.check_upapada_transit(tr, nat, asc)),
+                     "am": err(lambda: jt.check_amsha_lagna_transit(tr, ascd9)),
+                     "tri": err(lambda: jt.check_trinity_transit(tr, nat, asc)),
+                     "trig": err(lambda: jt.check_trinity_transit(tr, nat, asc, g))})
+    dirs = [[i, nt.get_direction(i)] for i in range(-2, 14)]
+    OUTD["transits"] = {"rows": rows, "dirs": dirs}
+
+
 SECTIONS = [sec_jaimini_yogas, sec_jaimini_strength_longevity, sec_dasha_engine,
             sec_tajika_small, sec_numerology_nadi_core, sec_exporters,
-            sec_debts_panchapakshi, sec_tajika_yogas, sec_small4]
+            sec_debts_panchapakshi, sec_tajika_yogas, sec_small4,
+            sec_transits]
 for s in SECTIONS:
     s()
 with gzip.open(OUT, "wt") as fh:
