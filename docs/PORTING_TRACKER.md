@@ -11,13 +11,13 @@ Source: `jayeshmepani/astrology` at `733e3fd` (main) (Python). Target: this app 
 - **existing nirnay port**: the panchanga side that nirnay already had before this port (ported from panchang-core). It is kept as is; its parity against astrology is checked file by file later
 - **deduplicated**: panchang functionality that `lib/src` already implements; `lib/src` is checked against panchang-core PHP output and the astrology copy was removed
 - **adapter over lib/src**: the astrology module re-exports the `lib/src` implementation
-- **not ported (UI/CLI)**: the command-line, exporters and web server, which the Flutter UI replaces
+- **not ported (UI/CLI)**: the command-line and web server, which the Flutter UI replaces
 
 ## Progress
 
 - Files in scope: 143 Python files, 98,146 lines (tests, scripts and outputs excluded).
-- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 89 files, 72,505 lines.
-- Lines ported: 72,505 of 98,146 (73.87%).
+- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 90 files, 72,721 lines.
+- Lines ported: 72,721 of 98,146 (74.09%).
 
 ## How parity is checked
 
@@ -185,8 +185,8 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | 84 | `astrology/yogas/engine.py` | 8,763 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/aspects.py`, `astrology/horoscope/divisional.py`, `astrology/jaimini/__init__.py`, `astrology/panchanga/panchanga.py`, `astrology/utils.py` | `lib/astrology/yogas/engine.dart` | parity-verified at 733e3fd: `verify_chart` context (lines 470-560), Mahapurusha and planet-condition helpers (1117-1413), Lakshmi to Kalpadruma (1414-2573), Neechabhanga to Pasha (2574-3578), Maala/Sarpa/Dala and Nabhasa precedence helpers (4822-4981), `_get_arudha_lagna` (6920-6945), `_gh_arudha_sign` (251-313), the BPHS 36 / PD 6 helpers (8524-8760), Khadga to Kalanidhi with the Argala family and Jaimini Raja Yoga (3580-4821, `engine_checks_a.dart`), `_bd_is_day`, Jaimini Kemadruma to Daridra 11th lord with the arishta option table and shashtyamsha helpers (4982-6040, `engine_checks_b1.dart`) and Pravrajya to Jaimini Daridra, including `_check_parajata` and the arishta-bhanga branches (6041-6919, `engine_checks_b2.dart`; Vishti karana from `lib/src/engine/bhadra.dart`); Sreemanta to Gauri, including the Lomasa varga counts, Bhava yogas and the Tajika pair checks, and `_tajika_canonical` over `lib/astrology/tajika/configurations.dart` (6946-8523, `engine_checks_b3.dart`, golden section 9, with targeted charts under which the rarely formed section 8 and 9 checks form); the `_gh_*` helpers (88-250) are in `engine_gh.dart`. Checks removed from Python at 733e3fd are kept in `lib/astrology/yogas/engine_retired.dart` and not dispatched. The `check_library` dispatcher (638-1116), `_check_trimurti_bphs` and `_check_bhu_dhana` (8701-8763) are in `engine_library.dart` with the `verify_chart` result loop (561-637), run over the catalog `assets/astrology/yogas_merged_comprehensive.json` (228 yogas, copied byte for byte from astrology at 733e3fd, with the 037dcdd descriptions) for every golden chart, with `allow_unsourced_rules` off, on, a single name, a list and an unknown name | `test/astrology/yoga_engine_parity_test.dart` |
 | 85 | `astrology/dasha/engine.py` | 2,422 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/divisional.py`, `astrology/horoscope/points.py`, `astrology/jaimini/engine.py`, `astrology/jaimini/longevity.py`, `astrology/utils.py` | `lib/astrology/dasha/engine.dart` | parity-verified at 733e3fd: every function, including the error paths (Feb 29 year replacement, the 28-nakshatra index past Shastihayani's groups), over naive and offset-aware birth dates; the nakshatra-counted conditional dashas share one helper (`_countedDasha`) | `test/astrology/layer9_parity_test.dart` |
 | 86 | `astrology/dasha/__init__.py` | 115 | `astrology/dasha/engine.py`, `astrology/dasha/mudda.py` | `lib/astrology/dasha/dasha.dart` | parity-verified (re-exports: `lib/astrology/dasha/dasha.dart` exports the same 38 engine names and `calculateMuddaDasha`) | `test/astrology/layer9_parity_test.dart` |
-| 87 | `astrology/chart_generation.py` | 216 | `astrology/horoscope/bhava_chalit.py`, `astrology/horoscope/divisional.py`, `astrology/horoscope/points.py`, `astrology/planetary_status.py`, `astrology/yogas/engine.py`, `astronomy/ephemeris.py`, `astronomy/retro_combust.py`, `exporters/json_exporter.py` | `lib/astrology/chart_generation.dart` | not started | - |
-| 88 | `astrology/debug_set.py` | 32 | `main.py` | `lib/astrology/debug_set.dart` | not started | - |
+| 87 | `astrology/chart_generation.py` | 216 | `astrology/horoscope/bhava_chalit.py`, `astrology/horoscope/divisional.py`, `astrology/horoscope/points.py`, `astrology/planetary_status.py`, `astrology/yogas/engine.py`, `astronomy/ephemeris.py`, `astronomy/retro_combust.py`, `exporters/json_exporter.py` | `lib/astrology/chart_generation.dart` | parity-verified | `test/astrology/layer10_parity_test.dart` |
+| 88 | `astrology/debug_set.py` | 32 | `main.py` | - | not ported (UI/CLI): a debugging wrapper around `main.py` that reports sets passed to `json.dump` | - |
 
 ### Layer 5 Systems
 
