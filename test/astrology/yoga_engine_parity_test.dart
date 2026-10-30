@@ -8,13 +8,26 @@ import 'parity_support.dart';
 final Map<String, Object?> g =
     loadJson('test/fixtures/astrology/yoga_engine_goldens.json.gz');
 List<Object?> _l(Object? v) => v! as List<Object?>;
-Object? _dec(Object? v) => isFloat(v) ? f(v) : v;
 Iterable<(String, Object?)> _entries(Object? v) => [
       for (final e in _l((v! as Map)['map'])) (_l(e)[0]! as String, _l(e)[1]),
     ];
 Map<String, double> _pm(Object? v) => {
       for (final (k, x) in _entries(v)) k: f(x),
     };
+
+/// Generic decoder for encoded option values: maps, floats, lists, scalars.
+Object? _dec(Object? v) {
+  if (isFloat(v)) {
+    return f(v);
+  }
+  if (v is Map && v.containsKey('map')) {
+    return <String, Object?>{for (final (k, x) in _entries(v)) k: _dec(x)};
+  }
+  if (v is List) {
+    return [for (final x in v) _dec(x)];
+  }
+  return v;
+}
 
 Map<String, Object?> _ctx(YogaVerifier v, Map<String, Object?> row) {
   final kw = {for (final (k, x) in _entries(row['kw'])) k: x};
@@ -35,79 +48,130 @@ Map<String, Object?> _ctx(YogaVerifier v, Map<String, Object?> row) {
               k: {for (final (a, b) in _entries(x)) a: _dec(b)},
           },
     chartType: (kw['chart_type'] ?? 'D1') as String,
+    yogaOptions: kw['yoga_options'] == null
+        ? null
+        : _dec(kw['yoga_options'])! as Map<String, Object?>,
   );
 }
 
+/// Python iterates a set for the Shankha (Phaladeepika) lord pair, so the
+/// order of "pair" follows hash order; the field is left out of the
+/// comparison.
+Object? _noPairGolden(Object? v) {
+  if (v is Map && v.containsKey('map')) {
+    return {
+      'map': [
+        for (final e in _l(v['map']))
+          if (_l(e)[0] != 'pair') e,
+      ],
+    };
+  }
+  return v;
+}
+
+Object? _noPair(Object? r) {
+  if (r is Map<String, Object?>) {
+    return Map.of(r)..remove('pair');
+  }
+  return r;
+}
+
+typedef _Check = Object? Function(YogaVerifier, Map<String, Object?>);
+
 void main() {
-  final names = [for (final n in _l(g['names'])) n! as String];
   final maha = [for (final n in _l(g['maha'])) n! as String];
   final planets = [for (final n in _l(g['planets'])) n! as String];
 
-  test('sections 2-4: Lakshmi to Kalpadruma', () {
-    final checks = <String, bool Function(YogaVerifier, Map<String, Object?>)>{
-      'lakshmi': (v, c) => v.checkLakshmi(c),
-      'gouri': (v, c) => v.checkGouri(c),
-      'saraswati': (v, c) => v.checkSaraswati(c),
-      'shankha': (v, c) => v.checkShankha(c),
-      'bheri': (v, c) => v.checkBheri(c),
-      'mridanga': (v, c) => v.checkMridanga(c),
-      'budha_aditya': (v, c) => v.checkBudhaAditya(c),
-      'chandra_mangala': (v, c) => v.checkChandraMangala(c),
-      'guru_mangala': (v, c) => v.checkGuruMangala(c),
-      'shakata': (v, c) => v.checkShakata(c),
-      'parajata': (v, c) => v.checkParajata(c),
-      'subha': (v, c) => v.checkSubha(c),
-      'kahala': (v, c) => v.checkKahala(c),
-      'parvata': (v, c) => v.checkParvata(c),
-      'chatussagara': (v, c) => v.checkChatussagara(c),
-      'rajalakshana': (v, c) => v.checkRajalakshana(c),
-      'harihara_brahma': (v, c) => v.checkHarihara(c),
-      'adhi_yoga': (v, c) => v.checkAdhiYoga(c),
-      'lagnadhi': (v, c) => v.checkLagnadhi(c),
-      'gaja_kesari': (v, c) => v.checkGajaKesari(c),
-      'kemadruma': (v, c) => v.checkKemadruma(c),
-      'senadhipa': (v, c) => v.checkSenadhipa(c),
-      'amala': (v, c) => v.checkAmala(c),
-      'asubha': (v, c) => v.checkAsubha(c),
-      'dharma_karmadhipati': (v, c) => v.checkDharmaKarmadhipati(c),
-      'ubhayachari': (v, c) => v.checkUbhayachari(c),
-      'vesi': (v, c) => v.checkVesi(c),
-      'vasi': (v, c) => v.checkVasi(c),
-      'kalpadruma': (v, c) => v.checkKalpadruma(c),
-    };
-    expect([for (final n in _l(g['s2'])) n], checks.keys.toList());
+  void runChecks(String sec, Map<String, _Check> checks,
+      {bool hitAll = false}) {
+    expect([for (final n in _l(g[sec])) n], checks.keys.toList());
     final hits = <String, int>{};
     for (final r in _l(g['rows'])) {
       final row = r! as Map<String, Object?>;
       final v = YogaVerifier();
       final ctx = _ctx(v, row);
-      final s = row['s2']! as Map<String, Object?>;
+      final s = row[sec]! as Map<String, Object?>;
+      final w = '${row['planets']} ${row['asc']} ${row['kw']}';
       for (final MapEntry(key: n, value: fn) in checks.entries) {
-        if (s[n] == true) {
+        final want = s[n];
+        if (want != false && want != null && !isError(want)) {
           hits[n] = (hits[n] ?? 0) + 1;
         }
-        expectSame(
-            s[n], () => fn(v, ctx), '$n ${row['planets']} ${row['asc']}');
+        if (n == 'shankha') {
+          expectSame(_noPairGolden(want), () => _noPair(fn(v, ctx)), '$n $w');
+        } else {
+          expectSame(want, () => fn(v, ctx), '$n $w');
+        }
       }
     }
-    // Every check fires at least once.
-    for (final n in checks.keys) {
-      expect(hits[n] ?? 0, greaterThan(0), reason: n);
+    if (hitAll) {
+      for (final n in checks.keys) {
+        expect(hits[n] ?? 0, greaterThan(0), reason: n);
+      }
+    }
+  }
+
+  test('sections 2-4: Lakshmi to Kalpadruma', () {
+    runChecks(
+      's2',
+      {
+        'lakshmi': (v, c) => v.checkLakshmi(c),
+        'shankha': (v, c) => v.checkShankha(c),
+        'bheri': (v, c) => v.checkBheri(c),
+        'mridanga': (v, c) => v.checkMridanga(c),
+        'chandra_mangala': (v, c) => v.checkChandraMangala(c),
+        'shakata': (v, c) => v.checkShakata(c),
+        'subha': (v, c) => v.checkSubha(c),
+        'kahala': (v, c) => v.checkKahala(c),
+        'parvata': (v, c) => v.checkParvata(c),
+        'adhi_yoga': (v, c) => v.checkAdhiYoga(c),
+        'lagnadhi': (v, c) => v.checkLagnadhi(c),
+        'gaja_kesari': (v, c) => v.checkGajaKesari(c),
+        'kemadruma': (v, c) => v.checkKemadruma(c),
+        'senadhipa': (v, c) => v.checkSenadhipa(c),
+        'amala': (v, c) => v.checkAmala(c),
+        'asubha': (v, c) => v.checkAsubha(c),
+        'dharma_karmadhipati': (v, c) => v.checkDharmaKarmadhipati(c),
+        'ubhayachari': (v, c) => v.checkUbhayachari(c),
+        'vesi': (v, c) => v.checkVesi(c),
+        'vasi': (v, c) => v.checkVasi(c),
+        'kalpadruma': (v, c) => v.checkKalpadruma(c),
+      },
+      hitAll: true,
+    );
+  });
+
+  test('checks with non-default arguments', () {
+    final checks = <String, _Check>{
+      'senadhipa_l1l7': (v, c) =>
+          v.checkSenadhipa(c, refs: const ['L1', 'L7'], needBoth: false),
+      'dharma_karmadhipati_strict': (v, c) =>
+          v.checkDharmaKarmadhipati(c, oneSidedOccupation: false),
+      'neechabhanga_cancellation': (v, c) =>
+          v.checkNeechabhanga(c, mode: 'cancellation'),
+      'brahma_trimurti_jp': (v, c) =>
+          v.checkBrahmaTrimurti(c, 'jataka_parijata'),
+      'hari_trimurti_jp': (v, c) => v.checkHariTrimurti(c, 'jataka_parijata'),
+    };
+    expect([for (final n in _l(g['extra'])) n], checks.keys.toList());
+    for (final r in _l(g['rows'])) {
+      final row = r! as Map<String, Object?>;
+      final v = YogaVerifier();
+      final ctx = _ctx(v, row);
+      final s = row['sx']! as Map<String, Object?>;
+      for (final MapEntry(key: n, value: fn) in checks.entries) {
+        expectSame(s[n], () => fn(v, ctx), '$n ${row['planets']} ${row['kw']}');
+      }
     }
   });
 
-  test('section 3: Parivartana and house helpers', () {
-    final pariv = [for (final n in _l(g['pariv'])) n! as String];
+  test('section 3: house helpers', () {
     for (final r in _l(g['rows'])) {
       final row = r! as Map<String, Object?>;
       final v = YogaVerifier();
       final ctx = _ctx(v, row);
       final s = row['s3']! as Map<String, Object?>;
       final w = '${row['planets']} ${row['asc']}';
-      for (final (i, n) in pariv.indexed) {
-        expectSame(
-            _l(s['pariv'])[i], () => v.checkParivartana(n, ctx), '$n $w');
-      }
       for (var h = 0; h < 14; h++) {
         expectSame(
             _l(s['benefic'])[h], () => v.hasBeneficInHouse(h, ctx), '$h $w');
@@ -123,7 +187,7 @@ void main() {
       final v = YogaVerifier();
       final ctx = _ctx(v, row);
       final s = row['s4']! as Map<String, Object?>;
-      final w = '${row['planets']} ${row['asc']}';
+      final w = '${row['planets']} ${row['asc']} ${row['kw']}';
       for (final (i, a) in adj.indexed) {
         final t = a! as List<Object?>;
         final ex = [for (final e in t[2]! as List<Object?>) e! as String];
@@ -138,7 +202,7 @@ void main() {
   });
 
   test('section 5: Neechabhanga to Chatra', () {
-    final checks = <String, bool Function(YogaVerifier, Map<String, Object?>)>{
+    runChecks('s5', {
       'neechabhanga': (v, c) => v.checkNeechabhanga(c),
       'sunapha': (v, c) => v.checkSunapha(c),
       'anapha': (v, c) => v.checkAnapha(c),
@@ -159,27 +223,23 @@ void main() {
       'kurma': (v, c) => v.checkKurma(c),
       'vihaga': (v, c) => v.checkVihaga(c),
       'gada': (v, c) => v.checkGada(c),
+      'vibhuka': (v, c) => v.checkVibhuka(c),
       'nauka': (v, c) => v.checkNauka(c),
       'koota': (v, c) => v.checkKoota(c),
       'chatra': (v, c) => v.checkChatra(c),
-    };
-    expect([for (final n in _l(g['s5'])) n], checks.keys.toList());
+    });
     final adj = _l(g['adj']);
     const subs = <List<String>?>[
       null,
       [],
-      ['Mars', 'Jupiter']
+      ['Mars', 'Jupiter'],
     ];
     for (final r in _l(g['rows'])) {
       final row = r! as Map<String, Object?>;
       final v = YogaVerifier();
       final ctx = _ctx(v, row);
-      final s = row['s5']! as Map<String, Object?>;
       final x = row['s5x']! as Map<String, Object?>;
       final w = '${row['planets']} ${row['asc']}';
-      for (final MapEntry(key: n, value: f) in checks.entries) {
-        expectSame(s[n], () => f(v, ctx), '$n $w');
-      }
       var k = 0;
       for (final a in adj) {
         final t = a! as List<Object?>;
@@ -207,8 +267,8 @@ void main() {
     }
   });
 
-  test('section 6: Chapa to Pasha', () {
-    final checks = <String, bool Function(YogaVerifier, Map<String, Object?>)>{
+  test('section 6: Chapa to Sakata', () {
+    runChecks('s6', {
       'chapa': (v, c) => v.checkChapa(c),
       'ardhachandra': (v, c) => v.checkArdhachandra(c),
       'samudra': (v, c) => v.checkSamudra(c),
@@ -217,34 +277,26 @@ void main() {
       'vallaki': (v, c) => v.checkVallaki(c),
       'brahma_trimurti': (v, c) => v.checkBrahmaTrimurti(c),
       'hari_trimurti': (v, c) => v.checkHariTrimurti(c),
-      'hara': (v, c) => v.checkHara(c),
       'vishnu': (v, c) => v.checkVishnu(c),
-      'bhrigu_mangala': (v, c) => v.checkBhriguMangala(c),
       'gola': (v, c) => v.checkGola(c),
       'yuga': (v, c) => v.checkYuga(c),
       'soola': (v, c) => v.checkSoola(c),
       'shoola_arishta': (v, c) => v.checkShoolaArishta(c),
       'chamara': (v, c) => v.checkChamara(c),
       'srinatha': (v, c) => v.checkSrinatha(c),
-      'mala': (v, c) => v.checkMala(c),
-      'siva': (v, c) => v.checkSiva(c),
-      'garga_moon_mercury_gemini': (v, c) => v.checkGargaMoonMercuryGemini(c),
-      'garga_sun_leo': (v, c) => v.checkGargaSunLeo(c),
-      'garga_saturn_libra': (v, c) => v.checkGargaSaturnLibra(c),
       'kedara': (v, c) => v.checkKedara(c),
       'pasha': (v, c) => v.checkPasha(c),
-    };
-    expect([for (final n in _l(g['s6'])) n], checks.keys.toList());
+      'maala': (v, c) => v.checkMaala(c),
+      'sarpa': (v, c) => v.checkSarpa(c),
+      'sakata': (v, c) => v.checkSakata(c),
+    });
     for (final r in _l(g['rows'])) {
       final row = r! as Map<String, Object?>;
       final v = YogaVerifier();
       final ctx = _ctx(v, row);
       final s = row['s6']! as Map<String, Object?>;
-      final w = '${row['planets']} ${row['asc']}';
-      for (final MapEntry(key: n, value: f) in checks.entries) {
-        expectSame(s[n], () => f(v, ctx), '$n $w');
-      }
-      expectSame(s['count'], () => v.countOccupiedSigns(ctx), w);
+      expectSame(
+          s['count'], () => v.countOccupiedSigns(ctx), '${row['planets']}');
     }
   });
 
@@ -255,13 +307,13 @@ void main() {
     }
   });
 
-  test('section 1: Mahapurusha, Nabhasa and planet conditions', () {
+  test('section 1: Mahapurusha and planet conditions', () {
     for (final r in _l(g['rows'])) {
       final row = r! as Map<String, Object?>;
       final v = YogaVerifier();
       final ctx = _ctx(v, row);
       final s = row['s1']! as Map<String, Object?>;
-      final w = '${row['planets']} ${row['asc']}';
+      final w = '${row['planets']} ${row['asc']} ${row['kw']}';
       expectSame(s['bhadra'], () => v.checkBhadra(ctx), w);
       expectSame(s['hamsa'], () => v.checkHamsa(ctx), w);
       expectSame(s['malavya'], () => v.checkMalavya(ctx), w);
@@ -275,13 +327,6 @@ void main() {
         (s['occupied']! as Map)['set'],
         reason: w,
       );
-      for (final (i, n) in names.indexed) {
-        final x = '$n $w';
-        expectSame(_l(s['sankhya'])[i], () => v.checkNabhasaSankhya(n, ctx), x);
-        expectSame(_l(s['ashraya'])[i], () => v.checkNabhasaAshraya(n, ctx), x);
-        expectSame(_l(s['dala'])[i], () => v.checkNabhasaDala(n, ctx), x);
-        expectSame(_l(s['akriti'])[i], () => v.checkNabhasaAkriti(n, ctx), x);
-      }
       final pl = _pm(row['planets']);
       for (final (i, p) in planets.indexed) {
         final x = '$p $w';

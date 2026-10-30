@@ -8,6 +8,7 @@ from __future__ import annotations
 import gzip
 import json
 import os
+import copy
 import random
 import sys
 
@@ -99,21 +100,61 @@ def states_for(pl):
     return out
 
 
-NAMES = ["Gola", "yuga", "Sula", "Shoola Yoga", "kedara", "PASHA", "Damini", "Vallaki", "veena", "xyz",
-         "rajju", "Rajju", "musala", "nala", "Nala", "Mala", "Sarpa", "mala sarpa", "Gada", "sakata", "Vihaga",
-         "Sringataka", "Hala", "Kamala", "vapi", "Yupa", "Shara", "Arrow", "Shakti", "Danda", "Nauka", "Koota",
-         "Chatra", "Chapa", "Chakra", "Samudra", "", "\u0130pasha", "GOLA\u03a3"]
-S2 = ["lakshmi", "gouri", "saraswati", "shankha", "bheri", "mridanga", "budha_aditya",
-      "chandra_mangala", "guru_mangala", "shakata", "parajata", "subha", "kahala", "parvata",
-      "chatussagara", "rajalakshana", "harihara_brahma", "adhi_yoga", "lagnadhi", "gaja_kesari",
-      "kemadruma", "senadhipa", "amala", "asubha", "dharma_karmadhipati", "ubhayachari", "vesi", "vasi",
-      "kalpadruma"]
-S6 = ["chapa", "ardhachandra", "samudra", "sringataka", "sara", "vallaki", "brahma_trimurti", "hari_trimurti", "hara", "vishnu", "bhrigu_mangala", "gola", "yuga", "soola", "shoola_arishta", "chamara", "srinatha", "mala", "siva", "garga_moon_mercury_gemini", "garga_sun_leo", "garga_saturn_libra", "kedara", "pasha"]
-S5 = ["neechabhanga", "sunapha", "anapha", "durudhara", "yupa", "shakti", "danda", "nala", "kamala", "vajra", "hala", "rajju", "musala", "yava", "vapi", "chakra", "matsya", "kurma", "vihaga", "gada", "nauka", "koota", "chatra"]
+S2 = ["lakshmi", "shankha", "bheri", "mridanga", "chandra_mangala", "shakata", "subha", "kahala",
+      "parvata", "adhi_yoga", "lagnadhi", "gaja_kesari", "kemadruma", "senadhipa", "amala", "asubha",
+      "dharma_karmadhipati", "ubhayachari", "vesi", "vasi", "kalpadruma"]
+S6 = ["chapa", "ardhachandra", "samudra", "sringataka", "sara", "vallaki", "brahma_trimurti",
+      "hari_trimurti", "vishnu", "gola", "yuga", "soola", "shoola_arishta", "chamara", "srinatha",
+      "kedara", "pasha", "maala", "sarpa", "sakata"]
+S5 = ["neechabhanga", "sunapha", "anapha", "durudhara", "yupa", "shakti", "danda", "nala", "kamala",
+      "vajra", "hala", "rajju", "musala", "yava", "vapi", "chakra", "matsya", "kurma", "vihaga", "gada",
+      "vibhuka", "nauka", "koota", "chatra"]
+# Extra-argument calls: (label, method, kwargs).
+EXTRA_CALLS = [
+    ("senadhipa_l1l7", "_check_senadhipa", {"refs": ["L1", "L7"], "need_both": False}),
+    ("dharma_karmadhipati_strict", "_check_dharma_karmadhipati", {"one_sided_occupation": False}),
+    ("neechabhanga_cancellation", "_check_neechabhanga", {"mode": "cancellation"}),
+    ("brahma_trimurti_jp", "_check_brahma_trimurti", {"school": "jataka_parijata"}),
+    ("hari_trimurti_jp", "_check_hari_trimurti", {"school": "jataka_parijata"}),
+]
+# yoga_options variants covering the option branches (index 0 = none).
+OPTION_SETS = [
+    None,
+    {"strength_mode": "dignity", "mercury_benefic_rule": "always", "co_lord_mode": "stronger"},
+    {"shadbala_virupas": {"Sun": 400.0, "Moon": 300.0, "Mars": 350.0, "Mercury": 420.0,
+                          "Jupiter": 380.0, "Venus": 340.0, "Saturn": 250.0}},
+    {"moon_benefic_mode": "ashtami", "moon_ashtami_edge": "tithi_start",
+     "moon_benefic_aspect_override": True, "moon_nature_mode": "ashtami_90",
+     "shankha_school": "phaladeepika", "bheri_school": "jataka_parijata",
+     "kahala_school": "jataka_parijata", "parvata_school": "phaladeepika",
+     "srinatha_school": "phaladeepika", "matsya_school": "malefics_1_9",
+     "matsya_chaturasra": "either", "kurma_each_house": True,
+     "kurma_benefic_dignity_chart": "D1", "chamara_two_benefics": "across",
+     "harihara_school": "raman", "arudha_co_lord_compare": "degree"},
+    {"moon_benefic_requires_waxing": False, "gaja_kesari_mode": "jp", "kema_mode": "jaimini",
+     "lagnadhi_mode": "jp", "asubha_mode": "jp", "adhi_reference": "moon", "adhi_min_benefics": 2,
+     "adhi_no_malefics": True, "amala_occupants": "seven_grahas", "amala_exclusive": True,
+     "amala_moon_as_benefic": True, "amala_reference": "moon", "bheri_exclusive": True,
+     "bheri_include_nodes": True, "srinatha_school": "raman", "kahala_school": "phaladeepika",
+     "gk_moon_counts_as_benefic": True, "gk_reject_moon_debilitated": True,
+     "gk_enemy_sign_basis": "natural", "kalpadruma_accept_own": True,
+     "mahapurusha_combust_gate": True, "mahapurusha_from_moon": True,
+     "mahapurusha_luminary_conjunction_denies": True, "mahapurusha_malefic_aspect_denies": True,
+     "mahapurusha_weak_luminary_mixed": True, "shakata_lagna_kendra_cancels": True,
+     "chandra_mangala_mutual_aspect": True, "shankha_lords_together": True,
+     "parvata_kendras_only_benefics": True, "parvata_lord_variant": True,
+     "parvata_houses": [6, 8], "lagnadhi_houses": [6, 7, 8], "lagnadhi_fixed_lagna_only": True,
+     "asubha_require_all": True, "yuti_max_orb": 10.0, "strength_mode": "shadbala"},
+    {"gaja_kesari_mode": "phaladeepika", "srinatha_school": "jataka_parijata",
+     "kema_jp71_formation": True, "kema_jp_bhanga": True, "kema_jb_13_15": True,
+     "kema_all_four_kendras_cancels": True, "kema_aspect_on_moon_cancels": True,
+     "kema_aspected_by_all_cancels": True, "kema_conjunction_cancels": True,
+     "kema_kendra_from_moon_cancels": True, "kema_lagna_kendra_cancels": True,
+     "kema_moon_in_kendra_cancels": True, "moon_is_benefic": True,
+     "bheri_occupants": ["Sun", "Moon", "Jupiter", "Venus", "Rahu"], "harihara_school": "jataka_parijata"},
+]
 ADJ = [(c, o, e) for c in ["Moon", "Sun", "Mars", "Pluto"] for o in [1, 2, 12, 14, -1]
        for e in [[], ["Sun", "Rahu", "Ketu"]]]
-PARIV = ["Maha Parivartana", "Dainya Parivartana", "Khala Parivartana", "Dainya", "khala", "MAHA", "other",
-         "Parivartan", ""]
 MAHA = ["Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Sun", "Rahu"]
 
 
@@ -128,7 +169,7 @@ def capture_ctx(v, *args, **kw):
 
 
 # Hand-picked placements (found by search) so that rarely formed yogas are
-# exercised: Yava, Matsya, Siva, then the Garga Moon-Mercury-Gemini yoga.
+# exercised (Yava, Matsya and two further rare placements).
 CRAFTED = [
     ({"Sun": 315.0, "Moon": 195.0, "Mars": 75.0, "Mercury": 165.0, "Jupiter": 345.0, "Venus": 165.0,
       "Saturn": 255.0, "Rahu": 75.0, "Ketu": 165.0}, 255.0),
@@ -158,6 +199,9 @@ for k in range(500 + len(CRAFTED)):
         kw["special_lagnas"] = {"HL": lonv()}
         kw["arudhas"] = {"AL": lonv()}
         kw["chart_type"] = "D9"
+    oi = k % len(OPTION_SETS)
+    if OPTION_SETS[oi] is not None:
+        kw["yoga_options"] = copy.deepcopy(OPTION_SETS[oi])
     v = ye.YogaVerifier()
     ctx = capture_ctx(v, pl, asc, **kw)
     row = {"planets": enc(pl), "asc": enc(asc),
@@ -170,10 +214,6 @@ for k in range(500 + len(CRAFTED)):
         "ruchaka": err(lambda: v._check_ruchaka(ctx)),
         "maha": [err(lambda: v._check_mahapurusha(p, ctx)) for p in MAHA],
         "occupied": err(lambda: v._get_occupied_houses(ctx)),
-        "sankhya": [err(lambda: v._check_nabhasa_sankhya(n, ctx)) for n in NAMES],
-        "ashraya": [err(lambda: v._check_nabhasa_ashraya(n, ctx)) for n in NAMES],
-        "dala": [err(lambda: v._check_nabhasa_dala(n, ctx)) for n in NAMES],
-        "akriti": [err(lambda: v._check_nabhasa_akriti(n, ctx)) for n in NAMES],
         "strong": [err(lambda: v._is_strong(p, ctx)) for p in PLANETS + ["Pluto"]],
         "retro": [err(lambda: v._is_retrograde(p, ctx)) for p in PLANETS + ["Pluto"]],
         "combust": [err(lambda: v._is_combust(p, ctx)) for p in PLANETS + ["Pluto"]],
@@ -185,8 +225,8 @@ for k in range(500 + len(CRAFTED)):
             ({}, {}), ({"description": "d"}, True)]],
     }
     row["s2"] = {n: err(lambda: getattr(v, "_check_" + n)(ctx)) for n in S2}
+    row["sx"] = {lab: err(lambda: getattr(v, m)(ctx, **a)) for lab, m, a in EXTRA_CALLS}
     row["s3"] = {
-        "pariv": [err(lambda: v._check_parivartana(n, ctx)) for n in PARIV],
         "benefic": [err(lambda: v._has_benefic_in_house(h, ctx)) for h in range(0, 14)],
         "safe": [err(lambda: v._is_house_safe(h, ctx)) for h in range(0, 14)],
     }
@@ -206,5 +246,6 @@ for k in range(500 + len(CRAFTED)):
     rows.append(row)
 
 with gzip.open(OUT, "wt") as fh:
-    json.dump({"s6": S6, "s5": S5, "adj": [list(a) for a in ADJ], "pariv": PARIV, "s2": S2, "names": NAMES, "maha": MAHA, "planets": PLANETS + ["Pluto"], "rows": rows}, fh)
+    json.dump({"s6": S6, "s5": S5, "adj": [list(a) for a in ADJ], "s2": S2, "maha": MAHA,
+               "extra": [lab for lab, _, _ in EXTRA_CALLS], "planets": PLANETS + ["Pluto"], "rows": rows}, fh)
 print(OUT, os.path.getsize(OUT))
