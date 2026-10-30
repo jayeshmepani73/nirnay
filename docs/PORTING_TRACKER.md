@@ -16,8 +16,8 @@ Source: `jayeshmepani/astrology` at `733e3fd` (main) (Python). Target: this app 
 ## Progress
 
 - Files in scope: 143 Python files, 98,146 lines (tests, scripts and outputs excluded).
-- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 119 files, 81,489 lines.
-- Lines ported: 81,489 of 98,146 (83.03%).
+- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 120 files, 81,865 lines.
+- Lines ported: 81,865 of 98,146 (83.41%).
 
 ## How parity is checked
 
@@ -236,7 +236,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | 124 | `astrology/medical/samudrika.py` | 132 | `astrology/constants.py` | `lib/astrology/medical/samudrika.dart` | parity-verified | `test/astrology/layer10_parity_test.dart` |
 | 125 | `astrology/medical/svara.py` | 262 | `astrology/constants.py` | `lib/astrology/medical/svara.dart` | parity-verified | `test/astrology/layer10_parity_test.dart` |
 | 126 | `astrology/mundane/vastu.py` | 200 | `astrology/constants.py` | `lib/astrology/mundane/vastu.dart` | parity-verified | `test/astrology/layer10_parity_test.dart` |
-| 127 | `astrology/transit_vedha.py` | 376 | `astrology/constants.py` | `lib/astrology/transit_vedha.dart` | not started | - |
+| 127 | `astrology/transit_vedha.py` | 376 | `astrology/constants.py` | `lib/astrology/transit_vedha.dart` | parity-verified | `test/astrology/layer10_parity_test.dart` |
 | 128 | `astrology/mundane/samhita.py` | 424 | `astrology/constants.py`, `astrology/runtime_clock.py` | `lib/astrology/mundane/samhita.dart` | parity-verified | `test/astrology/layer10_parity_test.dart` |
 | 129 | `astrology/medical/ayurveda.py` | 360 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/aspects.py`, `astrology/horoscope/divisional.py`, `astrology/strengths/combustion.py`, `astrology/utils.py` | `lib/astrology/medical/ayurveda.dart` | parity-verified | `test/astrology/layer10_parity_test.dart` |
 | 130 | `astrology/medical/gemology.py` | 216 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/aspects.py`, `astrology/strengths/combustion.py`, `astrology/utils.py` | `lib/astrology/medical/gemology.dart` | parity-verified | `test/astrology/layer10_parity_test.dart` |

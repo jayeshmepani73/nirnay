@@ -13,6 +13,7 @@ import 'package:nirnay_flutter/astrology/medical/ayurveda.dart';
 import 'package:nirnay_flutter/astrology/medical/death_prediction.dart';
 import 'package:nirnay_flutter/astrology/medical/gemology.dart';
 import 'package:nirnay_flutter/astrology/mundane/sakuna.dart';
+import 'package:nirnay_flutter/astrology/transit_vedha.dart';
 import 'package:nirnay_flutter/astrology/mundane/samhita.dart';
 import 'package:nirnay_flutter/astrology/mundane/vastu.dart';
 import 'package:nirnay_flutter/astrology/core/runtime_clock.dart' as rc;
@@ -498,6 +499,37 @@ void main() {
         () => evaluateOmen(t[0]! as String, t[1]! as String, snap),
         '$snap',
       );
+    }
+  });
+  test('transit_vedha.py', () {
+    Map<String, num> nm(Object? v) => {
+          for (final e in _l(_m(v)['map']))
+            _l(e)[0]! as String: dec(_l(e)[1])! as num,
+        };
+    for (final r in _l(g['transit_vedha'])) {
+      final t = _l(r);
+      final pp = nm(t[0]);
+      final np = nm(t[1]);
+      final pl = t[2]! as String;
+      final h = t[3]! as int;
+      final si = t[4]! as int;
+      final a = dec(t[5])! as num;
+      final b = dec(t[6])! as num;
+      final c = dec(t[7])! as num;
+      final why = '$pp $np $pl $h $si $a $b $c';
+      expectSame(t[10], () => checkMoonLagnaVedha(h, pp, si), why);
+      expectSame(t[11], () => checkLagnaVedha(h, pl, pp, si), why);
+      expectSame(t[12], () => checkDualReferenceTransit(pl, a, b, c), why);
+      expectSame(t[13], () => calculateSaptashalakaChakra(a, pp), why);
+      expectSame(t[14], () => checkPrasnaGochara(a, pp), why);
+      expectSame(t[15], () => getTransitMoorthy(t[8]! as String), why);
+      expectSame(t[16], () => checkKakshyaTransit(pl, a, np), why);
+      expectSame(
+        t[17],
+        () => checkAshtakavargaTransitStrength(dec(t[9])! as num),
+        why,
+      );
+      expectSame(t[18], () => checkSaturnDestructionTransit(a, b, c), why);
     }
   });
 }

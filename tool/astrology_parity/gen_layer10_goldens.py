@@ -642,9 +642,48 @@ def sec_sakuna():
     OUTD["sakuna"] = rows
 
 
+def sec_transit_vedha():
+    from astrology import transit_vedha as tv
+    from astrology.constants import NAKSHATRA_NAMES
+    rows = []
+
+    def lon():
+        r = rng.random()
+        if r < 0.15:
+            return rng.randint(0, 359)
+        if r < 0.2:
+            return rng.uniform(-40, 0)
+        return rng.uniform(0, 359.999)
+
+    names = PLANETS + ["Rahu", "Ketu"]
+    for k in range(400):
+        pp = {p: lon() for p in names if rng.random() < 0.7}
+        np_ = {p: lon() for p in names if rng.random() < 0.7}
+        pl = rng.choice(names)
+        h = rng.randint(0, 13)
+        si = rng.randint(-3, 13)
+        a, b, c = lon(), lon(), lon()
+        if k % 3 == 0:
+            for q in np_:
+                np_[q] = int(a // 30) * 30 + rng.uniform(0, 30)
+        nak = rng.choice(NAKSHATRA_NAMES + ["Nothing"])
+        bc = rng.choice([rng.randint(-1, 9), rng.uniform(0, 9)])
+        rows.append([enc(pp), enc(np_), pl, h, si, enc(a), enc(b), enc(c), nak, enc(bc),
+                     err(lambda: tv.check_moon_lagna_vedha(h, pp, si)),
+                     err(lambda: tv.check_lagna_vedha(h, pl, pp, si)),
+                     err(lambda: tv.check_dual_reference_transit(pl, a, b, c)),
+                     err(lambda: tv.calculate_saptashalaka_chakra(a, pp)),
+                     err(lambda: tv.check_prasna_gochara(a, pp)),
+                     err(lambda: tv.get_transit_moorthy(nak)),
+                     err(lambda: tv.check_kakshya_transit(pl, a, np_)),
+                     err(lambda: tv.check_ashtakavarga_transit_strength(bc)),
+                     err(lambda: tv.check_saturn_destruction_transit(a, b, c))])
+    OUTD["transit_vedha"] = rows
+
+
 SECTIONS = [sec_chart_generation, sec_satyacharya, sec_kp_engine, sec_nadi_timing,
             sec_sage_nadi, sec_tajika_engine, sec_lalkitab_engine, sec_anka_yantra,
-            sec_prashna, sec_samudrika, sec_svara, sec_gemology, sec_ayurveda, sec_longevity, sec_death_prediction, sec_vastu, sec_samhita, sec_sakuna]
+            sec_prashna, sec_samudrika, sec_svara, sec_gemology, sec_ayurveda, sec_longevity, sec_death_prediction, sec_vastu, sec_samhita, sec_sakuna, sec_transit_vedha]
 
 if __name__ == "__main__":
     only = set(sys.argv[1:])
