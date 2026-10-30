@@ -73,6 +73,25 @@ void main() {
     }
   });
 
+  test('doshas/engine.py options and Mandi', () {
+    final rows = _l(g['dosha_options']);
+    expect(rows, hasLength(2000));
+    for (final r in rows) {
+      final row = r! as Map<String, Object?>;
+      final planets = (_dec(row['planets'])! as Map<String, Object?>)
+          .map((k, v) => MapEntry(k, v! as num));
+      final asc = _dec(row['asc'])! as num;
+      final mandi = _dec(row['mandi']) as num?;
+      final mo = row['mo'] as Map<String, Object?>?;
+      final po = row['po'] as Map<String, Object?>?;
+      final w = '$planets $asc $mandi $mo $po';
+      expectSame(
+          row['mangal'], () => doshas.checkMangalDosha(planets, asc, mo), w);
+      expectSame(row['pitra'],
+          () => doshas.checkPitraDosha(planets, asc, mandi, po), w);
+    }
+  });
+
   test('horoscope/varga_deities.py', () {
     final rows = _l(g['varga']);
     expect(rows, hasLength(4000));

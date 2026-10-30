@@ -116,7 +116,7 @@ Map<String, Object>? getSayanaadiAvastha(
 
   final birthPlanets = pyMapGet(birthData, 'planets') as Map<String, double>;
   final moonLon = birthPlanets['Moon'];
-  if (moonLon == null || moonLon == 0.0) {
+  if (moonLon == null) {
     return null;
   }
   final a = nakshatraIndex(moonLon) + 1;

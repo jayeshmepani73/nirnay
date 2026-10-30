@@ -126,6 +126,48 @@ for i in range(1500):
         "pitra": err(lambda: doshas.check_pitra_dosha(planets, asc)),
     })
 
+MANGAL_OPTS = [None, {}, {"mangal_scheme": "B"}, {"mangal_scheme": "A", "mangal_refs": "lagna_moon"},
+               {"mangal_refs": "lagna_moon_venus"}, {"mangal_scheme": "B", "mangal_refs": "lagna_moon_venus"},
+               {"mangal_refs": "other"}]
+PITRA_OPTS = [None, {"pitra_dosha_mode": "jp_8_34"}, {"pitra_dosha_mode": "bphs_pitrishapa"},
+              {"pitra_dosha_mode": "db"}, {"pitra_dosha_mode": "db", "allow_unsourced_rules": True},
+              {"pitra_dosha_mode": "db", "allow_unsourced_rules": 0}, {"pitra_dosha_mode": "bogus"}]
+dosha_option_cases = []
+for i in range(2000):
+    planets = {p: moon_lon() if rng.random() < 0.03 else lon() for p in PLANETS}
+    asc = moon_lon()
+    k = rng.random()
+    if k < 0.25:
+        # Sun debilitated in the 5th in a Saturn navamsa, malefics in the 4th and 6th.
+        asc = 60.0 + rng.random() * 30
+        planets["Sun"] = rng.choice([190.0, 193.3, 196.6, 196.7, 189.9, 185.0])
+        planets[rng.choice(["Mars", "Saturn", "Rahu"])] = 150.0 + rng.random() * 30
+        planets[rng.choice(["Mars", "Saturn", "Ketu"])] = 210.0 + rng.random() * 30
+    elif k < 0.5:
+        # Malefic in the 9th, 5th lord with Saturn, Mandi in a trine.
+        a = rng.randint(0, 11)
+        asc = a * 30 + rng.random() * 30
+        planets[rng.choice(["Sun", "Mars", "Rahu", "Ketu", "Saturn"])] = ((a + 8) % 12) * 30 + rng.random() * 30
+        lords = ["Mars", "Venus", "Mercury", "Moon", "Sun", "Mercury", "Venus", "Mars",
+                 "Jupiter", "Saturn", "Saturn", "Jupiter"]
+        l5 = lords[(a + 4) % 12]
+        if l5 != "Saturn":
+            planets[l5] = planets["Saturn"] - planets["Saturn"] % 30 + rng.random() * 29.9
+    elif k < 0.6:
+        planets["Jupiter"] = planets["Mars"]
+    if rng.random() < 0.03:
+        del planets[rng.choice(PLANETS)]
+    trine = ((int(asc / 30) if math.isfinite(asc) else 0) + rng.choice([0, 4, 8])) % 12
+    mandi = rng.choice([None, lon(), trine * 30 + 1.5])
+    mo = MANGAL_OPTS[i % len(MANGAL_OPTS)]
+    po = PITRA_OPTS[i % len(PITRA_OPTS)]
+    dosha_option_cases.append({
+        "planets": enc(planets), "asc": enc(asc), "mandi": enc(mandi),
+        "mo": mo, "po": po,
+        "mangal": err(lambda: doshas.check_mangal_dosha(planets, asc, mo)),
+        "pitra": err(lambda: doshas.check_pitra_dosha(planets, asc, mandi, po)),
+    })
+
 VARGAS = [1, 2, 3, 4, 5, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60, 0, 81]
 varga_cases = []
 for i in range(4000):
@@ -334,7 +376,7 @@ for i in range(1500):
 commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
                         check=True).stdout.strip()
 with gzip.open(OUT, "wt", encoding="utf-8") as fh:
-    json.dump({"astrology_commit": commit, "cases": {"dti": cases, "doshas": dosha_cases,
+    json.dump({"astrology_commit": commit, "cases": {"dti": cases, "doshas": dosha_cases, "dosha_options": dosha_option_cases,
                                                    "varga": varga_cases, "varga_all": all_cases,
                                                    "vastu": vastu_cases,
                                                    "ashtaka": av_cases, "kakshya": kakshya_cases,
