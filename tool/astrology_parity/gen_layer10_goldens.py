@@ -586,9 +586,24 @@ def sec_death_prediction():
     OUTD["death_prediction"] = rows
 
 
+def sec_vastu():
+    from astrology.mundane import vastu as v
+    rows = []
+    for k in range(600):
+        def dim():
+            return rng.choice([rng.uniform(1, 200), rng.randint(1, 120), round(rng.uniform(1, 90), 2),
+                               rng.uniform(-50, 0), 0, 0.0, rng.randint(-20, 0), 37.5, 12.25])
+        a, b = dim(), dim()
+        d = rng.choice(["E", "W", "N", "S", "NE", "SW", "SE", "NW", "X", "e", ""])
+        rows.append([enc(a), enc(b), d, err(lambda a=a, b=b: v.calculate_ayadi_vargas(a, b)),
+                     err(lambda a=a, b=b, d=d: v.calculate_vastu_purusha_analysis(a, b, d)),
+                     err(lambda a=a, b=b: v.calculate_vastu_purusha_analysis(a, b))])
+    OUTD["vastu"] = rows
+
+
 SECTIONS = [sec_chart_generation, sec_satyacharya, sec_kp_engine, sec_nadi_timing,
             sec_sage_nadi, sec_tajika_engine, sec_lalkitab_engine, sec_anka_yantra,
-            sec_prashna, sec_samudrika, sec_svara, sec_gemology, sec_ayurveda, sec_longevity, sec_death_prediction]
+            sec_prashna, sec_samudrika, sec_svara, sec_gemology, sec_ayurveda, sec_longevity, sec_death_prediction, sec_vastu]
 
 if __name__ == "__main__":
     only = set(sys.argv[1:])

@@ -12,6 +12,7 @@ import 'package:nirnay_flutter/astrology/divination/prashna.dart';
 import 'package:nirnay_flutter/astrology/medical/ayurveda.dart';
 import 'package:nirnay_flutter/astrology/medical/death_prediction.dart';
 import 'package:nirnay_flutter/astrology/medical/gemology.dart';
+import 'package:nirnay_flutter/astrology/mundane/vastu.dart';
 import 'package:nirnay_flutter/astrology/medical/longevity.dart';
 import 'package:nirnay_flutter/astrology/medical/samudrika.dart';
 import 'package:nirnay_flutter/astrology/medical/svara.dart';
@@ -453,6 +454,19 @@ void main() {
                   birthDatetime: birth)
               .generateFullDeathSynthesis(),
           '$pl ${m['asc']} $lr');
+    }
+  });
+  test('mundane/vastu.py', () {
+    num n(Object? v) => isFloat(v) ? f(v) : v! as int;
+    for (final r in _l(g['vastu'])) {
+      final t = _l(r);
+      final a = n(t[0]);
+      final b = n(t[1]);
+      final d = t[2]! as String;
+      expectSame(t[3], () => calculateAyadiVargas(a, b), '$a $b');
+      expectSame(
+          t[4], () => calculateVastuPurushaAnalysis(a, b, d), '$a $b $d');
+      expectSame(t[5], () => calculateVastuPurushaAnalysis(a, b), '$a $b');
     }
   });
 }

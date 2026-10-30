@@ -16,8 +16,8 @@ Source: `jayeshmepani/astrology` at `733e3fd` (main) (Python). Target: this app 
 ## Progress
 
 - Files in scope: 143 Python files, 98,146 lines (tests, scripts and outputs excluded).
-- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 116 files, 80,684 lines.
-- Lines ported: 80,684 of 98,146 (82.21%).
+- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 117 files, 80,884 lines.
+- Lines ported: 80,884 of 98,146 (82.41%).
 
 ## How parity is checked
 
@@ -235,7 +235,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | 123 | `astrology/divination/prashna.py` | 242 | `astrology/constants.py` | `lib/astrology/divination/prashna.dart` | parity-verified | `test/astrology/layer10_parity_test.dart` |
 | 124 | `astrology/medical/samudrika.py` | 132 | `astrology/constants.py` | `lib/astrology/medical/samudrika.dart` | parity-verified | `test/astrology/layer10_parity_test.dart` |
 | 125 | `astrology/medical/svara.py` | 262 | `astrology/constants.py` | `lib/astrology/medical/svara.dart` | parity-verified | `test/astrology/layer10_parity_test.dart` |
-| 126 | `astrology/mundane/vastu.py` | 200 | `astrology/constants.py` | `lib/astrology/mundane/vastu.dart` | not started | - |
+| 126 | `astrology/mundane/vastu.py` | 200 | `astrology/constants.py` | `lib/astrology/mundane/vastu.dart` | parity-verified | `test/astrology/layer10_parity_test.dart` |
 | 127 | `astrology/transit_vedha.py` | 376 | `astrology/constants.py` | `lib/astrology/transit_vedha.dart` | not started | - |
 | 128 | `astrology/mundane/samhita.py` | 424 | `astrology/constants.py`, `astrology/runtime_clock.py` | `lib/astrology/mundane/samhita.dart` | not started | - |
 | 129 | `astrology/medical/ayurveda.py` | 360 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/aspects.py`, `astrology/horoscope/divisional.py`, `astrology/strengths/combustion.py`, `astrology/utils.py` | `lib/astrology/medical/ayurveda.dart` | parity-verified | `test/astrology/layer10_parity_test.dart` |
