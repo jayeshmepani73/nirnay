@@ -386,9 +386,31 @@ def sec_prashna():
     OUTD["prashna"] = {"ar": ar, "ch": ch, "an": [[enc(a), o] for a, o in an]}
 
 
+def sec_samudrika():
+    from astrology.constants import IDEAL_PROPORTIONS
+    from astrology.medical.samudrika import evaluate_samudrika_traits
+    parts = list(IDEAL_PROPORTIONS) + ["other_angulas"]
+    words = ["elephant", "Lion", "BULL", "swan", "fast", "erratic", "shuffling", "slow", "golden glow",
+             "Glowing", "clear", "dull", "PALE skin", "deep", "resonant", "cloud-like", "broken", "harsh",
+             "shrill", "large eyes", "small", "", "ǅemal straße", "x1y'z"]
+    rows = []
+    for k in range(400):
+        m = {}
+        for p in parts:
+            if rng.random() < 0.6:
+                m[p] = rng.choice([rng.randint(0, 15), round(rng.uniform(0, 15), rng.randint(0, 3)),
+                                   rng.uniform(0, 15), IDEAL_PROPORTIONS.get(p, 4.0) * rng.uniform(0.94, 1.06)])
+        if k % 5 == 0:
+            n = rng.uniform(0, 6)
+            m["nose_length_angulas"], m["face_length_angulas"] = n, n * 3 + rng.uniform(-0.6, 0.6)
+        t = {key: rng.choice(words) for key in ["gait", "complexion", "voice", "eyes"] if rng.random() < 0.7}
+        rows.append([enc(m), t, err(lambda m=m, t=t: evaluate_samudrika_traits(m, t))])
+    OUTD["samudrika"] = rows
+
+
 SECTIONS = [sec_chart_generation, sec_satyacharya, sec_kp_engine, sec_nadi_timing,
             sec_sage_nadi, sec_tajika_engine, sec_lalkitab_engine, sec_anka_yantra,
-            sec_prashna]
+            sec_prashna, sec_samudrika]
 
 if __name__ == "__main__":
     only = set(sys.argv[1:])

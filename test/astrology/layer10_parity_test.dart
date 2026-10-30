@@ -9,6 +9,7 @@ import 'package:nirnay_flutter/astrology/strengths/shadbala.dart';
 import 'package:nirnay_flutter/astrology/core/py_compat.dart';
 import 'package:nirnay_flutter/astrology/divination/anka_yantra.dart';
 import 'package:nirnay_flutter/astrology/divination/prashna.dart';
+import 'package:nirnay_flutter/astrology/medical/samudrika.dart';
 import 'package:nirnay_flutter/astrology/kp/engine.dart' as kpe;
 import 'package:nirnay_flutter/astrology/lalkitab/engine.dart' as le;
 import 'package:nirnay_flutter/astrology/nadi/timing.dart' as nt;
@@ -345,6 +346,14 @@ void main() {
               maleficsInDusthana: sl(a[7]),
               lagnaLordSignIdx: a[8] as int?),
           '$a');
+    }
+  });
+  test('medical/samudrika.py', () {
+    for (final r in _l(g['samudrika'])) {
+      final t = _l(r);
+      final m = (dec(t[0])! as Map<String, Object?>).cast<String, num>();
+      final tr = (t[1]! as Map).cast<String, String>();
+      expectSame(t[2], () => evaluateSamudrikaTraits(m, tr), '$m $tr');
     }
   });
 }

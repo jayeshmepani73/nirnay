@@ -10,6 +10,7 @@ import 'dart:typed_data';
 
 import 'py_localtime.dart';
 import 'py_lower_data.dart';
+import 'py_title_data.dart';
 import 'py_upper_data.dart';
 
 /// Python `OverflowError`.
@@ -1503,6 +1504,33 @@ String pyLower(String s) {
     } else {
       m.forEach(b.writeCharCode);
     }
+  }
+  return b.toString();
+}
+
+/// Python `str.title()`: titlecase after an uncased character, lowercase
+/// (with final-sigma handling) after a cased one.
+String pyTitle(String s) {
+  final cps = s.runes.toList();
+  final lower = pyLower(s).runes.toList();
+  final b = StringBuffer();
+  var prevCased = false;
+  var off = 0;
+  for (var i = 0; i < cps.length; i++) {
+    final r = cps[i];
+    final n = r == 0x3A3 ? 1 : (pyLowerMap[r]?.length ?? 1);
+    if (prevCased) {
+      lower.sublist(off, off + n).forEach(b.writeCharCode);
+    } else {
+      final t = pyTitleOverrides[r] ?? pyUpperMap[r];
+      if (t == null) {
+        b.writeCharCode(r);
+      } else {
+        t.forEach(b.writeCharCode);
+      }
+    }
+    off += n;
+    prevCased = _inRanges(pyTitleCasedRanges, r);
   }
   return b.toString();
 }

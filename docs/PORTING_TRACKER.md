@@ -16,8 +16,8 @@ Source: `jayeshmepani/astrology` at `733e3fd` (main) (Python). Target: this app 
 ## Progress
 
 - Files in scope: 143 Python files, 98,146 lines (tests, scripts and outputs excluded).
-- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 110 files, 77,631 lines.
-- Lines ported: 77,631 of 98,146 (79.10%).
+- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 111 files, 77,763 lines.
+- Lines ported: 77,763 of 98,146 (79.23%).
 
 ## How parity is checked
 
@@ -233,7 +233,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | 121 | `astrology/divination/anka_yantra.py` | 330 | `astrology/constants.py` | `lib/astrology/divination/anka_yantra.dart` | parity-verified | `test/astrology/layer10_parity_test.dart` |
 | 122 | `astrology/divination/numerology.py` | 112 | - | `lib/astrology/divination/numerology.dart` | parity-verified | `test/astrology/layer9_parity_test.dart` |
 | 123 | `astrology/divination/prashna.py` | 242 | `astrology/constants.py` | `lib/astrology/divination/prashna.dart` | parity-verified | `test/astrology/layer10_parity_test.dart` |
-| 124 | `astrology/medical/samudrika.py` | 132 | `astrology/constants.py` | `lib/astrology/medical/samudrika.dart` | not started | - |
+| 124 | `astrology/medical/samudrika.py` | 132 | `astrology/constants.py` | `lib/astrology/medical/samudrika.dart` | parity-verified | `test/astrology/layer10_parity_test.dart` |
 | 125 | `astrology/medical/svara.py` | 262 | `astrology/constants.py` | `lib/astrology/medical/svara.dart` | not started | - |
 | 126 | `astrology/mundane/vastu.py` | 200 | `astrology/constants.py` | `lib/astrology/mundane/vastu.dart` | not started | - |
 | 127 | `astrology/transit_vedha.py` | 376 | `astrology/constants.py` | `lib/astrology/transit_vedha.dart` | not started | - |
