@@ -9,6 +9,8 @@ import 'package:nirnay_flutter/astrology/strengths/shadbala.dart';
 import 'package:nirnay_flutter/astrology/core/py_compat.dart';
 import 'package:nirnay_flutter/astrology/kp/engine.dart' as kpe;
 import 'package:nirnay_flutter/astrology/nadi/timing.dart' as nt;
+import 'package:nirnay_flutter/astrology/nadi_systems/non_sage_nadi.dart';
+import 'package:nirnay_flutter/astrology/nadi_systems/sage_nadi.dart';
 
 import 'parity_support.dart';
 
@@ -173,6 +175,27 @@ void main() {
       final pl = dec(m['pl'])! as Map<String, Object?>;
       expectSame(
           m['out'], () => nt.calculateNadiTimings(pl, dt(m['d'])), '$pl');
+    }
+  });
+
+  test('nadi_systems/sage_nadi.py', () {
+    final sn = SageNadi();
+    final nsn = NonSageNadi();
+    for (final r in _l(g['sage_nadi'])) {
+      final m = _m(r);
+      final bd = dec(m['bd'])! as Map<String, Object?>;
+      final w = '$bd';
+      expectSame(m['gen'],
+          () => sn.calculateGenericSageNadi(m['sage']! as String, bd), w);
+      expectSame(m['ag'], () => sn.calculateAgastyaNadi(bd), w);
+      expectSame(m['bh'], () => sn.calculateBhriguNadi(bd), w);
+      expectSame(m['sp'], () => sn.calculateSaptarishiNadi(bd), w);
+      expectSame(m['dh'], () => sn.calculateDhruvaNadi(bd), w);
+      expectSame(m['ka'], () => sn.calculateKaushikaNadi(bd), w);
+      expectSame(m['sh'], () => sn.calculateShukaNadi(bd), w);
+      expectSame(m['cn'], () => nsn.calculateChandraKalaNadi(bd), w);
+      expectSame(m['pn'],
+          () => nsn.calculatePlanetaryNadi(m['piv']! as String, bd), w);
     }
   });
 }

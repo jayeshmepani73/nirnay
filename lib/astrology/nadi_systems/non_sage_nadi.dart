@@ -1,7 +1,7 @@
 // Port of astrology/nadi_systems/non_sage_nadi.py: Chandra Kala Nadi (Deva
 // Keralam) and the planet-pivoted Nadis (Budha Nadi, Guru Nadi and others).
 import '../core/constants_data.dart' show zodiacSigns;
-import '../core/core.dart' show toDms;
+import '../core/core.dart' show toDmsNum;
 import '../core/py_compat.dart';
 import 'core.dart';
 
@@ -11,7 +11,7 @@ class NonSageNadi extends NadiSystem {
   /// Chandra Kala Nadi (Deva Keralam): the Nadi amsa of the ascendant.
   Map<String, Object?> calculateChandraKalaNadi(
       Map<String, Object?> birthData) {
-    final ascLon = (pyMapGet(birthData, 'ascendant')! as num).toDouble();
+    final ascLon = pyMapGet(birthData, 'ascendant')! as num;
     final sIdx = pyInt(ascLon / 30);
     final sType = const [0, 3, 6, 9].contains(sIdx)
         ? 'Movable'
@@ -33,7 +33,7 @@ class NonSageNadi extends NadiSystem {
     if (!planets.containsKey(planetName)) {
       return {'system': '$planetName Nadi', 'error': 'Planet not found'};
     }
-    final pivotLon = (planets[planetName]! as num).toDouble();
+    final pivotLon = planets[planetName]! as num;
     final pivotSignIdx = pyInt(pivotLon / 30);
 
     final rotatedChart = <Map<String, Object?>>[];
@@ -53,7 +53,7 @@ class NonSageNadi extends NadiSystem {
     return {
       'system': '$planetName Nadi',
       'pivot_planet': planetName,
-      'pivot_longitude': toDms(pivotLon),
+      'pivot_longitude': toDmsNum(pivotLon),
       'rotated_chart': rotatedChart,
       'note': 'Chart re-oriented with $planetName as Lagna.',
     };

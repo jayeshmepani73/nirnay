@@ -200,7 +200,38 @@ def sec_nadi_timing():
     OUTD["nadi_timing"] = {"hits": hits, "rep": rep}
 
 
-SECTIONS = [sec_chart_generation, sec_satyacharya, sec_kp_engine, sec_nadi_timing]
+# --- astrology/nadi_systems/sage_nadi.py ------------------------------------
+def sec_sage_nadi():
+    from astrology.nadi_systems.sage_nadi import SageNadi
+    from astrology.nadi_systems.non_sage_nadi import NonSageNadi
+    sn = SageNadi()
+    nsn = NonSageNadi()
+    out = []
+    for k in range(300):
+        pl = {p: rng.choice([rng.uniform(0, 360), rng.uniform(0, 360), rng.randint(0, 359),
+                             rng.choice([0.0, 29.999999, 30.0, 359.99, 149.5, 204.2, 13.3333333333])])
+              for p in PLANETS if rng.random() > 0.08}
+        asc = rng.choice([rng.uniform(0, 360), rng.uniform(0, 360), 0.0, 359.99, 60.0, rng.randint(0, 359)])
+        bd = {"planets": pl, "ascendant": asc}
+        if k % 3 == 1:
+            bd["ayanamsa_value"] = rng.choice([rng.uniform(22, 25), 24, 0.0])
+        sage = rng.choice(["Atri", "Garga", "Vasistha"])
+        piv = rng.choice(PLANETS)
+        out.append({"bd": enc(bd), "sage": sage,
+                    "gen": err(lambda: sn.calculate_generic_sage_nadi(sage, bd)),
+                    "ag": err(lambda: sn.calculate_agastya_nadi(bd)),
+                    "bh": err(lambda: sn.calculate_bhrigu_nadi(bd)),
+                    "sp": err(lambda: sn.calculate_saptarishi_nadi(bd)),
+                    "dh": err(lambda: sn.calculate_dhruva_nadi(bd)),
+                    "ka": err(lambda: sn.calculate_kaushika_nadi(bd)),
+                    "sh": err(lambda: sn.calculate_shuka_nadi(bd)),
+                    "cn": err(lambda: nsn.calculate_chandra_kala_nadi(bd)),
+                    "pn": err(lambda: nsn.calculate_planetary_nadi(piv, bd)), "piv": piv})
+    OUTD["sage_nadi"] = out
+
+
+SECTIONS = [sec_chart_generation, sec_satyacharya, sec_kp_engine, sec_nadi_timing,
+            sec_sage_nadi]
 
 if __name__ == "__main__":
     only = set(sys.argv[1:])

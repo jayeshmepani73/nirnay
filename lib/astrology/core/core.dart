@@ -15,6 +15,9 @@ const double secondsPerHour = 3600;
   return (d, m, s);
 }
 
+/// [toDms] keeping Python's int result for an int input: `(deg, 0, 0)`.
+Object toDmsNum(num deg) => deg is int ? (deg, 0, 0) : toDms(deg.toDouble());
+
 /// Normalize angle to 0-360 degrees.
 double normalize(double x) => pyMod(x, 360);
 

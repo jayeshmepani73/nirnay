@@ -8,9 +8,11 @@ class NadiSystem {
   /// Nadi amsa (a 0.2 degree, 150th part of a sign): counted forward in
   /// movable signs, backward in fixed signs and from the middle (76) in
   /// dual signs.
-  Map<String, Object> calculateNadiAmsa(double longitude, String signType) {
+  Map<String, Object> calculateNadiAmsa(num longitude, String signType) {
     final signIdx = pyInt(longitude / 30);
-    final degInSign = pyMod(longitude, 30);
+    final degInSign = longitude is int
+        ? pyIntMod(longitude, 30)
+        : pyMod(longitude.toDouble(), 30);
 
     const amsaSpan = 0.2;
     final amsaIdxRaw = pyInt(degInSign / amsaSpan) + 1;
