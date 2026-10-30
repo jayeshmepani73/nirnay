@@ -24,6 +24,9 @@ import 'package:nirnay_flutter/astrology/nadi_systems/non_sage_nadi.dart'
     as nsn;
 import 'package:nirnay_flutter/astrology/jaimini/transits.dart' as jtr;
 import 'package:nirnay_flutter/astrology/nadi/transits.dart' as ntr;
+import 'package:nirnay_flutter/astrology/jaimini/engine.dart' as jen;
+import 'package:nirnay_flutter/astrology/jaimini/jaimini.dart' as jpk;
+import 'package:nirnay_flutter/astrology/nadi/engine.dart' as nen;
 import 'parity_support.dart';
 
 final Map<String, Object?> g =
@@ -617,5 +620,62 @@ void main() {
       expectSame(m['trig'],
           () => jtr.checkTrinityTransit(tr, nat, asc, m['g']! as String), w);
     }
+  });
+
+  test('nadi/engine.py', () {
+    final s = _m(g['nadi_engine']);
+    for (final r in _l(s['prog'])) {
+      final t = _l(r);
+      expectSame(
+          t[3],
+          () => nen.calculateNadiProgression(t[0]! as String, f(t[1]), f(t[2])),
+          '$t');
+    }
+    for (final r in _l(s['d150'])) {
+      final t = _l(r);
+      expectSame(t[1], () => nen.calculateD150Nadiamsa(f(t[0])), '$t');
+    }
+    for (final r in _l(s['p600'])) {
+      final t = _l(r);
+      final bd = dec(t[0])! as Map<String, Object?>;
+      expectSame(
+          t[2], () => nen.calculateNadiamsa600Progression(bd, f(t[1])), '$t');
+    }
+    expect(
+        identical(nen.calculateBnnTransits, nen.calculateBnnTransits), isTrue);
+  });
+
+  test('jaimini/__init__.py exports', () {
+    expect(identical(jpk.allArudhas, jen.allArudhas), isTrue);
+    expect(identical(jpk.calculateArgala, jen.calculateArgala), isTrue);
+    expect(identical(jpk.calculateArudha, jen.calculateArudha), isTrue);
+    expect(
+        identical(
+            jpk.calculateJaiminiCharaParyaya, jen.calculateJaiminiCharaParyaya),
+        isTrue);
+    expect(
+        identical(jpk.calculateJaiminiDrekkanaDasha,
+            jen.calculateJaiminiDrekkanaDasha),
+        isTrue);
+    expect(
+        identical(
+            jpk.calculateJaiminiTrikonaDasha, jen.calculateJaiminiTrikonaDasha),
+        isTrue);
+    expect(identical(jpk.calculateMoolaDasha, jen.calculateMoolaDasha), isTrue);
+    expect(identical(jpk.calculateSuryaDasha, jen.calculateSuryaDasha), isTrue);
+    expect(identical(jpk.charaKarakas, jen.charaKarakas), isTrue);
+    expect(
+        identical(jpk.getArudhaPadasReport, jen.getArudhaPadasReport), isTrue);
+    expect(identical(jpk.getFormattedArudhas, jen.getFormattedArudhas), isTrue);
+    expect(identical(jpk.getKarakamshaInfo, jen.getKarakamshaInfo), isTrue);
+    expect(identical(jpk.sthiraKarakas, jen.sthiraKarakas), isTrue);
+    expect(identical(jpk.checkAmshaLagnaTransit, jtr.checkAmshaLagnaTransit),
+        isTrue);
+    expect(identical(jpk.checkArudhaLagnaTransit, jtr.checkArudhaLagnaTransit),
+        isTrue);
+    expect(identical(jpk.checkKarakamshaTransit, jtr.checkKarakamshaTransit),
+        isTrue);
+    expect(identical(jpk.checkTrinityTransit, jtr.checkTrinityTransit), isTrue);
+    expect(identical(jpk.checkUpapadaTransit, jtr.checkUpapadaTransit), isTrue);
   });
 }

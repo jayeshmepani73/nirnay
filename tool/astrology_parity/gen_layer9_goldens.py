@@ -603,10 +603,31 @@ def sec_transits():
     OUTD["transits"] = {"rows": rows, "dirs": dirs}
 
 
+# --- nadi/engine.py ----------------------------------------------------------
+def sec_nadi_engine():
+    from astrology.nadi import engine as ne
+    prog = []
+    for k in range(300):
+        n, l, a = rng.choice(PLANETS + ["Foo"]), lonv(), rng.choice([rng.uniform(-10, 100), 0.0, float("nan")])
+        prog.append([n, enc(l), enc(a), err(lambda: ne.calculate_nadi_progression(n, l, a))])
+    d150 = []
+    for k in range(1500):
+        l = rng.choice([lonv(), lonv() + 360, -lonv(), rng.randint(0, 11) * 30 + 15.0,
+                        rng.randint(0, 11) * 30 + rng.randint(0, 149) * 0.2, float("inf")])
+        d150.append([enc(l), err(lambda: ne.calculate_d150_nadiamsa(l))])
+    p600 = []
+    for k in range(200):
+        bd = {"planets": {p: lonv() for p in PLANETS if rng.random() > 0.1}}
+        a = rng.choice([rng.uniform(-10, 100), 0.0, 33.0])
+        p600.append([enc(bd), enc(a), err(lambda: ne.calculate_nadiamsa_600_progression(bd, a))])
+    p600.append([enc({}), enc(1.0), err(lambda: ne.calculate_nadiamsa_600_progression({}, 1.0))])
+    OUTD["nadi_engine"] = {"prog": prog, "d150": d150, "p600": p600}
+
+
 SECTIONS = [sec_jaimini_yogas, sec_jaimini_strength_longevity, sec_dasha_engine,
             sec_tajika_small, sec_numerology_nadi_core, sec_exporters,
             sec_debts_panchapakshi, sec_tajika_yogas, sec_small4,
-            sec_transits]
+            sec_transits, sec_nadi_engine]
 for s in SECTIONS:
     s()
 with gzip.open(OUT, "wt") as fh:
