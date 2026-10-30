@@ -13,6 +13,7 @@ import 'package:nirnay_flutter/astrology/medical/ayurveda.dart';
 import 'package:nirnay_flutter/astrology/medical/death_prediction.dart';
 import 'package:nirnay_flutter/astrology/medical/gemology.dart';
 import 'package:nirnay_flutter/astrology/core/py_fraction.dart';
+import 'package:nirnay_flutter/astrology/matchmaking/chart_input.dart' as ci;
 import 'package:nirnay_flutter/astrology/matchmaking/engine.dart' as mm;
 import 'package:nirnay_flutter/astrology/mundane/sakuna.dart';
 import 'package:nirnay_flutter/astrology/transit_vedha.dart';
@@ -556,6 +557,27 @@ void main() {
         t[5],
         () => mm.ashtakoota(b, gl, mm.resolveConfig(c)),
         why,
+      );
+    }
+  });
+  test('matchmaking/chart_input.py', () {
+    for (final r in _l(g['chart_input'])) {
+      final t = _l(r);
+      final pl = (dec(t[0])! as Map).map(
+        (k, v) => MapEntry(k as String, (v! as num).toDouble()),
+      );
+      final asc = (t[1] as num?)?.toDouble();
+      final o = _l(dec(t[2]));
+      expectSame(
+        t[3],
+        () => ci.personFromChart(
+          pl,
+          asc,
+          o[0] as bool?,
+          o[1] as bool?,
+          o[2] as bool?,
+        ),
+        '$pl $asc $o',
       );
     }
   });

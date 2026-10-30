@@ -16,8 +16,8 @@ Source: `jayeshmepani/astrology` at `733e3fd` (main) (Python). Target: this app 
 ## Progress
 
 - Files in scope: 143 Python files, 98,146 lines (tests, scripts and outputs excluded).
-- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 121 files, 83,754 lines.
-- Lines ported: 83,754 of 98,146 (85.34%).
+- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 122 files, 83,819 lines.
+- Lines ported: 83,819 of 98,146 (85.40%).
 
 ## How parity is checked
 
@@ -246,7 +246,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | 134 | `astrology/relationship/master_engine.py` | 4,631 | `astrology/constants.py`, `astrology/core.py`, `astrology/horoscope/divisional.py`, `astrology/jaimini/engine.py`, `astrology/knowledge/houses.py`, `astrology/knowledge/nakshatras.py`, `astrology/knowledge/planets.py`, `astrology/knowledge/signs.py`, `astrology/runtime_clock.py`, `astrology/strengths/combustion.py`, `astrology/tajika/engine.py`, `astrology/utils.py`, `astrology/yogas/engine.py`, `astronomy/__init__.py`, `astronomy/jme_compat.py` | `lib/astrology/relationship/master_engine.dart` | not started | - |
 | 135 | `astrology/relationship/__init__.py` | 28 | `astrology/relationship/master_engine.py` | `-` | n/a (package marker) | - |
 | 140 | `astrology/matchmaking/engine.py` | 1,889 | - (reads `astrology/matchmaking/data/*.csv`) | `lib/astrology/matchmaking/engine.dart` | parity-verified | `test/astrology/layer10_parity_test.dart` |
-| 141 | `astrology/matchmaking/chart_input.py` | 65 | `astrology/matchmaking/engine.py`, `astrology/zodiac_division.py` | `lib/astrology/matchmaking/chart_input.dart` | not started | - |
+| 141 | `astrology/matchmaking/chart_input.py` | 65 | `astrology/matchmaking/engine.py`, `astrology/zodiac_division.py` | `lib/astrology/matchmaking/chart_input.dart` | parity-verified | `test/astrology/layer10_parity_test.dart` |
 | 142 | `astrology/matchmaking/__init__.py` | 21 | `astrology/matchmaking/chart_input.py`, `astrology/matchmaking/engine.py` | `-` | n/a (package marker) | - |
 
 ### Layer 7 App shell (replaced by the Flutter UI)

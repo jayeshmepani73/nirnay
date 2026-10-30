@@ -749,9 +749,32 @@ def sec_matchmaking():
     OUTD["matchmaking"] = rows
 
 
+def sec_chart_input():
+    from astrology.matchmaking import chart_input as ci
+    rows = []
+    for k in range(800):
+        pl = {}
+        for name in ("Moon", "Mars", "Venus", "Jupiter"):
+            if rng.random() < (0.95 if name == "Moon" else 0.7):
+                r = rng.random()
+                if r < 0.1:
+                    v = rng.randint(0, 107) * (10.0 / 3.0)
+                elif r < 0.15:
+                    v = rng.choice([0.0, 359.9999999999, 360.0, -0.5, 720.25])
+                else:
+                    v = rng.uniform(0, 360)
+                pl[name] = v
+        asc = rng.uniform(0, 360) if rng.random() < 0.7 else None
+        opts = [rng.choice([None, True, False]) for _ in range(3)]
+        rows.append([enc(pl), asc, enc(opts),
+                     err(lambda: ci.person_from_chart(pl, asc, benefic_aspect_on_mars=opts[0],
+                                                      navamsha_lord_strong=opts[1], mutual_love=opts[2]))])
+    OUTD["chart_input"] = rows
+
+
 SECTIONS = [sec_chart_generation, sec_satyacharya, sec_kp_engine, sec_nadi_timing,
             sec_sage_nadi, sec_tajika_engine, sec_lalkitab_engine, sec_anka_yantra,
-            sec_prashna, sec_samudrika, sec_svara, sec_gemology, sec_ayurveda, sec_longevity, sec_death_prediction, sec_vastu, sec_samhita, sec_sakuna, sec_transit_vedha, sec_matchmaking]
+            sec_prashna, sec_samudrika, sec_svara, sec_gemology, sec_ayurveda, sec_longevity, sec_death_prediction, sec_vastu, sec_samhita, sec_sakuna, sec_transit_vedha, sec_matchmaking, sec_chart_input]
 
 if __name__ == "__main__":
     only = set(sys.argv[1:])
