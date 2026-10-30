@@ -12,6 +12,7 @@ import 'package:nirnay_flutter/astrology/divination/prashna.dart';
 import 'package:nirnay_flutter/astrology/medical/ayurveda.dart';
 import 'package:nirnay_flutter/astrology/medical/death_prediction.dart';
 import 'package:nirnay_flutter/astrology/medical/gemology.dart';
+import 'package:nirnay_flutter/astrology/mundane/sakuna.dart';
 import 'package:nirnay_flutter/astrology/mundane/samhita.dart';
 import 'package:nirnay_flutter/astrology/mundane/vastu.dart';
 import 'package:nirnay_flutter/astrology/core/runtime_clock.dart' as rc;
@@ -486,6 +487,17 @@ void main() {
       expectSame(t[3], () => calculateGlobalWorldStatus(pl, nm(t[1]), nm(t[2])),
           '$pl');
       expectSame(t[4], () => calculateSamhitaAnalysis(pl), '$pl');
+    }
+  });
+  test('mundane/sakuna.py', () {
+    for (final r in _l(g['sakuna'])) {
+      final t = _l(r);
+      final snap = dec(t[2])! as Map<String, Object?>;
+      expectSame(
+        t[3],
+        () => evaluateOmen(t[0]! as String, t[1]! as String, snap),
+        '$snap',
+      );
     }
   });
 }

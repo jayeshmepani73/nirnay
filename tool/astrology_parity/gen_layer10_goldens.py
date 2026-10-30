@@ -623,9 +623,28 @@ def sec_samhita():
     OUTD["samhita"] = rows
 
 
+def sec_sakuna():
+    from astrology.mundane import sakuna as sk
+    rows = []
+    omens = ["dog", "cow", "Jackal ", "snake", "cat", "weapon", "milk", "fire", "bell", "unknown", "mongoose", "horse"]
+    dirs = ["East", "south", " west", "NORTH", "Left", "right", "Up", ""]
+    tzs = ["UTC", "Asia/Kolkata", "America/New_York", "Europe/London", "Australia/Sydney"]
+    for k in range(120):
+        snap = {"year": rng.randint(1950, 2040), "month": rng.randint(1, 12), "day": rng.randint(1, 28),
+                "hour": rng.randint(0, 23), "minute": rng.randint(0, 59), "second": rng.randint(0, 59),
+                "timezone": rng.choice(tzs), "latitude": rng.uniform(-50, 60), "longitude": rng.uniform(-150, 150)}
+        if k % 30 == 7:
+            del snap["minute"]
+        if k % 30 == 13:
+            snap["day"] = 31; snap["month"] = 2
+        o, d = rng.choice(omens), rng.choice(dirs)
+        rows.append([o, d, enc(snap), err(lambda o=o, d=d, snap=snap: sk.evaluate_omen(o, d, snap))])
+    OUTD["sakuna"] = rows
+
+
 SECTIONS = [sec_chart_generation, sec_satyacharya, sec_kp_engine, sec_nadi_timing,
             sec_sage_nadi, sec_tajika_engine, sec_lalkitab_engine, sec_anka_yantra,
-            sec_prashna, sec_samudrika, sec_svara, sec_gemology, sec_ayurveda, sec_longevity, sec_death_prediction, sec_vastu, sec_samhita]
+            sec_prashna, sec_samudrika, sec_svara, sec_gemology, sec_ayurveda, sec_longevity, sec_death_prediction, sec_vastu, sec_samhita, sec_sakuna]
 
 if __name__ == "__main__":
     only = set(sys.argv[1:])

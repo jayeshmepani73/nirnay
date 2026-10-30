@@ -120,7 +120,7 @@ int _nak(double lon) => pyIntMod(pyInt(lon / (360 / 27)), 27);
 List<Map<String, Object?>> calculateKurmaChakraAnalysis(
   Map<String, double> planets,
 ) {
-  final eff = kurmaChakraPlanetaryEffects;
+  const eff = kurmaChakraPlanetaryEffects;
   final malefics = eff['Malefics']!['planets']!;
   final benefics = eff['Benefics']!['planets']!;
   final results = <Map<String, Object?>>[];
@@ -173,7 +173,7 @@ Map<String, Object?> calculateBhukampaRefined(
 ) {
   final moonNak = _nak(moonLong);
   var mandalaName = 'None';
-  Map<String, Object> mandala = const {};
+  var mandala = const <String, Object>{};
   for (final e in bhukampaMandalas.entries) {
     if ((e.value['nak_indices']! as List).contains(moonNak)) {
       mandalaName = e.key;
@@ -304,7 +304,7 @@ Map<String, Object?> calculateGlobalWorldStatus(
     }
   }
 
-  Map<String, Object?> eclipse = {
+  var eclipse = <String, Object?>{
     'status': 'No active solar eclipse configuration',
   };
   if (planets.containsKey('Sun') && planets.containsKey('Rahu')) {
@@ -322,8 +322,8 @@ Map<String, Object?> calculateGlobalWorldStatus(
   }
 
   // planets.get("Jupiter", 0) is the int 0 when absent.
-  final num jup = planets['Jupiter'] ?? 0;
-  final num sat = planets['Saturn'] ?? 0;
+  final jup = planets['Jupiter'] ?? 0;
+  final sat = planets['Saturn'] ?? 0;
   return {
     'report_type': 'World Status (Dynamic Samhita Snapshot)',
     'timestamp': runNowUtc().isoformat(),
