@@ -641,8 +641,9 @@ void main() {
       expectSame(
           t[2], () => nen.calculateNadiamsa600Progression(bd, f(t[1])), '$t');
     }
-    expect(
-        identical(nen.calculateBnnTransits, nen.calculateBnnTransits), isTrue);
+    const n = {'Sun': 10.0, 'Moon': 130.0, 'Jupiter': 190.5};
+    const t = {'Jupiter': 15.0, 'Saturn': 250.0, 'Uranus': 3.0};
+    expect(nen.calculateBnnTransits(n, t), ntr.analyzeBnnTransits(n, t));
   });
 
   test('jaimini/__init__.py exports', () {
