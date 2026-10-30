@@ -9,6 +9,7 @@ import 'package:nirnay_flutter/astrology/strengths/shadbala.dart';
 import 'package:nirnay_flutter/astrology/core/py_compat.dart';
 import 'package:nirnay_flutter/astrology/divination/anka_yantra.dart';
 import 'package:nirnay_flutter/astrology/divination/prashna.dart';
+import 'package:nirnay_flutter/astrology/medical/gemology.dart';
 import 'package:nirnay_flutter/astrology/medical/samudrika.dart';
 import 'package:nirnay_flutter/astrology/medical/svara.dart';
 import 'package:nirnay_flutter/astrology/kp/engine.dart' as kpe;
@@ -367,6 +368,17 @@ void main() {
               dt(a[0]), dt(a[1]), a[2]! as int, a[3]! as String,
               queryDirection: a[4] as String?),
           '$a');
+    }
+  });
+  test('medical/gemology.py', () {
+    for (final r in _l(g['gemology'])) {
+      final t = _l(r);
+      final pl = pm(t[0]);
+      final hl = <int, String>{
+        for (final e in _l(_m(t[2])['map'])) _l(e)[0]! as int: _l(e)[1]! as String,
+      };
+      expectSame(t[3], () => calculateComprehensiveGemstones(pl, f(t[1]), hl),
+          '$pl ${t[1]} $hl');
     }
   });
 }

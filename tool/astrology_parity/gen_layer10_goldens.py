@@ -430,9 +430,26 @@ def sec_svara():
     OUTD["svara"] = rows
 
 
+def sec_gemology():
+    from astrology.medical.gemology import calculate_comprehensive_gemstones
+    from astrology.constants import SIGN_LORDS
+    rows = []
+    for k in range(500):
+        pl = {p: rng.uniform(0, 359.99) for p in PLANETS if k % 9 or rng.random() < 0.7}
+        if k % 4 == 0 and "Sun" in pl:
+            for p in ["Mercury", "Venus", "Mars"]:
+                if p in pl:
+                    pl[p] = (pl["Sun"] + rng.uniform(-12, 12)) % 360
+        asc = rng.choice([rng.uniform(0, 359.99)] * 6 + [rng.uniform(-70, 0), rng.uniform(360, 380)])
+        sig = int(asc / 30) % 12
+        hl = rng.choice([{i + 1: SIGN_LORDS[(sig + i) % 12] for i in range(12)}, {}, {1: rng.choice(PLANETS)}])
+        rows.append([enc(pl), enc(asc), enc(hl), err(lambda pl=pl, asc=asc, hl=hl: calculate_comprehensive_gemstones(pl, asc, hl))])
+    OUTD["gemology"] = rows
+
+
 SECTIONS = [sec_chart_generation, sec_satyacharya, sec_kp_engine, sec_nadi_timing,
             sec_sage_nadi, sec_tajika_engine, sec_lalkitab_engine, sec_anka_yantra,
-            sec_prashna, sec_samudrika, sec_svara]
+            sec_prashna, sec_samudrika, sec_svara, sec_gemology]
 
 if __name__ == "__main__":
     only = set(sys.argv[1:])
