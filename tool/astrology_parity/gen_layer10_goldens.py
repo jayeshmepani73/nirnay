@@ -120,7 +120,61 @@ def sec_satyacharya():
     OUTD["satyacharya"] = {"star": star, "pure": pure}
 
 
-SECTIONS = [sec_chart_generation, sec_satyacharya]
+# --- astrology/kp/engine.py --------------------------------------------------
+def sec_kp_engine():
+    from astrology.kp import engine as ke
+    subs = []
+    for k in range(3000):
+        l = rng.choice([lonv(), rng.uniform(-720, 720), rng.randint(0, 26) * (360 / 27),
+                        rng.randint(0, 248) * 1.4458 + rng.uniform(-1e-6, 1e-6), 359.99999999999994])
+        subs.append([enc(l), err(lambda: ke.kp_sub_and_sublord(l))])
+    sig = []
+    for k in range(150):
+        pl = {p: rng.uniform(0, 359.9) for p in PLANETS if rng.random() > 0.05}
+        if k % 5 == 1:
+            pl["Rahu"] = (pl.get("Sun", 10.0) + rng.uniform(-2, 2)) % 360
+        cusps = sorted(rng.uniform(0, 359.9) for _ in range(12))
+        hm = {p: rng.choice([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 3.0]) for p in pl}
+        hs = ke.calculate_all_kp_significators(pl, cusps, hm)
+        hn = rng.choice([1, 5, 12, 13, 0])
+        sig.append({"pl": enc(pl), "cusps": enc(cusps), "hm": enc(hm), "hn": hn,
+                    "na": err(lambda: ke.get_node_agents(pl, hm)),
+                    "all": err(lambda: {str(k2): v for k2, v in hs.items()}),
+                    "hs": err(lambda: ke.get_house_significators(hn, hm, pl, cusps)),
+                    "ps": err(lambda: ke.get_planetary_significators(hs)),
+                    "fo": err(lambda: ke.calculate_fortuna(*[rng.uniform(-400, 400) for _ in range(3)]))})
+    table = ke.generate_kp_horary_table()
+    tz = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+    rps = []
+    for k in range(40):
+        pl = {p: rng.uniform(0, 359.9) for p in PLANETS}
+        if k % 3 == 0:
+            pl["Rahu"] = (pl["Moon"] + rng.uniform(-3, 3)) % 360
+            pl["Ketu"] = (pl["Rahu"] + 180) % 360
+        asc = rng.uniform(0, 359.9)
+        d = datetime.datetime(rng.randint(1950, 2050), rng.randint(1, 12), rng.randint(1, 28),
+                              rng.randint(0, 23), rng.randint(0, 59), rng.randint(0, 59))
+        if k % 4 != 3:
+            d = d.replace(tzinfo=rng.choice([datetime.timezone.utc, tz]))
+        la, lo = rng.uniform(-60, 60), rng.uniform(-180, 180)
+        retro = rng.choice([None, [], ["Mars", "Saturn", "Rahu", "Ketu"], ["Moon"]])
+        data = {"date": d, "latitude": la, "longitude": lo, "planets": pl, "ascendant": asc}
+        rps.append({"pl": enc(pl), "asc": enc(asc), "d": enc(d), "la": enc(la), "lo": enc(lo),
+                    "retro": retro,
+                    "out": err(lambda: ke.calculate_kp_ruling_planets(pl, asc, d, la, lo, retro)),
+                    "ker": err(lambda: ke.get_kerala_ruling_planets(data))})
+    hor = []
+    for k in range(10):
+        seed = rng.choice([1, 249, 250, 0, rng.randint(1, 249)])
+        d = datetime.datetime(rng.randint(1950, 2050), rng.randint(1, 12), rng.randint(1, 28),
+                              rng.randint(0, 23), rng.randint(0, 59), rng.randint(0, 59))
+        la, lo = rng.uniform(-60, 60), rng.uniform(-180, 180)
+        hor.append({"seed": seed, "d": enc(d), "la": enc(la), "lo": enc(lo),
+                    "out": err(lambda: ke.calculate_kp_horary_chart(seed, d, la, lo))})
+    OUTD["kp_engine"] = {"subs": subs, "sig": sig, "table": enc(table), "rps": rps, "hor": hor}
+
+
+SECTIONS = [sec_chart_generation, sec_satyacharya, sec_kp_engine]
 
 if __name__ == "__main__":
     only = set(sys.argv[1:])

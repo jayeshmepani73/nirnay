@@ -6,6 +6,9 @@ import 'package:nirnay_flutter/astrology/chart_generation.dart' as cg;
 import 'package:nirnay_flutter/astrology/satyacharya/engine.dart' as sat;
 import 'package:nirnay_flutter/astrology/strengths/shadbala.dart';
 
+import 'package:nirnay_flutter/astrology/core/py_compat.dart';
+import 'package:nirnay_flutter/astrology/kp/engine.dart' as kpe;
+
 import 'parity_support.dart';
 
 final Map<String, Object?> g =
@@ -89,6 +92,63 @@ void main() {
       expectSame(m['ra'], () => sat.calculateRashmi(pl, asc, st), w);
       expectSame(
           m['lg'], () => sat.calculateSatyacharyaLongevity(pl, asc, st), w);
+    }
+  });
+
+  test('kp/engine.py', () {
+    final s = _m(g['kp_engine']);
+    for (final r in _l(s['subs'])) {
+      final t = _l(r);
+      expectSame(t[1], () => kpe.kpSubAndSublord(f(t[0])), '$t');
+    }
+    for (final r in _l(s['sig'])) {
+      final m = _m(r);
+      final pl = pm(m['pl']);
+      final cusps = [for (final c in _l(m['cusps'])) f(c)];
+      final hm = dec(m['hm'])! as Map<String, Object?>;
+      final w = '$pl $cusps $hm';
+      expectSame(m['na'], () => kpe.getNodeAgents(pl, hm), w);
+      final hs = kpe.calculateAllKpSignificators(pl, cusps, hm);
+      expectSame(
+          m['all'],
+          () =>
+              {for (final MapEntry(:key, :value) in hs.entries) '$key': value},
+          w);
+      expectSame(
+          m['hs'], () => kpe.getHouseSignificators(m['hn'], hm, pl, cusps), w);
+      expectSame(m['ps'], () => kpe.getPlanetarySignificators(hs), w);
+    }
+    expectSame(s['table'], kpe.generateKpHoraryTable, 'table');
+    for (final r in _l(s['rps'])) {
+      final m = _m(r);
+      final pl = pm(m['pl']);
+      final asc = f(m['asc']);
+      final d = dt(m['d']);
+      final la = f(m['la']);
+      final lo = f(m['lo']);
+      final retro = (m['retro'] as List?)?.cast<String>();
+      final w = '$pl $asc $d $la $lo $retro';
+      expectSame(m['out'],
+          () => kpe.calculateKpRulingPlanets(pl, asc, d, la, lo, retro), w);
+      expectSame(
+          m['ker'],
+          () => kpe.getKeralaRulingPlanets({
+                'date': d,
+                'latitude': la,
+                'longitude': lo,
+                'planets': <String, Object?>{...pl},
+                'ascendant': asc,
+              }),
+          w);
+    }
+    for (final r in _l(s['hor'])) {
+      final m = _m(r);
+      final w = '$m';
+      expectSame(
+          m['out'],
+          () => kpe.calculateKpHoraryChart(
+              m['seed']! as int, dt(m['d']), f(m['la']), f(m['lo'])),
+          w);
     }
   });
 }
