@@ -10,6 +10,10 @@ import 'package:nirnay_flutter/astrology/jaimini/longevity.dart' as jl;
 import 'package:nirnay_flutter/astrology/jaimini/strength.dart' as js;
 import 'package:nirnay_flutter/astrology/jaimini/yogas.dart' as jy;
 
+import 'package:nirnay_flutter/astrology/divination/numerology.dart' as nu;
+import 'package:nirnay_flutter/astrology/nadi_systems/core.dart' as nc;
+import 'package:nirnay_flutter/astrology/tajika/patyayini.dart' as tp;
+import 'package:nirnay_flutter/astrology/tajika/sahams.dart' as ts;
 import 'parity_support.dart';
 
 final Map<String, Object?> g =
@@ -369,5 +373,41 @@ void main() {
     expect(identical(dd.getDurationYmd, core.getDurationYmd), isTrue);
     expect(identical(dd.getSthiraDasha, de.getSthiraDasha), isTrue);
     expect(identical(dd.calculateMuddaDasha, mu.calculateMuddaDasha), isTrue);
+  });
+
+  test('tajika/patyayini.py, tajika/sahams.py', () {
+    final s = _m(g['tajika_small']);
+    for (final r in _l(s['rows'])) {
+      final m = _m(r);
+      expectSame(
+          m['out'],
+          () => tp.calculatePatyayiniDasha(pm(m['pl']), f(m['asc'])),
+          '${m['pl']}');
+    }
+    expectSame(s['sahams'], () => ts.sahams, 'SAHAMS');
+  });
+
+  test('divination/numerology.py, nadi_systems/core.py', () {
+    final s = _m(g['numerology_nadi_core']);
+    final old = encHook;
+    encHook = (v) => v is BigInt ? {'bigint': v.toString()} : null;
+    try {
+      for (final r in _l(s['nums'])) {
+        final m = _m(r);
+        final w = m['in']! as String;
+        expectSame(m['enc'], () => nu.katapayadiEncode(w), 'enc $w');
+        expectSame(m['num'], () => nu.getKatapayadiNumber(w), 'num $w');
+      }
+    } finally {
+      encHook = old;
+    }
+    final ns = nc.NadiSystem();
+    for (final r in _l(s['amsa'])) {
+      final m = _m(r);
+      expectSame(
+          m['out'],
+          () => ns.calculateNadiAmsa(f(m['lon']), m['st']! as String),
+          '${m['lon']} ${m['st']}');
+    }
   });
 }

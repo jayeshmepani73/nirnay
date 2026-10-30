@@ -16,8 +16,8 @@ Source: `jayeshmepani/astrology` at `733e3fd` (main) (Python). Target: this app 
 ## Progress
 
 - Files in scope: 143 Python files, 98,146 lines (tests, scripts and outputs excluded).
-- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 84 files, 71,684 lines.
-- Lines ported: 71,684 of 98,146 (73.04%).
+- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 88 files, 72,100 lines.
+- Lines ported: 72,100 of 98,146 (73.46%).
 
 ## How parity is checked
 
@@ -197,10 +197,10 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | 91 | `astrology/lalkitab/__init__.py` | 0 | - | `-` | n/a (package marker) | - |
 | 92 | `astrology/lalkitab/debts.py` | 198 | `astrology/constants.py` | `lib/astrology/lalkitab/debts.dart` | not started | - |
 | 93 | `astrology/nadi/panchapakshi.py` | 139 | `astrology/constants.py` | `lib/astrology/nadi/panchapakshi.dart` | not started | - |
-| 94 | `astrology/nadi_systems/core.py` | 70 | `astrology/constants.py` | `lib/astrology/nadi_systems/core.dart` | not started | - |
+| 94 | `astrology/nadi_systems/core.py` | 70 | `astrology/constants.py` | `lib/astrology/nadi_systems/core.dart` | parity-verified | `test/astrology/layer9_parity_test.dart` |
 | 95 | `astrology/satyacharya/__init__.py` | 0 | - | `-` | n/a (package marker) | - |
-| 96 | `astrology/tajika/patyayini.py` | 84 | - | `lib/astrology/tajika/patyayini.dart` | not started | - |
-| 97 | `astrology/tajika/sahams.py` | 150 | - | `lib/astrology/tajika/sahams.dart` | not started | - |
+| 96 | `astrology/tajika/patyayini.py` | 84 | - | `lib/astrology/tajika/patyayini.dart` | parity-verified | `test/astrology/layer9_parity_test.dart` |
+| 97 | `astrology/tajika/sahams.py` | 150 | - | `lib/astrology/tajika/sahams.dart` | parity-verified | `test/astrology/layer9_parity_test.dart` |
 | 98 | `astrology/tajika/yogas.py` | 603 | `astrology/constants.py` | `lib/astrology/tajika/yogas.dart` | not started | - |
 | 143 | `astrology/tajika/configurations.py` | 872 | - | `lib/astrology/tajika/configurations.dart` | parity-verified | `test/astrology/tajika_config_parity_test.dart` (kuttha contact lists compared sorted: Python builds them from sets) |
 | 99 | `astrology/bhrigu/engine.py` | 136 | `astrology/constants.py`, `astrology/core.py` | `lib/astrology/bhrigu/engine.dart` | not started | - |
@@ -231,7 +231,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 |---|---|---:|---|---|---|---|
 | 120 | `astrology/advanced_transit_dasha.py` | 1,105 | `astrology/constants.py` | `lib/astrology/advanced_transit_dasha.dart` | parity-verified | `test/astrology/layer3_parity_test.dart` "advanced_transit_dasha.py" |
 | 121 | `astrology/divination/anka_yantra.py` | 330 | `astrology/constants.py` | `lib/astrology/divination/anka_yantra.dart` | not started | - |
-| 122 | `astrology/divination/numerology.py` | 112 | - | `lib/astrology/divination/numerology.dart` | not started | - |
+| 122 | `astrology/divination/numerology.py` | 112 | - | `lib/astrology/divination/numerology.dart` | parity-verified | `test/astrology/layer9_parity_test.dart` |
 | 123 | `astrology/divination/prashna.py` | 242 | `astrology/constants.py` | `lib/astrology/divination/prashna.dart` | not started | - |
 | 124 | `astrology/medical/samudrika.py` | 132 | `astrology/constants.py` | `lib/astrology/medical/samudrika.dart` | not started | - |
 | 125 | `astrology/medical/svara.py` | 262 | `astrology/constants.py` | `lib/astrology/medical/svara.dart` | not started | - |

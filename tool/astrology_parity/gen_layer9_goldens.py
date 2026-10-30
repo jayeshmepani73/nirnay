@@ -24,6 +24,8 @@ PLANETS = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu
 
 
 def enc(v):
+    if isinstance(v, int) and not isinstance(v, bool) and not -2**63 <= v < 2**63:
+        return {"bigint": str(v)}
     if isinstance(v, bool) or v is None or isinstance(v, (int, str)):
         return v
     if isinstance(v, float):
@@ -232,7 +234,46 @@ def sec_dasha_engine():
     OUTD["dasha_engine"] = {"rows": rows, "sign_rows": sign_rows}
 
 
-SECTIONS = [sec_jaimini_yogas, sec_jaimini_strength_longevity, sec_dasha_engine]
+# --- tajika/patyayini.py, tajika/sahams.py ---------------------------------
+def sec_tajika_small():
+    from astrology.tajika import patyayini as tp
+    from astrology.tajika import sahams as ts
+    rows = []
+    for k in range(400):
+        pl = planets()
+        if k % 50 == 7:
+            for p in pl:
+                pl[p] = float(rng.randint(0, 11) * 30)
+        asc = lonv() if k % 50 != 7 else 60.0
+        if k % 13 == 5:
+            del pl[rng.choice(PLANETS[:7])]
+        rows.append({"pl": enc(pl), "asc": enc(asc), "out": err(lambda: tp.calculate_patyayini_dasha(pl, asc))})
+    OUTD["tajika_small"] = {"rows": rows, "sahams": enc(ts.SAHAMS)}
+
+
+# --- divination/numerology.py, nadi_systems/core.py ------------------------
+def sec_numerology_nadi_core():
+    from astrology.divination import numerology as nu
+    from astrology.nadi_systems import core as nc
+    alphabet = list("abcdefghijklmnopqrstuvwxyzKTDNSHāīūṛṭḍṇṅñśṣ ÄÖÜÉ-'") + ["İ", "ẞ", "Σ", "kṣ", "ksh"]
+    words = ["Rama", "Krishna", "Katapayadi", "Bhadrakali", "Gopi bhagya madhuvrata", "", "aeiou",
+             "xyz", "Shrinivasa", "Ṭhakura", "Dhanya", "Jnana", "TaDaNa", "SShh", "ksha" * 40]
+    for _ in range(500):
+        words.append("".join(rng.choice(alphabet) for _ in range(rng.randint(0, 30))))
+    nums = [{"in": w, "enc": err(lambda: nu.katapayadi_encode(w)), "num": err(lambda: nu.get_katapayadi_number(w))}
+            for w in words]
+    ns = nc.NadiSystem()
+    amsa = []
+    for _ in range(1500):
+        lon = rng.choice([lonv(), rng.uniform(-30, 400), rng.randint(0, 1800) * 0.2,
+                          29.999999999999996, 0.19999999999999998])
+        st = rng.choice(["Movable", "Fixed", "Dual", "Other"])
+        amsa.append({"lon": enc(lon), "st": st, "out": err(lambda: ns.calculate_nadi_amsa(lon, st))})
+    OUTD["numerology_nadi_core"] = {"nums": nums, "amsa": amsa}
+
+
+SECTIONS = [sec_jaimini_yogas, sec_jaimini_strength_longevity, sec_dasha_engine,
+            sec_tajika_small, sec_numerology_nadi_core]
 for s in SECTIONS:
     s()
 with gzip.open(OUT, "wt") as fh:
