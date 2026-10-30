@@ -11,6 +11,7 @@ import 'package:nirnay_flutter/astrology/divination/anka_yantra.dart';
 import 'package:nirnay_flutter/astrology/divination/prashna.dart';
 import 'package:nirnay_flutter/astrology/medical/ayurveda.dart';
 import 'package:nirnay_flutter/astrology/medical/gemology.dart';
+import 'package:nirnay_flutter/astrology/medical/longevity.dart';
 import 'package:nirnay_flutter/astrology/medical/samudrika.dart';
 import 'package:nirnay_flutter/astrology/medical/svara.dart';
 import 'package:nirnay_flutter/astrology/kp/engine.dart' as kpe;
@@ -399,6 +400,36 @@ void main() {
           t[1],
           () => analyzeVitalityPlanet(
               a[0]! as String, f(a[1]), a[2]! as int, f(a[3]), pm(a[4])),
+          '$a');
+    }
+  });
+  test('medical/longevity.py', () {
+    Map<String, Object?>? om(Object? v) =>
+        v == null ? null : dec(v)! as Map<String, Object?>;
+    for (final r in _l(g['longevity'])) {
+      final m = _m(r);
+      final a = _l(m['a']);
+      final pl = pm(a[0]);
+      final asc = f(a[1]);
+      final sun = f(a[2]);
+      final moon = f(a[3]);
+      final st = om(a[4]);
+      expectSame(m['p'], () => calculatePindayu(pl, asc, sun, moon, st), '$a');
+      expectSame(m['am'], () => calculateAmsayu(pl, asc), '$a');
+      final sl = m['sl'] == null ? null : f(m['sl']);
+      expectSame(
+          m['n'],
+          () => calculateNisargayu(pl, asc, sunLon: sl, planetaryStates: st),
+          '$a');
+      final pr = om(m['pr']);
+      expectSame(
+          m['v'],
+          () => calculateVarahamihiraAyurdaya(pl, asc, sun, moon,
+              planetaryStates: st,
+              shadbala: om(m['sb']),
+              lagnaBala: dec(m['lb']),
+              pindayuResult: pr,
+              amsayuResult: m['odd'] == true ? pr : null),
           '$a');
     }
   });

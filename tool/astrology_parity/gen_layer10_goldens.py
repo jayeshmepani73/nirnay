@@ -465,9 +465,46 @@ def sec_ayurveda():
     OUTD["ayurveda"] = {"p": rows, "v": vit}
 
 
+def sec_longevity():
+    from astrology.medical import longevity as lg
+    rows = []
+    for k in range(400):
+        pl = {p: rng.uniform(0, 359.99) for p in PLANETS if k % 7 or rng.random() < 0.8}
+        if k % 3 == 0 and "Sun" in pl:
+            for p in ["Mercury", "Venus", "Moon", "Mars", "Jupiter"]:
+                if p in pl and rng.random() < 0.6:
+                    pl[p] = (pl["Sun"] + rng.uniform(-18, 18)) % 360
+        if k % 5 == 0:
+            for p in pl:
+                if rng.random() < 0.4:
+                    pl[p] = rng.randint(0, 35) * 10.0 + rng.choice([0.0, 3.0, 20.0])
+        asc = rng.choice([rng.uniform(0, 359.99)] * 5 + [rng.randint(0, 11) * 30.0, rng.uniform(-40, 0)])
+        sun, moon = pl.get("Sun", 0.0), pl.get("Moon", 0.0)
+        st = rng.choice([None, {}, {p: {"is_retrograde": rng.choice([True, False, 1, 0, "", None])} for p in PLANETS},
+                         {p: "x" for p in PLANETS}])
+        sb = rng.choice([None, {}, {"Sun": 400.0, "Moon": 400.0}, {"Sun": rng.uniform(200, 600), "Moon": rng.uniform(200, 600)},
+                         {"Sun": True, "Moon": 3}, {"Sun": 5, "Moon": 5.00005}, {"Sun": "a", "Moon": 2.0}])
+        lb = rng.choice([None, 400.0, 400, 400.00005, False, rng.uniform(200, 600), 5.0])
+        a = [pl, asc, sun, moon, st]
+        r = {"a": enc(a),
+             "p": err(lambda: lg.calculate_pindayu(*a)),
+             "am": err(lambda: lg.calculate_amsayu(pl, asc)),
+             }
+        sl = rng.choice([None, sun])
+        r["sl"] = enc(sl)
+        r["n"] = err(lambda: lg.calculate_nisargayu(pl, asc, sun_lon=sl, planetary_states=st))
+        pr = rng.choice([None, {}, {"Total_Years": 30}, {"Total_Years": 41.5, "x": 1}, {"y": 2}])
+        r["sb"], r["lb"], r["pr"], r["odd"] = enc(sb), enc(lb), enc(pr), bool(k % 2)
+        r["v"] = err(lambda: lg.calculate_varahamihira_ayurdaya(pl, asc, sun, moon, planetary_states=st, shadbala=sb,
+                                                              lagna_bala=lb, pindayu_result=pr,
+                                                              amsayu_result=pr if k % 2 else None))
+        rows.append(r)
+    OUTD["longevity"] = rows
+
+
 SECTIONS = [sec_chart_generation, sec_satyacharya, sec_kp_engine, sec_nadi_timing,
             sec_sage_nadi, sec_tajika_engine, sec_lalkitab_engine, sec_anka_yantra,
-            sec_prashna, sec_samudrika, sec_svara, sec_gemology, sec_ayurveda]
+            sec_prashna, sec_samudrika, sec_svara, sec_gemology, sec_ayurveda, sec_longevity]
 
 if __name__ == "__main__":
     only = set(sys.argv[1:])
