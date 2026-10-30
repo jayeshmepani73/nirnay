@@ -8,6 +8,7 @@ import 'package:nirnay_flutter/astrology/strengths/shadbala.dart';
 
 import 'package:nirnay_flutter/astrology/core/py_compat.dart';
 import 'package:nirnay_flutter/astrology/kp/engine.dart' as kpe;
+import 'package:nirnay_flutter/astrology/lalkitab/engine.dart' as le;
 import 'package:nirnay_flutter/astrology/nadi/timing.dart' as nt;
 import 'package:nirnay_flutter/astrology/nadi_systems/nadi_systems.dart';
 import 'package:nirnay_flutter/astrology/tajika/engine.dart' as te;
@@ -255,4 +256,50 @@ void main() {
           '$vd ${m['nal']} ${m['ms']}');
     }
   });
+
+  test('lalkitab/engine.py', () {
+    final s = _m(g['lalkitab_engine']);
+    for (final r in _l(s['ch'])) {
+      final m = _m(r);
+      final pl = dec(m['pl'])! as Map<String, Object?>;
+      final asc = m['asc']! as int;
+      final pos = Map<String, Object?>.from(m['pos']! as Map);
+      final w = '$pl $asc $pos';
+      expectSame(m['lk'], () => le.calculateLkChart(pl, asc), w);
+      expectSame(m['ap'], () => le.detectArtificialPlanets(pos), w);
+      expectSame(m['bl'], () => le.checkBlindHoroscope(pos), w);
+      expectSame(m['dt'], () => le.checkDharmiTeva(pos), w);
+      expectSame(m['sl'], () => le.checkSleepingPlanetsAndHouses(pos), w);
+    }
+    for (final r in _l(s['cyc'])) {
+      final t = _l(r);
+      final v = dec(t[0])! as num;
+      expectSame(t[1], () => le.calculateLk35YearCycle(v), '$v');
+    }
+    expectSame(
+        s['rem'],
+        () => [
+              for (final p in [...planetNames, 'X', 'Mercury'])
+                [p, le.getRemediesForPlanet(p)],
+            ],
+        'rem');
+    for (final r in _l(s['vp'])) {
+      final m = _m(r);
+      final bd = dec(m['bd'])! as Map<String, Object?>;
+      expectSame(
+          m['out'], () => le.calculateLkVarshphal(bd, m['ty']! as int), '$bd');
+    }
+  });
 }
+
+const planetNames = [
+  'Sun',
+  'Moon',
+  'Mars',
+  'Mercury',
+  'Jupiter',
+  'Venus',
+  'Saturn',
+  'Rahu',
+  'Ketu',
+];

@@ -301,8 +301,51 @@ def sec_tajika_engine():
     OUTD["tajika_engine"] = {"pure": pure, "rel": rel, "tri": tri, "vp": vp, "yl": yl}
 
 
+# --- astrology/lalkitab/engine.py -------------------------------------------
+def sec_lalkitab_engine():
+    from astrology.lalkitab import engine as le
+    tz = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+    ch = []
+    for k in range(400):
+        pl = {p: rng.choice([rng.uniform(0, 360), rng.uniform(0, 360), rng.randint(0, 359), 360.0, -10.0])
+              for p in PLANETS if rng.random() > 0.1}
+        asc = rng.randint(-2, 13)
+        pos = le.calculate_lk_chart(pl, asc)
+        if k % 4 == 3:
+            pos = {p: rng.choice([1, 2, 4, 7, 8, 9, 10, 2, 4]) for p in PLANETS if rng.random() > 0.4}
+        if k % 9 == 5:
+            pos = {p: rng.randint(7, 12) for p in PLANETS if rng.random() > 0.3}
+        if k % 9 == 6:
+            pos = {p: rng.randint(1, 6) for p in PLANETS if rng.random() > 0.3}
+        ch.append({"pl": enc(pl), "asc": asc, "pos": pos,
+                   "lk": err(lambda: le.calculate_lk_chart(pl, asc)),
+                   "ap": err(lambda: le.detect_artificial_planets(pos)),
+                   "bl": err(lambda: le.check_blind_horoscope(pos)),
+                   "dt": err(lambda: le.check_dharmi_teva(pos)),
+                   "sl": err(lambda: le.check_sleeping_planets_and_houses(pos))})
+    cyc = []
+    for v in [0, 1, 34, 35, 36, 69, 70, 105, -1, -36, 2, 5.5, 34.999, 35.0, 0.0, 77.25]:
+        cyc.append([enc(v), err(lambda: le.calculate_lk_35_year_cycle(v))])
+    for _ in range(200):
+        v = rng.choice([rng.uniform(-40, 150), rng.randint(-40, 150)])
+        cyc.append([enc(v), err(lambda: le.calculate_lk_35_year_cycle(v))])
+    rem = [[p, le.get_remedies_for_planet(p)] for p in PLANETS + ["X", "Mercury"]]
+    vp = []
+    for k in range(6):
+        d = datetime.datetime(rng.randint(1950, 2030), rng.randint(1, 12), rng.randint(1, 28),
+                              rng.randint(0, 23), rng.randint(0, 59), rng.randint(0, 59),
+                              tzinfo=rng.choice([datetime.timezone.utc, tz]))
+        bd = {"planets": {"Sun": rng.uniform(0, 360)}, "date": d,
+              "latitude": rng.uniform(-55, 55), "longitude": rng.uniform(-180, 180)}
+        if k == 5:
+            del bd["latitude"]
+        ty = d.year + rng.randint(0, 40)
+        vp.append({"bd": enc(bd), "ty": ty, "out": err(lambda: le.calculate_lk_varshphal(bd, ty))})
+    OUTD["lalkitab_engine"] = {"ch": ch, "cyc": cyc, "rem": enc(rem), "vp": vp}
+
+
 SECTIONS = [sec_chart_generation, sec_satyacharya, sec_kp_engine, sec_nadi_timing,
-            sec_sage_nadi, sec_tajika_engine]
+            sec_sage_nadi, sec_tajika_engine, sec_lalkitab_engine]
 
 if __name__ == "__main__":
     only = set(sys.argv[1:])
