@@ -447,9 +447,27 @@ def sec_gemology():
     OUTD["gemology"] = rows
 
 
+def sec_ayurveda():
+    from astrology.medical.ayurveda import analyze_vitality_planet, calculate_ayurvedic_profile
+    rows, vit = [], []
+    for k in range(500):
+        pl = {p: rng.uniform(0, 359.99) for p in PLANETS if k % 9 or rng.random() < 0.7}
+        if k % 4 == 0 and "Sun" in pl:
+            for p in ["Mercury", "Venus", "Moon"]:
+                if p in pl:
+                    pl[p] = (pl["Sun"] + rng.uniform(-14, 14)) % 360
+        asc = rng.choice([rng.uniform(0, 359.99)] * 6 + [rng.uniform(-70, 0), rng.uniform(360, 380)])
+        sb = rng.choice([None, {}, {"Rahu": 3.0}, {p: rng.choice([rng.uniform(1, 9), 5.0]) for p in PLANETS[:7] if rng.random() < 0.8}])
+        rows.append([enc(pl), enc(asc), enc(sb), err(lambda pl=pl, asc=asc, sb=sb: calculate_ayurvedic_profile(pl, asc, sb))])
+        if k < 150:
+            a = [rng.choice(PLANETS), rng.uniform(0, 359.99), rng.randint(0, 11), pl.get("Sun", 0.0), pl]
+            vit.append([enc(a), err(lambda a=a: analyze_vitality_planet(*a))])
+    OUTD["ayurveda"] = {"p": rows, "v": vit}
+
+
 SECTIONS = [sec_chart_generation, sec_satyacharya, sec_kp_engine, sec_nadi_timing,
             sec_sage_nadi, sec_tajika_engine, sec_lalkitab_engine, sec_anka_yantra,
-            sec_prashna, sec_samudrika, sec_svara, sec_gemology]
+            sec_prashna, sec_samudrika, sec_svara, sec_gemology, sec_ayurveda]
 
 if __name__ == "__main__":
     only = set(sys.argv[1:])

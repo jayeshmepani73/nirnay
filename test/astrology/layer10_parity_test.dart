@@ -9,6 +9,7 @@ import 'package:nirnay_flutter/astrology/strengths/shadbala.dart';
 import 'package:nirnay_flutter/astrology/core/py_compat.dart';
 import 'package:nirnay_flutter/astrology/divination/anka_yantra.dart';
 import 'package:nirnay_flutter/astrology/divination/prashna.dart';
+import 'package:nirnay_flutter/astrology/medical/ayurveda.dart';
 import 'package:nirnay_flutter/astrology/medical/gemology.dart';
 import 'package:nirnay_flutter/astrology/medical/samudrika.dart';
 import 'package:nirnay_flutter/astrology/medical/svara.dart';
@@ -375,10 +376,30 @@ void main() {
       final t = _l(r);
       final pl = pm(t[0]);
       final hl = <int, String>{
-        for (final e in _l(_m(t[2])['map'])) _l(e)[0]! as int: _l(e)[1]! as String,
+        for (final e in _l(_m(t[2])['map']))
+          _l(e)[0]! as int: _l(e)[1]! as String,
       };
       expectSame(t[3], () => calculateComprehensiveGemstones(pl, f(t[1]), hl),
           '$pl ${t[1]} $hl');
+    }
+  });
+  test('medical/ayurveda.py', () {
+    final s = _m(g['ayurveda']);
+    for (final r in _l(s['p'])) {
+      final t = _l(r);
+      final pl = pm(t[0]);
+      final sb = t[2] == null ? null : pm(t[2]);
+      expectSame(t[3], () => calculateAyurvedicProfile(pl, f(t[1]), sb),
+          '$pl ${t[1]} $sb');
+    }
+    for (final r in _l(s['v'])) {
+      final t = _l(r);
+      final a = _l(t[0]);
+      expectSame(
+          t[1],
+          () => analyzeVitalityPlanet(
+              a[0]! as String, f(a[1]), a[2]! as int, f(a[3]), pm(a[4])),
+          '$a');
     }
   });
 }
