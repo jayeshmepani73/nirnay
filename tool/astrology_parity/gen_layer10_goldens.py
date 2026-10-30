@@ -344,8 +344,31 @@ def sec_lalkitab_engine():
     OUTD["lalkitab_engine"] = {"ch": ch, "cyc": cyc, "rem": enc(rem), "vp": vp}
 
 
+# --- astrology/divination/anka_yantra.py ------------------------------------
+def sec_anka_yantra():
+    from astrology.constants import KATAPAYADI_MAP
+    from astrology.divination.anka_yantra import AnkaYantraEngine
+    ae = AnkaYantraEngine()
+    sq = []
+    for n in range(-5, 23):
+        # Results are wrapped in a list: a returned {"error": ...} dict is a
+        # value here, not a raised exception.
+        sq.append([n, [ae.generate_magic_square(n)], [ae.generate_odd_magic_square(n)],
+                   [ae.generate_doubly_even_magic_square(n)], [ae.generate_singly_even_magic_square(n)]])
+    py = [[p, [ae.generate_planetary_yantra(p)]] for p in PLANETS + ["Pluto", ""]]
+    letters = list(KATAPAYADI_MAP) + list("aअआ ि्ंः123x")
+    kp = []
+    for k in range(200):
+        t = "".join(rng.choice(letters) for _ in range(rng.randint(0, 22 if k % 10 else 3)))
+        kp.append([t, ae.katapayadi_encode(t)])
+    kp = [r for r in kp if r[1]["katapayadi_value"] < 2 ** 63]
+    fr = [[n, p, [ae.generate_full_report(n, p)]] for n, p in [(3, "Saturn"), (4, "Sun"), (2, "X"), (10, "Moon")]]
+    OUTD["anka_yantra"] = {"sq": enc(sq), "py": enc(py), "kp": enc(kp), "fr": enc(fr),
+                           "def": enc(ae.generate_full_report())}
+
+
 SECTIONS = [sec_chart_generation, sec_satyacharya, sec_kp_engine, sec_nadi_timing,
-            sec_sage_nadi, sec_tajika_engine, sec_lalkitab_engine]
+            sec_sage_nadi, sec_tajika_engine, sec_lalkitab_engine, sec_anka_yantra]
 
 if __name__ == "__main__":
     only = set(sys.argv[1:])

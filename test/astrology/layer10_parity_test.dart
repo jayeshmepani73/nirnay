@@ -7,6 +7,7 @@ import 'package:nirnay_flutter/astrology/satyacharya/engine.dart' as sat;
 import 'package:nirnay_flutter/astrology/strengths/shadbala.dart';
 
 import 'package:nirnay_flutter/astrology/core/py_compat.dart';
+import 'package:nirnay_flutter/astrology/divination/anka_yantra.dart';
 import 'package:nirnay_flutter/astrology/kp/engine.dart' as kpe;
 import 'package:nirnay_flutter/astrology/lalkitab/engine.dart' as le;
 import 'package:nirnay_flutter/astrology/nadi/timing.dart' as nt;
@@ -289,6 +290,34 @@ void main() {
       expectSame(
           m['out'], () => le.calculateLkVarshphal(bd, m['ty']! as int), '$bd');
     }
+  });
+
+  test('divination/anka_yantra.py', () {
+    final s = _m(g['anka_yantra']);
+    final ae = AnkaYantraEngine();
+    for (final r in _l(s['sq'])) {
+      final t = _l(r);
+      final n = t[0]! as int;
+      expectSame(t[1], () => [ae.generateMagicSquare(n)], '$n');
+      expectSame(t[2], () => [ae.generateOddMagicSquare(n)], '$n');
+      expectSame(t[3], () => [ae.generateDoublyEvenMagicSquare(n)], '$n');
+      expectSame(t[4], () => [ae.generateSinglyEvenMagicSquare(n)], '$n');
+    }
+    for (final r in _l(s['py'])) {
+      final t = _l(r);
+      expectSame(
+          t[1], () => [ae.generatePlanetaryYantra(t[0]! as String)], '$t');
+    }
+    for (final r in _l(s['kp'])) {
+      final t = _l(r);
+      expectSame(t[1], () => ae.katapayadiEncode(t[0]! as String), '$t');
+    }
+    for (final r in _l(s['fr'])) {
+      final t = _l(r);
+      expectSame(t[2],
+          () => [ae.generateFullReport(t[0]! as int, t[1]! as String)], '$t');
+    }
+    expectSame(s['def'], ae.generateFullReport, 'default');
   });
 }
 

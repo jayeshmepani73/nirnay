@@ -16,8 +16,8 @@ Source: `jayeshmepani/astrology` at `733e3fd` (main) (Python). Target: this app 
 ## Progress
 
 - Files in scope: 143 Python files, 98,146 lines (tests, scripts and outputs excluded).
-- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 108 files, 77,059 lines.
-- Lines ported: 77,059 of 98,146 (78.51%).
+- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 109 files, 77,389 lines.
+- Lines ported: 77,389 of 98,146 (78.85%).
 
 ## How parity is checked
 
@@ -230,7 +230,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | # | Python file | Lines | Imports (in-project) | Target Dart file | Status | Parity test |
 |---|---|---:|---|---|---|---|
 | 120 | `astrology/advanced_transit_dasha.py` | 1,105 | `astrology/constants.py` | `lib/astrology/advanced_transit_dasha.dart` | parity-verified | `test/astrology/layer3_parity_test.dart` "advanced_transit_dasha.py" |
-| 121 | `astrology/divination/anka_yantra.py` | 330 | `astrology/constants.py` | `lib/astrology/divination/anka_yantra.dart` | not started | - |
+| 121 | `astrology/divination/anka_yantra.py` | 330 | `astrology/constants.py` | `lib/astrology/divination/anka_yantra.dart` | parity-verified | `test/astrology/layer10_parity_test.dart` |
 | 122 | `astrology/divination/numerology.py` | 112 | - | `lib/astrology/divination/numerology.dart` | parity-verified | `test/astrology/layer9_parity_test.dart` |
 | 123 | `astrology/divination/prashna.py` | 242 | `astrology/constants.py` | `lib/astrology/divination/prashna.dart` | not started | - |
 | 124 | `astrology/medical/samudrika.py` | 132 | `astrology/constants.py` | `lib/astrology/medical/samudrika.dart` | not started | - |
