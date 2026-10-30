@@ -498,9 +498,73 @@ def sec_tajika_yogas():
     OUTD["tajika_yogas"] = {"rows": rows, "misc": misc}
 
 
+# --- bhrigu/engine.py, jaimini/lagnas.py, kp/aspects.py, non_sage_nadi.py ---
+def sec_small4():
+    from astrology.bhrigu import engine as be
+    from astrology.jaimini import lagnas as jg
+    from astrology.kp import aspects as ka
+    from astrology.nadi_systems.non_sage_nadi import NonSageNadi
+    bh = []
+    for k in range(400):
+        pl = {p: lonv() for p in PLANETS if rng.random() > 0.1}
+        if k % 9 == 4:
+            pl = {p: (v + 360 * rng.choice([-1, 1, 2])) for p, v in pl.items()}
+        asc = lonv()
+        bh.append({"pl": enc(pl), "asc": enc(asc), "out": err(lambda: be.get_bhrigu_permutation_keys(pl, asc))})
+    bcp = []
+    for a in range(-3, 15):
+        for age in [-13.5, -0.5, 0.0, 0.99, 11.999, 12.0, 37.4, 100.0, rng.uniform(0, 120),
+                    float("nan"), float("inf")]:
+            bcp.append([a, enc(age), err(lambda: be.calculate_bhrigu_chakra_paddhati(a, age))])
+    vl = [[a, b, jg.get_varnada_lagna_sign(a, b)] for a in range(-13, 26) for b in range(-13, 26)]
+    lg = []
+    base = datetime.datetime(2026, 3, 1, 6, 0)
+    for k in range(600):
+        L, S, M = lonv(), lonv(), lonv()
+        if k % 10 == 3:
+            L, S, M = L - 360, S + 720, -M
+        sr = base + datetime.timedelta(days=rng.randint(0, 300), microseconds=rng.randint(0, 10**12))
+        bd = sr + datetime.timedelta(microseconds=rng.randint(-10**11, 10**11))
+        lg.append({"a": enc([L, S, M, bd, sr]),
+                   "out": err(lambda: jg.calculate_all_jaimini_lagnas(L, S, M, bd, sr))})
+    tb = []
+    for k in range(300):
+        s0, d, r = lonv() * rng.choice([1, -1, 3]), rng.uniform(-3000, 3000), rng.choice([0.5, 1.25, 75.0, 0.25, -2.0])
+        tb.append([enc(s0), enc(d), enc(r), err(lambda: jg.calculate_time_based_lagna(s0, d, r)),
+                   err(lambda: jg.calculate_pranapada_lagna_longitude(s0, d)),
+                   err(lambda: jg.calculate_sree_lagna_proportional(s0, d)),
+                   err(lambda: jg.calculate_indu_lagna(s0, d)),
+                   jg.is_odd_sign(int(d) % 50 - 25)])
+    kp = []
+    for k in range(300):
+        pl = {p: lonv() for p in PLANETS if rng.random() > 0.15}
+        if k % 3 == 0:
+            b = rng.uniform(0, 360)
+            for p in list(pl):
+                pl[p] = (b + rng.choice([0, 60, 90, 120, 180, 240]) + rng.uniform(-9, 9)) % 360
+        cusps = [lonv() for _ in range(rng.choice([12, 12, 0, 5]))]
+        orb = rng.choice([6.0, 8.0, 0.0, 12.5])
+        kp.append({"pl": enc(pl), "cusps": enc(cusps), "orb": enc(orb),
+                   "pa": err(lambda: ka.calculate_planetary_aspects(pl)),
+                   "pao": err(lambda: ka.calculate_planetary_aspects(pl, orb)),
+                   "ha": err(lambda: ka.calculate_house_aspects(cusps, pl)),
+                   "hao": err(lambda: ka.calculate_house_aspects(cusps, pl, orb))})
+    nn = NonSageNadi()
+    ns = []
+    for k in range(300):
+        pl = {p: lonv() for p in PLANETS if rng.random() > 0.15}
+        bd = {"ascendant": lonv() * rng.choice([1, 1, 2, -1]), "planets": pl}
+        tgt = rng.choice(PLANETS + ["Foo"])
+        ns.append({"bd": enc(bd), "t": tgt, "ck": err(lambda: nn.calculate_chandra_kala_nadi(bd)),
+                   "pn": err(lambda: nn.calculate_planetary_nadi(tgt, bd))})
+    ns.append({"bd": enc({}), "t": "Sun", "ck": err(lambda: nn.calculate_chandra_kala_nadi({})),
+               "pn": err(lambda: nn.calculate_planetary_nadi("Sun", {}))})
+    OUTD["small4"] = {"bh": bh, "bcp": bcp, "vl": vl, "lg": lg, "tb": tb, "kp": kp, "ns": ns}
+
+
 SECTIONS = [sec_jaimini_yogas, sec_jaimini_strength_longevity, sec_dasha_engine,
             sec_tajika_small, sec_numerology_nadi_core, sec_exporters,
-            sec_debts_panchapakshi, sec_tajika_yogas]
+            sec_debts_panchapakshi, sec_tajika_yogas, sec_small4]
 for s in SECTIONS:
     s()
 with gzip.open(OUT, "wt") as fh:

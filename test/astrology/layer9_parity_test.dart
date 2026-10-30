@@ -17,6 +17,11 @@ import 'package:nirnay_flutter/astrology/tajika/sahams.dart' as ts;
 import 'package:nirnay_flutter/astrology/lalkitab/debts.dart' as lkd;
 import 'package:nirnay_flutter/astrology/nadi/panchapakshi.dart' as ppk;
 import 'package:nirnay_flutter/astrology/tajika/yogas.dart' as tyg;
+import 'package:nirnay_flutter/astrology/bhrigu/engine.dart' as bhe;
+import 'package:nirnay_flutter/astrology/jaimini/lagnas.dart' as jlg;
+import 'package:nirnay_flutter/astrology/kp/aspects.dart' as kpa;
+import 'package:nirnay_flutter/astrology/nadi_systems/non_sage_nadi.dart'
+    as nsn;
 import 'parity_support.dart';
 
 final Map<String, Object?> g =
@@ -519,5 +524,65 @@ void main() {
     final kh = _l(misc['kh_none']);
     expectSame(kh[0], eng.checkKhallasara, 'kh none');
     expectSame(kh[1], () => eng.checkKhallasara({}), 'kh empty');
+  });
+
+  test(
+      'bhrigu/engine.py, jaimini/lagnas.py, kp/aspects.py, '
+      'nadi_systems/non_sage_nadi.py', () {
+    final s = _m(g['small4']);
+    for (final r in _l(s['bh'])) {
+      final m = _m(r);
+      final pl = pm(m['pl']);
+      expectSame(
+          m['out'], () => bhe.getBhriguPermutationKeys(pl, f(m['asc'])), '$pl');
+    }
+    for (final r in _l(s['bcp'])) {
+      final t = _l(r);
+      expectSame(t[2],
+          () => bhe.calculateBhriguChakraPaddhati(t[0]! as int, f(t[1])), '$t');
+    }
+    for (final r in _l(s['vl'])) {
+      final t = _l(r);
+      expect(jlg.getVarnadaLagnaSign(t[0]! as int, t[1]! as int), t[2],
+          reason: '$t');
+    }
+    for (final r in _l(s['lg'])) {
+      final m = _m(r);
+      final a = _l(m['a']);
+      expectSame(
+          m['out'],
+          () => jlg.calculateAllJaiminiLagnas(
+              f(a[0]), f(a[1]), f(a[2]), dt(a[3]), dt(a[4])),
+          '$a');
+    }
+    for (final r in _l(s['tb'])) {
+      final t = _l(r);
+      final (s0, d, rt) = (f(t[0]), f(t[1]), f(t[2]));
+      final w = '$t';
+      expectSame(t[3], () => jlg.calculateTimeBasedLagna(s0, d, rt), w);
+      expectSame(t[4], () => jlg.calculatePranapadaLagnaLongitude(s0, d), w);
+      expectSame(t[5], () => jlg.calculateSreeLagnaProportional(s0, d), w);
+      expectSame(t[6], () => jlg.calculateInduLagna(s0, d), w);
+      expect(jlg.isOddSign(pyIntMod(pyInt(d), 50) - 25), t[7], reason: w);
+    }
+    for (final r in _l(s['kp'])) {
+      final m = _m(r);
+      final pl = pm(m['pl']);
+      final cusps = [for (final c in _l(m['cusps'])) f(c)];
+      final orb = f(m['orb']);
+      final w = '$pl $cusps $orb';
+      expectSame(m['pa'], () => kpa.calculatePlanetaryAspects(pl), w);
+      expectSame(m['pao'], () => kpa.calculatePlanetaryAspects(pl, orb), w);
+      expectSame(m['ha'], () => kpa.calculateHouseAspects(cusps, pl), w);
+      expectSame(m['hao'], () => kpa.calculateHouseAspects(cusps, pl, orb), w);
+    }
+    final nn = nsn.NonSageNadi();
+    for (final r in _l(s['ns'])) {
+      final m = _m(r);
+      final bd = dec(m['bd'])! as Map<String, Object?>;
+      final t = m['t']! as String;
+      expectSame(m['ck'], () => nn.calculateChandraKalaNadi(bd), '$bd');
+      expectSame(m['pn'], () => nn.calculatePlanetaryNadi(t, bd), '$t $bd');
+    }
   });
 }
