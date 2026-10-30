@@ -366,4 +366,115 @@ void main() {
       }
     }
   });
+
+  test('section 7: khadga to kalanidhi, argala, jaimini rajayoga', () {
+    runChecks('s7', {
+      'khadga': (v, c) => v.checkKhadga(c),
+      'mahabhagya': (v, c) => v.checkMahabhagya(c),
+      'shrapit': (v, c) => v.checkShrapit(c),
+      'kusuma': (v, c) => v.checkKusuma(c),
+      'vahan': (v, c) => v.checkVahan(c),
+      'jaimini_rajayoga': (v, c) => v.checkJaiminiRajayoga(c),
+      'jaimini_ak_amk': (v, c) => v.checkJaiminiAkAmk(c),
+      'jaimini_ak_dk': (v, c) => v.checkJaiminiAkDk(c),
+      'jaimini_ak_pk': (v, c) => v.checkJaiminiAkPk(c),
+      'jaimini_amk_pk': (v, c) => v.checkJaiminiAmkPk(c),
+      'parijata_classic': (v, c) => v.checkParijataClassic(c),
+      'sharada': (v, c) => v.checkSharada(c),
+      'srikantha': (v, c) => v.checkSrikantha(c),
+      'virinchi': (v, c) => v.checkVirinchi(c),
+      'karakamsa_guru_krishi': (v, c) => v.checkKarakamsaGuruKrishi(c),
+      'sanjeevani': (v, c) => v.checkSanjeevani(c),
+      'upapada': (v, c) => v.checkUpapada(c),
+      'subhargala': (v, c) => v.checkSubhargala(c),
+      'poornargala': (v, c) => v.checkPoornargala(c),
+      'tripadargala': (v, c) => v.checkTripadargala(c),
+      'ardhargala': (v, c) => v.checkArdhargala(c),
+      'padargala': (v, c) => v.checkPadargala(c),
+      'argala': (v, c) => v.checkArgala(c),
+      'kendra_kona_rajayoga': (v, c) => v.checkKendraKonaRajayoga(c),
+      'sarada': (v, c) => v.checkSarada(c),
+      'guru_gangadhara': (v, c) => v.checkGuruGangadhara(c),
+      'amitayu': (v, c) => v.checkAmitayu(c),
+      'amsavatara': (v, c) => v.checkAmsavatara(c),
+      'budhaditya': (v, c) => v.checkBudhaditya(c),
+      'devendra': (v, c) => v.checkDevendra(c),
+      'kalanidhi': (v, c) => v.checkKalanidhi(c),
+    });
+  });
+
+  test('section 7: argument variants', () {
+    runChecks('s7x', {
+      'jaimini_rajayoga_any': (v, c) => v.checkJaiminiRajayoga(c, mode: 'any'),
+      'jaimini_rajayoga_vargas': (v, c) =>
+          v.checkJaiminiRajayoga(c, vargas: const ['D1', 'D9', 'D3']),
+      'jaimini_rajayoga_split': (v, c) => v.checkJaiminiRajayoga(
+            c,
+            samePlanet: false,
+            occupationCounts: true,
+            vargas: const ['D1', 'D9'],
+          ),
+      'jaimini_ak_pk_39_6': (v, c) => v.checkJaiminiAkPk(c, school: 'bphs_39_6'),
+      'parijata_own_d1': (v, c) =>
+          v.checkParijataClassic(c, allowOwnSign: true, navamsaOf: 'D1'),
+      'subhargala_legacy': (v, c) => v.checkSubhargala(c, school: 'legacy'),
+      'subhargala_strict': (v, c) => v.checkSubhargala(
+            c,
+            minOrder: 4,
+            reverseEven: 'only',
+            strictVacant: true,
+            rahuSpoils: false,
+          ),
+      'subhargala_never': (v, c) =>
+          v.checkSubhargala(c, minOrder: 2, reverseEven: 'never'),
+      'poornargala_legacy': (v, c) => v.checkPoornargala(c, school: 'legacy'),
+      'poornargala_any': (v, c) => v.checkPoornargala(c, minOrder: 1),
+      'tripadargala_legacy': (v, c) =>
+          v.checkTripadargala(c, school: 'legacy'),
+      'tripadargala_any': (v, c) =>
+          v.checkTripadargala(c, minOrder: 1, rahuSpoils: false),
+      'ardhargala_legacy': (v, c) => v.checkArdhargala(c, school: 'legacy'),
+      'ardhargala_any': (v, c) =>
+          v.checkArdhargala(c, minOrder: 1, reverseEven: 'only'),
+      'ardhargala_bad': (v, c) => v.checkArdhargala(c, school: 'x'),
+      'padargala_legacy': (v, c) => v.checkPadargala(c, school: 'legacy_ak'),
+      'padargala_any': (v, c) =>
+          v.checkPadargala(c, minOrder: 1, strictVacant: true),
+      'kendra_kona_placement': (v, c) => v.checkKendraKonaRajayoga(
+            c,
+            usePlacement: true,
+            evilHouses: const [3, 6, 8, 11, 12],
+            oneSidedOccupation: false,
+          ),
+      'kendra_kona_no_one_sided': (v, c) =>
+          v.checkKendraKonaRajayoga(c, oneSidedOccupation: false),
+    });
+  });
+
+  test('section 7: birth-time and gender context', () {
+    final names = [for (final n in _l(g['s7c'])) n! as String];
+    final extras = [
+      for (final e in _l(g['s7ctx']))
+        {for (final (k, x) in _entries(e)) k: _dec(x)},
+    ];
+    final checks = <String, _Check>{
+      'mahabhagya': (v, c) => v.checkMahabhagya(c),
+      'kalanidhi': (v, c) => v.checkKalanidhi(c),
+      'upapada': (v, c) => v.checkUpapada(c),
+    };
+    expect(names, checks.keys.toList());
+    for (final r in _l(g['rows'])) {
+      final row = r! as Map<String, Object?>;
+      final v = YogaVerifier();
+      final ctx = _ctx(v, row);
+      final want = _l(row['s7c']);
+      for (var i = 0; i < extras.length; i++) {
+        final s = want[i]! as Map<String, Object?>;
+        for (final MapEntry(key: n, value: fn) in checks.entries) {
+          final c = {...ctx, ...extras[i]};
+          expectSame(s[n], () => fn(v, c), '$n $i ${row['planets']}');
+        }
+      }
+    }
+  });
 }

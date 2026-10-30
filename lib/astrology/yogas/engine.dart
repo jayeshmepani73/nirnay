@@ -8,12 +8,15 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import '../core/constants_data.dart';
 import '../core/core.dart' show getHouseNumFromLagna, getSign;
 import '../core/py_compat.dart';
 import '../horoscope/aspects.dart'
     show getAspectsToPlanet, grahaDrishtiRules, hasMutualAspect;
+import '../horoscope/aspects.dart' as hasp
+    show getGrahaDrishtiHouses, getRashiAspects;
 import '../horoscope/divisional.dart' show divisional;
 import '../horoscope/relationships.dart'
     show compoundRelation, permanentRelation;
@@ -30,9 +33,13 @@ import '../utils.dart'
         getPlanetInHouse,
         getSignLord,
         getSignRelationshipForPlanet,
+        getRashiAspects,
         isConjunct;
+import '../strengths/shadbala.dart' show ShadbalaCalculator;
 
 part 'engine_retired.dart';
+part 'engine_gh.dart';
+part 'engine_checks_a.dart';
 
 typedef Ctx = Map<String, Object?>;
 

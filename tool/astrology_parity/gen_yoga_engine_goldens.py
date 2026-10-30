@@ -120,7 +120,8 @@ EXTRA_CALLS = [
 # yoga_options variants covering the option branches (index 0 = none).
 OPTION_SETS = [
     None,
-    {"strength_mode": "dignity", "mercury_benefic_rule": "always", "co_lord_mode": "stronger"},
+    {"strength_mode": "dignity", "mercury_benefic_rule": "always", "co_lord_mode": "stronger",
+     "kalanidhi_sign_branch": False, "kalanidhi_link": "yuti"},
     {"shadbala_virupas": {"Sun": 400.0, "Moon": 300.0, "Mars": 350.0, "Mercury": 420.0,
                           "Jupiter": 380.0, "Venus": 340.0, "Saturn": 250.0}},
     {"moon_benefic_mode": "ashtami", "moon_ashtami_edge": "tithi_start",
@@ -130,7 +131,9 @@ OPTION_SETS = [
      "srinatha_school": "phaladeepika", "matsya_school": "malefics_1_9",
      "matsya_chaturasra": "either", "kurma_each_house": True,
      "kurma_benefic_dignity_chart": "D1", "chamara_two_benefics": "across",
-     "harihara_school": "raman", "arudha_co_lord_compare": "degree"},
+     "harihara_school": "raman", "arudha_co_lord_compare": "degree",
+     "kusuma_school": "raman", "sarada_school": "jataka_parijata", "kalanidhi_link": "ckn",
+     "upapada_house": 2},
     {"moon_benefic_requires_waxing": False, "gaja_kesari_mode": "jp", "kema_mode": "jaimini",
      "lagnadhi_mode": "jp", "asubha_mode": "jp", "adhi_reference": "moon", "adhi_min_benefics": 2,
      "adhi_no_malefics": True, "amala_occupants": "seven_grahas", "amala_exclusive": True,
@@ -151,8 +154,43 @@ OPTION_SETS = [
      "kema_aspected_by_all_cancels": True, "kema_conjunction_cancels": True,
      "kema_kendra_from_moon_cancels": True, "kema_lagna_kendra_cancels": True,
      "kema_moon_in_kendra_cancels": True, "moon_is_benefic": True,
-     "bheri_occupants": ["Sun", "Moon", "Jupiter", "Venus", "Rahu"], "harihara_school": "jataka_parijata"},
+     "bheri_occupants": ["Sun", "Moon", "Jupiter", "Venus", "Rahu"], "harihara_school": "jataka_parijata",
+     "sarada_split": True, "devendra_require_strong": True, "kalanidhi_link": "drishti",
+     "budhaditya_min_separation": 10.0},
 ]
+S7 = ["khadga", "mahabhagya", "shrapit", "kusuma", "vahan", "jaimini_rajayoga", "jaimini_ak_amk",
+      "jaimini_ak_dk", "jaimini_ak_pk", "jaimini_amk_pk", "parijata_classic", "sharada", "srikantha",
+      "virinchi", "karakamsa_guru_krishi", "sanjeevani", "upapada", "subhargala", "poornargala",
+      "tripadargala", "ardhargala", "padargala", "argala", "kendra_kona_rajayoga", "sarada",
+      "guru_gangadhara", "amitayu", "amsavatara", "budhaditya", "devendra", "kalanidhi"]
+S7_CALLS = [
+    ("jaimini_rajayoga_any", "_check_jaimini_rajayoga", {"mode": "any"}),
+    ("jaimini_rajayoga_vargas", "_check_jaimini_rajayoga", {"vargas": ("D1", "D9", "D3")}),
+    ("jaimini_rajayoga_split", "_check_jaimini_rajayoga",
+     {"same_planet": False, "occupation_counts": True, "vargas": ("D1", "D9")}),
+    ("jaimini_ak_pk_39_6", "_check_jaimini_ak_pk", {"school": "bphs_39_6"}),
+    ("parijata_own_d1", "_check_parijata_classic", {"allow_own_sign": True, "navamsa_of": "D1"}),
+    ("subhargala_legacy", "_check_subhargala", {"school": "legacy"}),
+    ("subhargala_strict", "_check_subhargala",
+     {"min_order": 4, "reverse_even": "only", "strict_vacant": True, "rahu_spoils": False}),
+    ("subhargala_never", "_check_subhargala", {"min_order": 2, "reverse_even": "never"}),
+    ("poornargala_legacy", "_check_poornargala", {"school": "legacy"}),
+    ("poornargala_any", "_check_poornargala", {"min_order": 1}),
+    ("tripadargala_legacy", "_check_tripadargala", {"school": "legacy"}),
+    ("tripadargala_any", "_check_tripadargala", {"min_order": 1, "rahu_spoils": False}),
+    ("ardhargala_legacy", "_check_ardhargala", {"school": "legacy"}),
+    ("ardhargala_any", "_check_ardhargala", {"min_order": 1, "reverse_even": "only"}),
+    ("ardhargala_bad", "_check_ardhargala", {"school": "x"}),
+    ("padargala_legacy", "_check_padargala", {"school": "legacy_ak"}),
+    ("padargala_any", "_check_padargala", {"min_order": 1, "strict_vacant": True}),
+    ("kendra_kona_placement", "_check_kendra_kona_rajayoga",
+     {"use_placement": True, "evil_houses": (3, 6, 8, 11, 12), "one_sided_occupation": False}),
+    ("kendra_kona_no_one_sided", "_check_kendra_kona_rajayoga", {"one_sided_occupation": False}),
+]
+# ctx additions for the birth-time and gender dependent checks.
+S7_CTX = [{}, {"gender": "male"}, {"gender": "Female"}, {"is_day_birth": True},
+          {"is_day_birth": False, "gender": "male"}, {"is_day_birth": 0}]
+S7_CTX_CHECKS = ["mahabhagya", "kalanidhi", "upapada"]
 ADJ = [(c, o, e) for c in ["Moon", "Sun", "Mars", "Pluto"] for o in [1, 2, 12, 14, -1]
        for e in [[], ["Sun", "Rahu", "Ketu"]]]
 MAHA = ["Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Sun", "Rahu"]
@@ -199,6 +237,8 @@ for k in range(500 + len(CRAFTED)):
         kw["special_lagnas"] = {"HL": lonv()}
         kw["arudhas"] = {"AL": lonv()}
         kw["chart_type"] = "D9"
+    if k % 7 == 3:
+        kw["special_lagnas"] = {"HL": lonv(), "GL": lonv()}
     oi = k % len(OPTION_SETS)
     if OPTION_SETS[oi] is not None:
         kw["yoga_options"] = copy.deepcopy(OPTION_SETS[oi])
@@ -243,9 +283,15 @@ for k in range(500 + len(CRAFTED)):
         "c4": [err(lambda: v._check_4_continuous_houses(ctx, h)) for h in range(-1, 14)],
         "c7": [err(lambda: v._check_7_consecutive_houses(ctx, h)) for h in range(-1, 14)],
     }
+    row["s7"] = {n: err(lambda: getattr(v, "_check_" + n)(ctx)) for n in S7}
+    row["s7x"] = {lab: err(lambda: getattr(v, m)(ctx, **a)) for lab, m, a in S7_CALLS}
+    row["s7c"] = [{n: err(lambda: getattr(v, "_check_" + n)(dict(ctx, **extra)))
+                   for n in S7_CTX_CHECKS} for extra in S7_CTX]
     rows.append(row)
 
 with gzip.open(OUT, "wt") as fh:
     json.dump({"s6": S6, "s5": S5, "adj": [list(a) for a in ADJ], "s2": S2, "maha": MAHA,
-               "extra": [lab for lab, _, _ in EXTRA_CALLS], "planets": PLANETS + ["Pluto"], "rows": rows}, fh)
+               "extra": [lab for lab, _, _ in EXTRA_CALLS], "planets": PLANETS + ["Pluto"],
+               "s7": S7, "s7x": [lab for lab, _, _ in S7_CALLS], "s7c": S7_CTX_CHECKS,
+               "s7ctx": [{"map": [[a, enc(b)] for a, b in e.items()]} for e in S7_CTX], "rows": rows}, fh)
 print(OUT, os.path.getsize(OUT))
