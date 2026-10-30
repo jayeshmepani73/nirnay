@@ -435,9 +435,72 @@ def sec_debts_panchapakshi():
     OUTD["debts_panchapakshi"] = {"debts": debts, "jan": jan, "rows": rows}
 
 
+# --- tajika/yogas.py ---------------------------------------------------------
+def _sort_contacts(v):
+    """Kuttha contact lists come from set iteration (hash-seed order) in
+    Python; they are stored sorted and the Dart test sorts them too."""
+    if isinstance(v, dict):
+        return {k: (sorted(x) if k in ("benefic_contacts", "malefic_contacts") and isinstance(x, list)
+                    else _sort_contacts(x)) for k, x in v.items()}
+    if isinstance(v, list):
+        return [_sort_contacts(x) for x in v]
+    return v
+
+
+def sec_tajika_yogas():
+    from astrology.tajika.yogas import TajikaYogaEngine
+    eng = TajikaYogaEngine()
+    seven = PLANETS[:7]
+    pairs_m = ["check_ithasala", "check_easarpha", "check_nakta", "check_yamaya", "check_manau",
+               "check_kamboola", "check_gairi_kamboola", "check_rudda", "check_duhphali_kutth",
+               "check_dutthota_davira", "check_tambira", "check_kutta", "check_durapha",
+               "calculate_all_yogas"]
+    rows = []
+    for k in range(300):
+        pl = planets()
+        if k % 3 == 0:  # tight clusters so orbs bind
+            base = rng.uniform(0, 360)
+            for p in seven:
+                pl[p] = (base + rng.uniform(-20, 20)) % 360
+        if k % 11 == 4:
+            pl["Moon"] = rng.randint(0, 11) * 30 + 29.5
+        if k % 13 == 6:
+            del pl[rng.choice(seven)]
+        ctx = {"planets": pl}
+        if k % 2:
+            ctx["houses"] = {p: rng.choice([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, None]) for p in pl}
+            if k % 10 == 1:
+                ctx["houses"] = {p: rng.choice([3, 6, 9, 12]) for p in pl}
+            if k % 10 == 3:
+                ctx["houses"] = {p: rng.choice([1, 2, 4, 5, 7, 8, 10, 11]) for p in pl}
+        if k % 4 == 1:
+            ctx["retrograde_list"] = rng.sample(seven, rng.randint(0, 3))
+        if k % 5 == 2:
+            ctx["asc_lon"] = lonv()
+        if k % 7 == 3:
+            ctx["planetary_states"] = {p: {"is_retrograde": rng.random() < 0.3} for p in seven}
+        prs = [tuple(rng.sample(seven, 2)) for _ in range(3)] + [("Moon", rng.choice(seven)),
+                                                                 (rng.choice(seven), "Rahu")]
+        out = []
+        for L, K in prs:
+            res = {m: err(lambda: getattr(eng, m)(L, K, ctx)) for m in pairs_m}
+            if k % 6 == 0:
+                res["analyze"] = err(lambda: _sort_contacts(eng.analyze(L, K, ctx)))
+            out.append([L, K, res])
+        glob = {"khallasara": err(lambda: eng.check_khallasara(ctx)),
+                "ikkavala": err(lambda: eng.check_ikkavala(ctx)),
+                "induvara": err(lambda: eng.check_induvara(ctx))}
+        rows.append({"ctx": enc(ctx), "pairs": out, "glob": glob})
+    misc = {"aspect": [[a, b, eng.get_tajika_aspect(a, b)] for a in range(-2, 14) for b in range(-2, 14)],
+            "rank": [[p, eng.get_planet_speed_rank(p)] for p in PLANETS + ["Foo"]],
+            "orb": [[a, b, enc(eng.get_mean_deeptamsha(a, b))] for a in PLANETS + ["Foo"] for b in PLANETS],
+            "kh_none": [err(lambda: eng.check_khallasara()), err(lambda: eng.check_khallasara({}))]}
+    OUTD["tajika_yogas"] = {"rows": rows, "misc": misc}
+
+
 SECTIONS = [sec_jaimini_yogas, sec_jaimini_strength_longevity, sec_dasha_engine,
             sec_tajika_small, sec_numerology_nadi_core, sec_exporters,
-            sec_debts_panchapakshi]
+            sec_debts_panchapakshi, sec_tajika_yogas]
 for s in SECTIONS:
     s()
 with gzip.open(OUT, "wt") as fh:

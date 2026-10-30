@@ -16,6 +16,7 @@ import 'package:nirnay_flutter/astrology/tajika/patyayini.dart' as tp;
 import 'package:nirnay_flutter/astrology/tajika/sahams.dart' as ts;
 import 'package:nirnay_flutter/astrology/lalkitab/debts.dart' as lkd;
 import 'package:nirnay_flutter/astrology/nadi/panchapakshi.dart' as ppk;
+import 'package:nirnay_flutter/astrology/tajika/yogas.dart' as tyg;
 import 'parity_support.dart';
 
 final Map<String, Object?> g =
@@ -45,6 +46,24 @@ Object? dec(Object? v) {
 Map<String, double> pm(Object? v) => {
       for (final (k, x) in _entries(v)) k! as String: f(x),
     };
+
+/// Kuttha contact lists sorted, as the fixture stores them (Python builds
+/// them from set iteration, whose order is per process).
+Object? _sortContacts(Object? v) {
+  if (v is Map<String, Object?>) {
+    return {
+      for (final MapEntry(:key, :value) in v.entries)
+        key: (key == 'benefic_contacts' || key == 'malefic_contacts') &&
+                value is List
+            ? ([...value.cast<String>()]..sort())
+            : _sortContacts(value),
+    };
+  }
+  if (v is List) {
+    return [for (final x in v) _sortContacts(x)];
+  }
+  return v;
+}
 
 void main() {
   test('jaimini/yogas.py', () {
@@ -423,17 +442,82 @@ void main() {
     }
     for (final r in _l(s['jan'])) {
       final t = _l(r);
-      expectSame(t[2], () => ppk.getJanmaPakshi(t[0]! as int, t[1]! as bool),
-          '$t');
+      expectSame(
+          t[2], () => ppk.getJanmaPakshi(t[0]! as int, t[1]! as bool), '$t');
     }
     for (final r in _l(s['rows'])) {
       final m = _m(r);
       final a = _l(m['a']);
       expectSame(
           m['out'],
-          () => ppk.calculatePanchapakshi(dt(a[0]), dt(a[1]), dt(a[2]),
-              dt(a[3]), a[4]! as int, a[5]! as bool, a[6]! as int, a[7] as bool?),
+          () => ppk.calculatePanchapakshi(
+              dt(a[0]),
+              dt(a[1]),
+              dt(a[2]),
+              dt(a[3]),
+              a[4]! as int,
+              a[5]! as bool,
+              a[6]! as int,
+              a[7] as bool?),
           '$a');
     }
+  });
+
+  test('tajika/yogas.py', () {
+    final s = _m(g['tajika_yogas']);
+    final eng = tyg.TajikaYogaEngine();
+    final methods =
+        <String, Object? Function(String, String, Map<String, Object?>)>{
+      'check_ithasala': eng.checkIthasala,
+      'check_easarpha': eng.checkEasarpha,
+      'check_nakta': eng.checkNakta,
+      'check_yamaya': eng.checkYamaya,
+      'check_manau': eng.checkManau,
+      'check_kamboola': eng.checkKamboola,
+      'check_gairi_kamboola': eng.checkGairiKamboola,
+      'check_rudda': eng.checkRudda,
+      'check_duhphali_kutth': eng.checkDuhphaliKutth,
+      'check_dutthota_davira': eng.checkDutthotaDavira,
+      'check_tambira': eng.checkTambira,
+      'check_kutta': eng.checkKutta,
+      'check_durapha': eng.checkDurapha,
+      'calculate_all_yogas': eng.calculateAllYogas,
+      'analyze': (l, k, c) => _sortContacts(eng.analyze(l, k, c)),
+    };
+    for (final r in _l(s['rows'])) {
+      final m = _m(r);
+      final ctx = dec(m['ctx'])! as Map<String, Object?>;
+      for (final p in _l(m['pairs'])) {
+        final t = _l(p);
+        final lg = t[0]! as String;
+        final ky = t[1]! as String;
+        for (final MapEntry(key: name, value: want) in _m(t[2]).entries) {
+          expectSame(
+              want, () => methods[name]!(lg, ky, ctx), '$name $lg $ky $ctx');
+        }
+      }
+      final gl = _m(m['glob']);
+      expectSame(gl['khallasara'], () => eng.checkKhallasara(ctx), 'kh $ctx');
+      expectSame(gl['ikkavala'], () => eng.checkIkkavala(ctx), 'ik $ctx');
+      expectSame(gl['induvara'], () => eng.checkInduvara(ctx), 'in $ctx');
+    }
+    final misc = _m(s['misc']);
+    for (final a in _l(misc['aspect'])) {
+      final t = _l(a);
+      expect(eng.getTajikaAspect(t[0]! as int, t[1]! as int), t[2],
+          reason: '$t');
+    }
+    for (final a in _l(misc['rank'])) {
+      final t = _l(a);
+      expect(eng.getPlanetSpeedRank(t[0]! as String), t[1], reason: '$t');
+    }
+    for (final a in _l(misc['orb'])) {
+      final t = _l(a);
+      expectSame(t[2],
+          () => eng.getMeanDeeptamsha(t[0]! as String, t[1]! as String), '$t');
+    }
+    final kh = _l(misc['kh_none']);
+    expectSame(kh[0], eng.checkKhallasara, 'kh none');
+    expectSame(kh[1], () => eng.checkKhallasara({}), 'kh empty');
   });
 }

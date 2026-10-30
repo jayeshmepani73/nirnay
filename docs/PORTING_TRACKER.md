@@ -16,8 +16,8 @@ Source: `jayeshmepani/astrology` at `733e3fd` (main) (Python). Target: this app 
 ## Progress
 
 - Files in scope: 143 Python files, 98,146 lines (tests, scripts and outputs excluded).
-- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 92 files, 73,058 lines.
-- Lines ported: 73,058 of 98,146 (74.44%).
+- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 93 files, 73,661 lines.
+- Lines ported: 73,661 of 98,146 (75.05%).
 
 ## How parity is checked
 
@@ -201,7 +201,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | 95 | `astrology/satyacharya/__init__.py` | 0 | - | `-` | n/a (package marker) | - |
 | 96 | `astrology/tajika/patyayini.py` | 84 | - | `lib/astrology/tajika/patyayini.dart` | parity-verified | `test/astrology/layer9_parity_test.dart` |
 | 97 | `astrology/tajika/sahams.py` | 150 | - | `lib/astrology/tajika/sahams.dart` | parity-verified | `test/astrology/layer9_parity_test.dart` |
-| 98 | `astrology/tajika/yogas.py` | 603 | `astrology/constants.py` | `lib/astrology/tajika/yogas.dart` | not started | - |
+| 98 | `astrology/tajika/yogas.py` | 603 | `astrology/constants.py` | `lib/astrology/tajika/yogas.dart` | parity-verified | `test/astrology/layer9_parity_test.dart` |
 | 143 | `astrology/tajika/configurations.py` | 872 | - | `lib/astrology/tajika/configurations.dart` | parity-verified | `test/astrology/tajika_config_parity_test.dart` (kuttha contact lists compared sorted: Python builds them from sets) |
 | 99 | `astrology/bhrigu/engine.py` | 136 | `astrology/constants.py`, `astrology/core.py` | `lib/astrology/bhrigu/engine.dart` | not started | - |
 | 100 | `astrology/jaimini/lagnas.py` | 212 | `astrology/constants.py`, `astrology/core.py` | `lib/astrology/jaimini/lagnas.dart` | not started | - |
