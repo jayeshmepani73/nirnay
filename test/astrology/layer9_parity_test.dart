@@ -1,6 +1,11 @@
 // Parity: the smaller astrology modules ported after the yoga engine,
 // against Python goldens (tool/astrology_parity/gen_layer9_goldens.py).
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nirnay_flutter/astrology/core/py_compat.dart';
+import 'package:nirnay_flutter/astrology/core/core.dart' as core;
+import 'package:nirnay_flutter/astrology/dasha/dasha.dart' as dd;
+import 'package:nirnay_flutter/astrology/dasha/engine.dart' as de;
+import 'package:nirnay_flutter/astrology/dasha/mudda.dart' as mu;
 import 'package:nirnay_flutter/astrology/jaimini/longevity.dart' as jl;
 import 'package:nirnay_flutter/astrology/jaimini/strength.dart' as js;
 import 'package:nirnay_flutter/astrology/jaimini/yogas.dart' as jy;
@@ -141,5 +146,228 @@ void main() {
         'pair3 $w',
       );
     }
+  });
+
+  test('dasha/engine.py', () {
+    final s = _m(g['dasha_engine']);
+    for (final r in _l(s['rows'])) {
+      final row = _m(r);
+      final pl = pm(row['pl']);
+      final asc = f(row['asc']);
+      final d = dt(row['date']);
+      final bd = <String, Object>{'planets': pl, 'ascendant': asc, 'date': d};
+      if (row['ad'] != null) {
+        bd['ascendant_degree'] = f(row['ad']);
+      }
+      if (row['gender'] != null) {
+        bd['gender'] = row['gender']!;
+      }
+      final moon = pl['Moon']!;
+      final sun = pl['Sun']!;
+      final ascS = pyInt(asc / 30);
+      final w = '${row['pl']} ${row['asc']} ${row['date']}';
+      final sa = _l(row['sub_args']);
+      expectSame(
+        row['sub'],
+        () => de.subtractPeriod(
+          d,
+          sa[0]! as int,
+          sa[1]! as int,
+          isFloat(sa[2]) ? f(sa[2]) : sa[2]! as int,
+        ),
+        'sub $w',
+      );
+      expectSame(row['bal'], () => de.getDashaBalance(moon, d), 'bal $w');
+      final k = _l(s['rows']).indexOf(r);
+      expectSame(
+        row['vim'],
+        () => de.generateVimsottariSequence(
+          bd,
+          depth: k < 2 ? 5 : (k % 3) + 1,
+        ),
+        'vim $w',
+      );
+      expectSame(row['yog_bal'], () => de.getYoginiBalance(moon, d), w);
+      expectSame(
+        row['yog'],
+        () => de.generateYoginiSequence(bd, depth: (k % 3) + 1),
+        'yog $w',
+      );
+      expectSame(
+        row['chara'],
+        () => de.getCharaDashaSequence(bd, depth: (k % 3) + 1),
+        'chara $w',
+      );
+      expectSame(row['nar'], () => de.calculateNarayanaDasha(ascS, pl), w);
+      expectSame(row['drig'], () => de.calculateDrigDasha(ascS, pl), w);
+      expectSame(row['shoola'], () => de.calculateShoolaDasha(ascS, pl), w);
+      expectSame(row['kcd'], () => de.calculateKaalaChakraDasha(moon), w);
+      expectSame(
+        row['cond'],
+        () => de.checkConditionDashas(bd, pl, ascS, sun, moon),
+        'cond $w',
+      );
+      expectSame(row['sthira0'], () => de.getSthiraDasha(bd), w);
+      expectSame(row['nav'], () => de.calculateNavamshaDasha(asc, pl), w);
+      expectSame(row['mand'], () => de.calculateMandookaDasha(ascS, pl), w);
+      final named = <String, Object Function(Map<String, Object>)>{
+        'ashtottari': de.calculateAshtottariDasha,
+        'shodashottari': de.calculateShodashottariDasha,
+        'dwisaptati': de.calculateDwisaptatiDasha,
+        'dwadashottari': de.calculateDwadashottariDasha,
+        'shat_trimshat': de.calculateShatTrimshatDasha,
+        'panchottari': de.calculatePanchottariDasha,
+        'shatabdika': de.calculateShatabdikaDasha,
+        'chaturashiti': de.calculateChaturashitiDasha,
+        'shastihayani': de.calculateShastihayaniDasha,
+        'saptashiti': de.calculateSaptashitiDasha,
+        'sthira': de.calculateSthiraDasha,
+        'kendra': de.calculateKendraDasha,
+        'karaka': de.calculateKarakaDasha,
+        'yogardha': de.calculateYogardhaDasha,
+        'naisargika': de.calculateNaisargikaDasha,
+        'panchasvara': de.calculatePanchasvaraDasha,
+        'sandhya': de.calculateSandhyaDasha,
+        'trikona': de.calculateTrikonaDasha,
+        'tara': de.calculateTaraDasha,
+        'shishu': de.calculateShishuDasha,
+        'chakra': de.calculateChakraDasha,
+      };
+      for (final MapEntry(key: n, value: fn) in named.entries) {
+        expectSame(row[n], () => fn(bd), '$n $w');
+      }
+      final bb = <String, List<num>>{
+        for (final (p, x) in _entries(row['bb']))
+          p! as String: [for (final v in _l(x)) v! as int],
+      };
+      expectSame(
+        row['avd'],
+        () => de.calculateAshtakavargaDasha(bd, bb),
+        'avd $w',
+      );
+      final ly = <String, num>{
+        for (final (p, x) in _entries(row['ly']))
+          p! as String: isFloat(x) ? f(x) : x! as int,
+      };
+      expectSame(row['ayur'], () => de.calculateAyurDasha(bd, ly), 'ayur $w');
+      final pa = row['pa'];
+      expectSame(
+        row['pachaka'],
+        () => de.calculatePachakaDasha(isFloat(pa) ? f(pa) : pa! as int),
+        'pachaka $w',
+      );
+    }
+    for (final r in _l(s['sign_rows'])) {
+      final row = _m(r);
+      final pl = pm(row['pl']);
+      final sIdx = row['s']! as int;
+      final occ = <int, List<String>>{};
+      for (final MapEntry(key: p, value: lon) in pl.entries) {
+        (occ[pyInt(lon / 30)] ??= []).add(p);
+      }
+      final w = '${row['pl']} $sIdx';
+      final planets = [
+        'Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', //
+        'Rahu', 'Ketu',
+      ];
+      final sc = _l(row['score']);
+      for (var i = 0; i < planets.length; i++) {
+        expectSame(
+          sc[i],
+          () => de.getPlanetStrengthScore(planets[i], pl, occ),
+          'score $w',
+        );
+      }
+      expectSame(
+        row['lord'],
+        () {
+          final (lon, name) = de.getStrongerLordSign(sIdx, pl, occ);
+          return [lon, name];
+        },
+        'lord $w',
+      );
+      expectSame(row['cy'], () => de.calculateCharaYears(sIdx, pl, occ), w);
+      expectSame(row['np'], () => de.getNarayanaPeriod(sIdx, pl), w);
+      expectSame(row['ra'], () => de.getRashiAspects(sIdx), w);
+    }
+  });
+
+  test('dasha/__init__.py exports', () {
+    expect(
+        identical(dd.calculateAshtakavargaDasha, de.calculateAshtakavargaDasha),
+        isTrue);
+    expect(identical(dd.calculateAshtottariDasha, de.calculateAshtottariDasha),
+        isTrue);
+    expect(identical(dd.calculateAyurDasha, de.calculateAyurDasha), isTrue);
+    expect(identical(dd.calculateChakraDasha, de.calculateChakraDasha), isTrue);
+    expect(
+        identical(dd.calculateChaturashitiDasha, de.calculateChaturashitiDasha),
+        isTrue);
+    expect(identical(dd.calculateDrigDasha, de.calculateDrigDasha), isTrue);
+    expect(
+        identical(
+            dd.calculateDwadashottariDasha, de.calculateDwadashottariDasha),
+        isTrue);
+    expect(identical(dd.calculateDwisaptatiDasha, de.calculateDwisaptatiDasha),
+        isTrue);
+    expect(
+        identical(dd.calculateKaalaChakraDasha, de.calculateKaalaChakraDasha),
+        isTrue);
+    expect(identical(dd.calculateKarakaDasha, de.calculateKarakaDasha), isTrue);
+    expect(identical(dd.calculateKendraDasha, de.calculateKendraDasha), isTrue);
+    expect(identical(dd.calculateMandookaDasha, de.calculateMandookaDasha),
+        isTrue);
+    expect(identical(dd.calculateNaisargikaDasha, de.calculateNaisargikaDasha),
+        isTrue);
+    expect(identical(dd.calculateNarayanaDasha, de.calculateNarayanaDasha),
+        isTrue);
+    expect(identical(dd.calculateNavamshaDasha, de.calculateNavamshaDasha),
+        isTrue);
+    expect(
+        identical(dd.calculatePachakaDasha, de.calculatePachakaDasha), isTrue);
+    expect(
+        identical(dd.calculatePanchasvaraDasha, de.calculatePanchasvaraDasha),
+        isTrue);
+    expect(
+        identical(dd.calculatePanchottariDasha, de.calculatePanchottariDasha),
+        isTrue);
+    expect(
+        identical(dd.calculateSandhyaDasha, de.calculateSandhyaDasha), isTrue);
+    expect(identical(dd.calculateSaptashitiDasha, de.calculateSaptashitiDasha),
+        isTrue);
+    expect(
+        identical(dd.calculateShastihayaniDasha, de.calculateShastihayaniDasha),
+        isTrue);
+    expect(
+        identical(dd.calculateShatTrimshatDasha, de.calculateShatTrimshatDasha),
+        isTrue);
+    expect(identical(dd.calculateShatabdikaDasha, de.calculateShatabdikaDasha),
+        isTrue);
+    expect(identical(dd.calculateShishuDasha, de.calculateShishuDasha), isTrue);
+    expect(
+        identical(
+            dd.calculateShodashottariDasha, de.calculateShodashottariDasha),
+        isTrue);
+    expect(identical(dd.calculateShoolaDasha, de.calculateShoolaDasha), isTrue);
+    expect(identical(dd.calculateSthiraDasha, de.calculateSthiraDasha), isTrue);
+    expect(identical(dd.calculateTaraDasha, de.calculateTaraDasha), isTrue);
+    expect(
+        identical(dd.calculateTrikonaDasha, de.calculateTrikonaDasha), isTrue);
+    expect(
+        identical(dd.calculateVarnadaDasha, de.calculateVarnadaDasha), isTrue);
+    expect(identical(dd.calculateYogardhaDasha, de.calculateYogardhaDasha),
+        isTrue);
+    expect(identical(dd.checkConditionDashas, de.checkConditionDashas), isTrue);
+    expect(
+        identical(dd.generateVimsottariSequence, de.generateVimsottariSequence),
+        isTrue);
+    expect(identical(dd.generateYoginiSequence, de.generateYoginiSequence),
+        isTrue);
+    expect(
+        identical(dd.getCharaDashaSequence, de.getCharaDashaSequence), isTrue);
+    expect(identical(dd.getDashaBalance, de.getDashaBalance), isTrue);
+    expect(identical(dd.getDurationYmd, core.getDurationYmd), isTrue);
+    expect(identical(dd.getSthiraDasha, de.getSthiraDasha), isTrue);
+    expect(identical(dd.calculateMuddaDasha, mu.calculateMuddaDasha), isTrue);
   });
 }

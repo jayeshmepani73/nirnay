@@ -6,6 +6,7 @@ engine (Jaimini yogas onward), one section per module.
 
 from __future__ import annotations
 
+import datetime
 import gzip
 import json
 import os
@@ -33,6 +34,11 @@ def enc(v):
         return {"set": sorted(v)}
     if isinstance(v, dict):
         return {"map": [[enc(k), enc(x)] for k, x in v.items()]}
+    if isinstance(v, datetime.datetime):
+        off = v.utcoffset()
+        return {"dt": [v.year, v.month, v.day, v.hour, v.minute, v.second, v.microsecond,
+                       None if off is None else off // datetime.timedelta(microseconds=1),
+                       None if v.tzinfo is None else v.tzname()]}
     raise TypeError(type(v))
 
 
@@ -143,7 +149,90 @@ def sec_jaimini_strength_longevity():
     OUTD["jaimini_strength_longevity"] = {"rows": rows}
 
 
-SECTIONS = [sec_jaimini_yogas, sec_jaimini_strength_longevity]
+def dob(k):
+    if k % 11 == 0:
+        d = datetime.datetime(rng.choice([1904, 1960, 2000, 2024]), 2, 29,
+                              rng.randint(0, 23), rng.randint(0, 59), rng.randint(0, 59))
+    elif k % 11 == 1:
+        d = datetime.datetime(rng.randint(1800, 2100), rng.choice([1, 3, 5, 7, 8, 10, 12]), 31,
+                              rng.randint(0, 23), rng.randint(0, 59))
+    else:
+        d = datetime.datetime(rng.randint(1800, 2100), rng.randint(1, 12), rng.randint(1, 28),
+                              rng.randint(0, 23), rng.randint(0, 59), rng.randint(0, 59),
+                              rng.randint(0, 999999))
+    if k % 7 == 3:
+        d = d.replace(tzinfo=datetime.timezone(datetime.timedelta(minutes=rng.choice([330, -300, 0, 345]))))
+    return d
+
+
+# --- astrology/dasha/engine.py ---------------------------------------------
+def sec_dasha_engine():
+    from astrology.dasha import engine as de
+    rows = []
+    for k in range(160):
+        pl = planets()
+        if k % 9 == 4:
+            pl["Moon"] = rng.choice([0.0, 359.99999999999994, 13.333333333333334, 26.666666666666668,
+                                     359.9999999999, 3.3333333333333335])
+        asc = lonv()
+        bd = {"planets": pl, "ascendant": asc, "date": dob(k)}
+        if k % 2:
+            bd["ascendant_degree"] = asc if k % 4 == 1 else rng.uniform(0, 30)
+        if k % 5 == 2:
+            bd["gender"] = ["Male", "Female"][k % 2]
+        moon, sun, asc_s = pl["Moon"], pl["Sun"], int(asc / 30)
+        bb = {p: [rng.randint(0, 8) for _ in range(12)] for p in PLANETS[:7] if rng.random() < 0.8}
+        if k % 3 == 0:
+            bb["Moon"] = [4] * 11
+        ly = {p: rng.choice([0.0, -1.0, rng.uniform(0, 20), 7]) for p in PLANETS if rng.random() < 0.7}
+        d = bd["date"]
+        r = {"pl": enc(pl), "asc": enc(asc), "date": enc(d),
+             "ad": enc(bd.get("ascendant_degree")), "gender": bd.get("gender"),
+             "bb": enc(bb), "ly": enc(ly)}
+        sa = (rng.randint(0, 3), rng.randint(0, 14), rng.choice([rng.uniform(0, 40), 3, 0.0]))
+        r["sub_args"] = enc(list(sa))
+        r["sub"] = err(lambda: de.subtract_period(d, *sa))
+        r["bal"] = err(lambda: de.get_dasha_balance(moon, d))
+        r["vim"] = err(lambda: de.generate_vimsottari_sequence(bd, depth=5 if k < 2 else (k % 3) + 1))
+        r["yog_bal"] = err(lambda: de.get_yogini_balance(moon, d))
+        r["yog"] = err(lambda: de.generate_yogini_sequence(bd, depth=(k % 3) + 1))
+        r["chara"] = err(lambda: de.get_chara_dasha_sequence(bd, depth=(k % 3) + 1))
+        r["nar"] = err(lambda: de.calculate_narayana_dasha(asc_s, pl))
+        r["drig"] = err(lambda: de.calculate_drig_dasha(asc_s, pl))
+        r["shoola"] = err(lambda: de.calculate_shoola_dasha(asc_s, pl))
+        r["kcd"] = err(lambda: de.calculate_kaala_chakra_dasha(moon))
+        r["cond"] = err(lambda: de.check_condition_dashas(bd, pl, asc_s, sun, moon))
+        r["sthira0"] = err(lambda: de.get_sthira_dasha(bd))
+        r["nav"] = err(lambda: de.calculate_navamsha_dasha(asc, pl))
+        r["mand"] = err(lambda: de.calculate_mandooka_dasha(asc_s, pl))
+        for name in ["ashtottari", "shodashottari", "dwisaptati", "dwadashottari", "shat_trimshat",
+                     "panchottari", "shatabdika", "chaturashiti", "shastihayani", "saptashiti",
+                     "sthira", "kendra", "karaka", "yogardha", "naisargika", "panchasvara",
+                     "sandhya", "trikona", "tara", "shishu", "chakra"]:
+            r[name] = err(lambda: getattr(de, f"calculate_{name}_dasha")(bd))
+        r["avd"] = err(lambda: de.calculate_ashtakavarga_dasha(bd, bb))
+        r["ayur"] = err(lambda: de.calculate_ayur_dasha(bd, ly))
+        pa = rng.choice([12.0, 7, 0.5, rng.uniform(0, 30)])
+        r["pa"] = enc(pa)
+        r["pachaka"] = err(lambda: de.calculate_pachaka_dasha(pa))
+        rows.append(r)
+    sign_rows = []
+    for k in range(400):
+        pl = chart9(k)
+        s = rng.randint(0, 11)
+        occ = {}
+        for p, lon in pl.items():
+            occ.setdefault(int(lon / 30), []).append(p)
+        sign_rows.append({"pl": enc(pl), "s": s,
+                          "score": [err(lambda: de.get_planet_strength_score(p, pl, occ)) for p in PLANETS],
+                          "lord": err(lambda: de.get_stronger_lord_sign(s, pl, occ)),
+                          "cy": err(lambda: de.calculate_chara_years(s, pl, occ)),
+                          "np": err(lambda: de.get_narayana_period(s, pl)),
+                          "ra": err(lambda: de.get_rashi_aspects(s))})
+    OUTD["dasha_engine"] = {"rows": rows, "sign_rows": sign_rows}
+
+
+SECTIONS = [sec_jaimini_yogas, sec_jaimini_strength_longevity, sec_dasha_engine]
 for s in SECTIONS:
     s()
 with gzip.open(OUT, "wt") as fh:
