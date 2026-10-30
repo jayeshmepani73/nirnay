@@ -12,6 +12,8 @@ import 'package:nirnay_flutter/astrology/divination/prashna.dart';
 import 'package:nirnay_flutter/astrology/medical/ayurveda.dart';
 import 'package:nirnay_flutter/astrology/medical/death_prediction.dart';
 import 'package:nirnay_flutter/astrology/medical/gemology.dart';
+import 'package:nirnay_flutter/astrology/core/py_fraction.dart';
+import 'package:nirnay_flutter/astrology/matchmaking/engine.dart' as mm;
 import 'package:nirnay_flutter/astrology/mundane/sakuna.dart';
 import 'package:nirnay_flutter/astrology/transit_vedha.dart';
 import 'package:nirnay_flutter/astrology/mundane/samhita.dart';
@@ -530,6 +532,31 @@ void main() {
         why,
       );
       expectSame(t[18], () => checkSaturnDestructionTransit(a, b, c), why);
+    }
+  });
+  test('matchmaking/engine.py', () {
+    encHook = (v) => v is PyFraction
+        ? {
+            'frac': [v.numerator.toInt(), v.denominator.toInt()],
+          }
+        : null;
+    addTearDown(() => encHook = null);
+    for (final r in _l(g['matchmaking'])) {
+      final t = _l(r);
+      final b = dec(t[0])! as Map<String, Object?>;
+      final gl = dec(t[1])! as Map<String, Object?>;
+      final c = dec(t[2])! as Map<String, Object?>;
+      final why = '$b $gl $c';
+      expectSame(t[3], () => mm.evaluate(b, gl, c), why);
+      expectSame(t[4], () => mm.evaluateSingle(b, gl, c), why);
+      if (t[5] == null) {
+        continue;
+      }
+      expectSame(
+        t[5],
+        () => mm.ashtakoota(b, gl, mm.resolveConfig(c)),
+        why,
+      );
     }
   });
 }

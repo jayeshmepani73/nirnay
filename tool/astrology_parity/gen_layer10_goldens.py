@@ -37,6 +37,8 @@ def enc(v):
         return {"set": sorted(v)}
     if isinstance(v, dict):
         return {"map": [[enc(k), enc(x)] for k, x in v.items()]}
+    if type(v).__name__ == "Fraction":
+        return enc({"frac": [v.numerator, v.denominator]})
     if isinstance(v, datetime.datetime):
         off = v.utcoffset()
         return {"dt": [v.year, v.month, v.day, v.hour, v.minute, v.second, v.microsecond,
@@ -681,9 +683,75 @@ def sec_transit_vedha():
     OUTD["transit_vedha"] = rows
 
 
+def sec_matchmaking():
+    from astrology.matchmaking import engine as mm
+    rows = []
+    signs = mm.R + ["Bogus", None]
+
+    def person():
+        r = rng.random()
+        p = {"nakshatra": rng.randint(1, 27), "pada": rng.randint(1, 4)}
+        if r < 0.04:
+            p["nakshatra"] = rng.choice([0, 28, 5.0, True, None, "3"])
+        elif r < 0.08:
+            p["pada"] = rng.choice([0, 5, 2.0, False, None])
+        elif r < 0.12:
+            p["rashi"] = rng.choice([1, 5, 12, 3.0, "Mesha", None])
+        if rng.random() < 0.85:
+            k = {"mars_sign": rng.choice(signs) if rng.random() < 0.1 else rng.choice(mm.R)}
+            for ref in ("lagna", "moon", "venus"):
+                if rng.random() < 0.8:
+                    k["house_from_" + ref] = rng.choice([rng.randint(1, 12)] * 8 + [0, 13, 2.0, True, "7"])
+            for key in ("conj_jupiter", "conj_moon", "benefic_aspect"):
+                if rng.random() < 0.3:
+                    k[key] = rng.choice([True, False, 1, 0, None])
+            p["kuja"] = k
+        for key in ("navamsha_lord_strong", "mutual_love"):
+            if rng.random() < 0.25:
+                p[key] = rng.choice([True, False, 1, "yes"])
+        return p
+
+    def cfg():
+        c = {}
+        for key, ch in mm.CONFIG_CHOICES.items():
+            if rng.random() < 0.3:
+                c[key] = rng.choice(ch)
+        for key, sub in mm.CONFIG_SUBSETS.items():
+            if rng.random() < 0.3:
+                c[key] = rng.sample(list(sub), rng.randint(0, len(sub)))
+        r = rng.random()
+        if r < 0.03:
+            c["BOGUS"] = 1
+        elif r < 0.06:
+            c["MODE"] = rng.choice(["NOPE", 1, True])
+        elif r < 0.09:
+            c["VARNA_LORD_EXCEPTION"] = rng.choice([1, "yes", None])
+        elif r < 0.12:
+            c["GANA_CANCELLATIONS"] = rng.choice(["GARGA", ["X"], None])
+        elif r < 0.15:
+            c["DK_MIN_AGREEMENTS"] = rng.choice([5.0, 11, True])
+        elif r < 0.17:
+            c["PM_STREE_DEERGHA"] = 9.0
+        return c
+
+    for k in range(1500):
+        b, g, c = person(), person(), cfg()
+        if k % 10 == 0:
+            g["nakshatra"] = b["nakshatra"]
+        rows.append([enc(b), enc(g), enc(c),
+                     err(lambda: mm.evaluate(b, g, c)),
+                     err(lambda: mm.evaluate_single(b, g, c)),
+                     # ashtakoota is only reached after validate(); call it
+                     # directly only on inputs that pass validation.
+                     err(lambda: mm.ashtakoota(b, g, mm.resolve_config(c)))
+                     if mm.validate(b, "boy")["valid"] and mm.validate(g, "girl")["valid"]
+                     else None])
+    OUTD["matchmaking"] = rows
+
+
 SECTIONS = [sec_chart_generation, sec_satyacharya, sec_kp_engine, sec_nadi_timing,
             sec_sage_nadi, sec_tajika_engine, sec_lalkitab_engine, sec_anka_yantra,
-            sec_prashna, sec_samudrika, sec_svara, sec_gemology, sec_ayurveda, sec_longevity, sec_death_prediction, sec_vastu, sec_samhita, sec_sakuna, sec_transit_vedha]
+            sec_prashna, sec_samudrika, sec_svara, sec_gemology, sec_ayurveda, sec_longevity, sec_death_prediction, sec_vastu, sec_samhita, sec_sakuna, sec_transit_vedha, sec_matchmaking]
 
 if __name__ == "__main__":
     only = set(sys.argv[1:])
