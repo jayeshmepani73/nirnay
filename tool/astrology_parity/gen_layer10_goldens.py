@@ -137,12 +137,13 @@ def sec_kp_engine():
         hm = {p: rng.choice([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 3.0]) for p in pl}
         hs = ke.calculate_all_kp_significators(pl, cusps, hm)
         hn = rng.choice([1, 5, 12, 13, 0])
+        fa = [rng.uniform(-400, 400) for _ in range(3)]
         sig.append({"pl": enc(pl), "cusps": enc(cusps), "hm": enc(hm), "hn": hn,
                     "na": err(lambda: ke.get_node_agents(pl, hm)),
                     "all": err(lambda: {str(k2): v for k2, v in hs.items()}),
                     "hs": err(lambda: ke.get_house_significators(hn, hm, pl, cusps)),
                     "ps": err(lambda: ke.get_planetary_significators(hs)),
-                    "fo": err(lambda: ke.calculate_fortuna(*[rng.uniform(-400, 400) for _ in range(3)]))})
+                    "fa": enc(fa), "fo": err(lambda: ke.calculate_fortuna(*fa))})
     table = ke.generate_kp_horary_table()
     tz = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
     rps = []
@@ -174,7 +175,32 @@ def sec_kp_engine():
     OUTD["kp_engine"] = {"subs": subs, "sig": sig, "table": enc(table), "rps": rps, "hor": hor}
 
 
-SECTIONS = [sec_chart_generation, sec_satyacharya, sec_kp_engine]
+# --- astrology/nadi/timing.py -----------------------------------------------
+def sec_nadi_timing():
+    from astrology.nadi import timing as nt
+    tz = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+    hits = []
+    for k in range(24):
+        p = rng.choice(["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn",
+                        "Rahu", "Ketu", "Pluto"])
+        tgt = rng.choice([rng.uniform(0, 360), rng.randint(0, 359), 359.9, 0.0])
+        d = datetime.datetime(rng.randint(1950, 2050), rng.randint(1, 12), rng.randint(1, 28),
+                              rng.randint(0, 23), rng.randint(0, 59), rng.randint(0, 59),
+                              rng.randint(0, 999999))
+        if k % 2:
+            d = d.replace(tzinfo=rng.choice([datetime.timezone.utc, tz]))
+        yrs = rng.choice([1, 2, 5, 0])
+        hits.append({"p": p, "t": enc(tgt), "d": enc(d), "y": yrs,
+                     "out": err(lambda: nt.find_next_transit_hits(p, tgt, d, yrs))})
+    rep = []
+    for k in range(4):
+        pl = {p: rng.uniform(0, 360) for p in ["Sun", "Moon", "Jupiter"] if k != 3 or p != "Moon"}
+        d = datetime.datetime(rng.randint(1950, 2050), rng.randint(1, 12), rng.randint(1, 28))
+        rep.append({"pl": enc(pl), "d": enc(d), "out": err(lambda: nt.calculate_nadi_timings(pl, d))})
+    OUTD["nadi_timing"] = {"hits": hits, "rep": rep}
+
+
+SECTIONS = [sec_chart_generation, sec_satyacharya, sec_kp_engine, sec_nadi_timing]
 
 if __name__ == "__main__":
     only = set(sys.argv[1:])

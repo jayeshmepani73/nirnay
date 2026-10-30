@@ -8,6 +8,7 @@ import 'package:nirnay_flutter/astrology/strengths/shadbala.dart';
 
 import 'package:nirnay_flutter/astrology/core/py_compat.dart';
 import 'package:nirnay_flutter/astrology/kp/engine.dart' as kpe;
+import 'package:nirnay_flutter/astrology/nadi/timing.dart' as nt;
 
 import 'parity_support.dart';
 
@@ -117,6 +118,9 @@ void main() {
       expectSame(
           m['hs'], () => kpe.getHouseSignificators(m['hn'], hm, pl, cusps), w);
       expectSame(m['ps'], () => kpe.getPlanetarySignificators(hs), w);
+      final fa = [for (final x in _l(m['fa'])) f(x)];
+      expectSame(
+          m['fo'], () => kpe.calculateFortuna(fa[0], fa[1], fa[2]), '$fa');
     }
     expectSame(s['table'], kpe.generateKpHoraryTable, 'table');
     for (final r in _l(s['rps'])) {
@@ -149,6 +153,26 @@ void main() {
           () => kpe.calculateKpHoraryChart(
               m['seed']! as int, dt(m['d']), f(m['la']), f(m['lo'])),
           w);
+    }
+  });
+
+  test('nadi/timing.py', () {
+    final s = _m(g['nadi_timing']);
+    for (final r in _l(s['hits'])) {
+      final m = _m(r);
+      final t = dec(m['t'])! as num;
+      final d = dt(m['d']);
+      final w = '${m['p']} $t $d ${m['y']}';
+      expectSame(
+          m['out'],
+          () => nt.findNextTransitHits(m['p']! as String, t, d, m['y']! as int),
+          w);
+    }
+    for (final r in _l(s['rep'])) {
+      final m = _m(r);
+      final pl = dec(m['pl'])! as Map<String, Object?>;
+      expectSame(
+          m['out'], () => nt.calculateNadiTimings(pl, dt(m['d'])), '$pl');
     }
   });
 }
