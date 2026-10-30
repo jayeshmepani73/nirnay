@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nirnay_flutter/astrology/astronomy/jme_compat.dart';
 import 'package:nirnay_flutter/astrology/core/py_compat.dart';
 import 'package:nirnay_flutter/astrology/core/runtime_clock.dart';
+import 'package:nirnay_flutter/astrology/relationship/master_engine.dart'
+    show PyUnboundLocalError;
 
 Map<String, Object?>? _goldens;
 
@@ -108,6 +110,9 @@ String errorName(Object e) {
   }
   if (e is PyAttributeError) {
     return 'AttributeError';
+  }
+  if (e is PyUnboundLocalError) {
+    return 'UnboundLocalError';
   }
   if (e is RangeError) {
     return 'IndexError';
@@ -251,6 +256,7 @@ void expectSame(Object? expected, Object? Function() actualFn, String where) {
         final PyOverflowError e => e.message,
         final PyAttributeError e => e.message,
         final PyZeroDivisionError e => e.message,
+        final PyUnboundLocalError e => e.message,
         _ => '$error',
       };
       expect(actualMessage, message, reason: where);

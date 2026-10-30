@@ -18,6 +18,7 @@ import 'package:nirnay_flutter/astrology/matchmaking/engine.dart' as mm;
 import 'package:nirnay_flutter/astrology/mundane/sakuna.dart';
 import 'package:nirnay_flutter/astrology/transit_vedha.dart';
 import 'package:nirnay_flutter/astrology/mundane/samhita.dart';
+import 'package:nirnay_flutter/astrology/relationship/master_engine.dart';
 import 'package:nirnay_flutter/astrology/mundane/vastu.dart';
 import 'package:nirnay_flutter/astrology/core/runtime_clock.dart' as rc;
 import 'package:nirnay_flutter/astrology/medical/longevity.dart';
@@ -579,6 +580,70 @@ void main() {
         ),
         '$pl $asc $o',
       );
+    }
+  });
+  test('relationship/master_engine.py', () {
+    rc.configureRun(['x', '--now', '2026-03-04T05:06:07.123456Z'], const {});
+    Map<String, double>? dm(Object? v) => v == null
+        ? null
+        : {
+            for (final e in (v as Map<String, Object?>).entries)
+              e.key: e.value! as double,
+          };
+    MasterMarriageEngine build(Map<String, Object?> kw) => MasterMarriageEngine(
+          birthData: kw['birth_data'] as Map<String, Object?>?,
+          planets: dm(kw['planets']),
+          ascLon: kw['asc_lon'] as double?,
+          moonLon: kw['moon_lon'] as double?,
+          d9Planets: dm(kw['d9_planets']),
+          d9AscLon: kw['d9_asc_lon'] as double?,
+          dashaData: kw['dasha_data'] as List<Object?>?,
+          jaiminiData: kw['jaimini_data'] as Map<String, Object?>?,
+          tajikaData: kw['tajika_data'] as Map<String, Object?>?,
+          kpData: kw['kp_data'] as Map<String, Object?>?,
+          planetaryStates: kw['planetary_states'] as Map<String, Object?>?,
+          currentMundanePlanets:
+              kw['current_mundane_planets'] as Map<String, Object?>?,
+          currentYearAge: kw['current_year_age'] as num?,
+          analysisWindowDays: kw['analysis_window_days'],
+          analysisStartDt: kw['analysis_start_dt'],
+          additionalDashas: kw['additional_dashas'] as Map<String, Object?>?,
+          systemContext: kw['system_context'] as Map<String, Object?>?,
+        );
+    final meths = <String, Object? Function(MasterMarriageEngine)>{
+      'analyze_parashari': (e) => e.analyzeParashari(),
+      'analyze_jaimini': (e) => e.analyzeJaimini(),
+      'analyze_nadi': (e) => e.analyzeNadi(),
+      'analyze_tajika': (e) => e.analyzeTajika(),
+      'analyze_kp': (e) => e.analyzeKp(),
+      'analyze_horary_prasna': (e) => e.analyzeHoraryPrasna(),
+      'analyze_core_classics': (e) => e.analyzeCoreClassics(),
+      'analyze_additional_classics': (e) => e.analyzeAdditionalClassics(),
+      'analyze_specific_nadis': (e) => e.analyzeSpecificNadis(),
+      'analyze_sage_texts': (e) => e.analyzeSageTexts(),
+      'analyze_biological_medical': (e) => e.analyzeBiologicalMedical(),
+      'analyze_spatial_architectural': (e) => e.analyzeSpatialArchitectural(),
+      'analyze_dharma_smriti': (e) => e.analyzeDharmaSmriti(),
+      'analyze_samudrika_nimitta': (e) => e.analyzeSamudrikaNimitta(),
+      'analyze_affair_index': (e) => e.analyzeAffairIndex(),
+      'analyze_esoteric_remedial': (e) => e.analyzeEsotericRemedial(),
+      'analyze_practical_synthesis': (e) => e.analyzePracticalSynthesis(),
+      'analyze_scholarly_notes': (e) => e.analyzeScholarlyNotes(),
+    };
+    var i = 0;
+    for (final r in _l(g['master_engine'])) {
+      final t = _l(r);
+      final kw = dec(t[0])! as Map<String, Object?>;
+      final w = 'row ${i++}';
+      if (t[2] == null) {
+        expectSame(t[1], () => build(kw), w);
+        continue;
+      }
+      for (final e in _l(_m(t[1])['map'])) {
+        final m = _l(e)[0]! as String;
+        expectSame(_l(e)[1], () => meths[m]!(build(kw)), '$w $m');
+      }
+      expectSame(t[2], () => build(kw).generateCompleteAnalysis(), '$w full');
     }
   });
 }

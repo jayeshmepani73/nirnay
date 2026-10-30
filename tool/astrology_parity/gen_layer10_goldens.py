@@ -772,9 +772,154 @@ def sec_chart_input():
     OUTD["chart_input"] = rows
 
 
+def sec_master_engine():
+    import datetime as _dt
+    from astrology.relationship import master_engine as me
+    from astrology import runtime_clock
+    runtime_clock.configure_run(["x", "--now", "2026-03-04T05:06:07.123456Z"])
+    LORDS = ["Ketu", "Venus", "Sun", "Moon", "Mars", "Rahu", "Jupiter", "Saturn", "Mercury"]
+    YRS = [7, 20, 6, 10, 7, 18, 16, 19, 17]
+    SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"]
+
+    def fmt(d, k):
+        if k == 0:
+            return d.isoformat()
+        if k == 1:
+            return d.strftime("%Y-%m-%d %H:%M:%S")
+        if k == 2:
+            return d.strftime("%Y-%m-%d")
+        return d
+
+    def vim(start, depth, total_years, first, k):
+        out = []
+        t = start
+        for i in range(9):
+            j = (first + i) % 9
+            span = _dt.timedelta(days=total_years * 365.25 * YRS[j] / 120.0)
+            node = {"lord": LORDS[j], "start": fmt(t, k), "end": fmt(t + span, k)}
+            if depth > 1:
+                node["sub_periods"] = vim(t, depth - 1, total_years * YRS[j] / 120.0, j, k)
+            out.append(node)
+            t = t + span
+        return out
+
+    def generic(start, names, depth, k):
+        out = []
+        t = start
+        for i in range(rng.randint(3, 8)):
+            span = _dt.timedelta(days=rng.uniform(200, 3000))
+            key = rng.choice(["lord", "sign", "planet", "rasi"])
+            node = {key: rng.choice(names), "start": fmt(t, k), "end": fmt(t + span, k)}
+            if depth > 1:
+                node[rng.choice(["sub_periods", "antardashas"])] = generic(t, names, depth - 1, k)
+            out.append(node)
+            t = t + span
+        return out
+
+    rows = []
+    for k in range(70):
+        heavy = k < 4
+        pl = {p: rng.uniform(0, 359.99) for p in PLANETS}
+        if k % 3 == 0:
+            pl["Venus"] = (pl["Sun"] + rng.uniform(-8, 8)) % 360
+        d9 = {p: rng.uniform(0, 359.99) for p in PLANETS}
+        asc = rng.uniform(0, 359.99)
+        d9asc = rng.uniform(0, 359.99)
+        by = 2001 if heavy else rng.choice([1960, 1975, 1990, 2003, 2015])
+        tz = rng.choice(["Asia/Kolkata", "UTC", "America/New_York"])
+        bd = {"year": by, "month": rng.randint(1, 12), "day": rng.randint(1, 28), "hour": rng.randint(0, 23),
+              "minute": rng.randint(0, 59), "second": rng.randint(0, 59), "timezone": tz}
+        if k % 9 == 4:
+            bd = {"date": f"{by}-05-06T07:08:09+05:30"}
+        bstart = _dt.datetime(by, 1, 1, tzinfo=_dt.UTC)
+        fk = k % 4
+        dasha = vim(bstart, 2 if heavy else rng.choice([1, 2, 3]), 120, k % 9, fk)
+        names = LORDS + SIGNS
+        kar = {}
+        for i, r in enumerate(["AK", "AmK", "BK", "MK", "PK", "GK", "DK"]):
+            if rng.random() < 0.85:
+                kar[r] = rng.choice(PLANETS[:7])
+        aru = {}
+        u = rng.random()
+        if u < 0.3:
+            aru["UL"] = rng.uniform(0, 359.99)
+        elif u < 0.5:
+            aru["12"] = rng.uniform(0, 359.99)
+        elif u < 0.6:
+            aru["UL"] = rng.choice(SIGNS)
+        elif u < 0.7:
+            aru["A12"] = rng.uniform(0, 359.99)
+        for h in range(1, 12):
+            if rng.random() < 0.3:
+                aru[f"A{h}"] = rng.uniform(0, 359.99)
+        jai = {"Chara_Karakas": kar, "Arudha_Lagnas": aru}
+        if rng.random() < 0.5:
+            jai["Chara_Dasha"] = generic(bstart, SIGNS, 2, fk)
+        cusps = [(asc + 30 * i + rng.uniform(-6, 6)) % 360 for i in range(12)]
+        det = [{"sub_lord": rng.choice(LORDS), "star_lord": rng.choice(LORDS), "sub_sub_lord": rng.choice(LORDS)} for _ in range(12)]
+        hs = {}
+        for h in range(1, 13):
+            if rng.random() < 0.7:
+                lv = rng.choice([("A", "B", "C", "D"), ("I", "II", "III", "IV")])
+                hs[str(h)] = {x: rng.sample(LORDS, rng.randint(0, 3)) for x in lv}
+        kp = {"Cusps": cusps if k % 11 else cusps[:5], "Cusps_Detailed": det if k % 7 else [], "House_Significators": hs,
+              "Ruling_Planets": rng.choice([{"ordered_candidates": rng.sample(LORDS, 4)}, rng.sample(LORDS, 3), {}])}
+        tj = rng.choice([{}, {"Sahams": {"Vivaha": rng.uniform(0, 360)}}, {"Vivaha_Saham": rng.uniform(0, 360)}])
+        ps = {p: {"is_retrograde": rng.random() < 0.3, "is_combust": rng.random() < 0.2} for p in PLANETS if rng.random() < 0.7}
+        kw = dict(birth_data=bd, planets=pl, asc_lon=asc, moon_lon=pl["Moon"], d9_planets=d9, d9_asc_lon=d9asc,
+                  dasha_data=dasha, jaimini_data=jai, tajika_data=tj, kp_data=kp, planetary_states=ps,
+                  current_year_age=25 if heavy else rng.choice([10, 20, 30, 40, 50]))
+        if not heavy and kw["current_year_age"] <= 35:
+            kw["current_year_age"] = 40
+        if k % 5 == 1:
+            kw["current_mundane_planets"] = {p: rng.uniform(0, 360) for p in PLANETS}
+        if k % 2 == 0:
+            ad = {}
+            for nm in ["Kaala_Chakra_Dasha", "Yogini_Dasha", "Narayana_Dasha", "Jaimini_Sthira_Dasha", "Ashtakavarga_Dasha"]:
+                if rng.random() < 0.6:
+                    g = generic(bstart, names, 2, fk)
+                    ad[nm] = rng.choice([g, {"periods": g}, {"timeline": g}])
+            kw["additional_dashas"] = ad
+        if k % 3 == 1:
+            st = _dt.datetime(2027, 1, 1, tzinfo=_dt.UTC)
+            kw["system_context"] = {
+                "prashna_report": {"system_6_prashna_verdict": {"v": "Yes"}, "system_4_mook_prashna": {"q": 7}},
+                "nadi_timings": [{"start": "2028-01-01T00:00:00+00:00", "end": "2029-06-01T00:00:00+00:00"}],
+                "transit_vedha_report": {"windows": [{"Start": (st).isoformat(), "End": (st + _dt.timedelta(days=90)).isoformat()}]},
+            }
+        if k % 13 == 6:
+            kw["analysis_start_dt"] = _dt.datetime(2026, 6, 1, tzinfo=_dt.UTC)
+            kw["analysis_window_days"] = 200
+        # constructor-error variants
+        if k in (60, 61, 62, 63, 64, 65):
+            drop = ["planets", "d9_planets", "dasha_data", "jaimini_data", "kp_data", "birth_data"][k - 60]
+            kw[drop] = {} if drop != "dasha_data" else []
+        ekw = enc(kw)
+
+        def build(kw=kw):
+            return me.MasterMarriageEngine(**kw)
+        try:
+            eng = build()
+        except Exception as e:
+            rows.append([ekw, err(build), None])
+            continue
+        meths = ["analyze_parashari", "analyze_jaimini", "analyze_nadi", "analyze_tajika", "analyze_kp",
+                 "analyze_horary_prasna", "analyze_core_classics", "analyze_additional_classics", "analyze_specific_nadis",
+                 "analyze_sage_texts", "analyze_biological_medical", "analyze_spatial_architectural", "analyze_dharma_smriti",
+                 "analyze_samudrika_nimitta", "analyze_affair_index", "analyze_esoteric_remedial", "analyze_practical_synthesis",
+                 "analyze_scholarly_notes"]
+        per = {}
+        if not heavy:
+            for m in meths:
+                per[m] = err(lambda m=m: getattr(me.MasterMarriageEngine(**kw), m)())
+        full = err(lambda: me.MasterMarriageEngine(**kw).generate_complete_analysis())
+        rows.append([ekw, {"map": [[m, v] for m, v in per.items()]}, full])
+    OUTD["master_engine"] = rows
+
+
 SECTIONS = [sec_chart_generation, sec_satyacharya, sec_kp_engine, sec_nadi_timing,
             sec_sage_nadi, sec_tajika_engine, sec_lalkitab_engine, sec_anka_yantra,
-            sec_prashna, sec_samudrika, sec_svara, sec_gemology, sec_ayurveda, sec_longevity, sec_death_prediction, sec_vastu, sec_samhita, sec_sakuna, sec_transit_vedha, sec_matchmaking, sec_chart_input]
+            sec_prashna, sec_samudrika, sec_svara, sec_gemology, sec_ayurveda, sec_longevity, sec_death_prediction, sec_vastu, sec_samhita, sec_sakuna, sec_transit_vedha, sec_matchmaking, sec_chart_input, sec_master_engine]
 
 if __name__ == "__main__":
     only = set(sys.argv[1:])
