@@ -10,16 +10,54 @@ import '../core/py_compat.dart';
 const grahaDrishtiRules = aspectRules;
 const westernAspects = kpAspects;
 
-/// Houses (1-based) a planet aspects via graha drishti.
-List<int> getGrahaDrishtiHouses(String planet) =>
-    grahaDrishtiRules[planet] ?? const [7];
+/// Node graha drishti. Default "none": Varahamihira and Bhattotpala do not
+/// treat Rahu as a graha, so no aspect is stated (BJ 2.13 lists the seven
+/// only). Options: "7_only"; "5_7_9" (popular; attributed to Parashara,
+/// unverified); "jyotistattva_full" (Jyotistattva via Vachaspatyam and
+/// Shabdakalpadruma: full on 5, 7, 9, 12). Rashi drishti always includes
+/// nodes.
+String nodeGrahaDrishti = 'none';
+bool ketuFollowsRahu = true;
+const Map<String, List<int>> _nodeModes = {
+  'none': [],
+  '7_only': [7],
+  '5_7_9': [5, 7, 9],
+  'jyotistattva_full': [5, 7, 9, 12],
+};
+const List<String> _nodes = ['Rahu', 'Ketu'];
+
+List<int> _nodeHouses(String planet, [String? nodeMode, bool? ketuAspects]) {
+  final mode = nodeMode ?? nodeGrahaDrishti;
+  if (!_nodeModes.containsKey(mode)) {
+    throw PyValueError('node_mode ${pyReprStr(mode)}');
+  }
+  final kf = ketuAspects ?? ketuFollowsRahu;
+  if (planet == 'Ketu' && !kf) {
+    return [];
+  }
+  return List<int>.of(_nodeModes[mode]!);
+}
+
+/// Houses (1-based) a planet aspects via graha drishti. Nodes follow
+/// [nodeMode] or [nodeGrahaDrishti].
+List<int> getGrahaDrishtiHouses(
+  String planet, [
+  String? nodeMode,
+  bool? ketuAspects,
+]) {
+  if (_nodes.contains(planet)) {
+    return _nodeHouses(planet, nodeMode, ketuAspects);
+  }
+  return grahaDrishtiRules[planet] ?? const [7];
+}
 
 /// Planets aspecting a house via Parashara graha drishti.
 List<String> getAspectsToHouse(
   int houseNum,
   int ascSignIdx,
-  Map<String, double> planets,
-) {
+  Map<String, double> planets, [
+  String? nodeMode,
+]) {
   final targetSign = pyIntMod(ascSignIdx + houseNum - 1, 12);
   final aspectingPlanets = <String>[];
 
@@ -29,7 +67,7 @@ List<String> getAspectsToHouse(
     }
     final pSign = getSign(lon);
     final count = pyIntMod(targetSign - pSign, 12) + 1;
-    if (grahaDrishtiRules[p]!.contains(count)) {
+    if (getGrahaDrishtiHouses(p, nodeMode).contains(count)) {
       aspectingPlanets.add(p);
     }
   }
@@ -40,8 +78,9 @@ List<String> getAspectsToHouse(
 /// Planets aspecting the target planet via Parashara graha drishti.
 List<String> getAspectsToPlanet(
   String targetPlanet,
-  Map<String, double> planets,
-) {
+  Map<String, double> planets, [
+  String? nodeMode,
+]) {
   if (!planets.containsKey(targetPlanet)) {
     return [];
   }
@@ -58,7 +97,7 @@ List<String> getAspectsToPlanet(
     }
     final pSign = getSign(lon);
     final count = pyIntMod(targetSign - pSign, 12) + 1;
-    if (grahaDrishtiRules[p]!.contains(count)) {
+    if (getGrahaDrishtiHouses(p, nodeMode).contains(count)) {
       aspecting.add(p);
     }
   }

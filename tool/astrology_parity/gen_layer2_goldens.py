@@ -116,6 +116,7 @@ ns = sorted(divisional.DISPATCH) + [0, 13, 17, 100, 299, 301, -9]
 G["divisional"] = [[enc(x), n, err(lambda: divisional.divisional(x, n))] for n in ns for x in lons]
 
 # ---- aspects -------------------------------------------------------------------
+NODE_MODES = ["none", "7_only", "5_7_9", "jyotistattva_full", "bogus"]
 asp = []
 for _ in range(300):
     p = chart(drop=0.1, extra=rng.random() < 0.2)
@@ -134,11 +135,18 @@ for _ in range(300):
         "western": err(lambda: aspects.calculate_western_aspects(p, mo)),
         "wtype": err(lambda: aspects.get_western_aspect_type(rng_d, mo)) if (rng_d := rng.uniform(0, 180)) is not None else None,
         "wd": enc(rng_d),
+        "nm": NODE_MODES[len(asp) % len(NODE_MODES)],
     })
+    nm = asp[-1]["nm"]
+    asp[-1]["housesNm"] = err(lambda: aspects.get_aspects_to_house(h, asc, p, nm))
+    asp[-1]["toPlanetNm"] = err(lambda: aspects.get_aspects_to_planet(t, p, nm))
 G["aspects"] = asp
 G["aspects_static"] = {
     "drishti": [[pl, enc(aspects.get_graha_drishti_houses(pl))] for pl in GRAHAS + ["X"]],
     "rashi": [[s, err(lambda: aspects.get_rashi_aspects(s))] for s in range(-2, 14)],
+    "drishtiModes": [[pl, m, k, err(lambda: aspects.get_graha_drishti_houses(pl, m, k))]
+                     for pl in GRAHAS + ["X"] for m in NODE_MODES + [None]
+                     for k in (None, True, False)],
 }
 
 # ---- utils ---------------------------------------------------------------------

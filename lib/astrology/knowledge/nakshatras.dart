@@ -55,7 +55,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Swift (Kshipra)',
       'direction': 'Forward-facing (Triyangamukha)',
       'body_part': 'Head, Brain',
-      'syllables': <String>['Chu', 'Che', 'Cho', 'La'],
+      'syllables': <String>[
+        'Chu',
+        'Che',
+        'Cho',
+        'La',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -241,7 +246,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Fierce (Ugra)',
       'direction': 'Downward-facing (Adhomukha)',
       'body_part': 'Head, Eyes',
-      'syllables': <String>['Li', 'Lu', 'Le', 'Lo'],
+      'syllables': <String>[
+        'Li',
+        'Lu',
+        'Le',
+        'Lo',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -421,7 +431,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Mixed (Mishra)',
       'direction': 'Downward-facing (Adhomukha)',
       'body_part': 'Head, Eyes, Eyebrows',
-      'syllables': <String>['A', 'I', 'U', 'E'],
+      'syllables': <String>[
+        'A',
+        'I',
+        'U',
+        'E',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -579,7 +594,7 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
           'Power to make things grow and create; signifies fertility, development, and rising to prominence.',
     },
     'nature': <String, Object>{
-      'gana': 'Deva (Divine)',
+      'gana': 'Manushya (Human)',
       'gotra': 'Atri',
       'yoni': 'Serpent (Female)',
       'animal': 'Female Serpent',
@@ -595,7 +610,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Tender (Mridu)',
       'direction': 'Forward-facing (Triyangamukha)',
       'body_part': 'Face, Chin, Cheeks, Tonsils',
-      'syllables': <String>['Ve', 'Vo', 'Ka', 'Ke'],
+      'syllables': <String>[
+        'Ve',
+        'Vo',
+        'Ka',
+        'Ke',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -766,7 +786,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Movable (Chara)',
       'direction': 'Forward-facing (Triyangamukha)',
       'body_part': 'Fingers, Nose',
-      'syllables': <String>['Ke', 'Ko', 'Ha', 'Hi'],
+      'syllables': <String>[
+        'Ke',
+        'Ko',
+        'Ha',
+        'Hi',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -938,7 +963,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Sharp (Tikshna)',
       'direction': 'Upward-facing (Urdhvamukha)',
       'body_part': 'Neck, Arms, Shoulders',
-      'syllables': <String>['Ku', 'Gha', 'Ng', 'Jha'],
+      'syllables': <String>[
+        'Ku',
+        'Gha',
+        'Ng',
+        'Jha',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -1111,7 +1141,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Swift (Kshipra)',
       'direction': 'Upward-facing (Urdhvamukha)',
       'body_part': 'Lungs, Stomach, Ribs',
-      'syllables': <String>['Hu', 'He', 'Ho', 'Da'],
+      'syllables': <String>[
+        'Hu',
+        'He',
+        'Ho',
+        'Da',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -1265,7 +1300,7 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
           'Power to create spiritual energy/light; signifies the ability to illuminate the mind and spirit caused by the practice of devotion.',
     },
     'nature': <String, Object>{
-      'gana': 'Rakshasa (Demonic/Fierce)',
+      'gana': 'Deva (Divine)',
       'gotra': 'Vasistha',
       'yoni': 'Cat (Male)',
       'animal': 'Male Cat',
@@ -1281,7 +1316,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Sharp (Tikshna)',
       'direction': 'Downward-facing (Adhomukha)',
       'body_part': 'Lungs, Stomach, Esophagus',
-      'syllables': <String>['Di', 'Du', 'De', 'Do'],
+      'syllables': <String>[
+        'Di',
+        'Du',
+        'De',
+        'Do',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -1453,7 +1493,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Fierce (Ugra)',
       'direction': 'Downward-facing (Adhomukha)',
       'body_part': 'Nose, Lips, Chin',
-      'syllables': <String>['De', 'Do', 'Di', 'Du'],
+      'syllables': <String>[
+        'De',
+        'Do',
+        'Di',
+        'Du',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -1627,7 +1672,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Fierce (Ugra)',
       'direction': 'Downward-facing (Adhomukha)',
       'body_part': 'Chin, Heart',
-      'syllables': <String>['Ma', 'Mi', 'Mu', 'Me'],
+      'syllables': <String>[
+        'Ma',
+        'Mi',
+        'Mu',
+        'Me',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -1802,7 +1852,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Fierce (Ugra)',
       'direction': 'Upward-facing (Urdhvamukha)',
       'body_part': 'Heart, Spine',
-      'syllables': <String>['Mo', 'Ta', 'Ti', 'Tu'],
+      'syllables': <String>[
+        'Mo',
+        'Ta',
+        'Ti',
+        'Tu',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -1977,7 +2032,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Fixed (Dhruva)',
       'direction': 'Downward-facing (Adhomukha)',
       'body_part': 'Intestines',
-      'syllables': <String>['Te', 'To', 'Pa', 'Pi'],
+      'syllables': <String>[
+        'Te',
+        'To',
+        'Pa',
+        'Pi',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -2147,7 +2207,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Swift (Kshipra)',
       'direction': 'Forward-facing (Triyangamukha)',
       'body_part': 'Hands, Fingers',
-      'syllables': <String>['Pu', 'Sha', 'Na', 'Tha'],
+      'syllables': <String>[
+        'Pu',
+        'Sha',
+        'Na',
+        'Tha',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -2234,7 +2299,9 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
         'detailed':
             'Tendency to pilfer or cheat, overly critical, fluctuating mind, digestive issues.',
       },
-      'neutral_placement': <String, String>{'general': 'Busy and active life.'},
+      'neutral_placement': <String, String>{
+        'general': 'Busy and active life.',
+      },
     },
     'planetary_conditions': <String, String>{
       'retrograde_effects':
@@ -2317,7 +2384,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Soft (Mridu)',
       'direction': 'Level-facing (Tiryangamukha)',
       'body_part': 'Neck, Forehead',
-      'syllables': <String>['Pe', 'Po', 'Ra', 'Ri'],
+      'syllables': <String>[
+        'Pe',
+        'Po',
+        'Ra',
+        'Ri',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -2490,7 +2562,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Movable (Chara)',
       'direction': 'Downward-facing (Adhomukha)',
       'body_part': 'Intestines, Chest',
-      'syllables': <String>['Ru', 'Re', 'Ro', 'Ta'],
+      'syllables': <String>[
+        'Ru',
+        'Re',
+        'Ro',
+        'Ta',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -2578,7 +2655,9 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
         'detailed':
             'Inability to commit, nervous exhaustion, feeling blown about by life\'s circumstances.',
       },
-      'neutral_placement': <String, String>{'general': 'Active, mobile life.'},
+      'neutral_placement': <String, String>{
+        'general': 'Active, mobile life.',
+      },
     },
     'planetary_conditions': <String, String>{
       'retrograde_effects':
@@ -2664,7 +2743,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Mixed (Mishra)',
       'direction': 'Downward-facing (Adhomukha)',
       'body_part': 'Stomach, Breasts',
-      'syllables': <String>['Ti', 'Te', 'Tu', 'To'],
+      'syllables': <String>[
+        'Ti',
+        'Te',
+        'Tu',
+        'To',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -2841,7 +2925,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Soft (Mridu)',
       'direction': 'Forward-facing (Triyangamukha)',
       'body_part': 'Stomach, Womb, Bowels',
-      'syllables': <String>['Na', 'Ni', 'Nu', 'Ne'],
+      'syllables': <String>[
+        'Na',
+        'Ni',
+        'Nu',
+        'Ne',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -3018,7 +3107,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Sharp (Tikshna)',
       'direction': 'Level-facing (Tiryangamukha)',
       'body_part': 'Neck, Right Side of Torso',
-      'syllables': <String>['No', 'Ya', 'Yi', 'Yu'],
+      'syllables': <String>[
+        'No',
+        'Ya',
+        'Yi',
+        'Yu',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -3193,7 +3287,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Sharp (Tikshna)',
       'direction': 'Downward-facing (Adhomukha)',
       'body_part': 'Hips, Thighs',
-      'syllables': <String>['Ye', 'Yo', 'Bha', 'Bhi'],
+      'syllables': <String>[
+        'Ye',
+        'Yo',
+        'Bha',
+        'Bhi',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -3373,7 +3472,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Fierce (Ugra)',
       'direction': 'Downward-facing (Adhomukha)',
       'body_part': 'Thighs, Hips',
-      'syllables': <String>['Bhu', 'Dha', 'Pha', 'Dha'],
+      'syllables': <String>[
+        'Bhu',
+        'Dha',
+        'Pha',
+        'Dha',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -3546,7 +3650,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Fixed (Dhruva)',
       'direction': 'Upward-facing (Urdhvamukha)',
       'body_part': 'Thighs, Waist',
-      'syllables': <String>['Bhe', 'Bho', 'Ja', 'Ji'],
+      'syllables': <String>[
+        'Bhe',
+        'Bho',
+        'Ja',
+        'Ji',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -3721,7 +3830,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Movable (Chara)',
       'direction': 'Upward-facing (Urdhvamukha)',
       'body_part': 'Ears, Sex Organs, Knees',
-      'syllables': <String>['Ju', 'Je', 'Jo', 'Gha'],
+      'syllables': <String>[
+        'Ju',
+        'Je',
+        'Jo',
+        'Gha',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -3897,7 +4011,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Movable (Chara)',
       'direction': 'Upward-facing (Urdhvamukha)',
       'body_part': 'Back, Anus, Knees',
-      'syllables': <String>['Ga', 'Gi', 'Gu', 'Ge'],
+      'syllables': <String>[
+        'Ga',
+        'Gi',
+        'Gu',
+        'Ge',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -4070,7 +4189,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Movable (Chara)',
       'direction': 'Upward-facing (Urdhvamukha)',
       'body_part': 'Jaw, Calves',
-      'syllables': <String>['Go', 'Sa', 'Si', 'Su'],
+      'syllables': <String>[
+        'Go',
+        'Sa',
+        'Si',
+        'Su',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -4245,7 +4369,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Fierce (Ugra)',
       'direction': 'Downward-facing (Adhomukha)',
       'body_part': 'Ankles, Ribs, Feet',
-      'syllables': <String>['Se', 'So', 'Da', 'Di'],
+      'syllables': <String>[
+        'Se',
+        'So',
+        'Da',
+        'Di',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -4421,7 +4550,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Fixed (Dhruva)',
       'direction': 'Upward-facing (Urdhvamukha)',
       'body_part': 'Legs, Shins, Soles',
-      'syllables': <String>['Du', 'Tha', 'Jha', 'Nya'],
+      'syllables': <String>[
+        'Du',
+        'Tha',
+        'Jha',
+        'Nya',
+      ],
     },
     'descriptions': <String, String>{
       'essence':
@@ -4594,7 +4728,12 @@ const Map<int, Map<String, Object>> nakshatras = <int, Map<String, Object>>{
       'quality': 'Tender (Mridu)',
       'direction': 'Forward-facing (Triyangamukha)',
       'body_part': 'Feet, Ankles, Groin',
-      'syllables': <String>['De', 'Do', 'Cha', 'Chi'],
+      'syllables': <String>[
+        'De',
+        'Do',
+        'Cha',
+        'Chi',
+      ],
     },
     'descriptions': <String, String>{
       'essence':

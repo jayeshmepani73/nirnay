@@ -514,17 +514,19 @@ PyDict checkConditionDashas(
     'reason': 'LagnaLord in 7th or 7thLord in Lagna',
   };
 
-  // Dwadashottari
+  // Dwadashottari applies when the ascendant is in a navamsha of Venus
+  // (BPHS 27-28, shukramshake): Taurus or Libra, not Leo.
   final adMod =
       ad is int ? pyIntMod(ad, 30).toDouble() : pyMod(ad as double, 30);
   final ascNavamsa = pyIntMod(
     ascSign * 9 + pyInt(adMod / (30 / 9)),
     12,
   );
-  app = ascNavamsa == 4; // Leo Navamsa
+  final venusOwned = ascNavamsa == 1 || ascNavamsa == 6;
+  final ownership = venusOwned ? 'Venus Owned' : 'Not Venus Owned';
   res['Dwadashottari'] = {
-    'applicable': app,
-    'reason': 'Lagna Navamsa is ${zodiacSigns[ascNavamsa]}. (Not Venus Owned)',
+    'applicable': venusOwned,
+    'reason': 'Lagna Navamsa is ${zodiacSigns[ascNavamsa]}. ($ownership)',
   };
 
   // Shat-Trimshat Sama

@@ -99,6 +99,18 @@ void main() {
       final l = x as List;
       expectSame(l[1], () => asp.getGrahaDrishtiHouses(l[0] as String), 'gd');
     }
+    for (final x in st['drishtiModes']! as List) {
+      final l = x as List;
+      expectSame(
+        l[3],
+        () => asp.getGrahaDrishtiHouses(
+          l[0] as String,
+          l[1] as String?,
+          l[2] as bool?,
+        ),
+        'gdm ${l[0]} ${l[1]} ${l[2]}',
+      );
+    }
     for (final x in st['rashi']! as List) {
       final l = x as List;
       expectSame(l[1], () => asp.getRashiAspects(l[0] as int), 'ra ${l[0]}');
@@ -116,6 +128,17 @@ void main() {
       final w = '#$i';
       expectSame(e['houses'], () => asp.getAspectsToHouse(h, asc, p), w);
       expectSame(e['toPlanet'], () => asp.getAspectsToPlanet(t, p), w);
+      final nm = e['nm']! as String;
+      expectSame(
+        e['housesNm'],
+        () => asp.getAspectsToHouse(h, asc, p, nm),
+        '$w $nm',
+      );
+      expectSame(
+        e['toPlanetNm'],
+        () => asp.getAspectsToPlanet(t, p, nm),
+        '$w $nm',
+      );
       expectSame(e['mutual'], () => asp.hasMutualAspect(a, t, p), w);
       expectSame(e['byPlanet'], () => asp.checkAspectByPlanet(a, p, t, q), w);
       expectSame(e['western'], () => asp.calculateWesternAspects(p, mo), w);
