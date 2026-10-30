@@ -272,8 +272,133 @@ def sec_numerology_nadi_core():
     OUTD["numerology_nadi_core"] = {"nums": nums, "amsa": amsa}
 
 
+# --- exporters/json_exporter.py --------------------------------------------
+def _run_export(fn):
+    import contextlib
+    import io
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        real = os.path.realpath(td)
+        out = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out):
+                fn(real)
+            e = None
+        except Exception as ex:  # noqa: BLE001
+            e = {"error": type(ex).__name__}
+        files = []
+        for root, _, names in os.walk(real):
+            for n in names:
+                fp = os.path.join(root, n)
+                with open(fp, encoding="utf-8") as f:
+                    files.append([os.path.relpath(fp, real), f.read()])
+        files.sort()
+        return {"files": files, "stdout": out.getvalue().replace(real, "<T>"), "err": e}
+
+
+def _rand_value(depth=0):
+    r = rng.random()
+    if depth > 2 or r < 0.5:
+        return rng.choice([
+            rng.randint(-10**6, 10**6), rng.uniform(-1e3, 1e3), True, False, None,
+            "plain", "Ṛṣi ñāṇa \"q\" \\ \n\t\x01\x7f é 😀", float("nan"), float("inf"),
+            -float("inf"), 1e-300, 1e22, 0.1, -0.0, 10**20,
+            datetime.datetime(2001, 2, 3, 4, 5, 6, rng.choice([0, 123456])),
+        ])
+    if r < 0.7:
+        return [_rand_value(depth + 1) for _ in range(rng.randint(0, 4))]
+    if r < 0.8:
+        return tuple(_rand_value(depth + 1) for _ in range(rng.choice([2, 3])))
+    d = {}
+    for _ in range(rng.randint(0, 4)):
+        k = rng.choice(["k%d" % rng.randint(0, 9), rng.randint(-5, 5), rng.uniform(0, 9), True, None, "ünï"])
+        d[k] = _rand_value(depth + 1)
+    return d
+
+
+def enct(v):
+    """enc keeping tuples apart from lists."""
+    if isinstance(v, tuple):
+        return {"tuple": [enct(x) for x in v]}
+    if isinstance(v, list):
+        return [enct(x) for x in v]
+    if isinstance(v, dict):
+        return {"map": [[enct(k), enct(x)] for k, x in v.items()]}
+    return enc(v)
+
+
+def sec_exporters():
+    from exporters import json_exporter as je
+    ups = ["Mandi", "Gulika", "Parivesha", "Indrachapa", "Dhuma", "Upagrahas", "Foo"]
+    charts = []
+    for k in range(120):
+        pl = planets(rng.sample(ups, rng.randint(0, 4)))
+        asc = lonv()
+        div = rng.choice([1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60, 13, 81, 150])
+        states = None
+        if k % 3 == 1:
+            states = {p: {"is_retrograde": rng.random() < 0.4, "speed": rng.uniform(-1, 1)} for p in pl}
+        d1 = planets() if k % 4 == 2 else None
+        d9 = planets() if k % 4 == 2 else None
+        yogas = rng.choice([None, [], ["Gaja Kesari"], {"a": 1}])
+        fname = rng.choice([None, "", "Custom/Chart_X"])
+        cname = rng.choice([None, "", "Rasi"])
+        args = dict(pl=pl, asc=asc, div=div, states=states, d1=d1, d9=d9, yogas=yogas, fname=fname, cname=cname)
+        res = _run_export(lambda td: je.export_chart(div, pl, asc, planetary_states=states, d1_planets=d1,
+                                                     d9_planets=d9, yogas=yogas, out_dir=td, filename=fname,
+                                                     chart_name=cname))
+        charts.append({"args": enc(args), "res": res})
+    bhava = []
+    for k in range(80):
+        cusps = sorted(lonv() for _ in range(12))
+        if k % 10 == 3:
+            cusps[5] = 360.0
+        mids = [lonv() for _ in range(12)] if k % 3 else rng.choice([None, []])
+        pl = planets()
+        mapping = {p: rng.choice([-1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) for p in pl}
+        if k % 17 == 4:
+            mapping["Sun"] = 13
+        res = _run_export(lambda td: je.export_bhava_chart(cusps, mapping, pl, midpoints=mids, out_dir=td))
+        bhava.append({"args": enc({"cusps": cusps, "mapping": mapping, "pl": pl, "mids": mids}), "res": res})
+    shad = []
+    keys = ["Breakdown", "Totals", "Analysis", "Shodashvarga", "Shodashvarga_Bhav", "Friendship_Compound",
+            "Friendship_Permanent", "Friendship_Temporal", "Friendship", "Bhava_Bala"]
+    for k in range(40):
+        data = {}
+        for key in rng.sample(keys, rng.randint(0, len(keys))):
+            if key == "Shodashvarga":
+                data[key] = {"D%d" % v: {p: rng.randint(-1, 14) for p in PLANETS[:7]} for v in (1, 9, 60)}
+            else:
+                data[key] = {p: _rand_value(1) for p in PLANETS[:4]}
+        res = _run_export(lambda td: je.export_shadbala(data, out_dir=td))
+        shad.append({"args": enct(data), "res": res})
+    names = ["Vimsottari_Dasha", "a/b/c", "x\\y.z", "../up/./v", "@@/q", "only@@", "tar.gz/a.b.c", "ü-ñ é_1",
+             "/abs/p", "trail/", "x/..", "x/.", " sp ace /n"]
+    gen = []
+    for k in range(90):
+        data = _rand_value()
+        fname = rng.choice(names)
+        which = k % 6
+        if which == 0:
+            fn = lambda td: je.export_dasha_timeline(data, filename=fname, out_dir=td)
+        elif which == 1:
+            fn = lambda td: je.export_generic_data(fname, data, out_dir=os.path.join(td, "o"))
+        elif which == 2:
+            fn = lambda td: je.export_sudarshana(data, out_dir=td)
+        elif which == 3:
+            fn = lambda td: je.export_tripataki(data, out_dir=td)
+        elif which == 4:
+            fn = lambda td: je.export_argala(data, out_dir=td)
+        else:
+            md = {"Metadata": data, "x": _rand_value()} if k % 2 else {"Part_12_Master_Synthesis": data}
+            data = md
+            fn = lambda td: je.export_marriage_analysis(md, out_dir=td)
+        gen.append({"which": which, "fname": fname, "data": enct(data), "res": _run_export(fn)})
+    OUTD["exporters"] = {"charts": charts, "bhava": bhava, "shad": shad, "gen": gen}
+
+
 SECTIONS = [sec_jaimini_yogas, sec_jaimini_strength_longevity, sec_dasha_engine,
-            sec_tajika_small, sec_numerology_nadi_core]
+            sec_tajika_small, sec_numerology_nadi_core, sec_exporters]
 for s in SECTIONS:
     s()
 with gzip.open(OUT, "wt") as fh:

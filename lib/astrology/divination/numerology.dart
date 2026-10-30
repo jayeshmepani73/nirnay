@@ -1,4 +1,5 @@
 // Port of astrology/divination/numerology.py: Katapayadi numbers.
+import '../core/py_compat.dart' show pyLower;
 
 const Map<String, int> _vyanjanaMap = {
   'k': 1,
@@ -62,7 +63,7 @@ List<String> _reSplit(RegExp re, String text) {
 /// Katapayadi values of the consonant cluster before each vowel (the last
 /// consonant of a cluster counts).
 List<int> katapayadiEncode(String text) {
-  final lowered = text.toLowerCase();
+  final lowered = pyLower(text);
 
   final parts = _reSplit(_vowels, lowered);
 
