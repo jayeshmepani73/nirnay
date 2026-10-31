@@ -288,18 +288,19 @@ class ChipWrap extends StatelessWidget {
         runSpacing: 6,
         children: [
           for (final l in labels)
-            onSelected == null
-                ? Chip(
-                    label: Text(l),
-                    visualDensity: VisualDensity.compact,
-                    backgroundColor: color?.withValues(alpha: 0.12),
-                  )
-                : ChoiceChip(
-                    label: Text(l),
-                    selected: l == selected,
-                    visualDensity: VisualDensity.compact,
-                    onSelected: (_) => onSelected!(l),
-                  ),
+            if (onSelected == null)
+              Chip(
+                label: Text(l),
+                visualDensity: VisualDensity.compact,
+                backgroundColor: color?.withValues(alpha: 0.12),
+              )
+            else
+              ChoiceChip(
+                label: Text(l),
+                selected: l == selected,
+                visualDensity: VisualDensity.compact,
+                onSelected: (_) => onSelected!(l),
+              ),
         ],
       );
 }

@@ -254,11 +254,11 @@ class KundliHubScreen extends StatelessWidget {
 
   Widget _grid(BuildContext context) {
     final present = controller.folders().toSet();
-    return GridView.extent(
+    return GridView(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      maxCrossAxisExtent: 200,
-      childAspectRatio: 1.35,
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: 200, mainAxisExtent: 132),
       padding: const EdgeInsets.all(4),
       children: [
         for (final a in kundliAreas)
@@ -286,7 +286,10 @@ class KundliHubScreen extends StatelessWidget {
               children: [
                 Icon(a.icon, color: scheme.primary),
                 const Spacer(),
-                Text(a.title, style: Theme.of(context).textTheme.titleSmall),
+                Text(a.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleSmall),
                 Text(enabled ? a.caption : 'Not generated yet',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
