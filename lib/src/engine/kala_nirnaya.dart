@@ -607,7 +607,6 @@ class KalaNirnayaEngine {
       }
     }
 
-
     return result;
   }
 

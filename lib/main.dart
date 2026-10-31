@@ -17,6 +17,9 @@ import 'package:nirnay_flutter/ui/widgets/twilight_phases_card.dart';
 import 'package:nirnay_flutter/ui/widgets/solar_transits_card.dart';
 import 'package:nirnay_flutter/ui/astro/kundli_controller.dart';
 import 'package:nirnay_flutter/ui/astro/screens/kundli_hub_screen.dart';
+import 'package:nirnay_flutter/ui/astro/electional_controller.dart';
+import 'package:nirnay_flutter/ui/astro/screens/electional_screen.dart';
+import 'package:nirnay_flutter/ui/astro/screens/match_screen.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 
@@ -187,6 +190,10 @@ class _MainDashboardState extends State<MainDashboard> {
   int _currentIndex = 0;
   late final KundliController _kundli =
       KundliController(kernelPath: widget.jplKernelPath);
+
+  /// Created on first visit to the Muhurta tab.
+  late final ElectionalController _electional =
+      ElectionalController(kernelPath: widget.jplKernelPath);
   Map<String, dynamic>? _todayDataCache;
   DateTime? _lastCacheTime;
   String? _todayLoadError;
@@ -195,7 +202,9 @@ class _MainDashboardState extends State<MainDashboard> {
   static const _titles = [
     'Today',
     'Calendar',
+    'Muhurta & Electional',
     'Kundli',
+    'Matchmaking',
     'More',
   ];
 
@@ -511,21 +520,17 @@ class _MainDashboardState extends State<MainDashboard> {
             },
             destinations: const [
               NavigationDestination(
-                icon: Icon(Icons.wb_sunny_rounded),
-                label: 'Today',
-              ),
+                  icon: Icon(Icons.wb_sunny_rounded), label: 'Today'),
               NavigationDestination(
-                icon: Icon(Icons.calendar_month_rounded),
-                label: 'Month',
-              ),
+                  icon: Icon(Icons.calendar_month_rounded), label: 'Month'),
               NavigationDestination(
-                icon: Icon(Icons.auto_graph_rounded),
-                label: 'Kundli',
-              ),
+                  icon: Icon(Icons.schedule_rounded), label: 'Muhurta'),
               NavigationDestination(
-                icon: Icon(Icons.more_horiz_rounded),
-                label: 'More',
-              ),
+                  icon: Icon(Icons.auto_graph_rounded), label: 'Kundli'),
+              NavigationDestination(
+                  icon: Icon(Icons.favorite_border_rounded), label: 'Match'),
+              NavigationDestination(
+                  icon: Icon(Icons.more_horiz_rounded), label: 'More'),
             ],
           ),
         );
@@ -634,8 +639,13 @@ class _MainDashboardState extends State<MainDashboard> {
           jplKernelPath: widget.jplKernelPath,
         );
       case 2:
-        return KundliHubScreen(controller: _kundli);
+        _electional.setPlace(lat, lon, settings.timezone);
+        return ElectionalScreen(controller: _electional);
       case 3:
+        return KundliHubScreen(controller: _kundli);
+      case 4:
+        return MatchScreen(controller: _kundli);
+      case 5:
         return MoreMenuScreen(
           panchangService: widget.panchangService!,
           settingsController: widget.settingsController,
@@ -664,7 +674,11 @@ class BootShell extends StatelessWidget {
             NavigationDestination(
                 icon: Icon(Icons.calendar_month_rounded), label: 'Month'),
             NavigationDestination(
+                icon: Icon(Icons.schedule_rounded), label: 'Muhurta'),
+            NavigationDestination(
                 icon: Icon(Icons.auto_graph_rounded), label: 'Kundli'),
+            NavigationDestination(
+                icon: Icon(Icons.favorite_border_rounded), label: 'Match'),
             NavigationDestination(
                 icon: Icon(Icons.more_horiz_rounded), label: 'More'),
           ],

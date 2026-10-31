@@ -16,18 +16,28 @@ import 'yogas_screen.dart';
 /// One hub tile: its icon, the report folders it reads, and its screen.
 class KundliArea {
   const KundliArea(this.title, this.icon, this.folders, this.open,
-      {this.caption = ''});
+      {this.caption = '', this.timeBased = false, this.prefetch = const []});
 
   final String title;
   final IconData icon;
   final List<String> folders;
   final String caption;
+
+  /// Follows the snapshot time (see [AreaScreen.timeBased]).
+  final bool timeBased;
+
+  /// Report files decoded in the background when the hub shows, so the
+  /// most opened areas open at once.
+  final List<String> prefetch;
   final Widget Function(KundliController c) open;
 }
 
 Widget _area(KundliController c, String t, List<String> f) =>
     AreaScreen(controller: c, title: t, folders: f);
 
+/// Natal areas: everything here is computed from the birth details. Areas
+/// marked time-based also follow a snapshot moment (transits). Moment-only
+/// sections live on the Muhurta tab, matchmaking on the Match tab.
 final List<KundliArea> kundliAreas = [
   KundliArea(
       'Birth summary',
@@ -38,30 +48,11 @@ final List<KundliArea> kundliAreas = [
             'Panchanga_Muhurta/Panchanga_Predictions',
             'Panchanga_Muhurta/Kunda_Lagna_Rectification',
           ]),
-      caption: 'Panchanga, avakahada, lucky points'),
-  KundliArea(
-      'Muhurta now',
-      Icons.schedule,
-      ['Panchanga_Muhurta'],
-      (c) => AreaScreen(controller: c, title: 'Muhurta now', sections: const [
-            'Panchanga_Muhurta/Muhurta_Report',
-            'Panchanga_Muhurta/Sankranti_Phala_Report',
-          ]),
-      caption: 'Hora, choghadiya, Rahu kaal, Sankranti'),
-  KundliArea(
-      'Rhythms & Prashna',
-      Icons.air,
-      ['Dynamic_Anchors'],
-      (c) => AreaScreen(
-              controller: c,
-              title: 'Rhythms & Prashna',
-              sections: const [
-                'Dynamic_Anchors/Biological_Rhythm_Report',
-                'Dynamic_Anchors/Svara_Shastra_Report',
-                'Dynamic_Anchors/Individual_Transit_Report',
-                'Dynamic_Anchors/Prashna_Horary_Report',
-              ]),
-      caption: 'Svara, panchapakshi, tarabala, horary'),
+      caption: 'Birth panchanga, avakahada, lucky points',
+      prefetch: const [
+        'Core_Horoscope/Natal_Horoscope_Analysis',
+        'Panchanga_Muhurta/Panchanga_Predictions',
+      ]),
   KundliArea('Chart', Icons.grid_view_rounded, ['Divisional_Charts'],
       (c) => ChartScreen(controller: c),
       caption: 'Rasi & vargas'),
@@ -77,6 +68,34 @@ final List<KundliArea> kundliAreas = [
   KundliArea(
       'Dashas', Icons.timeline, ['Dashas'], (c) => DashaScreen(controller: c),
       caption: 'All systems'),
+  KundliArea(
+      'Transits',
+      Icons.explore_outlined,
+      ['Dynamic_Anchors'],
+      (c) => AreaScreen(
+              controller: c,
+              title: 'Transits',
+              timeBased: true,
+              sections: const [
+                'Dynamic_Anchors/Individual_Transit_Report',
+                'Dynamic_Anchors/Dual_Reference_Transits',
+                'Dynamic_Anchors/Transit_Vedha_Full_Report',
+                'Dynamic_Anchors/Prasna_Gochara_Transits',
+                'Dynamic_Anchors/Saptashalaka_Chakra',
+              ]),
+      caption: 'Gochara, vedha, tarabala at any time',
+      timeBased: true),
+  KundliArea(
+      'Rhythms',
+      Icons.air,
+      ['Dynamic_Anchors'],
+      (c) => AreaScreen(
+          controller: c,
+          title: 'Rhythms',
+          timeBased: true,
+          sections: const ['Dynamic_Anchors/Biological_Rhythm_Report']),
+      caption: 'Ayurvedic profile, panchapakshi',
+      timeBased: true),
   KundliArea('Yogas', Icons.auto_awesome, ['Divisional_Charts'],
       (c) => YogasScreen(controller: c),
       caption: 'Per chart'),
@@ -101,44 +120,17 @@ final List<KundliArea> kundliAreas = [
       (c) => _area(c, 'Health, Longevity & Gemology', ['Medical_Gemology'])),
   KundliArea('Relationship', Icons.favorite_outline, ['Relationship'],
       (c) => _area(c, 'Relationship', ['Relationship'])),
-  KundliArea('Transits & Prashna', Icons.explore_outlined, ['Dynamic_Anchors'],
-      (c) => _area(c, 'Transits, Prashna & more', ['Dynamic_Anchors']),
-      caption: 'Numerology, samudrika, sakuna'),
   KundliArea(
-      'Numerology & Divination',
-      Icons.casino_outlined,
-      ['Dynamic_Anchors'],
-      (c) => AreaScreen(
-              controller: c,
-              title: 'Numerology & Divination',
-              sections: const [
-                'Dynamic_Anchors/Katapayadi_Numerology_Report',
-                'Dynamic_Anchors/Prasna_Mathematics',
-                'Dynamic_Anchors/Sakuna_Omen_Report',
-                'Dynamic_Anchors/Samudrika_Physiognomy_Report',
-                'Classical_Texts/Anka_Yantra_Report',
-              ]),
-      caption: 'Katapayadi, sakuna, samudrika'),
-  KundliArea(
-      'Vastu',
-      Icons.home_work_outlined,
-      ['Panchanga_Muhurta', 'Classical_Texts'],
-      (c) => AreaScreen(controller: c, title: 'Vastu', sections: const [
-            'Panchanga_Muhurta/Vastu_Ayadi_Report',
-            'Classical_Texts/Vastu_Ayadi_Shadvarga_Report',
+      'Remedies',
+      Icons.spa_outlined,
+      ['Classical_Texts'],
+      (c) => AreaScreen(controller: c, title: 'Remedies', sections: const [
+            'Classical_Texts/Hemadri_Remedial_Report',
           ]),
-      caption: 'Ayadi, Vastu Purusha'),
-  KundliArea('Classical texts', Icons.history_edu, ['Classical_Texts'],
-      (c) => _area(c, 'Classical texts', ['Classical_Texts']),
-      caption: 'Vastu, kala nirnaya'),
-  KundliArea(
-      'Panchanga & Muhurta',
-      Icons.event_available,
-      ['Panchanga_Muhurta'],
-      (c) => _area(c, 'Panchanga & Muhurta', ['Panchanga_Muhurta'])),
+      caption: 'Hemadri remedial measures'),
   KundliArea('Chakras', Icons.blur_circular, ['Esoteric_Mystic'],
       (c) => _area(c, 'Chakras', ['Esoteric_Mystic']),
-      caption: 'Sudarshana, tripataki'),
+      caption: 'Sarvatobhadra, Sudarshana, tripataki'),
   KundliArea('All data', Icons.data_object, const [],
       (c) => ExplorerScreen(controller: c),
       caption: 'Every output file'),
@@ -182,33 +174,10 @@ class KundliHubScreen extends StatelessWidget {
       title: p.name,
       subtitle: '${p.dateText} · ${p.place}',
       icon: Icons.person,
-      trailing: PopupMenuButton<String>(
+      trailing: IconButton(
         tooltip: 'Profiles',
-        onSelected: (v) async {
-          if (v == '+new') {
-            await Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                    builder: (_) => BirthFormScreen(controller: controller)));
-          } else if (v == '+edit') {
-            await Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                    builder: (_) =>
-                        BirthFormScreen(controller: controller, profile: p)));
-          } else {
-            await controller
-                .select(controller.profiles.firstWhere((x) => x.id == v));
-          }
-        },
-        itemBuilder: (_) => [
-          for (final x in controller.profiles)
-            CheckedPopupMenuItem(
-                value: x.id, checked: x.id == p.id, child: Text(x.name)),
-          const PopupMenuDivider(),
-          const PopupMenuItem(value: '+edit', child: Text('Edit this profile')),
-          const PopupMenuItem(value: '+new', child: Text('New profile')),
-        ],
+        icon: const Icon(Icons.people_alt_outlined),
+        onPressed: () => showProfilesSheet(context, controller),
       ),
       child: Wrap(
         spacing: 8,
@@ -288,6 +257,9 @@ class KundliHubScreen extends StatelessWidget {
 
   Widget _grid(BuildContext context) {
     final present = controller.folders().toSet();
+    // Warm the likely next areas while the user looks at the hub.
+    WidgetsBinding.instance.addPostFrameCallback((_) =>
+        controller.prefetch([for (final a in kundliAreas) ...a.prefetch]));
     return GridView(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -308,8 +280,13 @@ class KundliHubScreen extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: enabled
-            ? () => Navigator.push(context,
-                MaterialPageRoute<void>(builder: (_) => a.open(controller)))
+            ? () {
+                controller.prefetch(a.prefetch);
+                Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                        builder: (_) => a.open(controller)));
+              }
             : null,
         child: Padding(
           padding: const EdgeInsets.all(12),
@@ -336,3 +313,101 @@ class KundliHubScreen extends StatelessWidget {
     );
   }
 }
+
+/// Lists the saved profiles: tap to switch, edit or delete each, or add one.
+Future<void> showProfilesSheet(
+        BuildContext context, KundliController controller) =>
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheet) => ListenableBuilder(
+        listenable: controller,
+        builder: (sheet, _) => SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              ListTile(
+                title: Text('Profiles',
+                    style: Theme.of(sheet).textTheme.titleMedium),
+                trailing: FilledButton.tonalIcon(
+                  icon: const Icon(Icons.person_add_alt),
+                  label: const Text('Add'),
+                  onPressed: () {
+                    Navigator.pop(sheet);
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                            builder: (_) =>
+                                BirthFormScreen(controller: controller)));
+                  },
+                ),
+              ),
+              for (final p in controller.profiles)
+                ListTile(
+                  leading: Icon(p.id == controller.active.id
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_off),
+                  title: Text(p.name),
+                  subtitle: Text([
+                    p.dateText,
+                    if (p.gender.isNotEmpty) p.gender,
+                    p.place,
+                  ].join(' · ')),
+                  onTap: () {
+                    Navigator.pop(sheet);
+                    controller.select(p);
+                  },
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: 'Edit',
+                        icon: const Icon(Icons.edit_outlined),
+                        onPressed: () {
+                          Navigator.pop(sheet);
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute<void>(
+                                  builder: (_) => BirthFormScreen(
+                                      controller: controller, profile: p)));
+                        },
+                      ),
+                      IconButton(
+                        tooltip: 'Delete',
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: controller.profiles.length < 2
+                            ? null
+                            : () async {
+                                final ok = await showDialog<bool>(
+                                  context: sheet,
+                                  builder: (d) => AlertDialog(
+                                    title: Text('Delete ${p.name}?'),
+                                    content: const Text(
+                                        'The profile and its generated kundli '
+                                        'are removed from this device.'),
+                                    actions: [
+                                      TextButton(
+                                          onPressed: () =>
+                                              Navigator.pop(d, false),
+                                          child: const Text('Cancel')),
+                                      FilledButton(
+                                          onPressed: () =>
+                                              Navigator.pop(d, true),
+                                          child: const Text('Delete')),
+                                    ],
+                                  ),
+                                );
+                                if (ok ?? false) {
+                                  await controller.deleteProfile(p);
+                                }
+                              },
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );

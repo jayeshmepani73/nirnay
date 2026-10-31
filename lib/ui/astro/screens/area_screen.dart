@@ -6,6 +6,7 @@ import '../widgets/cards.dart';
 import '../widgets/json_view.dart';
 import '../widgets/report_visuals.dart';
 import '../widgets/section_visuals.dart';
+import '../widgets/time_stepper.dart';
 
 /// One report file rendered with [AutoView]; decodes off the UI isolate.
 class ReportFileView extends StatelessWidget {
@@ -27,7 +28,7 @@ class ReportFileView extends StatelessWidget {
         future: controller.load(rel),
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
+            return const SkeletonList();
           }
           if (snap.hasError) {
             return EmptyState(
@@ -37,17 +38,19 @@ class ReportFileView extends StatelessWidget {
           if (data == null) {
             return const EmptyState(message: 'Not generated for this profile.');
           }
-          return ListView(
+          final children = [
+            ...(builder ?? reportVisuals[rel] ?? sectionVisuals)(context, data),
+            InfoCard(
+              title: prettyKey(rel.split('/').last),
+              icon: Icons.dataset_outlined,
+              child: AutoView(data: data),
+            ),
+          ];
+          // Built lazily, each card painted on its own layer.
+          return ListView.builder(
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),
-            children: [
-              ...(builder ?? reportVisuals[rel] ?? sectionVisuals)(
-                  context, data),
-              InfoCard(
-                title: prettyKey(rel.split('/').last),
-                icon: Icons.dataset_outlined,
-                child: AutoView(data: data),
-              ),
-            ],
+            itemCount: children.length,
+            itemBuilder: (_, i) => RepaintBoundary(child: children[i]),
           );
         },
       );
@@ -63,7 +66,12 @@ class AreaScreen extends StatelessWidget {
     this.folders = const [],
     this.sections,
     this.builders = const {},
+    this.timeBased = false,
   });
+
+  /// Shows the snapshot time stepper; the sections follow
+  /// [KundliController.snapshot].
+  final bool timeBased;
 
   final KundliController controller;
   final String title;
@@ -79,7 +87,24 @@ class AreaScreen extends StatelessWidget {
       ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => timeBased
+      ? ListenableBuilder(
+          listenable: controller, builder: (context, _) => _build(context))
+      : _build(context);
+
+  Widget _stepper() => TimeStepper(
+        time: controller.snapshot,
+        busy: controller.snapshotBusy,
+        caption: controller.snapshotError ??
+            (controller.snapshot == null
+                ? 'Transits at the report time'
+                : controller.snapshotReady
+                    ? 'Transits at the chosen time'
+                    : 'Recomputing transits for the chosen time…'),
+        onChanged: controller.setSnapshot,
+      );
+
+  Widget _build(BuildContext context) {
     final p = paths;
     if (p.isEmpty) {
       return Scaffold(
@@ -100,18 +125,30 @@ class AreaScreen extends StatelessWidget {
                   tabs: [for (final s in p) Tab(text: _tabName(s))],
                 ),
         ),
-        body: p.length == 1
-            ? ReportFileView(
-                controller: controller,
-                rel: p.first,
-                builder: builders[p.first])
-            : TabBarView(
-                children: [
-                  for (final s in p)
-                    ReportFileView(
-                        controller: controller, rel: s, builder: builders[s]),
-                ],
-              ),
+        body: Column(
+          children: [
+            if (timeBased) _stepper(),
+            Expanded(
+              child: timeBased && !controller.snapshotReady
+                  ? const SkeletonList(
+                      message: 'Recomputing for the chosen time…')
+                  : p.length == 1
+                      ? ReportFileView(
+                          controller: controller,
+                          rel: p.first,
+                          builder: builders[p.first])
+                      : TabBarView(
+                          children: [
+                            for (final s in p)
+                              ReportFileView(
+                                  controller: controller,
+                                  rel: s,
+                                  builder: builders[s]),
+                          ],
+                        ),
+            ),
+          ],
+        ),
       ),
     );
   }

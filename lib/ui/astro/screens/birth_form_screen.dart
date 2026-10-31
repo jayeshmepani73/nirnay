@@ -1,13 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
+
+import '../../screens/settings_screen.dart' show LocationPickerScreen;
 
 import '../kundli_controller.dart';
 
 /// Create or edit a birth profile.
 class BirthFormScreen extends StatefulWidget {
-  const BirthFormScreen({required this.controller, super.key, this.profile});
+  const BirthFormScreen({
+    required this.controller,
+    super.key,
+    this.profile,
+    this.save = true,
+  });
 
   final KundliController controller;
   final KundliProfile? profile;
+
+  /// False returns the entered profile without adding it to the saved list
+  /// (a one-off chart, e.g. for matchmaking).
+  final bool save;
 
   @override
   State<BirthFormScreen> createState() => _BirthFormScreenState();
@@ -31,6 +43,21 @@ class _BirthFormScreenState extends State<BirthFormScreen> {
   late int _h = _base.birth['hour']! as int;
   late int _m = _base.birth['minute']! as int;
   late final _s = TextEditingController(text: '${_base.birth['second']}');
+  late String _gender = widget.profile?.gender ?? '';
+
+  Future<void> _pickOnMap() async {
+    final lat = double.tryParse(_lat.text) ?? 0;
+    final lon = double.tryParse(_lon.text) ?? 0;
+    final picked = await Navigator.of(context).push<LatLng>(MaterialPageRoute(
+        builder: (_) =>
+            LocationPickerScreen(initialLocation: LatLng(lat, lon))));
+    if (picked != null) {
+      setState(() {
+        _lat.text = picked.latitude.toStringAsFixed(6);
+        _lon.text = picked.longitude.toStringAsFixed(6);
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -57,6 +84,7 @@ class _BirthFormScreenState extends State<BirthFormScreen> {
     final p = KundliProfile(
       id: id,
       name: _name.text.trim(),
+      gender: _gender,
       birth: normalizeBirth({
         'year': _date.year,
         'month': _date.month,
@@ -71,7 +99,9 @@ class _BirthFormScreenState extends State<BirthFormScreen> {
         'place': _place.text.trim(),
       }),
     );
-    await widget.controller.saveProfile(p);
+    if (widget.save) {
+      await widget.controller.saveProfile(p);
+    }
     if (mounted) {
       Navigator.pop(context, p);
     }
@@ -96,6 +126,24 @@ class _BirthFormScreenState extends State<BirthFormScreen> {
                   labelText: 'Name', prefixIcon: Icon(Icons.person_outline)),
               validator: (v) => (v ?? '').trim().isEmpty ? 'Required' : null,
             ),
+            const SizedBox(height: 12),
+            Text('Sex', style: Theme.of(context).textTheme.labelLarge),
+            const SizedBox(height: 6),
+            SegmentedButton<String>(
+              segments: [
+                for (final g in KundliProfile.genders)
+                  ButtonSegment(value: g, label: Text(g)),
+              ],
+              selected: {if (_gender.isNotEmpty) _gender},
+              emptySelectionAllowed: true,
+              onSelectionChanged: (v) =>
+                  setState(() => _gender = v.isEmpty ? '' : v.first),
+            ),
+            const SizedBox(height: 4),
+            Text(
+                'Used by the sex-dependent rules (Jaimini Brahma and Sthira '
+                'dasha, marriage analysis, matchmaking roles).',
+                style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 12),
             ListTile(
               contentPadding: EdgeInsets.zero,
@@ -178,6 +226,12 @@ class _BirthFormScreenState extends State<BirthFormScreen> {
                 ),
               ),
             ]),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: _pickOnMap,
+              icon: const Icon(Icons.map_outlined),
+              label: const Text('Pick location on map'),
+            ),
             TextFormField(
               controller: _alt,
               decoration: const InputDecoration(labelText: 'Altitude (m)'),
@@ -188,7 +242,8 @@ class _BirthFormScreenState extends State<BirthFormScreen> {
             FilledButton.icon(
                 onPressed: _save,
                 icon: const Icon(Icons.save),
-                label: const Text('Save profile')),
+                label:
+                    Text(widget.save ? 'Save profile' : 'Use these details')),
           ],
         ),
       ),

@@ -1,11 +1,15 @@
 // Renders every Kundli screen and every report file (expanding all
 // accordions and visiting every tab) and checks that no visible text looks
 // like an internal key: snake_case, camelCase or a leading dunder.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nirnay_flutter/ui/astro/electional_controller.dart';
 import 'package:nirnay_flutter/ui/astro/kundli_controller.dart';
+import 'package:nirnay_flutter/ui/astro/screens/electional_screen.dart';
+import 'package:nirnay_flutter/ui/astro/screens/match_screen.dart';
 import 'package:nirnay_flutter/ui/astro/screens/area_screen.dart';
 import 'package:nirnay_flutter/ui/astro/screens/explorer_screen.dart';
 import 'package:nirnay_flutter/ui/astro/screens/kundli_hub_screen.dart';
@@ -99,13 +103,15 @@ void main() {
       for (final n in c.files(f)) '$f/$n',
   ];
 
-  Future<void> check(
-      WidgetTester t, String where, Widget Function() screen) async {
-    await t.runAsync(() async {
-      for (final r in rels) {
-        await c.load(r);
-      }
-    });
+  Future<void> check(WidgetTester t, String where, Widget Function() screen,
+      {bool preload = true}) async {
+    if (preload) {
+      await t.runAsync(() async {
+        for (final r in rels) {
+          await c.load(r);
+        }
+      });
+    }
     final bad = <String>[];
     await _pump(t, screen());
     await _visit(t, where, bad);
@@ -156,6 +162,38 @@ void main() {
         (t) => check(t, a.title, () => a.open(c)),
         timeout: limit);
   }
+  testWidgets('no internal keys: Muhurta tab', (t) async {
+    final e = ElectionalController(kernelPath: null)
+      ..latitude = 23.0225
+      ..longitude = 72.5714
+      ..timezone = 'Asia/Kolkata';
+    final all = <String, Object?>{
+      for (final (rel, _) in ElectionalScreen.sections) rel: c.read(rel),
+    };
+    e
+      ..sections = {
+        for (final x in all.entries)
+          if (!ElectionalController.referenceKeys.contains(x.key))
+            x.key: x.value,
+      }
+      ..reference = {
+        for (final x in all.entries)
+          if (ElectionalController.referenceKeys.contains(x.key))
+            x.key: x.value,
+      };
+    await check(
+        t, 'Muhurta', () => Scaffold(body: ElectionalScreen(controller: e)),
+        preload: false);
+  }, timeout: limit);
+  testWidgets('no internal keys: Match tab', (t) async {
+    final r =
+        (jsonDecode(File('test/fixtures/match_result.json').readAsStringSync())
+                as Map)
+            .cast<String, Object?>();
+    await check(t, 'Match',
+        () => Scaffold(body: MatchScreen(controller: c, initialResult: r)),
+        preload: false);
+  }, timeout: limit);
   testWidgets('no internal keys: All data',
       (t) => check(t, 'All data', () => ExplorerScreen(controller: c)),
       timeout: limit);

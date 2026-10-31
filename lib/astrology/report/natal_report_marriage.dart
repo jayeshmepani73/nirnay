@@ -22,7 +22,12 @@ extension NatalReportMarriage on NatalReport {
         orElse: () => '');
 
     final engine = mme.MasterMarriageEngine(
-      birthData: birth,
+      // The marriage rules compare the lower-case sex.
+      birthData: {
+        ...birth,
+        if (birth['gender'] is String)
+          'gender': (birth['gender']! as String).toLowerCase(),
+      },
       planets: planets,
       ascLon: asc,
       moonLon: planets['Moon'] ?? 0.0,

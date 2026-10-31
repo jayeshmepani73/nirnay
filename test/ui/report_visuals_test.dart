@@ -73,11 +73,7 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(MaterialApp(home: KundliHubScreen(controller: c)));
     await _settle(t);
-    for (final s in const [
-      'Birth summary',
-      'Muhurta now',
-      'Rhythms & Prashna'
-    ]) {
+    for (final s in const ['Birth summary', 'Transits', 'Rhythms']) {
       expect(find.text(s), findsOneWidget, reason: s);
     }
   });

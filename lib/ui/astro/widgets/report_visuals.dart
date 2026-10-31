@@ -161,18 +161,22 @@ List<Widget> muhurtaVisuals(BuildContext context, Object? data) {
           caption: '${_t(ch['mode'])} #${_t(ch['division'])}',
           color: _good(ch['is_auspicious'] as bool?),
           icon: Icons.view_week_outlined),
-      StatTile(
-          label: 'Tarabala',
-          value: _t(tb['tara_name']),
-          caption: _t(tb['tara_english']),
-          color: _good(tb['is_tarabala_good'] as bool?),
-          icon: Icons.star_half),
-      StatTile(
-          label: 'Chandrabala',
-          value: 'House ${_t(cb['house_from_moon'])}',
-          caption: _t(cb['effect']),
-          color: _good(cb['is_chandrabala_good'] as bool?),
-          icon: Icons.brightness_3),
+      // Tarabala and Chandrabala are natal-relative; the electional
+      // (birth-free) muhurta has neither.
+      if (tb.isNotEmpty)
+        StatTile(
+            label: 'Tarabala',
+            value: _t(tb['tara_name']),
+            caption: _t(tb['tara_english']),
+            color: _good(tb['is_tarabala_good'] as bool?),
+            icon: Icons.star_half),
+      if (cb.isNotEmpty)
+        StatTile(
+            label: 'Chandrabala',
+            value: 'House ${_t(cb['house_from_moon'])}',
+            caption: _t(cb['effect']),
+            color: _good(cb['is_chandrabala_good'] as bool?),
+            icon: Icons.brightness_3),
       StatTile(
           label: 'Panchaka',
           value: _t(pr['panchaka_name']),
@@ -222,17 +226,18 @@ List<Widget> muhurtaVisuals(BuildContext context, Object? data) {
                 [_t(_m(x)['name']), _t(_m(x)['severity']), _t(_m(x)['desc'])],
             ]),
     ),
-    InfoCard(
-      title: 'Chandrabala houses from the natal Moon',
-      icon: Icons.brightness_3,
-      child: ChipWrap(
-          labels: [
-            for (var h = 1; h <= 12; h++)
-              '$h ${_l(cb['auspicious_houses']).contains(h) ? '✓' : '✗'}',
-          ],
-          selected:
-              '${cb['house_from_moon']} ${_l(cb['auspicious_houses']).contains(cb['house_from_moon']) ? '✓' : '✗'}'),
-    ),
+    if (cb.isNotEmpty)
+      InfoCard(
+        title: 'Chandrabala houses from the natal Moon',
+        icon: Icons.brightness_3,
+        child: ChipWrap(
+            labels: [
+              for (var h = 1; h <= 12; h++)
+                '$h ${_l(cb['auspicious_houses']).contains(h) ? '✓' : '✗'}',
+            ],
+            selected:
+                '${cb['house_from_moon']} ${_l(cb['auspicious_houses']).contains(cb['house_from_moon']) ? '✓' : '✗'}'),
+      ),
   ];
 }
 

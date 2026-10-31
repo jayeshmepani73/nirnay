@@ -169,13 +169,21 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('hub lists the dosha, numerology and vastu areas',
-      (tester) async {
+  testWidgets('hub keeps natal areas only', (tester) async {
     final titles = [for (final a in kundliAreas) a.title];
+    expect(titles,
+        containsAll(['Doshas', 'Transits', 'Rhythms', 'Remedies', 'All data']));
+    // Moment-only sections moved to the Muhurta tab.
     expect(
         titles,
-        containsAll(
-            ['Doshas', 'Numerology & Divination', 'Vastu', 'All data']));
+        isNot(anyElement(isIn([
+          'Muhurta now',
+          'Vastu',
+          'Numerology & Divination',
+          'Panchanga & Muhurta'
+        ]))));
+    expect(kundliAreas.where((a) => a.timeBased).map((a) => a.title),
+        ['Transits', 'Rhythms']);
   });
 
   // KUNDLI_TREE points at a full generated tree; every file must render.

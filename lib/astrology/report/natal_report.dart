@@ -89,6 +89,7 @@ import '../core/py_json.dart' show pyJsonDumpFile;
 part 'natal_report_more.dart';
 part 'natal_report_panchanga.dart';
 part 'natal_report_marriage.dart';
+part 'electional_report.dart';
 
 const List<String> _seven = [
   'Sun',
@@ -114,6 +115,10 @@ class NatalReport {
 
   /// Python's module-level BIRTH dict; later sections add keys to it.
   final Map<String, Object> birth;
+
+  /// The native's sex for the gender-dependent rules (Jaimini Brahma,
+  /// Sthira dasha); the engines' 'Male' default when the profile has none.
+  String get gender => (birth['gender'] as String?) ?? 'Male';
   final Map<String, Object> current;
   final PyDateTime nowUtc;
   final String outDir;
@@ -580,7 +585,7 @@ class NatalReport {
 
   /// main.py 1073-1147.
   void longevity() {
-    final brahma = jl.calculateBrahma(planets, asc);
+    final brahma = jl.calculateBrahma(planets, asc, gender: gender);
     final rudra = jl.calculateRudra(planets, asc);
     final maheshwara = jl.calculateMaheshwara(planets);
     final pindayu = ml.calculatePindayu(

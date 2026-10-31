@@ -111,7 +111,7 @@ extension NatalReportMore on NatalReport {
     final ul = jt.checkUpapadaTransit(ct, planets, asc);
     final d9AscLon = divisional(asc, 9).$1 * 30.0;
     final am = jt.checkAmshaLagnaTransit(ct, d9AscLon);
-    final tr = jt.checkTrinityTransit(ct, planets, asc);
+    final tr = jt.checkTrinityTransit(ct, planets, asc, gender);
     _export('Jaimini/Jaimini_AL_Transits', al);
     _export('Jaimini/Jaimini_Karakamsha_Transits', kl);
     _export('Jaimini/Jaimini_Upapada_Transits', ul);
@@ -260,7 +260,7 @@ extension NatalReportMore on NatalReport {
     final d9 = _vargaOf(9);
     final d3 = _vargaOf(3);
     _export('Jaimini/Jaimini_Advanced_Report', {
-      'Brahma': jl.calculateBrahma(planets, asc),
+      'Brahma': jl.calculateBrahma(planets, asc, gender: gender),
       'Rudra': jl.calculateRudra(planets, asc),
       'Maheshwara': jl.calculateMaheshwara(planets),
       'Longevity_3Pairs':
@@ -305,16 +305,13 @@ extension NatalReportMore on NatalReport {
 
   /// main.py 2295-2870 (sections that do not need the panchanga).
   void occultSystems() {
+    final ref = referenceSections();
     _export('Esoteric_Mystic/Sarvatobhadra_Chakra',
         calculateSarvatobhadraChakra(planets));
     _export('Esoteric_Mystic/Navagraha_Magic_Squares',
         {for (final p in _stdNine) p: generateNavagrahaYantra(p)});
-    _export('Dynamic_Anchors/Prasna_Mathematics', {
-      'Sample_Ashtamangala_108_Pile': hs.generateAshtamangalaNumber(33, 33, 42),
-      'Navamsa_Number_Mapping': {
-        for (final n in [1, 54, 108]) '$n': hs.calculateNavamsaPrasnaDegree(n),
-      },
-    });
+    _export('Dynamic_Anchors/Prasna_Mathematics',
+        ref['Dynamic_Anchors/Prasna_Mathematics']);
 
     final sIdx = pyInt(asc / 30);
     final sType = const [0, 3, 6, 9].contains(sIdx)
@@ -348,52 +345,26 @@ extension NatalReportMore on NatalReport {
         gem.calculateComprehensiveGemstones(planets, asc, mappedLords));
 
     final (cLongs, cLats, cSpeeds) = getFullOrbitalData(currentMundane);
-    _export('Panchanga_Muhurta/Vastu_Ayadi_Report', {
-      'Ayadi_Shadvarga': vas.calculateAyadiVargas(45.0, 30.0),
-      'Vastu_Purusha_Mandala':
-          vas.calculateVastuPurushaAnalysis(45.0, 30.0, 'E'),
-    });
+    _export('Panchanga_Muhurta/Vastu_Ayadi_Report',
+        ref['Panchanga_Muhurta/Vastu_Ayadi_Report']);
     _export('Dynamic_Anchors/Samhita_Mundane_Report',
         smh.calculateGlobalWorldStatus(cLongs, cLats, cSpeeds));
 
-    final kat = <String, Object?>{...num_.getKatapayadiNumber('Veda')};
-    kat['applies_to'] = "The Sanskrit word Veda. This is not the native's name "
-        'and is not a name number.';
-    _export('Dynamic_Anchors/Katapayadi_Numerology_Report', kat);
+    _export('Dynamic_Anchors/Katapayadi_Numerology_Report',
+        ref['Dynamic_Anchors/Katapayadi_Numerology_Report']);
     _export('Dynamic_Anchors/Sakuna_Omen_Report',
         sak.evaluateOmen('cat', 'Right', currentMundane));
-    _export(
-        'Dynamic_Anchors/Samudrika_Physiognomy_Report',
-        sam.evaluateSamudrikaTraits({
-          'face_length_angulas': 12.0,
-          'forehead_height_angulas': 4.5,
-          'nose_length_angulas': 4.0,
-          'eye_length_angulas': 2.2,
-        }, {
-          'gait': 'lion',
-          'complexion': 'golden',
-          'voice': 'deep'
-        }));
+    _export('Dynamic_Anchors/Samudrika_Physiognomy_Report',
+        ref['Dynamic_Anchors/Samudrika_Physiognomy_Report']);
     _export('Classical_Texts/Surya_Siddhanta_Ephemeris',
         ss.generateAncientEphemeris(nowUtc));
 
-    Map<String, Object?> eka(String tradition) => dse.dharmaSindhuEkadashi(
-        2461098.3, 2461099.4, 2461098.2, 2461099.4, 2461098.75, 2461099.75,
-        tradition: tradition);
-    _export('Classical_Texts/Kala_Nirnaya_Report', {
-      'Ekadashi_Smarta': eka('Smarta'),
-      'Ekadashi_Vaishnava': eka('Vaishnava'),
-      'Punya_Kaal_Makara':
-          dse.dharmaSindhuPunyaKaal('Makara', 2461098.5, 2461098.75, 2461099),
-    });
+    _export('Classical_Texts/Kala_Nirnaya_Report',
+        ref['Classical_Texts/Kala_Nirnaya_Report']);
     _export('Classical_Texts/Vastu_Ayadi_Shadvarga_Report',
-        vm.AyadiShadvargaEngine().calculateFullShadvarga(15.0, 12.0, 10.0));
-    final yantra = anka.AnkaYantraEngine();
-    _export('Classical_Texts/Anka_Yantra_Report', {
-      'Navagraha_Yantras': {
-        for (final g in _stdNine) g: yantra.generatePlanetaryYantra(g),
-      },
-    });
+        ref['Classical_Texts/Vastu_Ayadi_Shadvarga_Report']);
+    _export('Classical_Texts/Anka_Yantra_Report',
+        ref['Classical_Texts/Anka_Yantra_Report']);
     final affliction = <Map<String, Object>>[
       for (final p in _stdNine.take(7))
         if (planets.containsKey(p))

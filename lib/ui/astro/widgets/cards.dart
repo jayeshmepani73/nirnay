@@ -361,3 +361,41 @@ class EmptyState extends StatelessWidget {
         ),
       );
 }
+
+/// Placeholder blocks shown while a section loads. Static on purpose:
+/// sections usually load within a frame or two, and a running animation
+/// would keep the frame pipeline busy.
+class SkeletonList extends StatelessWidget {
+  const SkeletonList(
+      {super.key, this.message, this.heights = const [180, 120, 120]});
+
+  final String? message;
+  final List<double> heights;
+
+  @override
+  Widget build(BuildContext context) {
+    final base = Theme.of(context).colorScheme.surfaceContainerHighest;
+    return RepaintBoundary(
+      child: ListView(
+        padding: const EdgeInsets.all(12),
+        children: [
+          if (message != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Center(
+                  child: Text(message!,
+                      style: Theme.of(context).textTheme.titleSmall)),
+            ),
+          for (final h in heights)
+            Container(
+              height: h,
+              margin: const EdgeInsets.only(bottom: 12),
+              decoration: BoxDecoration(
+                  color: base.withValues(alpha: 0.6),
+                  borderRadius: BorderRadius.circular(16)),
+            ),
+        ],
+      ),
+    );
+  }
+}
