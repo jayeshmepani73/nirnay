@@ -29,6 +29,7 @@ import 'package:nirnay_flutter/astrology/lalkitab/engine.dart' as le;
 import 'package:nirnay_flutter/astrology/nadi/timing.dart' as nt;
 import 'package:nirnay_flutter/astrology/nadi_systems/nadi_systems.dart';
 import 'package:nirnay_flutter/astrology/tajika/engine.dart' as te;
+import 'package:nirnay_flutter/astrology/astronomy/eclipse_service.dart';
 
 import 'parity_support.dart';
 
@@ -645,6 +646,35 @@ void main() {
       }
       expectSame(t[2], () => build(kw).generateCompleteAnalysis(), '$w full');
     }
+  });
+  test('astronomy/eclipse_service.py', () {
+    expect(ensureJme(), isTrue, reason: 'de440.bsp kernel required');
+    final svc = EclipseService();
+    var i = 0;
+    for (final r in _l(g['eclipse'])) {
+      final t = _l(r);
+      final w = 'row ${i++} ${t[0]}';
+      if (t[0] == 'year') {
+        expectSame(
+            t[5],
+            () => svc.getEclipsesForYear(
+                t[1]! as int, f(t[2]), f(t[3]), t[4]! as String),
+            w);
+      } else if (t[0] == 'lunar') {
+        expectSame(
+            t[5],
+            () => svc.nextLunarEclipse(
+                f(t[1]), f(t[2]), f(t[3]), t[4]! as String),
+            w);
+      } else {
+        expectSame(
+            t[5],
+            () => svc.nextSolarEclipse(
+                f(t[1]), f(t[2]), f(t[3]), t[4]! as String),
+            w);
+      }
+    }
+    expect(i, 44);
   });
 }
 

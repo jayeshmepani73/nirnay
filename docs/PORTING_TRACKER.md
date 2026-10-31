@@ -16,14 +16,14 @@ Source: `jayeshmepani/astrology` at `733e3fd` (main) (Python). Target: this app 
 ## Progress
 
 - Files in scope: 143 Python files, 98,146 lines (tests, scripts and outputs excluded).
-- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 123 files, 88,450 lines.
-- Lines ported: 88,450 of 98,146 (90.12%).
+- Parity-verified, deduplicated onto lib/src, or adapters over lib/src: 124 files, 89,892 lines.
+- Lines ported: 89,892 of 98,146 (91.59%).
 
 ### Reconciliation (2026-10-30)
 
 - Every row marked parity-verified names a Dart file that exists and a test. That is 85 files and 61,447 lines.
 - 38 files are deduplicated onto `lib/src` or are adapters over it. They were checked against panchang-core PHP output, not against astrology Python.
-- Two existing nirnay ports have not been parity-checked against astrology: `astronomy/eclipse_service.py` (1,442 lines) and `astrology/panchanga/panchang_service.py` (4,666 lines).
+- `astronomy/eclipse_service.py` now has a parity-verified port in `lib/astrology/astronomy/` (row 23); the existing `lib/src` eclipse port differs from Python in payload details listed there. `astrology/panchanga/panchang_service.py` (4,666 lines) is out of scope: panchang-core is already ported in `lib/src`.
 - Four files are not ported because they are UI/CLI only: `main.py` (2,903 lines), `web_ui/server.py` (325), `astrology/panchanga/parity_outputs.py` (139) and `astrology/debug_set.py` (32). Their rows give the reasons. For `main.py`, the row also lists the inline computations that are not yet library functions.
 - Fourteen package-marker `__init__.py` files (189 lines) need no port.
 
@@ -119,7 +119,7 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | 20 | `astronomy/service.py` | 237 | `astrology/constants.py`, `astrology/core.py`, `astronomy/jme_compat.py` | `lib/astrology/astronomy/service.dart` | parity-verified (the injectable `jme_lib` module argument is not ported; Dart always uses `jme_compat`) | `test/astrology/layer4_parity_test.dart` |
 | 21 | `astronomy/sun_service.py` | 230 | `astrology/core.py`, `astronomy/jme_compat.py` | covered by `lib/src` | deduplicated (lib/src is the implementation, checked against panchang-core PHP output; astrology copy removed) | `test/panchang_service_test.dart`, `test/observance_parity_test.dart` |
 | 22 | `astronomy/transit.py` | 184 | `astrology/core.py`, `astronomy/jme_compat.py` | covered by `lib/src` | deduplicated (lib/src is the implementation, checked against panchang-core PHP output; astrology copy removed) | `test/panchang_service_test.dart`, `test/observance_parity_test.dart` |
-| 23 | `astronomy/eclipse_service.py` | 1,442 | `astrology/core.py`, `astronomy/jme_compat.py`, `astronomy/sun_service.py` | `lib/src/engine/eclipse.dart (existing)` | existing nirnay port; parity vs astrology not yet checked | - |
+| 23 | `astronomy/eclipse_service.py` | 1,442 | `astrology/core.py`, `astronomy/jme_compat.py`, `astronomy/sun_service.py` | `lib/astrology/astronomy/eclipse_service.dart`, `lib/astrology/astronomy/sun_service.dart` | parity-verified (new faithful port `lib/astrology/astronomy/eclipse_service.dart` with a Python-shaped `lib/astrology/astronomy/sun_service.dart`; `lib/src/engine/eclipse.dart` is the PHP panchang-core port used by panchang and was left unchanged. Same events as Python for 2024-2027, but its payload differs: `date` is `dd/mm/yyyy` (Python ISO `yyyy-mm-dd`) plus an extra `date_iso` key; zero durations/magnitudes/`duration_hours` are `0.0` (Python int `0`); the not-visible sutak reason ends with a full stop; the not-applicable `ritual_boundary` has an extra `type_name`; ritual meaning texts are longer; for solar eclipses not seen at the location it reports a non-zero `local_eclipse` magnitude (e.g. 0.16847676670207898) with `meets_ritual_minimum` true where Python gives 0 / false) | `test/astrology/layer10_parity_test.dart` |
 | 24 | `astronomy/interval_tracker.py` | 427 | `astrology/core.py`, `astrology/enums.py`, `astronomy/sun_service.py`, `astronomy/transit.py` | covered by `lib/src` | deduplicated (lib/src is the implementation, checked against panchang-core PHP output; astrology copy removed) | `test/panchang_service_test.dart`, `test/observance_parity_test.dart` |
 | 25 | `astronomy/retro_combust.py` | 139 | `astrology/constants.py`, `astronomy/__init__.py`, `astronomy/ephemeris.py`, `astronomy/jme_compat.py` | `lib/astrology/astronomy/retro_combust.dart` | parity-verified | `test/astrology/layer4_parity_test.dart` |
 | 26 | `astronomy/sun_times.py` | 161 | `astronomy/__init__.py`, `astronomy/ephemeris.py`, `astronomy/jme_compat.py` | `lib/astrology/astronomy/sun_times.dart` | parity-verified | `test/astrology/layer3_parity_test.dart` |

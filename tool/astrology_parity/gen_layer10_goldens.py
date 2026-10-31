@@ -917,9 +917,32 @@ def sec_master_engine():
     OUTD["master_engine"] = rows
 
 
+def sec_eclipse():
+    from astronomy.eclipse_service import EclipseService
+    svc = EclipseService()
+    locs = [(28.6139, 77.209, "Asia/Kolkata"), (40.7128, -74.006, "America/New_York"),
+            (-33.8688, 151.2093, "Australia/Sydney"), (51.5074, -0.1278, "Europe/London"),
+            (64.1466, -21.9426, "Atlantic/Reykjavik"), (19.076, 72.8777, "Asia/Kolkata"),
+            (35.6762, 139.6503, "Asia/Tokyo"), (-1.2921, 36.8219, "Africa/Nairobi")]
+    years = [2024, 2025, 2026, 2027]
+    rows = []
+    for k, (la, lo, tz) in enumerate(locs):
+        for y in years[k % 2::2] if k > 1 else years:
+            rows.append(["year", y, {"f": repr(la)}, {"f": repr(lo)}, tz,
+                         err(lambda y=y, la=la, lo=lo, tz=tz: svc.get_eclipses_for_year(y, la, lo, tz))])
+    for k in range(12):
+        la, lo, tz = locs[k % len(locs)]
+        jd = rng.uniform(2451545.0, 2470000.0)
+        rows.append(["lunar", {"f": repr(jd)}, {"f": repr(la)}, {"f": repr(lo)}, tz,
+                     err(lambda jd=jd, la=la, lo=lo, tz=tz: svc.next_lunar_eclipse(jd, la, lo, tz))])
+        rows.append(["solar", {"f": repr(jd)}, {"f": repr(la)}, {"f": repr(lo)}, tz,
+                     err(lambda jd=jd, la=la, lo=lo, tz=tz: svc.next_solar_eclipse(jd, la, lo, tz))])
+    OUTD["eclipse"] = rows
+
+
 SECTIONS = [sec_chart_generation, sec_satyacharya, sec_kp_engine, sec_nadi_timing,
             sec_sage_nadi, sec_tajika_engine, sec_lalkitab_engine, sec_anka_yantra,
-            sec_prashna, sec_samudrika, sec_svara, sec_gemology, sec_ayurveda, sec_longevity, sec_death_prediction, sec_vastu, sec_samhita, sec_sakuna, sec_transit_vedha, sec_matchmaking, sec_chart_input, sec_master_engine]
+            sec_prashna, sec_samudrika, sec_svara, sec_gemology, sec_ayurveda, sec_longevity, sec_death_prediction, sec_vastu, sec_samhita, sec_sakuna, sec_transit_vedha, sec_matchmaking, sec_chart_input, sec_master_engine, sec_eclipse]
 
 if __name__ == "__main__":
     only = set(sys.argv[1:])
