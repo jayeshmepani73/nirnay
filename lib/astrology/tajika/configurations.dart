@@ -103,9 +103,9 @@ const double sandhiEps = 1.0 / 3600.0;
 /// Half an arc-minute (TYS 6.7).
 const double perfectEps = 0.5 / 60.0;
 
-int signOf(double lon) => pyInt(pyFloorDiv(pyMod(lon, 360.0), 30));
+int signOf(double lon) => pyInt(pyFloorDiv(pyMod(lon, 360), 30));
 
-double degOf(double lon) => pyMod(lon, 360.0) - 30.0 * signOf(lon);
+double degOf(double lon) => pyMod(lon, 360) - 30.0 * signOf(lon);
 
 String haddaLord(double lon) {
   final s = signOf(lon);
@@ -175,9 +175,9 @@ class TajikaChart {
     this.ikkavalaMode = 'samjnatantra',
   })  : lon = {
           for (final p in planets7)
-            if (planets.containsKey(p)) p: pyMod(planets[p]!.toDouble(), 360.0),
+            if (planets.containsKey(p)) p: pyMod(planets[p]!.toDouble(), 360),
         },
-        ascLon = ascLon == null ? null : pyMod(ascLon.toDouble(), 360.0),
+        ascLon = ascLon == null ? null : pyMod(ascLon.toDouble(), 360),
         states = states ?? const {},
         _housesCtx = houses ?? const {},
         retro = {...?retrogradeList},
@@ -242,7 +242,7 @@ class TajikaChart {
       case 'swifter_own':
         return pyMapGet(orbs, fast);
       case 'tilaka12':
-        return _max(_max(pyMapGet(orbs, fast), pyMapGet(orbs, slow)), 12.0);
+        return _max(_max(pyMapGet(orbs, fast), pyMapGet(orbs, slow)), 12);
     }
     throw PyValueError(orbMode);
   }
@@ -277,7 +277,7 @@ class TajikaChart {
       return [for (var i = 0; i < 10; i++) i * 30.0 / 9];
     }
     var acc = 0.0;
-    final out = <double>[0.0];
+    final out = <double>[0];
     for (final (span, _) in haddaSt[signOf(_lon(p))]!) {
       acc += span;
       out.add(acc);
@@ -682,8 +682,7 @@ Map<String, Object?> manau(TajikaChart ch, String lagnaLord, String karyaLord) {
     'matches': hits,
     'alternate_matches': alt,
     'unverified': [
-      'second limb (malefic in house of the matter taking light) needs the '
-          'karya house',
+      _secondLimbNote,
     ],
   };
 }
@@ -853,8 +852,7 @@ Map<String, Object?> radda(TajikaChart ch, String lagnaLord, String karyaLord) {
     'reasons': reasons,
     'tbh_4_26_timing': timing,
     'unverified': [
-      "'approaching the sun's rays' and 'overcome by a malefic' not "
-          'operationalised',
+      _combustionNote,
     ],
   };
 }
@@ -1059,3 +1057,10 @@ Map<String, Object?> analyze(
   out['unverified_global'] = ch.unverified.toList()..sort();
   return out;
 }
+
+const _secondLimbNote =
+    'second limb (malefic in house of the matter taking light) needs the '
+    'karya house';
+const _combustionNote =
+    "'approaching the sun's rays' and 'overcome by a malefic' not "
+    'operationalised';

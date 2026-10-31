@@ -128,7 +128,7 @@ Map<String, double> ghSthanaBala(Ctx ctx) {
         0.0,
         <String, Object?>{},
       ).sthanaBala()['total']!;
-    } catch (_) {
+    } on Object catch (_) {
       cache = <String, double>{};
     }
     ctx['_sthana_bala'] = cache;

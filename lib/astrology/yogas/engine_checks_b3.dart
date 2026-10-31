@@ -1388,7 +1388,7 @@ extension ChecksB3 on YogaVerifier {
     if (d9.containsKey(l10)) {
       navSign = getSign(d9[l10]!);
     } else {
-      navSign = pyIntMod(pyInt(pyFloorDiv(pyMod(pl[l10]!, 360.0) * 9, 30)), 12);
+      navSign = pyIntMod(pyInt(pyFloorDiv(pyMod(pl[l10]!, 360) * 9, 30)), 12);
     }
     final nl = getSignLord(navSign);
     if (!pl.containsKey(nl)) {

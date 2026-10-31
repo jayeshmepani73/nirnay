@@ -353,7 +353,7 @@ class KundliController extends ChangeNotifier {
       return d;
     }).whenComplete(() {
       // A block body: returning the removed future would await itself.
-      _loading.remove(k);
+      unawaited(_loading.remove(k));
     });
   }
 

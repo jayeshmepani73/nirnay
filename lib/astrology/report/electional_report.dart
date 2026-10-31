@@ -60,7 +60,9 @@ Map<String, Object?> electionalSections({
   final nsr = cp['next_sunrise_dt']! as PyDateTime;
   final pAsc = pyInt(cAsc / 30) % 12;
   final pMoon = pyInt(cLongs['Moon']! / 30) % 12;
-  final bk = <String>[], bt = <String>[], md = <String>[];
+  final bk = <String>[];
+  final bt = <String>[];
+  final md = <String>[];
   for (final p in const ['Jupiter', 'Venus', 'Mercury', 'Moon']) {
     if (cLongs.containsKey(p)) {
       final h = pyIntMod(pyInt(cLongs[p]! / 30) % 12 - pAsc, 12) + 1;
@@ -96,8 +98,8 @@ Map<String, Object?> electionalSections({
     'Panchanga_Muhurta/Sankranti_Phala_Report': sk.calculateSankrantiPhala(
         currentMundane['year']! as int,
         currentMundane['timezone']! as String,
-        pyFloatOf(currentMundane['latitude']!),
-        pyFloatOf(currentMundane['longitude']!)),
+        pyFloatOf(currentMundane['latitude']),
+        pyFloatOf(currentMundane['longitude'])),
     'Dynamic_Anchors/Samhita_Mundane_Report':
         smh.calculateGlobalWorldStatus(cLongs, cLats, cSpeeds),
     'Classical_Texts/Surya_Siddhanta_Ephemeris':

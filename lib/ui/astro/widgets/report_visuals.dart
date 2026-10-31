@@ -16,8 +16,8 @@ Map<String, Object?> _m(Object? v) =>
 List<Object?> _l(Object? v) => v is List ? v : const [];
 String _t(Object? v) => switch (v) {
       null => '—',
-      bool b => b ? 'Yes' : 'No',
-      double d => d.toStringAsFixed(d.abs() >= 100 ? 2 : 3),
+      final bool b => b ? 'Yes' : 'No',
+      final double d => d.toStringAsFixed(d.abs() >= 100 ? 2 : 3),
       _ => displayText('$v'),
     };
 
@@ -358,7 +358,7 @@ List<Widget> bioRhythmVisuals(BuildContext context, Object? data) {
   void collect(Map<String, Object?> m) {
     for (final e in m.entries) {
       if (e.value is num &&
-          const ['Vata', 'Pitta', 'Kapha'].any((k) => e.key.contains(k))) {
+          const ['Vata', 'Pitta', 'Kapha'].any(e.key.contains)) {
         dosha.add(Datum(humanize(e.key), (e.value! as num).toDouble()));
       } else if (e.value is Map) {
         collect(_m(e.value));

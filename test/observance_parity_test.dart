@@ -16,9 +16,8 @@ const _bhujLongitude = 69.668339;
 void main() {
   test('2026 observances match panchang-core references', () {
     final coreRoot = Platform.environment['PANCHANG_CORE_ROOT'];
-    final refDir = coreRoot == null
-        ? _referenceDir
-        : '$coreRoot/scripts/output/amanta/en';
+    final refDir =
+        coreRoot == null ? _referenceDir : '$coreRoot/scripts/output/amanta/en';
     final festivalsRefPath = Platform.environment['FESTIVALS_REF'] ??
         '$refDir/festivals_only_$_year.json';
     final vratsRefPath =

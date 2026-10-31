@@ -13,6 +13,7 @@ import 'package:nirnay_flutter/astrology/core/runtime_clock.dart';
 import 'package:nirnay_flutter/astrology/report/natal_report.dart';
 import 'package:nirnay_flutter/src/services/panchang_service.dart';
 import 'package:nirnay_flutter/ui/astro/kundli_controller.dart';
+import 'package:nirnay_flutter/ui/astro/match_engine.dart';
 import 'package:nirnay_flutter/ui/astro/screens/kundli_hub_screen.dart';
 
 import '../astrology/parity_support.dart';
@@ -55,13 +56,29 @@ void main() {
     _log('kundli live sections', sw);
   }, skip: skip, timeout: const Timeout(Duration(minutes: 10)));
 
+  test('electional sections and matchmaking', () async {
+    ensureJme();
+    final now = configureRun(const [], const {});
+    var sw = Stopwatch()..start();
+    electionalSections(place: config.current, nowUtc: now);
+    _log('electional sections', sw);
+    sw = Stopwatch()..start();
+    referenceSections();
+    _log('reference sections', sw);
+    final b2 = Map<String, Object>.of(config.birth)..['year'] = 2004;
+    sw = Stopwatch()..start();
+    await evaluateMatch(
+        kernelPath: parityKernel()!, groom: config.birth, bride: b2);
+    _log('matchmaking (isolate)', sw);
+  }, skip: skip, timeout: const Timeout(Duration(minutes: 5)));
+
   for (final a in kundliAreas) {
     testWidgets('open ${a.title}', (t) async {
       t.view.physicalSize = const Size(400, 900);
       t.view.devicePixelRatio = 1;
       addTearDown(t.view.reset);
-      final c = KundliController.fromDirectory(tree,
-          profile: KundliProfile.defaults);
+      final c =
+          KundliController.fromDirectory(tree, profile: KundliProfile.defaults);
       final sw = Stopwatch()..start();
       await t.pumpWidget(MaterialApp(home: a.open(c)));
       for (var i = 0; i < 6; i++) {
@@ -69,6 +86,17 @@ void main() {
         await t.pump(const Duration(milliseconds: 16));
       }
       _log('open ${a.title}', sw);
+      // Reopen: decoded files come from the per-profile memo.
+      await t.pumpWidget(const SizedBox());
+      sw
+        ..reset()
+        ..start();
+      await t.pumpWidget(MaterialApp(home: a.open(c)));
+      for (var i = 0; i < 2; i++) {
+        await t.runAsync(() => Future<void>.delayed(Duration.zero));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      _log('reopen ${a.title}', sw);
     }, skip: skip != null || !Directory(tree).existsSync());
   }
 }

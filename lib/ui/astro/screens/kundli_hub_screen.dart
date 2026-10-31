@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../kundli_controller.dart';
@@ -356,7 +358,7 @@ Future<void> showProfilesSheet(
                   ].join(' · ')),
                   onTap: () {
                     Navigator.pop(sheet);
-                    controller.select(p);
+                    unawaited(controller.select(p));
                   },
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,

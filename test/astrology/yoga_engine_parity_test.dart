@@ -801,13 +801,14 @@ Object? _withDescriptions(Object? res, List<Object?> db) {
       {
         'map': [
           for (final kv in _l((e! as Map)['map']))
-            _l(kv)[0] == 'description'
-                ? [
-                    'description',
-                    (db[(_l(kv)[1]! as Map)['desc']! as int]!
-                        as Map)['description'],
-                  ]
-                : kv,
+            if (_l(kv)[0] == 'description')
+              [
+                'description',
+                (db[(_l(kv)[1]! as Map)['desc']! as int]!
+                    as Map)['description'],
+              ]
+            else
+              kv,
         ],
       },
   ];

@@ -64,7 +64,7 @@ void check(Object? res, void Function(String td) fn, String where) {
         print: (self, parent, zone, line) => out.writeln(line),
       ),
     );
-  } catch (e) {
+  } on Object catch (e) {
     err = {'error': errorName(e)};
   }
   final files = <List<String>>[];

@@ -14,7 +14,7 @@ extension ChecksA on YogaVerifier {
     if (sun == null || al == null) {
       return null;
     }
-    final d = pyMod(sun - al, 360.0);
+    final d = pyMod(sun - al, 360);
     return d == 0.0 || d > 180.0;
   }
 
@@ -188,7 +188,10 @@ extension ChecksA on YogaVerifier {
       return false;
     }
     List<int> targets(String v) => [
-          v == 'D1' ? _ascSign(ctx) : YogaVerifier.vsign(alon!.toDouble(), v),
+          if (v == 'D1')
+            _ascSign(ctx)
+          else
+            YogaVerifier.vsign(alon!.toDouble(), v),
           YogaVerifier.vsign(hl.toDouble(), v),
           YogaVerifier.vsign(gl.toDouble(), v),
         ];
@@ -1001,14 +1004,14 @@ extension ChecksA on YogaVerifier {
     final res = <String, Object?>{
       'is_formed': true,
       'source': 'Raman 300 #55',
-      'formation': powerful == true ? 'fully_qualified' : 'structural',
-      'strength_status': powerful == true
+      'formation': powerful ?? false ? 'fully_qualified' : 'structural',
+      'strength_status': powerful ?? false
           ? 'assessed'
           : powerful == false
               ? 'not_powerful'
               : 'unassessed',
     };
-    if (powerful == true) {
+    if (powerful ?? false) {
       res['strength_basis'] = 'shadbala_bphs_27_32_33';
     } else {
       res['provisional'] = true;
@@ -1025,7 +1028,7 @@ extension ChecksA on YogaVerifier {
     final a = opts['shadbala_virupas'];
     final b = ctx['shadbala'];
     final sb = <Object?, Object?>{
-      ...((pyTruthy(a) ? a : (pyTruthy(b) ? b : const <Object?, Object?>{}))
+      ...((pyTruthy(a) ? a : (pyTruthy(b) ? b : const <Object?, Object?>{}))!
           as Map),
     };
     final sv = ctx['planetary_states'];
@@ -1128,7 +1131,7 @@ extension ChecksA on YogaVerifier {
     )) {
       return false;
     }
-    Object? day = ctx['is_day_birth'];
+    var day = ctx['is_day_birth'];
     if (day == null) {
       if (pl['Sun'] == null) {
         return false;

@@ -412,8 +412,7 @@ extension ChecksB1 on YogaVerifier {
       final sun = pl['Sun'];
       if (sun != null) {
         final d = pyIntMod(getSign(sun) - getSign(moon), 12) + 1;
-        final trines =
-            vimsatiSaravaliTrineIncludes1 ? const [1, 5, 9] : const [5, 9];
+        const trines = vimsatiSaravaliTrineIncludes1 ? [1, 5, 9] : [5, 9];
         if (trines.contains(d)) {
           return true;
         }
@@ -521,7 +520,7 @@ extension ChecksB1 on YogaVerifier {
       for (final b in bf(ctx, const ['Jupiter', 'Venus', 'Mercury']))
         if (pl.containsKey(b)) b,
     ];
-    if (moonBeneficCls(ctx) == true) {
+    if (moonBeneficCls(ctx) ?? false) {
       out.add('Moon');
     }
     return out;

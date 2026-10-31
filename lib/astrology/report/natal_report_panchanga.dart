@@ -148,7 +148,9 @@ extension NatalReportPanchanga on NatalReport {
 
     final pAsc = pyInt(cAsc / 30) % 12;
     final pMoon = pyInt(cLongs['Moon']! / 30) % 12;
-    final bk = <String>[], bt = <String>[], md = <String>[];
+    final bk = <String>[];
+    final bt = <String>[];
+    final md = <String>[];
     for (final p in const ['Jupiter', 'Venus', 'Mercury', 'Moon']) {
       if (cLongs.containsKey(p)) {
         final h = pyIntMod(pyInt(cLongs[p]! / 30) % 12 - pAsc, 12) + 1;
@@ -211,8 +213,8 @@ extension NatalReportPanchanga on NatalReport {
         sk.calculateSankrantiPhala(
             currentMundane['year']! as int,
             currentMundane['timezone']! as String,
-            pyFloatOf(currentMundane['latitude']!),
-            pyFloatOf(currentMundane['longitude']!)));
+            pyFloatOf(currentMundane['latitude']),
+            pyFloatOf(currentMundane['longitude'])));
   }
 }
 

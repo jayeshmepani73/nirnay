@@ -28,15 +28,15 @@ import '../utils.dart'
         checkFixed,
         checkIthasala,
         checkKendra,
-        checkTajikaOrb,
         checkMovable,
+        checkTajikaOrb,
         checkTrikona,
         getHouseLord,
         getPlanetDignity,
         getPlanetInHouse,
+        getRashiAspects,
         getSignLord,
         getSignRelationshipForPlanet,
-        getRashiAspects,
         isConjunct;
 import '../strengths/shadbala.dart' show ShadbalaCalculator;
 import '../tajika/configurations.dart' as tj show TajikaChart, analyze;
@@ -112,7 +112,7 @@ bool mercuryBenefic(Ctx ctx) {
   ];
   final sun = pl['Sun'];
   final moon = pl['Moon'];
-  if (sun != null && moon != null && pyMod(moon - sun, 360.0) >= 180.0) {
+  if (sun != null && moon != null && pyMod(moon - sun, 360) >= 180.0) {
     mal.add('Moon');
   }
   return !mal.any((p) => getSign(pl[p]!) == ms);
@@ -657,7 +657,7 @@ class YogaVerifier {
     if (pl['Moon'] == null || pl['Sun'] == null) {
       return true;
     }
-    final e = pyMod(pl['Moon']! - pl['Sun']!, 360.0);
+    final e = pyMod(pl['Moon']! - pl['Sun']!, 360);
     bool ben;
     if (mode == 'ashtami') {
       final (lo, hi) =
@@ -1739,7 +1739,7 @@ class YogaVerifier {
   /// Varga sign from a D1 longitude: D1, D9 (navamsa), D3 (Parashari
   /// drekkana).
   static int vsign(double lon, [String v = 'D1']) {
-    final l = pyMod(lon, 360.0);
+    final l = pyMod(lon, 360);
     final s = pyInt(pyFloorDiv(l, 30));
     if (v == 'D1') {
       return s;
@@ -1771,7 +1771,7 @@ class YogaVerifier {
     if (mode == 'always' || !pl.containsKey('Sun') || !pl.containsKey('Moon')) {
       return true;
     }
-    final e = pyMod(pl['Moon']! - pl['Sun']!, 360.0);
+    final e = pyMod(pl['Moon']! - pl['Sun']!, 360);
     if (mode == 'ashtami') {
       return 90.0 <= e && e < 270.0;
     }
@@ -1902,7 +1902,7 @@ class YogaVerifier {
     for (final k in opts.keys) {
       if (!known.contains(k)) {
         throw PyTypeError(
-          "YogaVerifier._neechabhanga_rules() got an unexpected keyword "
+          'YogaVerifier._neechabhanga_rules() got an unexpected keyword '
           "argument '$k'",
         );
       }
@@ -1910,8 +1910,7 @@ class YogaVerifier {
     return neechabhangaRules(
       ctx,
       p,
-      pd727Reference:
-          (_get(opts, 'pd727_reference', 'lagna_or_moon'))! as String,
+      pd727Reference: _get(opts, 'pd727_reference', 'lagna_or_moon')! as String,
       includePd730: pyTruthy(_get(opts, 'include_pd_7_30', false)),
       includePd728Aspect: pyTruthy(_get(opts, 'include_pd_7_28_aspect', false)),
       includeExaltedHereVariant:
@@ -2764,7 +2763,7 @@ class YogaVerifier {
     if (sun == null || moon == null) {
       return null;
     }
-    return pyMod(moon - sun, 360.0) < 180.0;
+    return pyMod(moon - sun, 360) < 180.0;
   }
 
   /// Moon's functional nature for yoga benefic sets (options
@@ -2785,7 +2784,7 @@ class YogaVerifier {
       if (sun == null || moon == null) {
         res = null;
       } else {
-        final el = pyMod(moon - sun, 360.0);
+        final el = pyMod(moon - sun, 360);
         final (lo, hi) = _get(o, 'moon_ashtami_edge') == 'tithi_start'
             ? (84.0, 264.0)
             : (90.0, 270.0);
@@ -2947,7 +2946,7 @@ class YogaVerifier {
     Ctx ctx,
   ) {
     final st = (pyTruthy(ctx['planetary_states'])
-            ? ctx['planetary_states'] as Map<String, Object?>
+            ? ctx['planetary_states']! as Map<String, Object?>
             : null) ??
         const <String, Object?>{};
     final seen = <String>[];

@@ -54,7 +54,7 @@ String _resolve(String p) {
 
 /// Python `os.path.abspath` (POSIX, no symlink resolution).
 String _abspath(String p) {
-  var abs = p.startsWith('/') ? p : '${Directory.current.path}/$p';
+  final abs = p.startsWith('/') ? p : '${Directory.current.path}/$p';
   final out = <String>[];
   for (final c in abs.split('/')) {
     if (c.isEmpty || c == '.') {

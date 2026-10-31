@@ -57,7 +57,9 @@ class _MatchScreenState extends State<MatchScreen> {
   }
 
   Future<void> _run() async {
-    final g = _groom, b = _bride, k = c.kernelPath;
+    final g = _groom;
+    final b = _bride;
+    final k = c.kernelPath;
     if (g == null || b == null || k == null) {
       return;
     }
@@ -133,7 +135,7 @@ class _MatchScreenState extends State<MatchScreen> {
   }
 
   String _status(Object? s) =>
-      humanize('$s'.replaceFirst(RegExp(r'^[a-z]{2}_'), ''));
+      humanize('$s'.replaceFirst(RegExp('^[a-z]{2}_'), ''));
 
   Widget _person(String role, KundliProfile? p, bool groom) => Card(
         child: ListTile(

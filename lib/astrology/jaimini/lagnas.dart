@@ -42,7 +42,7 @@ double calculateTimeBasedLagna(
   double rateDegPerMin,
 ) {
   final increment = diffMin * rateDegPerMin;
-  return pyMod(startLon + increment, 360.0);
+  return pyMod(startLon + increment, 360);
 }
 
 /// Hora Lagna: one sign per 2.5 ghatis (0.5 degree per minute).
@@ -55,7 +55,7 @@ double calculateGhatikaLagnaLongitude(double sunriseDeg, double diffMin) =>
 
 /// Vighati Lagna: one sign per vighati (75 degrees per minute).
 double calculateVighatiLagnaLongitude(double sunriseDeg, double diffMin) =>
-    calculateTimeBasedLagna(sunriseDeg, diffMin, 75.0);
+    calculateTimeBasedLagna(sunriseDeg, diffMin, 75);
 
 /// Bhava Lagna: one sign per two hours (0.25 degree per minute).
 double calculateBhavaLagnaLongitude(double sunriseDeg, double diffMin) =>
@@ -64,11 +64,11 @@ double calculateBhavaLagnaLongitude(double sunriseDeg, double diffMin) =>
 /// Pranapada Lagna (BPHS ch. 3): five degrees per minute, plus 0, 240 or
 /// 120 degrees for a movable, fixed or dual Sun sign.
 double calculatePranapadaLagnaLongitude(double sunSunriseDeg, double diffMin) {
-  final ppBase = calculateTimeBasedLagna(sunSunriseDeg, diffMin, 5.0);
+  final ppBase = calculateTimeBasedLagna(sunSunriseDeg, diffMin, 5);
   final sunSign = pyInt(sunSunriseDeg / 30);
   final rem3 = pyIntMod(sunSign, 3);
   final addAdj = const [0.0, 240.0, 120.0][rem3];
-  return pyMod(ppBase + addAdj, 360.0);
+  return pyMod(ppBase + addAdj, 360);
 }
 
 /// Sree Lagna, proportional method: ascendant + (Moon's progress through its
@@ -78,7 +78,7 @@ double calculateSreeLagnaProportional(double ascLon, double moonLon) {
   final traversed = pyMod(moonLon, nakSpan);
   final proportion = traversed / nakSpan;
   final multiplier = proportion * 360.0;
-  return pyMod(ascLon + multiplier, 360.0);
+  return pyMod(ascLon + multiplier, 360);
 }
 
 /// Indu Lagna (wealth), from the rays of the ninth lords from the

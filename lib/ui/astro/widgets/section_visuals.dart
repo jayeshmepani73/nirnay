@@ -34,9 +34,9 @@ bool _scalar(Object? v) => v == null || v is num || v is String || v is bool;
 
 String _t(Object? v) => switch (v) {
       null => '—',
-      bool b => b ? 'Yes' : 'No',
-      double d => d.toStringAsFixed(d.abs() >= 100 ? 2 : 3),
-      List<Object?> l when l.every(_scalar) => l.map(_t).join(', '),
+      final bool b => b ? 'Yes' : 'No',
+      final double d => d.toStringAsFixed(d.abs() >= 100 ? 2 : 3),
+      final List<Object?> l when l.every(_scalar) => l.map(_t).join(', '),
       _ => displayText('$v'),
     };
 
@@ -152,7 +152,7 @@ class _Section {
     for (final r in recs) {
       for (final e in r.$2.entries) {
         if ((_scalar(e.value) ||
-                (e.value is List && (e.value as List).every(_scalar))) &&
+                (e.value is List && (e.value! as List).every(_scalar))) &&
             !cols.contains(e.key)) {
           cols.add(e.key);
         }
@@ -170,7 +170,7 @@ class _Section {
       for (final r in recs)
         for (final e in r.$2.entries)
           if (!_scalar(e.value) &&
-              !(e.value is List && (e.value as List).every(_scalar)))
+              !(e.value is List && (e.value! as List).every(_scalar)))
             e.key,
     };
     return [
