@@ -35,6 +35,14 @@ Future<void> _loadFonts() async {
   await (FontLoader('MaterialIcons')
         ..addFont(bytes('MaterialIcons-Regular.otf')))
       .load();
+  // Symbol glyphs (retrograde, combust, arrows) used as a fallback family.
+  final dv = File('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf');
+  if (dv.existsSync()) {
+    final d = dv.readAsBytesSync();
+    await (FontLoader('DejaVu Sans')
+          ..addFont(Future.value(ByteData.sublistView(d))))
+        .load();
+  }
 }
 
 void main() {

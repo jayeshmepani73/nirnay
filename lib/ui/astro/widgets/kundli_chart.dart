@@ -133,6 +133,7 @@ class ChartBody {
         fontWeight: isAscendant ? FontWeight.w800 : FontWeight.w600,
         color: isAscendant ? ChartColors.ascendant : text,
         height: 1.1,
+        fontFamily: _family,
         fontFamilyFallback: _symbolFallback);
     return TextSpan(style: base, text: abbr, children: [
       if (dignity != 0)
@@ -329,8 +330,16 @@ const _southCells = <(int, int)>[
   (0, 0),
 ];
 
+/// Family for chart text; set per layout so painter text matches the app
+/// theme (a CustomPainter does not inherit DefaultTextStyle).
+String? _family;
+
 TextPainter _tp(InlineSpan span) => TextPainter(
-    text: span, textDirection: TextDirection.ltr, textAlign: TextAlign.center)
+    text: _family == null
+        ? span
+        : TextSpan(style: TextStyle(fontFamily: _family), children: [span]),
+    textDirection: TextDirection.ltr,
+    textAlign: TextAlign.center)
   ..layout();
 
 bool _inPoly(Offset p, List<Offset> poly) {
@@ -489,7 +498,9 @@ ChartLabel _fixed(ChartLabelKind kind, String text, Offset center,
 ChartLayout layoutKundliChart(KundliChartData data, ChartStyle style, double s,
     {Color text = const Color(0xFF1F1B16),
     Color faint = const Color(0xFF7D7468),
-    String? title}) {
+    String? title,
+    String? fontFamily}) {
+  _family = fontFamily;
   final labels = <ChartLabel>[];
   final regions = <int, List<Offset>>{};
   final rashiStyle = TextStyle(
@@ -637,7 +648,9 @@ class KundliChart extends StatelessWidget {
         final layout = layoutKundliChart(data, style, s,
             text: theme.colorScheme.onSurface,
             faint: theme.colorScheme.outline,
-            title: style == ChartStyle.south ? title : null);
+            title: style == ChartStyle.south ? title : null,
+            fontFamily: DefaultTextStyle.of(context).style.fontFamily ??
+                theme.textTheme.bodyMedium?.fontFamily);
         return CustomPaint(
           size: Size(s, s),
           painter: _ChartPainter(layout, style, theme, s, data.ascSign),
