@@ -14,7 +14,13 @@ import '../astronomy/ephemeris.dart';
 import '../astronomy/jme_compat.dart' as jme;
 import '../astronomy/retro_combust.dart' show computeRetrogradeAndCombust;
 import '../astronomy/sun_times.dart'
-    show astimezone, getBirthDatetime, getSunriseSunset, pyDateTimeCompare;
+    show
+        astimezone,
+        getBirthDatetime,
+        getSunriseSunset,
+        pyDateAddDays,
+        pyDateOf,
+        pyDateTimeCompare;
 import '../core/config.dart' as config;
 import '../core/constants.dart';
 import '../core/core.dart' show toDms;
@@ -42,6 +48,36 @@ import '../tajika/engine.dart' as tj;
 import '../tajika/patyayini.dart' show calculatePatyayiniDasha;
 import '../utils.dart' as u;
 import '../yogas/engine.dart';
+import '../astronomy/surya_siddhanta.dart' as ss;
+import '../bhrigu/engine.dart' as bh;
+import '../core/core.dart' as core;
+import '../divination/anka_yantra.dart' as anka;
+import '../divination/numerology.dart' as num_;
+import '../horoscope/divisional.dart' as dv;
+import '../horoscope/horoscope.dart' as hs;
+import '../horoscope/vastu_math.dart' as vm;
+import '../jaimini/lagnas.dart' as jlg;
+import '../jaimini/transits.dart' as jt;
+import '../jaimini/yogas.dart' as jy;
+import '../lalkitab/debts.dart' as lkd;
+import '../medical/ayurveda.dart' as ayu;
+import '../medical/gemology.dart' as gem;
+import '../medical/samudrika.dart' as sam;
+import '../mundane/sakuna.dart' as sak;
+import '../mundane/samhita.dart' as smh;
+import '../mundane/vastu.dart' as vas;
+import '../nadi/engine.dart' as nde;
+import '../nadi/transits.dart' as ndt;
+import '../nadi_systems/core.dart' as nsc;
+import '../nadi_systems/nadi_systems.dart' as nss;
+import '../panchanga/muhurta_chintamani.dart' as mch;
+import '../satyacharya/engine.dart' as sat;
+import '../strengths/combustion.dart' as cmb;
+import '../tajika/yogas.dart' as tjy;
+import '../transit_vedha.dart' as tv;
+import '../panchanga/dharma_sindhu_ekadashi.dart' as dse;
+
+part 'natal_report_more.dart';
 
 const List<String> _seven = [
   'Sun',
@@ -103,6 +139,11 @@ class NatalReport {
   late final Map<String, Object?> bhavaBala;
   late final Map<String, Object?> longevityReport;
   late final Map<String, Object?> nadiTimings;
+  late final ShadbalaCalculator shadCalc;
+  late final Object? varahamihira;
+  late final Map<String, int> planetsHouses;
+  late final Map<String, Object?> houseLords;
+  late final double cAsc;
 
   void _export(String filename, Object? data) =>
       exportGenericData(filename, data, outDir: outDir);
@@ -123,6 +164,10 @@ class NatalReport {
     conditionalDashas();
     longevity();
     pointsAndKarakas();
+    transitsAndProgressions();
+    chartTables();
+    jaiminiSatyaNadi();
+    occultSystems();
   }
 
   /// main.py 196-244.
@@ -413,6 +458,7 @@ class NatalReport {
   /// main.py 838-981.
   void shadbalaAndLalKitab() {
     final calc = ShadbalaCalculator(planets, asc, jd, birth);
+    shadCalc = calc;
     final (total, breakdown) = calc.calculateAll();
     totalShadbala = total;
     final shodashvarga = calc.getShodashvargaTable();
@@ -530,6 +576,7 @@ class NatalReport {
       amsayuResult: amsayu,
       nisargayuResult: nisargayu,
     );
+    varahamihira = varaha;
     longevityReport = {
       'Pindayu': pindayu,
       'Amsayu': amsayu,
