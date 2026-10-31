@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
-import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
 
@@ -9,6 +8,7 @@ import '../../astrology/astronomy/jme_compat.dart';
 import '../../astrology/core/runtime_clock.dart';
 import '../../astrology/report/natal_report.dart'
     show electionalSections, referenceSections;
+import '../../src/services/engine_worker.dart';
 import 'kundli_controller.dart' show liveSections;
 
 /// Moment-only (electional) sections for a place and a time, computed in a
@@ -92,13 +92,15 @@ class ElectionalController extends ChangeNotifier {
     };
     final withReference = reference == null;
     try {
-      final json = await Isolate.run(() {
+      final json = await EngineWorker.run(() {
         configureJmeCompat(kernelPath: k);
-        final now = configureRun(['--now', iso], const {});
-        return jsonEncode(liveSections({
-          ...electionalSections(place: place, nowUtc: now),
-          if (withReference) ...referenceSections(),
-        }));
+        return withEngineSession(() {
+          final now = configureRun(['--now', iso], const {});
+          return jsonEncode(liveSections({
+            ...electionalSections(place: place, nowUtc: now),
+            if (withReference) ...referenceSections(),
+          }));
+        });
       });
       final v = (jsonDecode(json) as Map).cast<String, Object?>();
       if (withReference) {

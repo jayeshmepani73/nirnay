@@ -210,13 +210,23 @@ class _MainDashboardState extends State<MainDashboard> {
 
   bool _isTodayLoading = false;
 
-  String _todayCacheKey(AppSettings settings, DateTime time) {
-    final anchor = widget.panchangService?.panchangAnchorDate(
-          time,
-          settings.latitude,
-          settings.longitude,
-        ) ??
-        time;
+  /// The panchang day for [time] (it starts at sunrise), from the engine
+  /// isolate: the native engine is only called there.
+  Future<String> _todayCacheKey(AppSettings settings, DateTime time) async {
+    var anchor = time;
+    try {
+      anchor = DateTime.parse(await PanchangService.computeTask<String>(
+        'anchor',
+        {
+          'latitude': settings.latitude,
+          'longitude': settings.longitude,
+          'time': time.toIso8601String(),
+        },
+        widget.jplKernelPath,
+      ));
+    } on Object catch (e) {
+      print('Panchang day lookup failed, using the civil date: $e');
+    }
     final date = DateFormat('yyyy-MM-dd').format(anchor);
     final lat = settings.latitude.toStringAsFixed(4);
     final lon = settings.longitude.toStringAsFixed(4);
@@ -245,13 +255,13 @@ class _MainDashboardState extends State<MainDashboard> {
     if (force) {
       await viewCacheStore.delete(
         _todayCacheNamespace,
-        _todayCacheKey(settings, now),
+        await _todayCacheKey(settings, now),
       );
     }
 
     if (_isTodayLoading) return;
 
-    final todayCacheKey = _todayCacheKey(settings, now);
+    final todayCacheKey = await _todayCacheKey(settings, now);
     final cached =
         await viewCacheStore.readMap(_todayCacheNamespace, todayCacheKey);
     if (cached != null && mounted) {

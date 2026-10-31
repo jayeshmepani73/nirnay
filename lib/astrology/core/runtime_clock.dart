@@ -101,6 +101,11 @@ PyDateTime ensureUtc(PyDateTime value) {
   return value.toUtc();
 }
 
+/// Makes [value] the run instant again (a later step of the same run).
+void restoreRunNow(PyDateTime value) {
+  _runNowUtc = value;
+}
+
 /// Test hook: forget the cached run instant.
 void resetRunClockForTesting() {
   _runNowUtc = null;

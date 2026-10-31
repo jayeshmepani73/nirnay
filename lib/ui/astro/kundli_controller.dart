@@ -15,6 +15,7 @@ import '../../astrology/core/py_compat.dart' show PyDateTime;
 import '../../astrology/core/py_json.dart' show pyJsonDumps;
 import '../../astrology/core/runtime_clock.dart';
 import '../../astrology/report/natal_report.dart';
+import '../../src/services/engine_worker.dart';
 
 /// A saved birth profile. [birth] uses the engine's birth-map keys.
 class KundliProfile {
@@ -255,38 +256,72 @@ class KundliController extends ChangeNotifier {
       await _ensureYogaDb(yogaPath);
       final birth = active.engineBirth;
       final name = active.name;
-      final live = await Isolate.run(() {
-        configureJmeCompat(kernelPath: k);
-        final now = configureRun(const [], const {});
-        Directory(out).createSync(recursive: true);
-        final report = NatalReport(
-          birth: birth,
-          current: {
-            'latitude': birth['latitude']!,
-            'longitude': birth['longitude']!,
-            'altitude': birth['altitude']!,
-            'timezone': birth['timezone']!,
-          },
-          nowUtc: now,
-          outDir: out,
-          yogaDbPath: yogaPath,
-          name: name,
-        );
-        report.runWithAppExtras();
-        return liveSections(report.exported);
-      });
+      for (final rel in NatalReport.deferredSections) {
+        final f = File('$out/$rel.json');
+        if (f.existsSync()) {
+          f.deleteSync();
+        }
+      }
+      final job = _ReportJob(
+        kernel: k,
+        birth: birth,
+        name: name,
+        outDir: out,
+        yogaPath: yogaPath,
+        token: '${active.id}|natal|${++_generation}',
+      );
+      final live = await EngineWorker.run(() => _primary(job));
       _forget(active.id);
       for (final e in live.entries) {
         _memo[_key(e.key)] = e.value;
       }
       _folders = null;
       generatedAt = DateTime.now();
+      _startDeferred(job, active.id);
     } on Object catch (e) {
       error = '$e';
     } finally {
       busy = false;
       notifyListeners();
     }
+  }
+
+  /// Deferred sections still being computed, keyed `profile|rel`.
+  final Map<String, Completer<Object?>> _deferred = {};
+
+  /// Whether [rel] of the active profile is still being computed.
+  bool pendingSection(String rel) => _deferred.containsKey(_key(rel));
+
+  int _generation = 0;
+  final Map<String, String> _latestJob = {};
+
+  void _startDeferred(_ReportJob job, String profileId) {
+    _latestJob[profileId] = job.token;
+    for (final rel in NatalReport.deferredSections) {
+      _deferred.putIfAbsent('$profileId|$rel', Completer<Object?>.new);
+    }
+    bool latest() => _latestJob[profileId] == job.token;
+    unawaited(EngineWorker.run(() => _deferredRun(job), background: true)
+        .then<void>((live) {
+      if (latest()) {
+        for (final e in live.entries) {
+          _memo['$profileId|${e.key}'] = e.value;
+        }
+      }
+    }, onError: (Object e) {
+      if (latest()) {
+        error ??= '$e';
+      }
+    }).whenComplete(() {
+      if (!latest()) {
+        return;
+      }
+      for (final rel in NatalReport.deferredSections) {
+        _deferred.remove('$profileId|$rel')?.complete(_memo['$profileId|$rel']);
+      }
+      _folders = null;
+      notifyListeners();
+    }));
   }
 
   /// Report files under [folder], sorted, without the `.json` suffix.
@@ -321,6 +356,10 @@ class KundliController extends ChangeNotifier {
     if (snap != null && snap.containsKey(rel)) {
       return (true, snap[rel]);
     }
+    if (snap != null && NatalReport.deferredSections.contains(rel)) {
+      // Computed for the snapshot instant on demand (see load).
+      return (false, null);
+    }
     final k = _key(rel);
     return _memo.containsKey(k) ? (true, _memo[k]) : (false, null);
   }
@@ -330,6 +369,10 @@ class KundliController extends ChangeNotifier {
     final (hit, v) = _cached(rel);
     if (hit) {
       return v;
+    }
+    if (pendingSection(rel) ||
+        (_snapSections != null && NatalReport.deferredSections.contains(rel))) {
+      return null;
     }
     final f = File('$outDir/$rel.json');
     final d = f.existsSync() ? jsonDecode(f.readAsStringSync()) : null;
@@ -347,6 +390,16 @@ class KundliController extends ChangeNotifier {
       return v;
     }
     final k = _key(rel);
+    final snapKey = _snapKey;
+    if (snapKey != null &&
+        _snapSections != null &&
+        NatalReport.deferredSections.contains(rel)) {
+      return _snapDeferred(snapKey, rel);
+    }
+    final pending = _deferred[k];
+    if (pending != null) {
+      return pending.future;
+    }
     final path = '$outDir/$rel.json';
     return _loading[k] ??= _decodeInIsolate(path).then((d) {
       _memo[k] = d;
@@ -401,30 +454,17 @@ class KundliController extends ChangeNotifier {
     final yogaPath = '$_root/yogas_merged_comprehensive.json';
     try {
       await _ensureYogaDb(yogaPath);
-      final live = await Isolate.run(() {
-        configureJmeCompat(kernelPath: k);
-        final now = configureRun(['--now', iso], const {});
-        final out = Directory.systemTemp.createTempSync('kundli_snap_');
-        try {
-          final report = NatalReport(
-            birth: birth,
-            current: {
-              'latitude': birth['latitude']!,
-              'longitude': birth['longitude']!,
-              'altitude': birth['altitude']!,
-              'timezone': birth['timezone']!,
-            },
-            nowUtc: now,
-            outDir: out.path,
-            yogaDbPath: yogaPath,
-            name: name,
-          );
-          report.runWithAppExtras();
-          return liveSections(report.exported);
-        } finally {
-          out.deleteSync(recursive: true);
-        }
-      });
+      final live = await EngineWorker.run(() => _snapshotPrimary(
+            _ReportJob(
+              kernel: k,
+              birth: birth,
+              name: name,
+              outDir: '',
+              yogaPath: yogaPath,
+              token: key,
+              nowIso: iso,
+            ),
+          ));
       _snapRuns[key] = live;
       while (_snapRuns.length > _snapKeep) {
         _snapRuns.remove(_snapRuns.keys.first);
@@ -441,6 +481,31 @@ class KundliController extends ChangeNotifier {
     }
   }
 
+  final Map<String, Future<Map<String, Object?>>> _snapDeferredRuns = {};
+
+  /// The marriage analysis (and the rest of the deferred sections) for a
+  /// snapshot, computed only when opened.
+  Future<Object?> _snapDeferred(String snapKey, String rel) async {
+    final k = kernelPath!;
+    final birth = active.engineBirth;
+    final name = active.name;
+    final yogaPath = '$_root/yogas_merged_comprehensive.json';
+    final iso = snapKey.substring(snapKey.indexOf('|') + 1);
+    final live = await (_snapDeferredRuns[snapKey] ??= EngineWorker.run(
+      () => _deferredRun(_ReportJob(
+        kernel: k,
+        birth: birth,
+        name: name,
+        outDir: '',
+        yogaPath: yogaPath,
+        token: snapKey,
+        nowIso: '${iso.split('.').first.replaceAll('Z', '')}Z',
+      )),
+    ).whenComplete(() => _snapDeferredRuns.remove(snapKey)));
+    _snapRuns[snapKey]?.addAll(live);
+    return live[rel];
+  }
+
   Future<void> _ensureYogaDb(String yogaPath) async {
     final yf = File(yogaPath);
     if (!yf.existsSync()) {
@@ -451,6 +516,110 @@ class KundliController extends ChangeNotifier {
         ..writeAsStringSync(data);
     }
   }
+}
+
+/// Inputs of one report run, sent to the engine isolate.
+class _ReportJob {
+  const _ReportJob({
+    required this.kernel,
+    required this.birth,
+    required this.name,
+    required this.outDir,
+    required this.yogaPath,
+    required this.token,
+    this.nowIso,
+  });
+  final String kernel;
+  final Map<String, Object> birth;
+  final String name;
+
+  /// Where files go; empty for a snapshot (a temporary folder).
+  final String outDir;
+  final String yogaPath;
+
+  /// Identifies the run whose deferred sections follow.
+  final String token;
+
+  /// The run instant; null means now.
+  final String? nowIso;
+}
+
+/// Reports waiting for their deferred sections (on the engine isolate).
+final LinkedHashMap<String, (NatalReport, PyDateTime, Directory?)> _held =
+    LinkedHashMap();
+const _heldMax = 3;
+
+(NatalReport, PyDateTime, Directory?) _buildPrimary(_ReportJob job) {
+  final now = configureRun(
+      job.nowIso == null ? const [] : ['--now', job.nowIso!], const {});
+  final temp = job.outDir.isEmpty
+      ? Directory.systemTemp.createTempSync('kundli_snap_')
+      : null;
+  final out = temp?.path ?? job.outDir;
+  Directory(out).createSync(recursive: true);
+  final report = NatalReport(
+    birth: job.birth,
+    current: {
+      'latitude': job.birth['latitude']!,
+      'longitude': job.birth['longitude']!,
+      'altitude': job.birth['altitude']!,
+      'timezone': job.birth['timezone']!,
+    },
+    nowUtc: now,
+    outDir: out,
+    yogaDbPath: job.yogaPath,
+    name: job.name,
+  )..runPrimary();
+  return (report, now, temp);
+}
+
+void _hold(String token, (NatalReport, PyDateTime, Directory?) held) {
+  _held.remove(token)?.$3?.deleteSync(recursive: true);
+  _held[token] = held;
+  // Snapshot runs are evicted oldest first; natal runs wait for their
+  // deferred step, which always follows.
+  final snaps = [
+    for (final k in _held.keys)
+      if (_held[k]!.$3 != null) k,
+  ];
+  if (snaps.length > _heldMax) {
+    for (final k in snaps.take(snaps.length - _heldMax)) {
+      _held.remove(k)!.$3?.deleteSync(recursive: true);
+    }
+  }
+}
+
+/// Every section before the marriage analysis; the report is kept for
+/// [_deferredRun].
+Map<String, Object?> _primary(_ReportJob job) {
+  configureJmeCompat(kernelPath: job.kernel);
+  return withEngineSession(() {
+    final held = _buildPrimary(job);
+    _hold(job.token, held);
+    return liveSections(held.$1.exported);
+  });
+}
+
+/// Like [_primary] for a snapshot instant (files go to a temporary folder).
+Map<String, Object?> _snapshotPrimary(_ReportJob job) => _primary(job);
+
+/// The deferred sections of the run [job] started, at its own instant.
+Map<String, Object?> _deferredRun(_ReportJob job) {
+  configureJmeCompat(kernelPath: job.kernel);
+  return withEngineSession(() {
+    final held = _held.remove(job.token) ?? _buildPrimary(job);
+    final (report, now, temp) = held;
+    try {
+      restoreRunNow(now);
+      report.runDeferred();
+      return liveSections({
+        for (final rel in NatalReport.deferredSections)
+          if (report.exported.containsKey(rel)) rel: report.exported[rel],
+      });
+    } finally {
+      temp?.deleteSync(recursive: true);
+    }
+  });
 }
 
 /// Top level so the isolate closure captures only the path (a closure in

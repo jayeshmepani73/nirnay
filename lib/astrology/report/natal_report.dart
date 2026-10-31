@@ -181,6 +181,18 @@ class NatalReport {
 
   /// Runs every ported section in main.py order.
   void run() {
+    runPrimary();
+    masterMarriage();
+  }
+
+  /// Report files written by [runDeferred] (the app shows the rest first).
+  static const deferredSections = [
+    'Relationship/Master_Marriage_Analysis',
+    'Doshas/Dosha_Analysis',
+  ];
+
+  /// Every section of [run] before the marriage analysis, in order.
+  void runPrimary() {
     core();
     yogasAndCharts();
     dashas();
@@ -197,7 +209,6 @@ class NatalReport {
     jaiminiSatyaNadi();
     occultSystems();
     panchangaSections();
-    masterMarriage();
   }
 
   /// main.py 196-244.

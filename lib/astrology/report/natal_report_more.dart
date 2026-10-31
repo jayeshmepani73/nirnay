@@ -392,6 +392,17 @@ extension NatalReportApp on NatalReport {
   /// Runs [run] and writes the app-only files.
   void runWithAppExtras() {
     run();
+    runWithAppExtrasTail();
+  }
+
+  /// The marriage analysis and the app-only sections, after [runPrimary].
+  void runDeferred() {
+    masterMarriage();
+    runWithAppExtrasTail();
+  }
+
+  /// The app-only sections written after [run].
+  void runWithAppExtrasTail() {
     _export('Doshas/Dosha_Analysis', doshaAnalysis());
   }
 }

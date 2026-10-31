@@ -3,7 +3,6 @@ import 'package:nirnay_flutter/src/core/zodiac_division.dart';
 import 'dart:async';
 import 'dart:collection';
 import 'dart:io';
-import 'dart:isolate';
 import 'dart:math' as math;
 
 import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
@@ -27,6 +26,7 @@ import 'package:nirnay_flutter/src/engine/classical_periods.dart';
 import 'package:nirnay_flutter/src/engine/festival_data.dart';
 import 'package:nirnay_flutter/src/engine/jme_extensions.dart';
 import 'package:nirnay_flutter/src/services/output_formatter.dart';
+import 'package:nirnay_flutter/src/services/engine_worker.dart';
 
 class _QueuedPanchangTask {
   const _QueuedPanchangTask({
@@ -127,7 +127,7 @@ class PanchangService {
       'params': params,
       'jplPath': jplKernelPath,
     };
-    return Isolate.run(() => _panchangWorker(payload));
+    return EngineWorker.run(() => _panchangWorker(payload));
   }
 
   List<Map<String, dynamic>> _filterWindowsToRange(
@@ -4004,6 +4004,9 @@ class PanchangService {
   }
 
   /// 5. Eclipses (The fifth API)
+  final Map<String, (List<Map<String, dynamic>>, List<Map<String, dynamic>>)>
+      _eclipseSearches = {};
+
   Map<String, dynamic> getEclipses({
     required int startYear,
     required int endYear,
@@ -4015,19 +4018,26 @@ class PanchangService {
     int? toYear,
     int? toMonth,
   }) {
-    final solarEvents = eclipseService.findSolarEclipses(
-      startYear,
-      endYear,
-      latitude: latitude,
-      longitude: longitude,
-      timezone: timezone,
-    );
-    final lunarEvents = eclipseService.findLunarEclipses(
-      startYear,
-      endYear,
-      latitude: latitude,
-      longitude: longitude,
-      timezone: timezone,
+    // The searches are pure in their inputs; repeat requests (today's
+    // card, the eclipse list) reuse them.
+    final (solarEvents, lunarEvents) = _eclipseSearches.putIfAbsent(
+      '$startYear|$endYear|$latitude|$longitude|$timezone',
+      () => (
+        eclipseService.findSolarEclipses(
+          startYear,
+          endYear,
+          latitude: latitude,
+          longitude: longitude,
+          timezone: timezone,
+        ),
+        eclipseService.findLunarEclipses(
+          startYear,
+          endYear,
+          latitude: latitude,
+          longitude: longitude,
+          timezone: timezone,
+        ),
+      ),
     );
 
     final allEvents = [...solarEvents, ...lunarEvents]..sort(
@@ -6202,6 +6212,9 @@ class PanchangService {
 }
 
 /// Background worker for heavy FFI tasks.
+PanchangService? _workerService;
+String? _workerKernel;
+
 Future<dynamic> _panchangWorker(Map<String, dynamic> request) async {
   final type = request['type'] as String;
   final params = request['params'] as Map<String, dynamic>;
@@ -6214,17 +6227,29 @@ Future<dynamic> _panchangWorker(Map<String, dynamic> request) async {
       throw StateError('Worker ($type): JPL kernel path is required.');
     }
 
-    final file = File(jplPath);
-    if (!file.existsSync()) {
-      throw StateError('Worker ($type): JPL kernel file not found: $jplPath');
+    // One service per kernel on the engine isolate, so its caches serve
+    // every later task.
+    var service = _workerService;
+    if (service == null || _workerKernel != jplPath) {
+      final file = File(jplPath);
+      if (!file.existsSync()) {
+        throw StateError('Worker ($type): JPL kernel file not found: $jplPath');
+      }
+      jme.configureEngine('JPL', jplFile: jplPath);
+      print('Worker ($type): Initialized JPL Engine with $jplPath');
+      service = _workerService = PanchangService(jme);
+      _workerKernel = jplPath;
     }
 
-    jme.configureEngine('JPL', jplFile: jplPath);
-    print('Worker ($type): Initialized JPL Engine with $jplPath');
-
-    final service = PanchangService(jme);
-
     switch (type) {
+      case 'anchor':
+        return service
+            .panchangAnchorDate(
+              DateTime.parse(params['time'] as String),
+              (params['latitude'] as num).toDouble(),
+              (params['longitude'] as num).toDouble(),
+            )
+            .toIso8601String();
       case 'today':
         final time = DateTime.parse(params['time'] as String);
         try {

@@ -17,6 +17,76 @@ import '../core/py_compat.dart';
 
 JmeEph? _jmeInstance;
 
+/// Per-function native call statistics, collected only while set (for
+/// profiling; null in normal runs).
+JmeStats? jmeStats;
+
+/// Counts, total time and repeated identical-argument calls per wrapper.
+class JmeStats {
+  final calls = <String, int>{};
+  final micros = <String, int>{};
+  final repeats = <String, int>{};
+  final _seen = <String, Set<String>>{};
+  final _clock = Stopwatch()..start();
+
+  T record<T>(String name, String key, T Function() body) {
+    final t0 = _clock.elapsedMicroseconds;
+    try {
+      return body();
+    } finally {
+      micros[name] = (micros[name] ?? 0) + _clock.elapsedMicroseconds - t0;
+      calls[name] = (calls[name] ?? 0) + 1;
+      if (!(_seen[name] ??= <String>{}).add(key)) {
+        repeats[name] = (repeats[name] ?? 0) + 1;
+      }
+    }
+  }
+}
+
+/// Results of pure native calls made during one engine session, keyed by
+/// every input including the sidereal mode; null outside a session.
+Map<Object, Object>? _memo;
+const _memoMax = 200000;
+
+T _m<T extends Object>(Object key, T Function() body) {
+  final m = _memo;
+  if (m == null) {
+    return body();
+  }
+  final hit = m[key];
+  if (hit != null) {
+    return hit as T;
+  }
+  final v = body();
+  if (m.length >= _memoMax) {
+    m.clear();
+  }
+  m[key] = v;
+  return v;
+}
+
+/// Runs [body] as one engine session: identical pure calls (positions,
+/// houses, rise/set, ayanamsa) are computed once, and the default True
+/// Citra sidereal mode is restored afterwards for the next task sharing
+/// the native engine.
+T withEngineSession<T>(T Function() body) {
+  final outer = _memo;
+  _memo ??= <Object, Object>{};
+  try {
+    return body();
+  } finally {
+    if (outer == null) {
+      _memo = null;
+      setSidMode(JME_SIDEREAL_TRUE_CITRA);
+    }
+  }
+}
+
+T _st<T>(String name, String Function() key, T Function() body) {
+  final s = jmeStats;
+  return s == null ? body() : s.record(name, key(), body);
+}
+
 JmeBindings get _jme {
   final j = _jmeInstance;
   if (j == null) {
@@ -297,6 +367,7 @@ void configureJmeCompat({
   JmeEph? instance,
 }) {
   _jmeInstance = instance ?? JmeEph();
+  _memo?.clear();
   using((a) {
     _jme.jme_set_sidereal_mode_checked(
       JME_SIDEREAL_TRUE_CITRA,
@@ -344,30 +415,36 @@ double jdFromUtcFields(
 
 double julday(int year, int month, int day, double hour,
         [int gregflag = gregCal]) =>
-    _jme.jme_julian_day(year, month, day, hour, gregflag);
+    _st('julday', () => '$year|$month|$day|$hour|$gregflag',
+        () => _jme.jme_julian_day(year, month, day, hour, gregflag));
 
-(int, int, int, double) revjul(double jd, [int gregflag = gregCal]) =>
-    using((a) {
-      final y = a<Int>();
-      final m = a<Int>();
-      final d = a<Int>();
-      final h = a<Double>();
-      _jme.jme_reverse_julian_day(jd, gregflag, y, m, d, h);
-      return (y.value, m.value, d.value, h.value);
-    });
+(int, int, int, double) revjul(double jd, [int gregflag = gregCal]) => _st(
+    'revjul',
+    () => '$jd|$gregflag',
+    () => using((a) {
+          final y = a<Int>();
+          final m = a<Int>();
+          final d = a<Int>();
+          final h = a<Double>();
+          _jme.jme_reverse_julian_day(jd, gregflag, y, m, d, h);
+          return (y.value, m.value, d.value, h.value);
+        }));
 
 (int, int, int, int, int, double) jdToUtc(double jd,
         [int gregflag = gregCal]) =>
-    using((a) {
-      final y = a<Int>();
-      final mo = a<Int>();
-      final d = a<Int>();
-      final h = a<Int>();
-      final mi = a<Int>();
-      final s = a<Double>();
-      _jme.jme_jd_to_utc(jd, gregflag, y, mo, d, h, mi, s);
-      return (y.value, mo.value, d.value, h.value, mi.value, s.value);
-    });
+    _st(
+        'jdToUtc',
+        () => '$jd|$gregflag',
+        () => using((a) {
+              final y = a<Int>();
+              final mo = a<Int>();
+              final d = a<Int>();
+              final h = a<Int>();
+              final mi = a<Int>();
+              final s = a<Double>();
+              _jme.jme_jd_to_utc(jd, gregflag, y, mo, d, h, mi, s);
+              return (y.value, mo.value, d.value, h.value, mi.value, s.value);
+            }));
 
 void setEphePath(String path) => using((a) {
       _jme.jme_set_ephemeris_path(path.toNativeUtf8(allocator: a).cast());
@@ -412,21 +489,25 @@ T withSiderealMode<T>(
 (int, double, double) getSidMode() => _sidMode;
 
 /// True-of-date ayanamsa for the active sidereal model (default) or [model].
-double getAyanamsaUt(double jd, {int? model, bool trueOfDate = true}) {
-  final chosen = model ?? _sidMode.$1;
-  final flags = trueOfDate ? JME_AYANAMSA_TRUE : JME_AYANAMSA_MEAN;
-  return using((a) {
-    final val = a<Double>();
-    final err = a<Char>(256);
-    final rc =
-        _jme.jme_get_ayanamsa_ex2_ut(jd, chosen, flags, val, nullptr, err);
-    if (rc != 0) {
-      final m = _decode(err);
-      throw JmeRuntimeError(m.isEmpty ? 'ayanamsa calculation failed' : m);
-    }
-    return val.value;
-  });
-}
+double getAyanamsaUt(double jd, {int? model, bool trueOfDate = true}) => _m(
+    ('ayan', jd, model, trueOfDate, _sidMode),
+    () =>
+        _st('getAyanamsaUt', () => '$jd|$model|$trueOfDate|${_sidMode.$1}', () {
+          final chosen = model ?? _sidMode.$1;
+          final flags = trueOfDate ? JME_AYANAMSA_TRUE : JME_AYANAMSA_MEAN;
+          return using((a) {
+            final val = a<Double>();
+            final err = a<Char>(256);
+            final rc = _jme.jme_get_ayanamsa_ex2_ut(
+                jd, chosen, flags, val, nullptr, err);
+            if (rc != 0) {
+              final m = _decode(err);
+              throw JmeRuntimeError(
+                  m.isEmpty ? 'ayanamsa calculation failed' : m);
+            }
+            return val.value;
+          });
+        }));
 
 /// Checked topocentric observer position. Rejects NaN and |lat| > 90.
 void setTopoChecked(double lon, double lat, [double alt = 0.0]) => using((a) {
@@ -460,16 +541,20 @@ const setTopo = setTopoChecked;
       return (o1.value, o2.value);
     });
 
-double siderealTimeEx(double jdUt, {bool apparent = true}) => using((a) {
-      final hours = a<Double>();
-      final err = a<Char>(256);
-      final rc = _jme.jme_sidereal_time_ex(jdUt, apparent ? 1 : 0, hours, err);
-      if (rc != 0) {
-        final m = _decode(err);
-        throw JmeRuntimeError(m.isEmpty ? 'sidereal time failed' : m);
-      }
-      return hours.value;
-    });
+double siderealTimeEx(double jdUt, {bool apparent = true}) => _st(
+    'siderealTimeEx',
+    () => '$jdUt|$apparent',
+    () => using((a) {
+          final hours = a<Double>();
+          final err = a<Char>(256);
+          final rc =
+              _jme.jme_sidereal_time_ex(jdUt, apparent ? 1 : 0, hours, err);
+          if (rc != 0) {
+            final m = _decode(err);
+            throw JmeRuntimeError(m.isEmpty ? 'sidereal time failed' : m);
+          }
+          return hours.value;
+        }));
 
 void setJplCenterPolicy(int policy) => using((a) {
       final err = a<Char>(256);
@@ -525,24 +610,29 @@ final Pointer<Double> _calcUtBuf = malloc<Double>(6);
 final Pointer<Char> _calcUtSerr = malloc<Char>(256);
 
 /// Returns ((lon, lat, dist, speedLon, speedLat, speedDist), retflag).
-(List<double>, int) calcUt(double jd, int planet, [int flags = flgJme]) {
-  final retflag = _jme.jme_calc_ut(jd, planet, flags, _calcUtBuf, _calcUtSerr);
-  if (retflag < 0) {
-    throw _ephemerisFailure(jd, 'calc_ut(body=$planet)', _decode(_calcUtSerr));
-  }
-  for (var i = 0; i < 6; i++) {
-    if (!_calcUtBuf[i].isFinite) {
-      throw EphemerisError(
-        'calc_ut(body=$planet) returned a non-finite value at JD '
-        '${pyReprFloat(jd)} UT',
-      );
-    }
-  }
-  return (
-    List<double>.unmodifiable([for (var i = 0; i < 6; i++) _calcUtBuf[i]]),
-    retflag,
-  );
-}
+(List<double>, int) calcUt(double jd, int planet, [int flags = flgJme]) => _m(
+    ('calcUt', jd, planet, flags, _sidMode),
+    () => _st('calcUt', () => '$jd|$planet|$flags|$_sidMode', () {
+          final retflag =
+              _jme.jme_calc_ut(jd, planet, flags, _calcUtBuf, _calcUtSerr);
+          if (retflag < 0) {
+            throw _ephemerisFailure(
+                jd, 'calc_ut(body=$planet)', _decode(_calcUtSerr));
+          }
+          for (var i = 0; i < 6; i++) {
+            if (!_calcUtBuf[i].isFinite) {
+              throw EphemerisError(
+                'calc_ut(body=$planet) returned a non-finite value at JD '
+                '${pyReprFloat(jd)} UT',
+              );
+            }
+          }
+          return (
+            List<double>.unmodifiable(
+                [for (var i = 0; i < 6; i++) _calcUtBuf[i]]),
+            retflag,
+          );
+        }));
 
 /// Returns (cusps 1..12, ascmc 0..9).
 (List<double>, List<double>) houses(
@@ -551,20 +641,27 @@ final Pointer<Char> _calcUtSerr = malloc<Char>(256);
   double longitude, [
   Object hsys = 'P',
 ]) =>
-    using((a) {
-      final cusps = a<Double>(13);
-      final ascmc = a<Double>(10);
-      final rc = _jme.jme_houses(
-          jd, latitude, longitude, houseSystemCode(hsys), cusps, ascmc);
-      if (rc < 0) {
-        throw EphemerisError(
-            'houses failed at JD ${pyReprFloat(jd)} UT (code $rc)');
-      }
-      return (
-        List<double>.unmodifiable([for (var i = 1; i < 13; i++) cusps[i]]),
-        List<double>.unmodifiable([for (var i = 0; i < 10; i++) ascmc[i]]),
-      );
-    });
+    _m(
+        ('houses', jd, latitude, longitude, hsys),
+        () => _st(
+            'houses',
+            () => '$jd|$latitude|$longitude|$hsys',
+            () => using((a) {
+                  final cusps = a<Double>(13);
+                  final ascmc = a<Double>(10);
+                  final rc = _jme.jme_houses(jd, latitude, longitude,
+                      houseSystemCode(hsys), cusps, ascmc);
+                  if (rc < 0) {
+                    throw EphemerisError(
+                        'houses failed at JD ${pyReprFloat(jd)} UT (code $rc)');
+                  }
+                  return (
+                    List<double>.unmodifiable(
+                        [for (var i = 1; i < 13; i++) cusps[i]]),
+                    List<double>.unmodifiable(
+                        [for (var i = 0; i < 10; i++) ascmc[i]]),
+                  );
+                })));
 
 Pointer<Double> _geopos(Arena a, List<double> values) {
   final p = a<Double>(3);
@@ -586,48 +683,71 @@ Pointer<Double> _geopos(Arena a, List<double> values) {
   double attemp = 0.0,
   int flags = flgJme,
 }) =>
-    using((a) {
-      final tret = a<Double>(10);
-      final ret = _jme.jme_rise_trans(
-        jd,
-        body,
-        nullptr,
-        flags,
-        rsmi,
-        _geopos(a, geopos),
-        atpress,
-        attemp,
-        tret,
-        a<Char>(256),
-      );
-      if (ret < 0) {
-        _requireKernelTime(jd, 'rise_trans');
-        _requireKernelTime(jd + 1.0, 'rise_trans');
-      }
-      return (
-        ret,
-        List<double>.unmodifiable([for (var i = 0; i < 10; i++) tret[i]])
-      );
-    });
+    _m(
+        (
+          'riseTrans',
+          jd,
+          body,
+          rsmi,
+          geopos[0],
+          geopos[1],
+          geopos.length > 2 ? geopos[2] : 0.0,
+          atpress,
+          attemp,
+          flags,
+          _sidMode
+        ),
+        () => _st(
+            'riseTrans',
+            () => '$jd|$body|$rsmi|$geopos|$atpress|$attemp|$flags',
+            () => using((a) {
+                  final tret = a<Double>(10);
+                  final ret = _jme.jme_rise_trans(
+                    jd,
+                    body,
+                    nullptr,
+                    flags,
+                    rsmi,
+                    _geopos(a, geopos),
+                    atpress,
+                    attemp,
+                    tret,
+                    a<Char>(256),
+                  );
+                  if (ret < 0) {
+                    _requireKernelTime(jd, 'rise_trans');
+                    _requireKernelTime(jd + 1.0, 'rise_trans');
+                  }
+                  return (
+                    ret,
+                    List<double>.unmodifiable(
+                        [for (var i = 0; i < 10; i++) tret[i]])
+                  );
+                })));
 
-double timeEqu(double jd) => using((a) {
-      final v = a<Double>();
-      v.value = 0.0;
-      final err = a<Char>(256);
-      final rc = _jme.jme_time_equ(jd, v, err);
-      if (rc < 0) {
-        throw _ephemerisFailure(jd, 'time_equ', _decode(err));
-      }
-      if (!v.value.isFinite) {
-        throw EphemerisError(
-            'time_equ returned a non-finite value at JD ${pyReprFloat(jd)} UT');
-      }
-      return v.value;
-    });
+double timeEqu(double jd) => _st(
+    'timeEqu',
+    () => '$jd',
+    () => using((a) {
+          final v = a<Double>();
+          v.value = 0.0;
+          final err = a<Char>(256);
+          final rc = _jme.jme_time_equ(jd, v, err);
+          if (rc < 0) {
+            throw _ephemerisFailure(jd, 'time_equ', _decode(err));
+          }
+          if (!v.value.isFinite) {
+            throw EphemerisError(
+                'time_equ returned a non-finite value at JD ${pyReprFloat(jd)} UT');
+          }
+          return v.value;
+        }));
 
-int dayOfWeek(double jd) => _jme.jme_day_of_week(jd);
+int dayOfWeek(double jd) =>
+    _st('dayOfWeek', () => '$jd', () => _jme.jme_day_of_week(jd));
 
-double sidtime(double jd) => _jme.jme_sidereal_time(jd);
+double sidtime(double jd) =>
+    _st('sidtime', () => '$jd', () => _jme.jme_sidereal_time(jd));
 
 const String _jplStateFailure = 'JPL body state computation failed';
 
@@ -649,28 +769,34 @@ List<double> _list(Pointer<Double> p, int n) =>
 
 (int, List<double>, String) lunEclipseWhen(
         double jd, int flags, bool backward) =>
-    using((a) {
-      final tret = a<Double>(10);
-      final serr = a<Char>(256);
-      final ret =
-          _jme.jme_lun_eclipse_when(jd, flags, 0, tret, backward ? 1 : 0, serr);
-      _checkEclipse(jd, ret, serr);
-      return (ret, _list(tret, 10), _decode(serr));
-    });
+    _st(
+        'lunEclipseWhen',
+        () => '',
+        () => using((a) {
+              final tret = a<Double>(10);
+              final serr = a<Char>(256);
+              final ret = _jme.jme_lun_eclipse_when(
+                  jd, flags, 0, tret, backward ? 1 : 0, serr);
+              _checkEclipse(jd, ret, serr);
+              return (ret, _list(tret, 10), _decode(serr));
+            }));
 
 (int, List<double>, String) lunEclipseHow(
   double jd,
   int flags,
   List<double> geopos,
 ) =>
-    using((a) {
-      final attr = a<Double>(20);
-      final serr = a<Char>(256);
-      final ret =
-          _jme.jme_lun_eclipse_how(jd, flags, _geopos(a, geopos), attr, serr);
-      _checkEclipse(jd, ret, serr);
-      return (ret, _list(attr, 20), _decode(serr));
-    });
+    _st(
+        'lunEclipseHow',
+        () => '',
+        () => using((a) {
+              final attr = a<Double>(20);
+              final serr = a<Char>(256);
+              final ret = _jme.jme_lun_eclipse_how(
+                  jd, flags, _geopos(a, geopos), attr, serr);
+              _checkEclipse(jd, ret, serr);
+              return (ret, _list(attr, 20), _decode(serr));
+            }));
 
 (int, List<double>, List<double>, String) lunEclipseWhenLoc(
   double jd,
@@ -678,22 +804,25 @@ List<double> _list(Pointer<Double> p, int n) =>
   List<double> geopos,
   bool backward,
 ) =>
-    using((a) {
-      final tret = a<Double>(10);
-      final attr = a<Double>(20);
-      final serr = a<Char>(256);
-      final ret = _jme.jme_lun_eclipse_when_loc(
-        jd,
-        flags,
-        _geopos(a, geopos),
-        tret,
-        attr,
-        backward ? 1 : 0,
-        serr,
-      );
-      _checkEclipse(jd, ret, serr);
-      return (ret, _list(tret, 10), _list(attr, 20), _decode(serr));
-    });
+    _st(
+        'lunEclipseWhenLoc',
+        () => '',
+        () => using((a) {
+              final tret = a<Double>(10);
+              final attr = a<Double>(20);
+              final serr = a<Char>(256);
+              final ret = _jme.jme_lun_eclipse_when_loc(
+                jd,
+                flags,
+                _geopos(a, geopos),
+                tret,
+                attr,
+                backward ? 1 : 0,
+                serr,
+              );
+              _checkEclipse(jd, ret, serr);
+              return (ret, _list(tret, 10), _list(attr, 20), _decode(serr));
+            }));
 
 /// Python passes [body] in the native `epheflag` slot; kept identical.
 (int, List<double>, String) solEclipseWhenGlob(
@@ -702,34 +831,40 @@ List<double> _list(Pointer<Double> p, int n) =>
   int body,
   bool backward,
 ) =>
-    using((a) {
-      final tret = a<Double>(10);
-      final serr = a<Char>(256);
-      final ret = _jme.jme_sol_eclipse_when_glob(
-        jd,
-        flags,
-        body,
-        tret,
-        backward ? 1 : 0,
-        serr,
-      );
-      _checkEclipse(jd, ret, serr);
-      return (ret, _list(tret, 10), _decode(serr));
-    });
+    _st(
+        'solEclipseWhenGlob',
+        () => '',
+        () => using((a) {
+              final tret = a<Double>(10);
+              final serr = a<Char>(256);
+              final ret = _jme.jme_sol_eclipse_when_glob(
+                jd,
+                flags,
+                body,
+                tret,
+                backward ? 1 : 0,
+                serr,
+              );
+              _checkEclipse(jd, ret, serr);
+              return (ret, _list(tret, 10), _decode(serr));
+            }));
 
 (int, List<double>, String) solEclipseHow(
   double jd,
   int flags,
   List<double> geopos,
 ) =>
-    using((a) {
-      final attr = a<Double>(20);
-      final serr = a<Char>(256);
-      final ret =
-          _jme.jme_sol_eclipse_how(jd, flags, _geopos(a, geopos), attr, serr);
-      _checkEclipse(jd, ret, serr);
-      return (ret, _list(attr, 20), _decode(serr));
-    });
+    _st(
+        'solEclipseHow',
+        () => '',
+        () => using((a) {
+              final attr = a<Double>(20);
+              final serr = a<Char>(256);
+              final ret = _jme.jme_sol_eclipse_how(
+                  jd, flags, _geopos(a, geopos), attr, serr);
+              _checkEclipse(jd, ret, serr);
+              return (ret, _list(attr, 20), _decode(serr));
+            }));
 
 (int, List<double>, List<double>, String) solEclipseWhenLoc(
   double jd,
@@ -737,48 +872,55 @@ List<double> _list(Pointer<Double> p, int n) =>
   List<double> geopos,
   bool backward,
 ) =>
-    using((a) {
-      final tret = a<Double>(10);
-      final attr = a<Double>(20);
-      final serr = a<Char>(256);
-      final ret = _jme.jme_sol_eclipse_when_loc(
-        jd,
-        flags,
-        _geopos(a, geopos),
-        tret,
-        attr,
-        backward ? 1 : 0,
-        serr,
-      );
-      _checkEclipse(jd, ret, serr);
-      return (ret, _list(tret, 10), _list(attr, 20), _decode(serr));
-    });
+    _st(
+        'solEclipseWhenLoc',
+        () => '',
+        () => using((a) {
+              final tret = a<Double>(10);
+              final attr = a<Double>(20);
+              final serr = a<Char>(256);
+              final ret = _jme.jme_sol_eclipse_when_loc(
+                jd,
+                flags,
+                _geopos(a, geopos),
+                tret,
+                attr,
+                backward ? 1 : 0,
+                serr,
+              );
+              _checkEclipse(jd, ret, serr);
+              return (ret, _list(tret, 10), _list(attr, 20), _decode(serr));
+            }));
 
 /// `jme_calc_ut` called directly, keeping the return code and error text
 /// (astronomy/chandra_yallop.py `_calc_ut_raw`). A negative code raises the
 /// same ephemeris failure as `calc_ut`.
-(List<double>, int, String) calcUtRaw(double jd, int body, int flags) =>
-    using((a) {
-      final values = a<Double>(6);
-      final serr = a<Char>(256);
-      final rc = _jme.jme_calc_ut(jd, body, flags, values, serr);
-      if (rc < 0) {
-        throw _ephemerisFailure(jd, 'calc_ut(body=$body)', _decode(serr));
-      }
-      return ([for (var i = 0; i < 6; i++) values[i]], rc, _decode(serr));
-    });
+(List<double>, int, String) calcUtRaw(double jd, int body, int flags) => _st(
+    'calcUtRaw',
+    () => '$jd|$body|$flags|$_sidMode',
+    () => using((a) {
+          final values = a<Double>(6);
+          final serr = a<Char>(256);
+          final rc = _jme.jme_calc_ut(jd, body, flags, values, serr);
+          if (rc < 0) {
+            throw _ephemerisFailure(jd, 'calc_ut(body=$body)', _decode(serr));
+          }
+          return ([for (var i = 0; i < 6; i++) values[i]], rc, _decode(serr));
+        }));
 
 /// `jme_pheno_ut` called directly; returns the 20 attribute slots
 /// (astronomy/chandra_yallop.py `chandra_yallop_pheno_moon`).
-List<double> phenoUtRaw(double jd, int body, int flags, String what) =>
-    using((a) {
-      final attr = a<Double>(20);
-      final serr = a<Char>(256);
-      final rc = _jme.jme_pheno_ut(jd, body, flags, attr, serr);
-      if (rc < 0) {
-        throw _ephemerisFailure(jd, what, _decode(serr));
-      }
-      return [for (var i = 0; i < 20; i++) attr[i]];
-    });
+List<double> phenoUtRaw(double jd, int body, int flags, String what) => _st(
+    'phenoUtRaw',
+    () => '$jd|$body|$flags',
+    () => using((a) {
+          final attr = a<Double>(20);
+          final serr = a<Char>(256);
+          final rc = _jme.jme_pheno_ut(jd, body, flags, attr, serr);
+          if (rc < 0) {
+            throw _ephemerisFailure(jd, what, _decode(serr));
+          }
+          return [for (var i = 0; i < 20; i++) attr[i]];
+        }));
 
 const int flgNoNutation = JME_CALC_NO_NUTATION;
