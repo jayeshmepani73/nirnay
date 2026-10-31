@@ -22,8 +22,8 @@ void main() {
     final d = KundliChartData.fromExport(_d1());
     final first = ((_d1()['houses']! as List).first as Map)['rashi'];
     expect(signNames[d.ascSign], first);
-    expect(d.bodies[d.ascSign], contains('As'));
-    final all = d.bodies.values.expand((e) => e).toList();
+    expect(d.bodies[d.ascSign]!.map((b) => b.abbr), contains('As'));
+    final all = d.bodies.values.expand((e) => e).map((b) => b.abbr).toList();
     for (final p in ['Su', 'Mo', 'Ma', 'Me', 'Ju', 'Ve', 'Sa', 'Ra', 'Ke']) {
       expect(all.any((l) => l.startsWith(p)), isTrue, reason: p);
     }

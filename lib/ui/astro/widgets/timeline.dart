@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'humanize.dart';
+import 'kundli_chart.dart' show bodyShort, signNames, signShort;
 
 /// One period on a timeline. [start]/[end] are on any shared numeric scale
 /// (decimal years or ages); [startText]/[endText] are what the user sees.
@@ -44,6 +45,31 @@ const List<Color> timelinePalette = [
 Color _colorFor(String label) => timelinePalette[
     label.codeUnits.fold<int>(0, (a, b) => a + b) % timelinePalette.length];
 
+const _stripStyle = TextStyle(color: Colors.white, fontSize: 10);
+
+/// Segment text that fits [width]: the full label, else its standard
+/// abbreviation, else nothing (never a clipped word).
+String stripLabel(String label, double width, TextStyle style) {
+  double w(String t) => (TextPainter(
+          text: TextSpan(text: t, style: style),
+          textDirection: TextDirection.ltr,
+          maxLines: 1)
+        ..layout())
+      .width;
+  final full = displayText(label);
+  if (w(full) <= width) {
+    return full;
+  }
+  final i = signNames.indexOf(full);
+  final short = bodyShort[full] ??
+      (i >= 0
+          ? signShort[i]
+          : full.length > 2
+              ? full.substring(0, 2)
+              : full);
+  return w(short) <= width ? short : '';
+}
+
 /// Proportional strip of periods with a "now" marker.
 class TimelineStrip extends StatelessWidget {
   const TimelineStrip(
@@ -80,10 +106,11 @@ class TimelineStrip extends StatelessWidget {
                       border: Border.all(color: Colors.white, width: 0.5),
                     ),
                     child: Text(
-                      displayText(p.label),
+                      stripLabel(p.label, w * (p.end - p.start) / span - 4,
+                          _stripStyle),
                       maxLines: 1,
-                      overflow: TextOverflow.clip,
-                      style: const TextStyle(color: Colors.white, fontSize: 10),
+                      softWrap: false,
+                      style: _stripStyle,
                     ),
                   ),
               ],
@@ -94,7 +121,10 @@ class TimelineStrip extends StatelessWidget {
                 top: 0,
                 child: Column(
                   children: [
-                    Container(width: 2, height: height, color: Colors.black87),
+                    // Ticks at the edges keep the segment label readable.
+                    Container(width: 2, height: 7, color: Colors.black87),
+                    SizedBox(height: height - 14),
+                    Container(width: 2, height: 7, color: Colors.black87),
                     const Text('now', style: TextStyle(fontSize: 9)),
                   ],
                 ),
@@ -164,7 +194,7 @@ class _PeriodTile extends StatelessWidget {
     final sub = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(displayText('${period.startText} → ${period.endText}'),
+        Text(displayText('${period.startText} – ${period.endText}'),
             style: theme.textTheme.bodySmall),
         if (period.detail != null)
           Text(displayText(period.detail!), style: theme.textTheme.bodySmall),

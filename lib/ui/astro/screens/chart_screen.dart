@@ -64,9 +64,16 @@ class _ChartScreenState extends State<ChartScreen> {
                   child: Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 420),
-                      child: KundliChart(
-                        data: KundliChartData.fromExport(chart),
-                        style: _style,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          KundliChart(
+                            data: KundliChartData.fromExport(chart),
+                            style: _style,
+                          ),
+                          const SizedBox(height: 12),
+                          const KundliChartLegend(),
+                        ],
                       ),
                     ),
                   ),

@@ -15,6 +15,76 @@ class Datum {
 String _fmt(double v) =>
     v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(2);
 
+/// A laid-out label of a plot: kind, box and ready painter.
+class PlotLabel {
+  PlotLabel(this.kind, this.text, this.rect, this.painter);
+  final String kind;
+  final String text;
+  final Rect rect;
+  final TextPainter painter;
+}
+
+class BarLayout {
+  BarLayout(this.bars, this.labels, this.zeroY, this.referenceY);
+  final List<Rect> bars;
+  final List<PlotLabel> labels;
+  final double zeroY;
+  final double? referenceY;
+}
+
+TextPainter _plotTp(String s, TextStyle st, double maxW) => TextPainter(
+      text: TextSpan(text: displayText(s), style: st),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+      ellipsis: '…',
+    )..layout(maxWidth: math.max(maxW, 1));
+
+/// Bars, value labels above each bar, axis labels below, and the reference
+/// line explained in a legend row under the axis (never inside the plot),
+/// so no two labels can overlap.
+BarLayout? layoutBarChart(List<Datum> data, Size size, TextStyle text,
+    {double? reference, String? referenceLabel}) {
+  if (data.isEmpty) {
+    return null;
+  }
+  final st = text.copyWith(fontSize: 10, height: 1.1);
+  const top = 16.0;
+  final legendH = reference != null && referenceLabel != null ? 16.0 : 0.0;
+  final bottom = 20.0 + legendH;
+  final h = size.height - top - bottom;
+  final maxV = [
+    ...data.map((d) => d.value),
+    if (reference != null) reference,
+    0.0,
+  ].reduce(math.max);
+  final minV = [...data.map((d) => d.value), 0.0].reduce(math.min);
+  final span = (maxV - minV) == 0 ? 1.0 : (maxV - minV);
+  double y(double v) => top + h * (maxV - v) / span;
+  final slot = size.width / data.length;
+  final barW = math.min(slot * 0.65, 36).toDouble();
+  final bars = <Rect>[];
+  final labels = <PlotLabel>[];
+  for (var i = 0; i < data.length; i++) {
+    final d = data[i];
+    final cx = slot * i + slot / 2;
+    final r = Rect.fromLTRB(cx - barW / 2, math.min(y(d.value), y(0)),
+        cx + barW / 2, math.max(y(d.value), y(0)));
+    bars.add(r);
+    final vt = _plotTp(_fmt(d.value), st, slot - 2);
+    labels.add(PlotLabel('value', _fmt(d.value),
+        Offset(cx - vt.width / 2, r.top - vt.height - 1) & vt.size, vt));
+    final at = _plotTp(d.label, st, slot - 2);
+    labels.add(PlotLabel('axis', d.label,
+        Offset(cx - at.width / 2, size.height - bottom + 4) & at.size, at));
+  }
+  if (legendH > 0) {
+    final lt = _plotTp(referenceLabel!, st, size.width - 30);
+    labels.add(PlotLabel('legend', referenceLabel,
+        Offset(26, size.height - legendH + 2) & lt.size, lt));
+  }
+  return BarLayout(bars, labels, y(0), reference == null ? null : y(reference));
+}
+
 /// Vertical bar chart with value labels and an optional reference line.
 class BarChartView extends StatelessWidget {
   const BarChartView({
@@ -47,6 +117,7 @@ class BarChartView extends StatelessWidget {
           reference: reference,
           referenceLabel: referenceLabel,
           refColor: theme.colorScheme.error,
+          background: theme.colorScheme.surface,
         ),
       ),
     );
@@ -60,10 +131,12 @@ class _BarPainter extends CustomPainter {
     required this.text,
     required this.grid,
     required this.refColor,
+    required this.background,
     this.reference,
     this.referenceLabel,
   });
 
+  final Color background;
   final List<Datum> data;
   final Color color;
   final TextStyle text;
@@ -72,66 +145,54 @@ class _BarPainter extends CustomPainter {
   final double? reference;
   final String? referenceLabel;
 
-  void _label(Canvas c, String s, Offset at,
-      {double maxW = 60, bool center = true, double size = 10}) {
-    final tp = TextPainter(
-      text:
-          TextSpan(text: displayText(s), style: text.copyWith(fontSize: size)),
-      textDirection: TextDirection.ltr,
-      maxLines: 1,
-      ellipsis: '…',
-    )..layout(maxWidth: maxW);
-    tp.paint(c, center ? at - Offset(tp.width / 2, 0) : at);
-  }
-
   @override
   void paint(Canvas canvas, Size size) {
-    if (data.isEmpty) {
+    final l = layoutBarChart(data, size, text,
+        reference: reference, referenceLabel: referenceLabel);
+    if (l == null) {
       return;
     }
-    const top = 16.0;
-    const bottom = 22.0;
-    final h = size.height - top - bottom;
-    final maxV = [
-      ...data.map((d) => d.value),
-      if (reference != null) reference!,
-      0.0,
-    ].reduce(math.max);
-    final minV = [...data.map((d) => d.value), 0.0].reduce(math.min);
-    final span = (maxV - minV) == 0 ? 1.0 : (maxV - minV);
-    double y(double v) => top + h * (maxV - v) / span;
     final gridPaint = Paint()
       ..color = grid.withValues(alpha: 0.5)
       ..strokeWidth = 0.5;
-    canvas.drawLine(Offset(0, y(0)), Offset(size.width, y(0)), gridPaint);
-    final slot = size.width / data.length;
-    final barW = math.min(slot * 0.65, 36);
+    canvas.drawLine(Offset(0, l.zeroY), Offset(size.width, l.zeroY), gridPaint);
     for (var i = 0; i < data.length; i++) {
-      final d = data[i];
-      final cx = slot * i + slot / 2;
-      final r = Rect.fromLTRB(cx - barW / 2, math.min(y(d.value), y(0)),
-          cx + barW / 2, math.max(y(d.value), y(0)));
       canvas.drawRRect(
-        RRect.fromRectAndCorners(r,
+        RRect.fromRectAndCorners(l.bars[i],
             topLeft: const Radius.circular(4),
             topRight: const Radius.circular(4)),
-        Paint()..color = d.color ?? color,
+        Paint()..color = data[i].color ?? color,
       );
-      _label(canvas, _fmt(d.value), Offset(cx, r.top - 13), maxW: slot);
-      _label(canvas, d.label, Offset(cx, size.height - bottom + 4), maxW: slot);
     }
-    if (reference != null) {
-      final ry = y(reference!);
+    if (l.referenceY != null) {
       final p = Paint()
         ..color = refColor
         ..strokeWidth = 1;
       for (var x = 0.0; x < size.width; x += 8) {
-        canvas.drawLine(Offset(x, ry), Offset(x + 4, ry), p);
+        canvas.drawLine(
+            Offset(x, l.referenceY!), Offset(x + 4, l.referenceY!), p);
       }
-      if (referenceLabel != null) {
-        _label(canvas, referenceLabel!, Offset(2, ry - 12),
-            center: false, maxW: 160);
+    }
+    // Labels last, on a backing so lines never strike through them.
+    final back = Paint()..color = background.withValues(alpha: 0.85);
+    for (final lab in l.labels) {
+      if (lab.kind == 'value') {
+        canvas.drawRRect(
+            RRect.fromRectAndRadius(
+                lab.rect.inflate(1), const Radius.circular(2)),
+            back);
       }
+      if (lab.kind == 'legend') {
+        final y = lab.rect.center.dy;
+        final x0 = lab.rect.left - 22;
+        final p = Paint()
+          ..color = refColor
+          ..strokeWidth = 1.2;
+        canvas
+          ..drawLine(Offset(x0, y), Offset(x0 + 6, y), p)
+          ..drawLine(Offset(x0 + 10, y), Offset(x0 + 16, y), p);
+      }
+      lab.painter.paint(canvas, lab.rect.topLeft);
     }
   }
 
@@ -397,7 +458,17 @@ class _RadarPainter extends CustomPainter {
       return;
     }
     final c = size.center(Offset.zero);
-    final r = size.shortestSide / 2 - 28;
+    final widest = [
+      for (final l in axes)
+        (TextPainter(
+                text: TextSpan(
+                    text: displayText(l), style: text.copyWith(fontSize: 10)),
+                textDirection: TextDirection.ltr,
+                maxLines: 1)
+              ..layout(maxWidth: 70))
+            .width
+    ].fold<double>(0, math.max);
+    final r = radarRadius(size, widest);
     final maxV =
         maxValue ?? series.values.expand((e) => e).fold<double>(0, math.max);
     Offset pt(int i, double frac) {
@@ -425,8 +496,7 @@ class _RadarPainter extends CustomPainter {
         textDirection: TextDirection.ltr,
         maxLines: 1,
       )..layout(maxWidth: 70);
-      final o = pt(i, 1.16);
-      tp.paint(canvas, o - Offset(tp.width / 2, tp.height / 2));
+      tp.paint(canvas, radarLabelRect(i, n, size, tp.size, widest).topLeft);
     }
     var si = 0;
     for (final s in series.values) {
@@ -452,4 +522,37 @@ class _RadarPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RadarPainter old) => old.series != series;
+}
+
+/// Radius of the radar web, leaving room for the axis labels.
+/// Web radius leaving room for side labels up to [labelWidth] wide.
+double radarRadius(Size size, [double labelWidth = 50]) => math.max(
+    size.shortestSide * 0.18,
+    math.min(size.height / 2 - 24, size.width / 2 - labelWidth - 8));
+
+/// Box of axis label [i] of [n]: anchored just outside the web on the side
+/// facing away from the centre, clamped inside the canvas.
+Rect radarLabelRect(int i, int n, Size size, Size label,
+    [double labelWidth = 50]) {
+  final a = -math.pi / 2 + 2 * math.pi * i / n;
+  final c = size.center(Offset.zero);
+  final o = c +
+      Offset(math.cos(a), math.sin(a)) * (radarRadius(size, labelWidth) + 6);
+  final cos = math.cos(a);
+  final sin = math.sin(a);
+  final left = cos.abs() < 0.2
+      ? o.dx - label.width / 2
+      : cos > 0
+          ? o.dx
+          : o.dx - label.width;
+  final topY = sin.abs() < 0.2
+      ? o.dy - label.height / 2
+      : sin > 0
+          ? o.dy
+          : o.dy - label.height;
+  return Rect.fromLTWH(
+      left.clamp(0, math.max(0, size.width - label.width)).toDouble(),
+      topY.clamp(0, math.max(0, size.height - label.height)).toDouble(),
+      label.width,
+      label.height);
 }

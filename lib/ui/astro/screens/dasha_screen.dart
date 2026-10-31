@@ -131,14 +131,14 @@ class _DashaBody extends StatelessWidget {
                           : 'Level ${i + 1}',
                       value: current[i].label,
                       caption:
-                          '${current[i].startText} → ${current[i].endText}',
+                          '${current[i].startText} – ${current[i].endText}',
                       icon: Icons.schedule,
                     ),
                 ]),
               InfoCard(
                 title: prettyKey(system),
                 subtitle:
-                    '${periods.length} periods · ${periods.first.startText} → ${periods.last.endText}',
+                    '${periods.length} periods · ${periods.first.startText} – ${periods.last.endText}',
                 icon: Icons.timeline,
                 child: TimelineStrip(periods: periods, now: now),
               ),
