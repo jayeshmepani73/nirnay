@@ -596,6 +596,186 @@ List<Widget> marriageVisuals(BuildContext context, Object? data) {
   ];
 }
 
+// ---------------------------------------------------------------- KP
+
+String _lv(Object? v) => _l(v).map(_t).join(', ');
+
+/// KP/KP_System.
+List<Widget> kpSystemVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  final rp = _m(_m(d['Ruling_Planets'])['primary_rps']);
+  final ay = _m(d['Ayanamsa']);
+  final pd = _m(d['Planetary_Details']);
+  const levels = ['I', 'II', 'III', 'IV'];
+  return [
+    StatGrid(tiles: [
+      StatTile(
+          label: 'KP ayanamsa',
+          value: '${((ay['Degree'] as num?) ?? 0).toStringAsFixed(4)}°',
+          caption: _t(ay['Name']),
+          icon: Icons.tune),
+      StatTile(
+          label: 'Part of Fortune',
+          value: '${((d['Fortuna'] as num?) ?? 0).toStringAsFixed(2)}°',
+          icon: Icons.casino_outlined),
+      StatTile(label: 'Day lord', value: _t(rp['Day']), icon: Icons.today),
+    ]),
+    InfoCard(
+      title: 'Ruling planets',
+      icon: Icons.gavel,
+      child: DataTableCard(columns: const [
+        'Point',
+        'Sign lord',
+        'Star lord',
+        'Sub lord'
+      ], rows: [
+        [
+          'Ascendant',
+          _t(rp['Asc_Sign']),
+          _t(rp['Asc_Star']),
+          _t(rp['Asc_Sub'])
+        ],
+        ['Moon', _t(rp['Moon_Sign']), _t(rp['Moon_Star']), _t(rp['Moon_Sub'])],
+      ]),
+    ),
+    InfoCard(
+      title: 'Planet star and sub lords',
+      icon: Icons.public,
+      child: DataTableCard(columns: const [
+        'Planet',
+        'Nakshatra',
+        'Star lord',
+        'Sub lord',
+        'Sub-sub'
+      ], rows: [
+        for (final e in pd.entries)
+          [
+            e.key,
+            _t(_m(e.value)['nakshatra']),
+            _t(_m(e.value)['star_lord']),
+            _t(_m(e.value)['sub_lord']),
+            _t(_m(e.value)['sub_sub_lord'])
+          ],
+      ]),
+    ),
+    InfoCard(
+      title: 'House significators',
+      icon: Icons.house_outlined,
+      child: DataTableCard(columns: const [
+        'House',
+        'Level I',
+        'Level II',
+        'Level III',
+        'Level IV'
+      ], rows: [
+        for (final e in _m(d['House_Significators']).entries)
+          [e.key, for (final l in levels) _lv(_m(e.value)[l])],
+      ]),
+    ),
+    InfoCard(
+      title: 'Planet significators (houses)',
+      icon: Icons.person_pin_circle_outlined,
+      child: DataTableCard(columns: const [
+        'Planet',
+        'Level I',
+        'Level II',
+        'Level III',
+        'Level IV'
+      ], rows: [
+        for (final e in _m(d['Planetary_Significators']).entries)
+          [e.key, for (final l in levels) _lv(_m(e.value)[l])],
+      ]),
+    ),
+    SectionAccordion(
+        title: 'Planet aspects',
+        icon: Icons.compare_arrows,
+        children: [
+          DataTableCard(columns: const [
+            'Planet',
+            'Aspect',
+            'Target',
+            'Orb'
+          ], rows: [
+            for (final x in _l(d['Planetary_Aspects']))
+              [
+                _t(_m(x)['Planet']),
+                _t(_m(x)['Type']),
+                _t(_m(x)['Target']),
+                '${((_m(x)['Orb'] as num?) ?? 0).toStringAsFixed(2)}°'
+              ],
+          ]),
+        ]),
+    SectionAccordion(
+        title: 'Aspects to house cusps',
+        icon: Icons.compare_arrows,
+        children: [
+          DataTableCard(columns: const [
+            'Planet',
+            'Aspect',
+            'House',
+            'Orb'
+          ], rows: [
+            for (final x in _l(d['House_Aspects']))
+              [
+                _t(_m(x)['Planet']),
+                _t(_m(x)['Type']),
+                _t(_m(x)['House']),
+                '${((_m(x)['Orb'] as num?) ?? 0).toStringAsFixed(2)}°'
+              ],
+          ]),
+        ]),
+  ];
+}
+
+/// KP/KP_Cusps_Detailed.
+List<Widget> kpCuspsVisuals(BuildContext context, Object? data) {
+  final rows = [for (final x in _l(data)) _m(x)];
+  return [
+    StatGrid(tiles: [
+      if (rows.isNotEmpty)
+        StatTile(
+            label: 'Cusp 1 sub lord',
+            value: _t(rows.first['sub_lord']),
+            caption: _t(rows.first['nakshatra']),
+            icon: Icons.north_east),
+      if (rows.length > 6)
+        StatTile(
+            label: 'Cusp 7 sub lord',
+            value: _t(rows[6]['sub_lord']),
+            caption: _t(rows[6]['nakshatra']),
+            icon: Icons.favorite_outline),
+      if (rows.length > 9)
+        StatTile(
+            label: 'Cusp 10 sub lord',
+            value: _t(rows[9]['sub_lord']),
+            caption: _t(rows[9]['nakshatra']),
+            icon: Icons.work_outline),
+    ]),
+    InfoCard(
+      title: 'Cusp lords',
+      icon: Icons.tune,
+      child: DataTableCard(columns: const [
+        'Cusp',
+        'Sign lord',
+        'Nakshatra',
+        'Star lord',
+        'Sub lord',
+        'Sub-sub'
+      ], rows: [
+        for (final r in rows)
+          [
+            _t(r['cusp_number']),
+            _t(r['sign_lord']),
+            _t(r['nakshatra']),
+            _t(r['star_lord']),
+            _t(r['sub_lord']),
+            _t(r['sub_sub_lord'])
+          ],
+      ]),
+    ),
+  ];
+}
+
 /// File path → dedicated builder for the files above.
 const Map<String, ReportBuilder> reportVisuals = {
   'Core_Horoscope/Natal_Horoscope_Analysis': natalAnalysisVisuals,
@@ -608,4 +788,6 @@ const Map<String, ReportBuilder> reportVisuals = {
   'Dynamic_Anchors/Individual_Transit_Report': individualTransitVisuals,
   'Dynamic_Anchors/Prashna_Horary_Report': prashnaVisuals,
   'Relationship/Master_Marriage_Analysis': marriageVisuals,
+  'KP/KP_System': kpSystemVisuals,
+  'KP/KP_Cusps_Detailed': kpCuspsVisuals,
 };

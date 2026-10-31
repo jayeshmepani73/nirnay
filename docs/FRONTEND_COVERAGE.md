@@ -10,8 +10,8 @@ Every file the report generator writes (same tree as the Python 733e3fd output, 
 
 | | Files | Sections |
 |---|---|---|
-| Dedicated | 76 | 309 |
-| Generic only (gap) | 81 | 484 |
+| Dedicated | 78 | 318 |
+| Generic only (gap) | 79 | 475 |
 | Total | 157 | 793 |
 
 The 6 `panchanga/*.json` parity outputs come from the panchang engine (`lib/src`) and are shown by the panchang screens, not listed here.
@@ -134,9 +134,9 @@ The 6 `panchanga/*.json` parity outputs come from the panchang engine (`lib/src`
 | Jaimini/Jaimini_Trinity_Transits | Generic | Area tab, generic view (tables/accordions/timeline auto-detected) | Brahma, Rudra, Maheshwara, Transits |
 | Jaimini/Jaimini_Upapada_Transits | Generic | Area tab, generic view (tables/accordions/timeline auto-detected) | Upapada_Lagna_Sign, Darakaraka, Transits |
 | Jaimini/Varga_Deities | Generic | Area tab, generic view (tables/accordions/timeline auto-detected) | Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu, Ascendant |
-| KP/KP_Cusps_Detailed | Generic | Area tab, generic view (tables/accordions/timeline auto-detected) | (whole list) |
+| KP/KP_Cusps_Detailed | Dedicated | KP → key cusp sub-lord tiles, cusp lord table | (whole list) |
 | KP/KP_Horary_Seed_241 | Generic | Area tab, generic view (tables/accordions/timeline auto-detected) | seed, asc, ayanamsa, planets |
-| KP/KP_System | Generic | Area tab, generic view (tables/accordions/timeline auto-detected) | Ruling_Planets, Ayanamsa, Planetary_Details, House_Significators, Planetary_Significators, Planetary_Aspects, House_Aspects, Fortuna |
+| KP/KP_System | Dedicated | KP → ayanamsa/fortuna tiles, ruling planets, star/sub lords, significator tables, aspect accordions | Ruling_Planets, Ayanamsa, Planetary_Details, House_Significators, Planetary_Significators, Planetary_Aspects, House_Aspects, Fortuna |
 | Lal_Kitab/Lal_Kitab_35Y_Dasha | Generic | Area tab, generic view (tables/accordions/timeline auto-detected) | system, cycle_number, maha_dasha, duration, start_age, end_age, balance_remaining |
 | Lal_Kitab/Lal_Kitab_Debts | Generic | Area tab, generic view (tables/accordions/timeline auto-detected) | (whole list) |
 | Lal_Kitab/Lal_Kitab_Report | Generic | Area tab, generic view (tables/accordions/timeline auto-detected) | Chart_Houses, Blind_Horoscope, Dharmi_Teva, Artificial_Planets, Sleeping_Condition |
