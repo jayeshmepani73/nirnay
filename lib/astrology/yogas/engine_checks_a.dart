@@ -159,8 +159,7 @@ extension ChecksA on YogaVerifier {
         : const <String, Object?>{};
     Object? g(String k, Object? d) => sl.containsKey(k) ? sl[k] : d;
     final hl = g('Hora Lagna', sl['HL']) as num?;
-    final gl =
-        g('Ghati Lagna', g('Ghatika Lagna', sl['GL'])) as num?;
+    final gl = g('Ghati Lagna', g('Ghatika Lagna', sl['GL'])) as num?;
     return (hl, gl);
   }
 
@@ -404,8 +403,9 @@ extension ChecksA on YogaVerifier {
   Object checkUpapada(Ctx ctx) {
     final pl = _planets(ctx);
     final arv = ctx['arudhas'];
-    final ar = (pyTruthy(arv) ? arv! as Map<String, Object?> : const <String, Object?>{})['UL']
-        as num?;
+    final ar = (pyTruthy(arv)
+        ? arv! as Map<String, Object?>
+        : const <String, Object?>{})['UL'] as num?;
     final ul = ar != null
         ? getSign(ar.toDouble())
         : ghArudhaSign(ctx, opt(ctx, 'upapada_house', 12)! as int);
@@ -536,7 +536,8 @@ extension ChecksA on YogaVerifier {
     for (final (a, v) in const [(2, 12), (4, 10), (11, 3)]) {
       final aa = occ(a);
       final vv = occ(v);
-      if (aa.isNotEmpty && (strictVacant ? vv.isEmpty : vv.length < aa.length)) {
+      if (aa.isNotEmpty &&
+          (strictVacant ? vv.isEmpty : vv.length < aa.length)) {
         out['primary']!.add(a);
       }
     }
@@ -702,7 +703,8 @@ extension ChecksA on YogaVerifier {
     if (school != 'rangacharya') {
       throw PyValueError(school);
     }
-    return argalaGrade(ctx, kind, minOrder, reverseEven, strictVacant, rahuSpoils);
+    return argalaGrade(
+        ctx, kind, minOrder, reverseEven, strictVacant, rahuSpoils);
   }
 
   Object checkPoornargala(
@@ -804,8 +806,12 @@ extension ChecksA on YogaVerifier {
     final lords = {for (var h = 1; h <= 12; h++) h: getHouseLord(h, asc)};
     final evil = {for (final h in evilHouses) lords[h]};
     bool ok(String? p) => p == lords[1] || !evil.contains(p);
-    final kls = {for (final h in const [1, 4, 7, 10]) lords[h]};
-    final tls = {for (final h in const [1, 5, 9]) lords[h]};
+    final kls = {
+      for (final h in const [1, 4, 7, 10]) lords[h]
+    };
+    final tls = {
+      for (final h in const [1, 5, 9]) lords[h]
+    };
     for (final p in kls.intersection(tls)) {
       if (p != lords[1] && ok(p)) {
         return true;
@@ -1019,10 +1025,13 @@ extension ChecksA on YogaVerifier {
     final a = opts['shadbala_virupas'];
     final b = ctx['shadbala'];
     final sb = <Object?, Object?>{
-      ...((pyTruthy(a) ? a : (pyTruthy(b) ? b : const <Object?, Object?>{})) as Map),
+      ...((pyTruthy(a) ? a : (pyTruthy(b) ? b : const <Object?, Object?>{}))
+          as Map),
     };
     final sv = ctx['planetary_states'];
-    final states = pyTruthy(sv) ? sv! as Map<Object?, Object?> : const <Object?, Object?>{};
+    final states = pyTruthy(sv)
+        ? sv! as Map<Object?, Object?>
+        : const <Object?, Object?>{};
     final out = <String, double>{};
     for (final planet in planets.toSet()) {
       if (planet == null) {
@@ -1033,7 +1042,9 @@ extension ChecksA on YogaVerifier {
         continue;
       }
       final stv = states[planet];
-      final state = pyTruthy(stv) ? stv! as Map<Object?, Object?> : const <Object?, Object?>{};
+      final state = pyTruthy(stv)
+          ? stv! as Map<Object?, Object?>
+          : const <Object?, Object?>{};
       if (state['shadbala_virupas'] != null) {
         out[planet] = pyFloatOf(state['shadbala_virupas']);
       } else if (state['shadbala'] != null) {
@@ -1053,8 +1064,7 @@ extension ChecksA on YogaVerifier {
     )) {
       return null;
     }
-    return needed
-        .every((p) => supplied[p]! >= minimumShadbalaRequirements[p]!);
+    return needed.every((p) => supplied[p]! >= minimumShadbalaRequirements[p]!);
   }
 
   Object checkKalanidhi(Ctx ctx) {

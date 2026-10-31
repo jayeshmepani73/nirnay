@@ -163,9 +163,8 @@ extension ChecksB1 on YogaVerifier {
     final asc = _ascSign(ctx);
     final lagnaPair = split(asc);
     final av = ctx['arudhas'];
-    final arudhas = pyTruthy(av)
-        ? av! as Map<String, Object?>
-        : const <String, Object?>{};
+    final arudhas =
+        pyTruthy(av) ? av! as Map<String, Object?> : const <String, Object?>{};
     int? alSign;
     Object? coLordMode;
     if (arudhas.containsKey('AL') && arudhas['AL'] != null) {
@@ -285,7 +284,11 @@ extension ChecksB1 on YogaVerifier {
     final mar = pl['Mars'];
     final rah = pl['Rahu'];
     final jup = pl['Jupiter'];
-    if (sat == null || mon == null || mar == null || rah == null || jup == null) {
+    if (sat == null ||
+        mon == null ||
+        mar == null ||
+        rah == null ||
+        jup == null) {
       return false;
     }
     return getSign(sat) == 5 &&

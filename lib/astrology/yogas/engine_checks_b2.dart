@@ -130,9 +130,8 @@ extension ChecksB2 on YogaVerifier {
         'order': pravrajyaOrderOf(planet),
         'order_table': clsOpt('pravrajya_order_table'),
         'orders_by_text': pravrajyaOrdersByTextOf(planet),
-        'order_source': pd272
-            ? 'PD 27.2 (10th lord)'
-            : 'BPHS 79.3 / BJ 15.1 (strongest)',
+        'order_source':
+            pd272 ? 'PD 27.2 (10th lord)' : 'BPHS 79.3 / BJ 15.1 (strongest)',
         'multiple_orders': strongest.length > 1,
       };
     }
@@ -280,8 +279,8 @@ extension ChecksB2 on YogaVerifier {
     final sl = pyTruthy(slv)
         ? slv! as Map<String, Object?>
         : const <String, Object?>{};
-    final hl = (sl.containsKey('Hora Lagna') ? sl['Hora Lagna'] : sl['HL'])
-        as num?;
+    final hl =
+        (sl.containsKey('Hora Lagna') ? sl['Hora Lagna'] : sl['HL']) as num?;
     int cat(int s) => pyIntMod(s, 3);
     String life(int a, int b) {
       final x = [cat(a), cat(b)]..sort();
@@ -448,7 +447,8 @@ extension ChecksB2 on YogaVerifier {
       final vs = getSign(pl['Venus']!);
       if (vs == 3 || vs == 4) {
         final bens = [
-          for (final b in clsOpt('saravali_10_8_benefics')! as List) b as String,
+          for (final b in clsOpt('saravali_10_8_benefics')! as List)
+            b as String,
         ];
         final ok = bens.every(
           (b) =>
@@ -667,8 +667,7 @@ extension ChecksB2 on YogaVerifier {
       }
     }
     if (pyTruthy(clsOpt('arishta_hora_sara'))) {
-      if (strong(l1) &&
-          const [1, 4, 5, 7, 9, 10].contains(houseOf(l1, ctx))) {
+      if (strong(l1) && const [1, 4, 5, 7, 9, 10].contains(houseOf(l1, ctx))) {
         br.add('Hora Sara 5.49');
       }
       final l8 = getHouseLord(8, _ascSign(ctx));
@@ -682,8 +681,7 @@ extension ChecksB2 on YogaVerifier {
           break;
         }
       }
-      final sunS =
-          planets.containsKey('Sun') ? getSign(planets['Sun']!) : null;
+      final sunS = planets.containsKey('Sun') ? getSign(planets['Sun']!) : null;
       for (final p in const [
         'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', //
       ]) {
@@ -698,7 +696,8 @@ extension ChecksB2 on YogaVerifier {
     if (pyTruthy(clsOpt('arishta_bphs_10_9')) && bphs10_9(ctx).isNotEmpty) {
       br.add('BPHS 10.9');
     }
-    if (pyTruthy(clsOpt('arishta_moon_bhanga')) && planets.containsKey('Moon')) {
+    if (pyTruthy(clsOpt('arishta_moon_bhanga')) &&
+        planets.containsKey('Moon')) {
       br.addAll(moonBhangaBranches(ctx));
     }
     if (pyTruthy(clsOpt('arishta_saravali_12_3')) &&

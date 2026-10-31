@@ -83,9 +83,12 @@ import '../tajika/yogas.dart' as tjy;
 import '../transit_vedha.dart' as tv;
 import '../doshas/engine.dart' as dsh;
 import '../panchanga/dharma_sindhu_ekadashi.dart' as dse;
+import '../relationship/master_engine.dart' as mme;
+import '../core/py_json.dart' show pyJsonDumpFile;
 
 part 'natal_report_more.dart';
 part 'natal_report_panchanga.dart';
+part 'natal_report_marriage.dart';
 
 const List<String> _seven = [
   'Sun',
@@ -154,11 +157,22 @@ class NatalReport {
   late final double cAsc;
   Map<String, Object?> bnnData = {};
 
-  void _export(String filename, Object? data) =>
-      exportGenericData(filename, data, outDir: outDir);
+  /// Every value written so far, by file name (dasha timelines under
+  /// `Dashas/<name>`), so later sections reuse main.py's locals.
+  final Map<String, Object?> exported = {};
 
-  void _exportDasha(Object? seq, String filename) =>
-      exportDashaTimeline(seq, filename: filename, outDir: outDir);
+  /// The KP system result (main.py's kp_* locals).
+  Map<String, Object?> kpData = {};
+
+  void _export(String filename, Object? data) {
+    exported[filename] = data;
+    exportGenericData(filename, data, outDir: outDir);
+  }
+
+  void _exportDasha(Object? seq, String filename) {
+    exported['Dashas/$filename'] = seq;
+    exportDashaTimeline(seq, filename: filename, outDir: outDir);
+  }
 
   /// Runs every ported section in main.py order.
   void run() {
@@ -178,6 +192,7 @@ class NatalReport {
     jaiminiSatyaNadi();
     occultSystems();
     panchangaSections();
+    masterMarriage();
   }
 
   /// main.py 196-244.
@@ -379,6 +394,7 @@ class NatalReport {
       retroList,
       config.ayanamsa,
     );
+    kpData = r;
     _export('KP/KP_System', r['KP_System']);
     _export('KP/KP_Cusps_Detailed', r['KP_Cusps_Detailed']);
   }

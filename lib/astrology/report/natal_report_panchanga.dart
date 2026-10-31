@@ -6,6 +6,7 @@ extension NatalReportPanchanga on NatalReport {
   /// Runs every panchanga-dependent section.
   void panchangaSections() {
     final pd = pc.getPanchanga(planets['Sun']!, planets['Moon']!, birth);
+    exported['panchanga_data'] = pd;
     natalHoroscopeAnalysis(pd);
     _export('Panchanga_Muhurta/Panchanga_Predictions', {
       'predictions': hs.getPanchangaPredictions(pd),

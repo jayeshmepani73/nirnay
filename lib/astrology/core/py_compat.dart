@@ -1420,7 +1420,8 @@ String pyRepr(Object? v) => switch (v) {
     };
 
 /// Python `str(x)` for JSON-like values, including None, lists and dicts.
-String pyStr(Object? v) => v is String ? v : pyRepr(v);
+String pyStr(Object? v) =>
+    v is String ? v : (v is PyDateTime ? v.toString() : pyRepr(v));
 
 /// Python `int(x)` for JSON-like values; None, dicts and lists raise
 /// TypeError as Python does.
