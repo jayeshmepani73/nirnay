@@ -34,7 +34,18 @@ extension NatalReportMarriage on NatalReport {
         'Ruling_Planets': kpSys['Ruling_Planets'],
         'House_Significators': kpSys['House_Significators'],
         'Planetary_Significators': kpSys['Planetary_Significators'],
-        'significators': kpData['significators'],
+        // calculate_all_kp_significators' A-D levels, which main.py
+        // renamed I-IV for House_Significators.
+        'significators': {
+          for (final MapEntry(key: h, value: lv)
+              in ((kpSys['House_Significators'] ?? const <Object?, Object?>{})
+                      as Map)
+                  .entries)
+            h: {
+              for (final MapEntry(key: k, value: v) in (lv as Map).entries)
+                const {'I': 'A', 'II': 'B', 'III': 'C', 'IV': 'D'}[k]: v,
+            },
+        },
         'Cusps': kpData['cusps'],
         'Cusps_Detailed': kpData['KP_Cusps_Detailed'],
         'Planetary_Details': kpSys['Planetary_Details'],

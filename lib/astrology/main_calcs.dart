@@ -142,7 +142,6 @@ Map<String, Object?> kpNewSystem(
     'ayanamsa': kpAyan,
     'KP_System': kpSystem,
     'KP_Cusps_Detailed': kpCuspsDetailed,
-    'significators': kpSigsRaw,
   };
 }
 
