@@ -4049,7 +4049,8 @@ class PanchangService {
         continue;
       }
 
-      final eventDateIso = event['date_iso'] as String?;
+      // Engine dates are ISO (yyyy-MM-dd); this API keys on dd/MM/yyyy.
+      final eventDateIso = event['date'] as String?;
       if (eventDateIso == null) {
         continue;
       }
@@ -4119,7 +4120,8 @@ class PanchangService {
           ? math.max(0, (ritualEndJd - ritualStartJd) * 86400.0).toDouble()
           : null;
 
-      result[event['date'] as String] = {
+      final isoParts = eventDateIso.split('-');
+      result['${isoParts[2]}/${isoParts[1]}/${isoParts[0]}'] = {
         'type': event['type'],
         'eclipse_type': event['eclipse_type'],
         'global_eclipse_type': event['global_eclipse_type'],
