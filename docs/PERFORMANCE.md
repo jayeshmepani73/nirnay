@@ -125,3 +125,16 @@ Parity:
 - **Persisting yearly rules and eclipse searches to disk:** this would
   make the first panchang of a day fast after the first launch of the
   year. It needs cache invalidation tied to the engine and rule versions.
+
+## Verification (bf2d0cb)
+
+- Full `flutter test`: 574 passed, 29 skipped, 0 failed.
+  The PERF-gated profiling tests are skipped without `PERF=1`.
+- Report parity: 156/156 byte-identical; app-path parity 157/157.
+- `make format`, `make lint`, `flutter analyze`: clean.
+- App harness (`perf_after2`), before → after:
+  - engine init: 33 ms
+  - today's panchang, cold: 23.5 s → 22.6 s
+  - kundli full compute, including background marriage: 23.0 s → 21.9 s
+  - live sections: 68 → 36 ms
+  - section opens: 14–531 ms
