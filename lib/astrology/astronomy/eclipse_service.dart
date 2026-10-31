@@ -1,9 +1,8 @@
 /// Port of `astronomy/eclipse_service.py`.
 ///
-/// This mirrors the Python service exactly. `lib/src/engine/eclipse.dart` is
-/// a separate port of the PHP panchang-core engine and is left untouched; the
-/// payload differences between it and Python are listed in
-/// `docs/PORTING_TRACKER.md`.
+/// This mirrors the Python service exactly; the Python service follows the
+/// panchang-core PHP `EclipseService`. `lib/src/engine/eclipse.dart` is the
+/// engine used by the panchang screens and follows the same PHP reference.
 // ignore_for_file: prefer_int_literals
 library;
 
@@ -17,10 +16,7 @@ import 'sun_service.dart';
 
 typedef EclipsePayload = Map<String, Object?>;
 
-/// Python `a or b` for an optional float (0.0 is falsy).
-double? _or(double? a, double? b) => (a == null || a == 0.0) ? b : a;
-
-/// Python `bool(d.get(k))` for the bool/None values used here.
+/// Python `bool(d.get(k, False))` for the bool values used here.
 bool _truthy(Object? v) => v == true;
 
 /// `EclipseService`.
@@ -31,6 +27,75 @@ class EclipseService {
   static const double nirnayLunarEclipseMinimumMagnitude = 1.0 / 16.0;
   static const double nirnaySolarEclipseMinimumMagnitude = 1.0 / 12.0;
 
+  /// Half a ghati (12 minutes) as a fraction of a day; equal counts as valid.
+  static const double nirnayMinimumVisibleDurationDays = 12.0 / 1440.0;
+  static const int eclipseLunarPenumbral = jme.eclipseLunarPenumbral;
+  static const int maxSearchIterations = 2000;
+
+  /// English texts from panchang-core `src/Core/Localization.php` ('String'
+  /// en dictionary and its en overrides, and 'EclipseInstructions').
+  static const Map<String, String> strings = {
+    'ritually_applicable_visible_umbral':
+        'Ritually applicable: local umbral phase meets magnitude and half-ghati duration floors.',
+    'penumbral_not_ritually_observed':
+        'Penumbral (mandya) eclipse is not ritually observed.',
+    'eclipse_not_visible_at_location': 'Eclipse not visible at location',
+    'angulalp_below_ritual_magnitude':
+        'Angulalp: magnitude below ritual minimum (lunar 1/16, solar 1/12).',
+    'visible_duration_below_half_ghati':
+        'Local visible duration is less than half a ghati (12 minutes).',
+    'literally_visible_geometric_above_horizon':
+        'Local umbral phase while the body is geometrically above the local horizon (potential unaided-eye visibility; weather/twilight not modelled). Separate from sparsha/madhya/moksha.',
+    'ritual_sparsha':
+        'Sparsha: umbral/partial contact begins. Vedh/sutak is counted from this. No snana or fresh food yet.',
+    'ritual_madhya': 'Madhya (grahan madhya): mid-eclipse / maximum covering.',
+    'ritual_moksha':
+        'Moksha: umbral/partial release. After this, bathe and take fresh food (grastasta may delay food further).',
+    'ritual_standard_sutak':
+        'Standard sutak: from N prahars before sparsha until moksha.',
+    'ritual_relaxed_sutak':
+        'Relaxed sutak (children, elderly, sick): from 1 prahar before sparsha until moksha.',
+    'snana_homa_and_food_after_moksha':
+        'Sutak end is moksha: snana/homa and food resume after moksha.',
+    'snana_homa_after_moksha_food_after_next_moonrise':
+        'Sutak end is moksha for snana/homa only; food remains prohibited until the next local moonrise.',
+    'snana_homa_after_next_sunrise_food_after_pure_sun':
+        'Sutak end is moksha for timing reference; for grastasta, snana and food wait until next sunrise with pure sun darshan.',
+    'standard_sutak': 'standard Sutak',
+    'sutak_for_children_elderly_sick':
+        'Sutak for children, elderly, and the sick',
+    'punya_while_eclipse_visible':
+        'Punya kaal lasts while the eclipse is locally visible.',
+    'punya_not_before_grast_udaya':
+        'On grastodaya, punya does not begin before rise; it runs from local visibility start to end.',
+    'not_applicable': 'Not applicable',
+    'ordinary_visible_eclipse': 'Ordinary visible eclipse',
+    'grast_ast': 'Grastasta (setting while eclipsed)',
+    'grast_uday': 'Grastodaya (rising while eclipsed)',
+    'grast_uday_and_grast_ast': 'Grastodaya and Grastasta',
+    'snana_after_moksha_then_fresh_food':
+        'After eclipse release, bathe and take fresh food.',
+    'see_pure_sun_disc_after_moksha_then_eat':
+        'After eclipse release, bathe and eat only after seeing the pure sun disc.',
+    'after_next_sunrise_bathe_see_pure_sun_disc_then_eat':
+        'After next sunrise, bathe and eat only after seeing the pure sun disc.',
+    'after_moonrise_again_then_eat': 'Eat only after the moon rises again.',
+  };
+
+  static const Map<String, String> eclipseInstructions = {
+    'lunar_grastodaya':
+        'Lunar Grastodaya: vedha is 4 prahars before sparsha (not moonrise). Do not eat on the previous day. Snana after moksha.',
+    'solar_grastodaya':
+        'Solar Grastodaya: stop food from the previous night. After moksha, bathe and eat only after seeing the pure sun disc.',
+    'lunar_grastasta':
+        'Lunar Grastasta: do not eat that night (and until next moonrise). Know moksha from jyotish; snana/homa after moksha; eat only after the moon rises again.',
+    'solar_grastasta':
+        'Solar Grastasta: do not eat that day or following night. Next day after sunrise, bathe, see the pure sun disc, then eat.',
+    'ordinary_visible':
+        'Ordinary visible eclipse: solar vedha 4 prahars before sparsha prahar; lunar vedha 3 prahars (4 if grastodaya). Children/elderly/sick: 1 prahar.',
+    'not_applicable':
+        'No religious duties: not visible here, penumbral only, angulalp (below magnitude floor), or visible duration under half-ghati (12 minutes).',
+  };
   final SunService sunService;
   final Map<String, List<EclipsePayload>> _yearCache = {};
 
@@ -43,11 +108,29 @@ class EclipseService {
     }
     final start = jme.julday(year, 1, 1, 0.0);
     final end = jme.julday(year + 1, 1, 1, 0.0);
+    final events = _getEclipsesForJdRange(start, end, lat, lon, tz);
+    _yearCache[cacheKey] = events;
+    return events;
+  }
+
+  /// Eclipses whose maximum lies in [start, endExclusive) (aware datetimes).
+  List<EclipsePayload> getEclipsesForDateRange(PyDateTime start,
+          PyDateTime endExclusive, double lat, double lon, String tz) =>
+      _getEclipsesForJdRange(
+          _datetimeToJd(start), _datetimeToJd(endExclusive), lat, lon, tz);
+
+  List<EclipsePayload> _getEclipsesForJdRange(
+      double start, double end, double lat, double lon, String tz) {
+    if (end <= start) {
+      return [];
+    }
     final events = <EclipsePayload>[];
     final seen = <String, bool>{};
     for (final series in const ['lunar', 'solar']) {
       var cursor = start - 1e-6;
-      while (cursor < end) {
+      var iteration = 0;
+      while (cursor < end && iteration < maxSearchIterations) {
+        iteration += 1;
         final pick = series == 'lunar'
             ? nextLunarEclipse(cursor, lat, lon, tz)
             : nextSolarEclipse(cursor, lat, lon, tz);
@@ -78,9 +161,7 @@ class EclipseService {
       final c = (a.$2['jd']! as double).compareTo(b.$2['jd']! as double);
       return c != 0 ? c : a.$1.compareTo(b.$1);
     });
-    final sorted = [for (final e in indexed) e.$2];
-    _yearCache[cacheKey] = sorted;
-    return sorted;
+    return [for (final e in indexed) e.$2];
   }
 
   EclipsePayload? nextLunarEclipse(
@@ -131,8 +212,14 @@ class EclipseService {
       'partial_end_jd': same ? _positiveOrNone(tretLoc[5]) : null,
       'penumbral_end_jd': same ? _positiveOrNone(tretLoc[3]) : null,
     };
-    final visibilityStartJd = retLoc > 0 ? _positiveOrNone(tretLoc[8]) : null;
-    final visibilityEndJd = retLoc > 0 ? _positiveOrNone(tretLoc[9]) : null;
+    final visibilityStartJd = same && tretLoc[8] > 0 ? tretLoc[8] : null;
+    final visibilityEndJd = same && tretLoc[9] > 0 ? tretLoc[9] : null;
+
+    // Astronomical umbral phase uses global contacts (local partial end can be
+    // truncated at moonset).
+    final pb = g['partial_begin_jd'];
+    final pe = g['partial_end_jd'];
+    final mokshaJd = pe;
 
     final hasLp = l['partial_begin_jd'] != null &&
         l['partial_end_jd'] != null &&
@@ -140,23 +227,37 @@ class EclipseService {
     final hasLt = l['total_begin_jd'] != null &&
         l['total_end_jd'] != null &&
         l['total_end_jd']! > l['total_begin_jd']!;
+
+    final globalType = _lunarTypeFromCode(retFlag);
+    String? localType;
+    if (hasLt) {
+      localType = 'Total';
+    } else if (hasLp) {
+      localType = 'Partial';
+    } else if (same && visibilityStartJd != null && visibilityEndJd != null) {
+      localType = 'Penumbral';
+    }
+
     final dt = sunService.jdToDatetime(jdMax, tz);
     final hasRitualPhase = hasLp || hasLt;
+    final hasNativeVisibility = visibilityStartJd != null &&
+        visibilityEndJd != null &&
+        visibilityEndJd > visibilityStartJd;
+    // attrLoc[8] is the visibility enum; only meaningful for the same event.
+    final jmeVisibilityFlag = same && pyInt(attrLoc[8]) == jme.eclipseVisible;
     final astroVisible =
-        pyInt(attrLoc[8]) == jme.eclipseVisible || hasRitualPhase;
+        same && (jmeVisibilityFlag || hasNativeVisibility || hasRitualPhase);
     final meetsRitualMagnitude = attr[0] >= nirnayLunarEclipseMinimumMagnitude;
-    final pb = g['partial_begin_jd'];
-    final pe = g['partial_end_jd'];
-    final sunHorizon = _resolveLunarHorizonEventsNear(
-        _or(pb, jdMax)!, _or(pe, jdMax)!, lat, lon, tz);
+    final sunHorizon =
+        _resolveLunarHorizonEventsNear(pb ?? jdMax, pe ?? jdMax, lat, lon, tz);
     final sunHorizonWide = _resolveLunarHorizonEventsNear(
-        _or(pb, jdMax)! - 0.5, _or(pe, jdMax)! + 0.5, lat, lon, tz);
+        (pb ?? jdMax) - 0.5, (pe ?? jdMax) + 0.5, lat, lon, tz);
     final ritualMoonriseJd = _resolveRitualLunarHorizonJd(
-        pb, pe, visibilityStartJd, _or(sunHorizon.$1, sunHorizonWide.$1));
+        pb, pe, visibilityStartJd, sunHorizon.$1 ?? sunHorizonWide.$1);
     final ritualMoonsetJd = _resolveRitualLunarHorizonJd(
-        pb, pe, visibilityEndJd, _or(sunHorizon.$2, sunHorizonWide.$2));
-    var ritualStart = _maxJd(pb, _or(ritualMoonriseJd, visibilityStartJd));
-    var ritualEnd = _minJd(pe, _or(ritualMoonsetJd, visibilityEndJd));
+        pb, pe, visibilityEndJd, sunHorizon.$2 ?? sunHorizonWide.$2);
+    var ritualStart = _maxJd(pb, ritualMoonriseJd ?? visibilityStartJd);
+    var ritualEnd = _minJd(pe, ritualMoonsetJd ?? visibilityEndJd);
     final hasValidRitualIntersection =
         ritualStart != null && ritualEnd != null && ritualEnd > ritualStart;
     if (!hasValidRitualIntersection) {
@@ -165,12 +266,10 @@ class EclipseService {
     }
     final visibleDuration =
         hasValidRitualIntersection ? ritualEnd! - ritualStart! : 0.0;
-    final meetsDurationThreshold = visibleDuration >= (12.0 / 1440.0);
-    final isPenumbralOnly = same &&
-        !hasLp &&
-        !hasLt &&
-        l['penumbral_begin_jd'] != null &&
-        l['penumbral_end_jd'] != null;
+    final meetsDurationThreshold =
+        visibleDuration >= nirnayMinimumVisibleDurationDays;
+    // Sequential enum codes: equality with the penumbral code, never bit flags.
+    final isPenumbralOnly = retHow == eclipseLunarPenumbral;
     final isVisible = same &&
         astroVisible &&
         hasRitualPhase &&
@@ -178,6 +277,18 @@ class EclipseService {
         meetsRitualMagnitude &&
         meetsDurationThreshold &&
         !isPenumbralOnly;
+    final ritualReasonKey = _resolveRitualReasonKey(
+      isVisible,
+      same && astroVisible,
+      isPenumbralOnly,
+      hasRitualPhase,
+      hasValidRitualIntersection,
+      meetsRitualMagnitude,
+      meetsDurationThreshold,
+    );
+    // Vedh/sutak from sparsha (partial begin) to astronomical moksha.
+    final sutakStartAnchor = pb ?? ritualStart;
+    final sutakEndAnchor = mokshaJd ?? ritualEnd;
     final ritualBoundary = _buildRitualBoundaryPayload(
         'Lunar',
         ritualStart,
@@ -191,23 +302,25 @@ class EclipseService {
         ritualMoonriseJd,
         ritualMoonsetJd);
     final sutakPraharCount = _resolveSutakPraharCount('Lunar', ritualBoundary);
+    final isGrastAst = _truthy(ritualBoundary['grast_ast']);
+    final isGrastUday = _truthy(ritualBoundary['grast_uday']);
     final sutakPayload = _sutak(
-      _or(pb, ritualStart),
-      _or(pe, ritualEnd),
+      sutakStartAnchor,
+      sutakEndAnchor,
       sutakPraharCount,
       lat,
       lon,
       tz,
       isVisible,
-      _truthy(ritualBoundary['grast_ast']) ? 'lunar' : null,
+      isGrastAst ? 'lunar' : null,
     );
     final horizonEvents = _buildHorizonEventsPayload(
       'Lunar',
       isVisible,
-      _truthy(ritualBoundary['grast_uday']),
-      _truthy(ritualBoundary['grast_ast']),
+      isGrastUday,
+      isGrastAst,
       pb,
-      pe,
+      mokshaJd,
       ritualStart,
       ritualEnd,
       ritualMoonriseJd,
@@ -216,22 +329,39 @@ class EclipseService {
       null,
       tz,
     );
-    // Python precedence: "Total" if has_lt else (("Partial" if has_lp else
-    // "Penumbral") if same else None).
-    final localTypeTop =
-        hasLt ? 'Total' : (same ? (hasLp ? 'Partial' : 'Penumbral') : null);
+
+    // Local penumbral sky window: geometric penumbral phase intersected with
+    // the Moon above the horizon.
+    final penumbralHorizon = _resolveLunarHorizonEventsNear(
+      g['penumbral_begin_jd'] ?? (pb ?? jdMax),
+      g['penumbral_end_jd'] ?? (pe ?? jdMax),
+      lat,
+      lon,
+      tz,
+    );
+    final localPenumbralMoonriseJd = penumbralHorizon.$1 ?? ritualMoonriseJd;
+    final localPenumbralMoonsetJd = penumbralHorizon.$2 ?? ritualMoonsetJd;
+    final localPenumbralStartJd =
+        _maxJd(g['penumbral_begin_jd'], localPenumbralMoonriseJd);
+    final localPenumbralEndJd =
+        _minJd(g['penumbral_end_jd'], localPenumbralMoonsetJd);
+    final hasLocalPenumbralWindow = localPenumbralStartJd != null &&
+        localPenumbralEndJd != null &&
+        localPenumbralEndJd > localPenumbralStartJd;
+    final showPenumbralWindow =
+        (isVisible || astroVisible) && hasLocalPenumbralWindow;
 
     return {
       'type': 'Lunar',
-      'eclipse_type': _lunarTypeFromCode(retFlag),
-      'global_eclipse_type': _lunarTypeFromCode(retFlag),
-      'local_eclipse_type': localTypeTop,
+      'eclipse_type': globalType,
+      'global_eclipse_type': globalType,
+      'local_eclipse_type': localType,
       'date': _isoDate(dt),
       'datetime': dt.strftime('%d/%m/%Y %I:%M:%S %p'),
       'jd': jdMax,
       'magnitudes': {
-        'umbral': _zeroInt(attr[0]),
-        'penumbral': _zeroInt(attr[1]),
+        'umbral': attr[0],
+        'penumbral': attr[1],
         'ritual_minimum': nirnayLunarEclipseMinimumMagnitude,
         'meets_ritual_minimum': meetsRitualMagnitude,
       },
@@ -246,6 +376,8 @@ class EclipseService {
       'literally_visible': _buildLiterallyVisiblePayload(
           isVisible, ritualStart, ritualEnd, tz, horizonEvents),
       'horizon_events': horizonEvents,
+      'ritual': _buildRitualTimelinePayload(
+          isVisible, pb, jdMax, mokshaJd, sutakPayload, tz),
       'visibility': {
         'visible': isVisible,
         'above_local_horizon': isVisible,
@@ -258,34 +390,25 @@ class EclipseService {
         'below_ritual_duration': astroVisible &&
             hasValidRitualIntersection &&
             !meetsDurationThreshold,
-        'astronomical_visible': astroVisible,
-        'unaided_eye_ritual_visible': isVisible,
-        'telescope_only': astroVisible && !isVisible,
         'meets_ritual_magnitude': meetsRitualMagnitude,
         'ritual_magnitude_minimum': nirnayLunarEclipseMinimumMagnitude,
-        'local_eclipse_type': hasLt
-            ? 'Total'
-            : (hasLp
-                ? 'Partial'
-                : (same && visibilityStartJd != null && visibilityEndJd != null
-                    ? 'Penumbral'
-                    : null)),
+        'ritual_reason_key': ritualReasonKey,
+        'ritual_reason': strings[ritualReasonKey],
+        'local_eclipse_type': localType,
         'retflag': retHow,
         'window': _formatVisibilityWindow(
             isVisible ? ritualStart : null, isVisible ? ritualEnd : null, tz),
         'penumbral_window': _formatVisibilityWindow(
-            isVisible ? visibilityStartJd : null,
-            isVisible ? visibilityEndJd : null,
+            showPenumbralWindow ? localPenumbralStartJd : null,
+            showPenumbralWindow ? localPenumbralEndJd : null,
             tz),
       },
-      'ritual': _buildRitualTimelinePayload(
-          isVisible, pb, jdMax, pe, sutakPayload, tz),
       'sutak': sutakPayload,
       'ritual_boundary': ritualBoundary,
-      'punya_kaal': _buildPunyaKaalPayload(isVisible, ritualStart, ritualEnd,
-          _truthy(ritualBoundary['grast_uday']), tz),
-      'post_eclipse_ritual': _buildPostEclipseRitualPayload(
-          ritualEnd, 'Lunar', lat, lon, tz, isVisible, ritualBoundary, pe),
+      'punya_kaal': _buildPunyaKaalPayload(
+          isVisible, ritualStart, ritualEnd, isGrastUday, tz),
+      'post_eclipse_ritual': _buildPostEclipseRitualPayload(ritualEnd, 'Lunar',
+          lat, lon, tz, isVisible, ritualBoundary, mokshaJd),
       'retflag': retFlag,
     };
   }
@@ -326,53 +449,73 @@ class EclipseService {
     final localSunriseJd = _datetimeToJd(localSunrise);
     final localSunsetJd = _datetimeToJd(localSunset);
 
-    final astroVisible = pyInt(attrLoc[8]) == jme.eclipseVisible;
-    // Ritual magnitude uses local disk magnitude only (not max of global/local).
+    // attrLoc[8] is the visibility enum; attrLoc[0] the local disk magnitude.
+    final jmeVisibilityFlag = same && pyInt(attrLoc[8]) == jme.eclipseVisible;
     final localDiskMagnitude = same ? attrLoc[0] : 0.0;
-    final hasVisibleDisk = same && localDiskMagnitude > 0.0;
+    final hasVisibleDisk = localDiskMagnitude > 0.0;
     final meetsRitualMagnitude =
         same && localDiskMagnitude >= nirnaySolarEclipseMinimumMagnitude;
-    // Visible window is clipped to local sunrise/sunset.
     final first = l['first_contact_jd'];
     final fourth = l['fourth_contact_jd'];
-    final visibilityStart = _maxJd(first, localSunriseJd);
-    final visibilityEnd = _minJd(fourth, localSunsetJd);
+    // Visible window is clipped to local sunrise/sunset (rise/set truncation).
+    var visibilityStart = _maxJd(first, localSunriseJd);
+    var visibilityEnd = _minJd(fourth, localSunsetJd);
     final hasVisibleWindow = visibilityStart != null &&
         visibilityEnd != null &&
         visibilityEnd > visibilityStart;
+    if (!hasVisibleWindow) {
+      visibilityStart = null;
+      visibilityEnd = null;
+    }
+    final astroVisible =
+        same && (jmeVisibilityFlag || (hasVisibleDisk && hasVisibleWindow));
     final visibleDuration =
-        hasVisibleWindow ? visibilityEnd - visibilityStart : 0.0;
-    // Python uses a strict `>` here (lunar uses `>=`).
-    final meetsDurationThreshold = visibleDuration > (12.0 / 1440.0);
+        hasVisibleWindow ? visibilityEnd! - visibilityStart! : 0.0;
+    final meetsDurationThreshold =
+        visibleDuration >= nirnayMinimumVisibleDurationDays;
     final isVisible = same &&
         astroVisible &&
         hasVisibleDisk &&
         hasVisibleWindow &&
         meetsRitualMagnitude &&
         meetsDurationThreshold;
+    final ritualReasonKey = _resolveRitualReasonKey(
+      isVisible,
+      same && astroVisible,
+      false,
+      hasVisibleDisk,
+      hasVisibleWindow,
+      meetsRitualMagnitude,
+      meetsDurationThreshold,
+    );
+    // Vedh from sparsha (first contact), sutak ends at moksha (fourth contact).
+    final sutakStartAnchor = first ?? visibilityStart;
+    final sutakEndAnchor = fourth ?? visibilityEnd;
     final sep = attr[2];
     final sunR = attr[3] / 7200.0;
     final moonR = attr[4] / 7200.0;
     final obscuration = _calculateSolarObscuration(sep, sunR, moonR);
     final ritualBoundary = _buildRitualBoundaryPayload('Solar', visibilityStart,
         visibilityEnd, lat, lon, tz, isVisible, first, fourth);
+    final isGrastAst = _truthy(ritualBoundary['grast_ast']);
+    final isGrastUday = _truthy(ritualBoundary['grast_uday']);
     final sutakPayload = _sutak(
-      _or(first, visibilityStart),
-      _or(fourth, visibilityEnd),
+      sutakStartAnchor,
+      sutakEndAnchor,
       4,
       lat,
       lon,
       tz,
       isVisible,
-      _truthy(ritualBoundary['grast_ast']) ? 'solar' : null,
+      isGrastAst ? 'solar' : null,
     );
     final solarHorizon = _resolveSolarHorizonEventsNear(
-        _or(first, localMaxJd)!, _or(fourth, localMaxJd)!, lat, lon, tz);
+        first ?? localMaxJd, fourth ?? localMaxJd, lat, lon, tz);
     final horizonEvents = _buildHorizonEventsPayload(
       'Solar',
       isVisible,
-      _truthy(ritualBoundary['grast_uday']),
-      _truthy(ritualBoundary['grast_ast']),
+      isGrastUday,
+      isGrastAst,
       first,
       fourth,
       visibilityStart,
@@ -383,19 +526,21 @@ class EclipseService {
       solarHorizon.$2,
       tz,
     );
+    final globalType = _solarTypeFromCode(retFlag);
+    final localType = same ? _solarTypeFromCode(retLoc) : null;
 
     return {
       'type': 'Solar',
-      'eclipse_type': _solarTypeFromCode(retFlag),
-      'global_eclipse_type': _solarTypeFromCode(retFlag),
-      'local_eclipse_type': same ? _solarTypeFromCode(retLoc) : null,
+      'eclipse_type': globalType,
+      'global_eclipse_type': globalType,
+      'local_eclipse_type': localType,
       'date': _isoDate(dt),
       'datetime': dt.strftime('%d/%m/%Y %I:%M:%S %p'),
       'jd': localMaxJd,
       'magnitudes': {
-        'eclipse': _zeroInt(attr[0]),
-        'local_eclipse': _zeroInt(localDiskMagnitude),
-        'obscuration': _zeroInt(obscuration),
+        'eclipse': attr[0],
+        'local_eclipse': localDiskMagnitude,
+        'obscuration': obscuration,
         'ritual_minimum': nirnaySolarEclipseMinimumMagnitude,
         'meets_ritual_minimum': meetsRitualMagnitude,
       },
@@ -409,6 +554,8 @@ class EclipseService {
       'literally_visible': _buildLiterallyVisiblePayload(
           isVisible, visibilityStart, visibilityEnd, tz, horizonEvents),
       'horizon_events': horizonEvents,
+      'ritual': _buildRitualTimelinePayload(
+          isVisible, first, localMaxJd, fourth, sutakPayload, tz),
       'visibility': {
         'visible': isVisible,
         'above_local_horizon': isVisible,
@@ -420,22 +567,19 @@ class EclipseService {
         'below_ritual_magnitude': astroVisible && !meetsRitualMagnitude,
         'below_ritual_duration':
             astroVisible && hasVisibleWindow && !meetsDurationThreshold,
-        'astronomical_visible': astroVisible,
-        'unaided_eye_ritual_visible': isVisible,
-        'telescope_only': astroVisible && !isVisible,
         'meets_ritual_magnitude': meetsRitualMagnitude,
         'ritual_magnitude_minimum': nirnaySolarEclipseMinimumMagnitude,
-        'local_eclipse_type': same ? _solarTypeFromCode(retLoc) : null,
+        'ritual_reason_key': ritualReasonKey,
+        'ritual_reason': strings[ritualReasonKey],
+        'local_eclipse_type': localType,
         'retflag': retHow,
         'window': _formatVisibilityWindow(isVisible ? visibilityStart : null,
             isVisible ? visibilityEnd : null, tz),
       },
-      'ritual': _buildRitualTimelinePayload(
-          isVisible, first, localMaxJd, fourth, sutakPayload, tz),
       'sutak': sutakPayload,
       'ritual_boundary': ritualBoundary,
-      'punya_kaal': _buildPunyaKaalPayload(isVisible, visibilityStart,
-          visibilityEnd, _truthy(ritualBoundary['grast_uday']), tz),
+      'punya_kaal': _buildPunyaKaalPayload(
+          isVisible, visibilityStart, visibilityEnd, isGrastUday, tz),
       'post_eclipse_ritual': _buildPostEclipseRitualPayload(visibilityEnd,
           'Solar', lat, lon, tz, isVisible, ritualBoundary, fourth),
       'retflag': retFlag,
@@ -494,13 +638,38 @@ class EclipseService {
             : null,
       };
 
-  /// Python returns the int `0` (not `0.0`) for the empty/zero cases.
-  Object _durationSeconds(double? fromJd, double? toJd) {
+  double _durationSeconds(double? fromJd, double? toJd) {
     if (fromJd == null || toJd == null || toJd < fromJd) {
-      return 0;
+      return 0.0;
     }
-    final value = (toJd - fromJd) * 86400.0;
-    return value == 0 ? 0 : value;
+    return (toJd - fromJd) * 86400.0;
+  }
+
+  String _resolveRitualReasonKey(
+    bool isVisible,
+    bool astroVisible,
+    bool isPenumbralOnly,
+    bool hasRitualPhase,
+    bool hasValidIntersection,
+    bool meetsMagnitude,
+    bool meetsDuration,
+  ) {
+    if (isVisible) {
+      return 'ritually_applicable_visible_umbral';
+    }
+    if (isPenumbralOnly) {
+      return 'penumbral_not_ritually_observed';
+    }
+    if (!astroVisible || !hasValidIntersection || !hasRitualPhase) {
+      return 'eclipse_not_visible_at_location';
+    }
+    if (!meetsMagnitude) {
+      return 'angulalp_below_ritual_magnitude';
+    }
+    if (!meetsDuration) {
+      return 'visible_duration_below_half_ghati';
+    }
+    return 'eclipse_not_visible_at_location';
   }
 
   EclipsePayload _buildLiterallyVisiblePayload(
@@ -513,13 +682,9 @@ class EclipseService {
       'above_local_horizon': hasWindow,
       'potentially_visible_to_unaided_eye': hasWindow,
       'meaning_key': 'literally_visible_geometric_above_horizon',
-      'meaning':
-          'Local umbral phase while the body is geometrically above the local horizon '
-              '(potential unaided-eye visibility; weather/twilight not modelled). '
-              'Separate from sparsha/madhya/moksha.',
+      'meaning': strings['literally_visible_geometric_above_horizon'],
       'window': _formatVisibilityWindow(
           hasWindow ? startJd : null, hasWindow ? endJd : null, tz),
-      // Python: `_duration_seconds(...)` (int 0 or float) or the float 0.0.
       'duration_seconds': hasWindow ? _durationSeconds(startJd, endJd) : 0.0,
     };
     if (horizonEvents != null &&
@@ -575,7 +740,7 @@ class EclipseService {
         sparshaJd < x &&
         x < mokshaJd;
 
-    if (isVisible && eclipseKind == 'Lunar') {
+    if (eclipseKind == 'Lunar') {
       if (grastUday) {
         add('moonrise', moonriseJd, 'grast_uday');
       }
@@ -588,7 +753,7 @@ class EclipseService {
       if (!grastAst && inside(moonsetJd)) {
         add('moonset', moonsetJd, 'during_eclipse');
       }
-    } else if (isVisible) {
+    } else {
       if (grastUday) {
         add('sunrise', sunriseJd, 'grast_uday');
       }
@@ -603,13 +768,15 @@ class EclipseService {
       }
     }
 
-    EclipsePayload? byType(String eventType) {
-      for (final event in events) {
-        if (event['type'] == eventType) {
-          return event;
-        }
-      }
-      return null;
+    // The last event of each type wins.
+    final byType = <String, EclipsePayload?>{
+      'moonrise': null,
+      'moonset': null,
+      'sunrise': null,
+      'sunset': null,
+    };
+    for (final event in events) {
+      byType[event['type']! as String] = event;
     }
 
     return {
@@ -617,10 +784,10 @@ class EclipseService {
       'grast_uday': grastUday,
       'grast_ast': grastAst,
       'eclipse_kind': eclipseKind,
-      'moonrise': byType('moonrise'),
-      'moonset': byType('moonset'),
-      'sunrise': byType('sunrise'),
-      'sunset': byType('sunset'),
+      'moonrise': byType['moonrise'],
+      'moonset': byType['moonset'],
+      'sunrise': byType['sunrise'],
+      'sunset': byType['sunset'],
       'events': events,
     };
   }
@@ -647,8 +814,8 @@ class EclipseService {
           ? 'punya_from_grast_udaya_to_visible_end'
           : 'punya_while_locally_visible',
       'note': isGrastUday
-          ? 'Punya kaal begins from grast udaya and lasts until local visible end.'
-          : 'Punya kaal lasts while the eclipse is locally visible.',
+          ? strings['punya_not_before_grast_udaya']
+          : strings['punya_while_eclipse_visible'],
     };
   }
 
@@ -665,16 +832,15 @@ class EclipseService {
         'relaxed_end_jd': null,
         'relaxed_start': null,
         'relaxed_end': null,
-        // Python int 0.
-        'duration_hours': 0,
+        'duration_hours': 0.0,
       };
 
   EclipsePayload _sutak(double? startJd, double? endJd, int praharsBefore,
       double lat, double lon, String tz, bool isVisible,
       [String? grastAstKind]) {
     if (!isVisible || startJd == null || endJd == null) {
-      return _sutakNotApplicable(
-          'Eclipse not visible at location', 'eclipse_not_visible_at_location');
+      return _sutakNotApplicable(strings['eclipse_not_visible_at_location']!,
+          'eclipse_not_visible_at_location');
     }
     final anchors = _resolveSutakAnchors(startJd, lat, lon, tz, praharsBefore);
     final sutakStart = anchors.$1;
@@ -685,19 +851,12 @@ class EclipseService {
           'sutak_boundary_resolution_failed');
     }
     final String endScopeKey;
-    final String endScope;
     if (grastAstKind == 'lunar') {
       endScopeKey = 'snana_homa_after_moksha_food_after_next_moonrise';
-      endScope =
-          'Sutak end is moksha for snana/homa; food resumes after the next moonrise.';
     } else if (grastAstKind == 'solar') {
       endScopeKey = 'snana_homa_after_next_sunrise_food_after_pure_sun';
-      endScope =
-          'Sutak end for snana/homa and food is after the next sunrise and pure sun darshan.';
     } else {
       endScopeKey = 'snana_homa_and_food_after_moksha';
-      endScope =
-          'Sutak end is moksha: snana/homa and food resume after moksha.';
     }
     String fmt(double jd) => formatDateTime(sunService.jdToDatetime(jd, tz));
     return {
@@ -711,15 +870,15 @@ class EclipseService {
       'start': fmt(sutakStart),
       'end': fmt(endJd),
       'end_scope_key': endScopeKey,
-      'end_scope': endScope,
+      'end_scope': strings[endScopeKey],
       'profile_key': 'standard_sutak',
-      'profile_name': 'standard Sutak',
+      'profile_name': strings['standard_sutak'],
       'relaxed_start_jd': relaxedStart,
       'relaxed_end_jd': endJd,
       'relaxed_start': fmt(relaxedStart),
       'relaxed_end': fmt(endJd),
       'relaxed_profile_key': 'sutak_for_children_elderly_sick',
-      'relaxed_profile_name': 'Sutak for children, elderly, and the sick',
+      'relaxed_profile_name': strings['sutak_for_children_elderly_sick'],
       'duration_hours': (startJd - sutakStart) * 24.0,
     };
   }
@@ -734,9 +893,8 @@ class EclipseService {
     };
   }
 
-  /// Python `d.get(k, default)`.
-  static Object? _get(EclipsePayload d, String k, [Object? dflt]) =>
-      d.containsKey(k) ? d[k] : dflt;
+  /// Python `d.get(k)`.
+  static Object? _get(EclipsePayload d, String k) => d[k];
 
   EclipsePayload _buildRitualTimelinePayload(
       bool applicable,
@@ -756,14 +914,16 @@ class EclipseService {
       };
     }
     final sparsha = _formatInstant(sparshaJd, tz) ?? <String, Object?>{};
-    sparsha.addAll(
-        {'meaning_key': 'ritual_sparsha', 'meaning': 'Eclipse contact begins'});
+    sparsha.addAll({
+      'meaning_key': 'ritual_sparsha',
+      'meaning': strings['ritual_sparsha']
+    });
     final madhya = _formatInstant(madhyaJd, tz) ?? <String, Object?>{};
     madhya.addAll(
-        {'meaning_key': 'ritual_madhya', 'meaning': 'Middle of the eclipse'});
+        {'meaning_key': 'ritual_madhya', 'meaning': strings['ritual_madhya']});
     final moksha = _formatInstant(mokshaJd, tz) ?? <String, Object?>{};
-    moksha
-        .addAll({'meaning_key': 'ritual_moksha', 'meaning': 'Eclipse release'});
+    moksha.addAll(
+        {'meaning_key': 'ritual_moksha', 'meaning': strings['ritual_moksha']});
     final s = sutakPayload;
     return {
       'applicable': true,
@@ -773,22 +933,22 @@ class EclipseService {
       'sutak': {
         'start_jd': _get(s, 'start_jd'),
         'start': _get(s, 'start'),
-        'end_jd': _get(s, 'end_jd', mokshaJd),
+        'end_jd': _get(s, 'end_jd') ?? mokshaJd,
         'end': _get(s, 'end'),
         'prahars_before': _get(s, 'standard_prahars_before'),
         'meaning_key': 'ritual_standard_sutak',
-        'meaning': 'Standard Sutak',
+        'meaning': strings['ritual_standard_sutak'],
         'end_scope_key': _get(s, 'end_scope_key'),
         'end_scope': _get(s, 'end_scope'),
       },
       'relaxed_sutak': {
         'start_jd': _get(s, 'relaxed_start_jd'),
         'start': _get(s, 'relaxed_start'),
-        'end_jd': _get(s, 'relaxed_end_jd', mokshaJd),
+        'end_jd': _get(s, 'relaxed_end_jd') ?? mokshaJd,
         'end': _get(s, 'relaxed_end'),
-        'prahars_before': _get(s, 'relaxed_prahars_before', 1),
+        'prahars_before': _get(s, 'relaxed_prahars_before') ?? 1,
         'meaning_key': 'ritual_relaxed_sutak',
-        'meaning': 'Relaxed Sutak',
+        'meaning': strings['ritual_relaxed_sutak'],
       },
     };
   }
@@ -810,6 +970,7 @@ class EclipseService {
       return {
         'type': 'not_applicable',
         'type_key': 'not_applicable',
+        'type_name': strings['not_applicable'],
         'grast_uday': false,
         'grast_ast': false,
         'rule': 'no_ritual_boundary_rule_without_local_ritual_visibility',
@@ -825,36 +986,24 @@ class EclipseService {
         _sunriseSunsetForDate(startDay, lat, lon, tz);
     final (endSunrise, endSunset) = _sunriseSunsetForDate(endDay, lat, lon, tz);
 
-    final startSunriseJd = _datetimeToJd(startSunrise);
-    final endSunriseJd = _datetimeToJd(endSunrise);
-    final startSunsetJd = _datetimeToJd(startSunset);
-    final endSunsetJd = _datetimeToJd(endSunset);
-    final sparshaJd = _or(phaseBeginJd, visibleStartJd)!;
-    final mokshaJd = _or(phaseEndJd, visibleEndJd)!;
+    final sparshaJd = phaseBeginJd ?? visibleStartJd;
+    final mokshaJd = phaseEndJd ?? visibleEndJd;
     final bool grastUday;
     final bool grastAst;
     final String rule;
     if (eclipseKind == 'Lunar') {
+      // Lunar grast uses moonrise/moonset against the umbral (partial) phase.
       grastUday =
           moonriseJd != null && sparshaJd < moonriseJd && moonriseJd < mokshaJd;
       grastAst =
           moonsetJd != null && sparshaJd < moonsetJd && moonsetJd < mokshaJd;
       rule = 'lunar_grast_uses_moonrise_moonset_vs_partial_phase';
     } else {
+      final startSunriseJd = _datetimeToJd(startSunrise);
+      final endSunsetJd = _datetimeToJd(endSunset);
       grastUday = sparshaJd < startSunriseJd && startSunriseJd < mokshaJd;
       grastAst = sparshaJd < endSunsetJd && endSunsetJd < mokshaJd;
       rule = 'solar_grast_uses_sunrise_sunset_vs_eclipse_phase';
-    }
-
-    final String boundaryType;
-    if (grastUday && grastAst) {
-      boundaryType = 'grast_uday_and_grast_ast';
-    } else if (grastUday) {
-      boundaryType = 'grast_uday';
-    } else if (grastAst) {
-      boundaryType = 'grast_ast';
-    } else {
-      boundaryType = 'ordinary_visible_eclipse';
     }
 
     final String instructionKey;
@@ -869,36 +1018,27 @@ class EclipseService {
     } else {
       instructionKey = 'ordinary_visible';
     }
-    final instructionText = const {
-      'lunar_grastodaya':
-          'Lunar Grastodaya: 4-prahar vedha applies. Do not eat on the previous day.',
-      'solar_grastodaya':
-          'Solar Grastodaya: stop food from previous night. After eclipse release, '
-              'bathe and see the pure sun disc before eating.',
-      'lunar_grastasta':
-          'Lunar Grastasta: do not eat that night. Break fast after moonrise again.',
-      'solar_grastasta':
-          'Solar Grastasta: do not eat that day or following night. Next day after '
-              'sunrise, bathe, see pure sun disc, then eat.',
-      'ordinary_visible':
-          'Ordinary Eclipse: Observe standard 9-hour (Lunar) or 12-hour (Solar) Sutak.',
-    }[instructionKey]!;
-
     final isChudamaniYoga = _isChudamaniYoga(eclipseKind, visibleStartJd, tz);
-    String fmt(double jd) => formatDateTime(sunService.jdToDatetime(jd, tz));
 
-    return {
+    final String boundaryType;
+    if (grastUday && grastAst) {
+      boundaryType = 'grast_uday_and_grast_ast';
+    } else if (grastUday) {
+      boundaryType = 'grast_uday';
+    } else if (grastAst) {
+      boundaryType = 'grast_ast';
+    } else {
+      boundaryType = 'ordinary_visible_eclipse';
+    }
+
+    final isSolar = eclipseKind == 'Solar';
+    String fmt(double jd) => formatDateTime(sunService.jdToDatetime(jd, tz));
+    final payload = <String, Object?>{
       'type': boundaryType,
       'type_key': boundaryType,
-      'type_name': const {
-            'grast_uday': 'Grast Uday',
-            'grast_ast': 'Grast Ast',
-            'grast_uday_and_grast_ast': 'Grast Uday and Grast Ast',
-            'ordinary_visible_eclipse': 'Ordinary Visible Eclipse',
-          }[boundaryType] ??
-          'Not Applicable',
+      'type_name': strings[boundaryType],
       'instruction_key': instructionKey,
-      'scriptural_instructions': instructionText,
+      'scriptural_instructions': eclipseInstructions[instructionKey],
       'grast_uday': grastUday,
       'grast_ast': grastAst,
       'is_chudamani_yoga': isChudamaniYoga,
@@ -906,22 +1046,32 @@ class EclipseService {
       'visible_start': formatDateTime(start),
       'visible_end_jd': visibleEndJd,
       'visible_end': formatDateTime(end),
-      'sunrise_jd': grastUday ? startSunriseJd : endSunriseJd,
-      'sunrise': formatDateTime(grastUday ? startSunrise : endSunrise),
-      'sunset_jd': grastAst ? endSunsetJd : startSunsetJd,
-      'sunset': formatDateTime(grastAst ? endSunset : startSunset),
+      'sunrise_jd':
+          _datetimeToJd(grastUday && isSolar ? startSunrise : endSunrise),
+      'sunset_jd': _datetimeToJd(grastAst && isSolar ? endSunset : startSunset),
       'rule': rule,
-      if (eclipseKind == 'Lunar') ...{
-        'moonrise_jd': moonriseJd,
-        'moonrise': moonriseJd != null ? fmt(moonriseJd) : null,
-        'moonset_jd': moonsetJd,
-        'moonset': moonsetJd != null ? fmt(moonsetJd) : null,
-      },
-      'astronomical_sparsha_jd': sparshaJd,
-      'astronomical_sparsha': fmt(sparshaJd),
-      'astronomical_moksha_jd': mokshaJd,
-      'astronomical_moksha': fmt(mokshaJd),
     };
+    if (eclipseKind == 'Lunar') {
+      payload['moonrise_jd'] = moonriseJd;
+      payload['moonrise'] = moonriseJd != null ? fmt(moonriseJd) : null;
+      payload['moonset_jd'] = moonsetJd;
+      payload['moonset'] = moonsetJd != null ? fmt(moonsetJd) : null;
+    } else {
+      // Explicit solar rise/set through the eclipse when grast applies.
+      if (grastUday) {
+        payload['sunrise_during_eclipse_jd'] = _datetimeToJd(startSunrise);
+        payload['sunrise_during_eclipse'] = formatDateTime(startSunrise);
+      }
+      if (grastAst) {
+        payload['sunset_during_eclipse_jd'] = _datetimeToJd(endSunset);
+        payload['sunset_during_eclipse'] = formatDateTime(endSunset);
+      }
+    }
+    payload['astronomical_sparsha_jd'] = sparshaJd;
+    payload['astronomical_sparsha'] = fmt(sparshaJd);
+    payload['astronomical_moksha_jd'] = mokshaJd;
+    payload['astronomical_moksha'] = fmt(mokshaJd);
+    return payload;
   }
 
   EclipsePayload _buildPostEclipseRitualPayload(
@@ -945,9 +1095,9 @@ class EclipseService {
         'ritual_completion_requirement': null,
       };
     }
-    final mokshaJd = _or(astronomicalMokshaJd, visibleEndJd)!;
+    final mokshaJd = astronomicalMokshaJd ?? visibleEndJd;
     final boundaryType =
-        _get(ritualBoundary, 'type', 'ordinary_visible_eclipse');
+        '${ritualBoundary['type'] ?? 'ordinary_visible_eclipse'}';
     var snanaAfterJd = mokshaJd;
     var foodAfterJd = mokshaJd;
     var completionRequirementKey = 'snana_after_moksha_then_fresh_food';
@@ -963,7 +1113,7 @@ class EclipseService {
         foodAllowedAfterKey = 'next_local_sunrise';
       } else {
         foodAfterJd =
-            _or(_nextMoonriseAfter(visibleEndJd, lat, lon, tz), mokshaJd)!;
+            _nextMoonriseAfter(visibleEndJd, lat, lon, tz) ?? mokshaJd;
         completionRequirementKey = 'after_moonrise_again_then_eat';
         foodAllowedAfterKey = 'next_local_moonrise';
       }
@@ -971,15 +1121,6 @@ class EclipseService {
         eclipseKind == 'Solar') {
       completionRequirementKey = 'see_pure_sun_disc_after_moksha_then_eat';
     }
-    final completionText = const {
-      'snana_after_moksha_then_fresh_food':
-          'After eclipse release, bathe and take fresh food.',
-      'see_pure_sun_disc_after_moksha_then_eat':
-          'After eclipse release, bathe and eat only after seeing the pure sun disc.',
-      'after_next_sunrise_bathe_see_pure_sun_disc_then_eat':
-          'After next sunrise, bathe and eat only after seeing the pure sun disc.',
-      'after_moonrise_again_then_eat': 'Eat only after the moon rises again.',
-    }[completionRequirementKey]!;
     String fmt(double jd) => formatDateTime(sunService.jdToDatetime(jd, tz));
 
     return {
@@ -997,7 +1138,7 @@ class EclipseService {
       'food_allowed_after': fmt(foodAfterJd),
       'food_allowed_after_key': foodAllowedAfterKey,
       'ritual_completion_requirement_key': completionRequirementKey,
-      'ritual_completion_requirement': completionText,
+      'ritual_completion_requirement': strings[completionRequirementKey],
     };
   }
 
@@ -1119,7 +1260,7 @@ class EclipseService {
   double? _resolveRitualLunarHorizonJd(double? partialBeginJd,
       double? partialEndJd, double? jmeVisibilityBoundJd, double? horizonJd) {
     if (partialBeginJd == null || partialEndJd == null) {
-      return _or(horizonJd, jmeVisibilityBoundJd);
+      return horizonJd ?? jmeVisibilityBoundJd;
     }
     if (horizonJd != null &&
         partialBeginJd < horizonJd &&
@@ -1134,6 +1275,21 @@ class EclipseService {
     return null;
   }
 
+  /// UTC microseconds of 1970-01-01 counted like `PyDateTime.utcMicros`.
+  static final int _unixEpochMicros = PyDateTime(1970, 1, 1).wallMicros;
+
+  /// Whole seconds since the Unix epoch, floored (Carbon getTimestamp).
+  int _timestamp(PyDateTime dt) {
+    final micros = dt.utcMicros - _unixEpochMicros;
+    final q = micros ~/ 1000000;
+    return (micros % 1000000 != 0 && micros < 0) ? q - 1 : q;
+  }
+
+  /// Carbon: (ts_end - ts_start) + (u_end - u_start) / 1e6.
+  double _preciseSecondsBetween(PyDateTime start, PyDateTime end) =>
+      (_timestamp(end) - _timestamp(start)) +
+      (end.microsecond - start.microsecond) / 1000000;
+
   /// Returns (start_jd, relaxed_start_jd).
   (double?, double?) _resolveSutakAnchors(double eclipseStartJd, double lat,
       double lon, String tz, int praharsBefore) {
@@ -1143,10 +1299,9 @@ class EclipseService {
     if (count < 2) {
       return (null, null);
     }
-    int ts(PyDateTime d) => pyInt(d.timestamp());
-    var eventTs = ts(eventStart);
+    var eventTs = _timestamp(eventStart);
     for (final boundary in boundaries) {
-      final boundaryTs = ts(boundary);
+      final boundaryTs = _timestamp(boundary);
       if ((boundaryTs - eventTs).abs() <= 120) {
         eventTs = boundaryTs;
         break;
@@ -1154,28 +1309,33 @@ class EclipseService {
     }
     int? containingIndex;
     for (var idx = 0; idx < count - 1; idx++) {
-      final segmentStartTs = ts(boundaries[idx]);
-      final segmentEndTs = ts(boundaries[idx + 1]);
+      final segmentStartTs = _timestamp(boundaries[idx]);
+      final segmentEndTs = _timestamp(boundaries[idx + 1]);
       if (eventTs >= segmentStartTs && eventTs < segmentEndTs) {
         containingIndex = idx;
         break;
       }
     }
-    if (containingIndex == null && eventTs == ts(boundaries[count - 1])) {
+    if (containingIndex == null &&
+        eventTs == _timestamp(boundaries[count - 1])) {
       containingIndex = count - 2;
     }
     if (containingIndex == null) {
       return (null, null);
     }
     final startBoundaryIndex = containingIndex - praharsBefore;
-    final containingPraharaDurationJd =
-        _datetimeToJd(boundaries[containingIndex + 1]) -
-            _datetimeToJd(boundaries[containingIndex]);
+    final segmentDurationSeconds = math.max(
+        0.0,
+        _preciseSecondsBetween(
+            boundaries[containingIndex], boundaries[containingIndex + 1]));
+    final relaxedStart = segmentDurationSeconds > 0.0
+        ? _addFloatSeconds(eventStart, -segmentDurationSeconds)
+        : null;
     return (
       startBoundaryIndex >= 0
           ? _datetimeToJd(boundaries[startBoundaryIndex])
           : null,
-      eclipseStartJd - containingPraharaDurationJd,
+      relaxedStart != null ? _datetimeToJd(relaxedStart) : null,
     );
   }
 
@@ -1203,7 +1363,7 @@ class EclipseService {
 
   List<PyDateTime> _praharaSegmentBoundaries(
       PyDateTime start, PyDateTime end, int parts) {
-    final durationSeconds = pyTotalSeconds(end.differenceMicros(start));
+    final durationSeconds = _preciseSecondsBetween(start, end);
     final stepSeconds = durationSeconds / parts;
     return [
       for (var idx = 0; idx < parts; idx++)
@@ -1211,8 +1371,16 @@ class EclipseService {
     ];
   }
 
+  /// PHP round() to an integer: halves are rounded away from zero.
+  static int _roundHalfAwayFromZero(double value) {
+    if (value >= 0.0) {
+      return (value + 0.5).floor();
+    }
+    return (value - 0.5).ceil();
+  }
+
   PyDateTime _addFloatSeconds(PyDateTime time, double seconds) {
-    final micros = pyInt((seconds * 1000000 + 0.5).floorToDouble());
+    final micros = _roundHalfAwayFromZero(seconds * 1000000);
     // pytz quirk: the wall time moves and the original offset is kept.
     return time.addMicros(micros);
   }
@@ -1231,9 +1399,6 @@ class EclipseService {
 
   double? _positiveOrNone(double value) =>
       (value != 0.0 && value > 0) ? value : null;
-
-  /// Python `0 if float(value) == 0.0 else value` (int 0, else the float).
-  Object _zeroInt(double value) => value == 0.0 ? 0 : value;
 
   double? _maxJd(double? a, double? b) {
     if (a == null) {

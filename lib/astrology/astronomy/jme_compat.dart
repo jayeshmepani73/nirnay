@@ -109,6 +109,7 @@ const int eclipseLunarPartial = JME_ECLIPSE_LUNAR_PARTIAL;
 const int eclipseSolarTotal = JME_ECLIPSE_SOLAR_TOTAL;
 const int eclipseSolarAnnular = JME_ECLIPSE_SOLAR_ANNULAR;
 const int eclipseSolarHybrid = JME_ECLIPSE_SOLAR_HYBRID;
+const int eclipseLunarPenumbral = JME_ECLIPSE_LUNAR_PENUMBRAL;
 
 /// Python `RuntimeError`.
 class JmeRuntimeError implements Exception {
