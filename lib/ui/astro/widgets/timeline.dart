@@ -1,0 +1,180 @@
+import 'package:flutter/material.dart';
+
+/// One period on a timeline. [start]/[end] are on any shared numeric scale
+/// (decimal years or ages); [startText]/[endText] are what the user sees.
+class Period {
+  const Period({
+    required this.label,
+    required this.start,
+    required this.end,
+    this.startText = '',
+    this.endText = '',
+    this.children = const [],
+    this.detail,
+  });
+
+  final String label;
+  final double start;
+  final double end;
+  final String startText;
+  final String endText;
+  final List<Period> children;
+  final String? detail;
+
+  bool contains(double t) => t >= start && t < end;
+}
+
+const List<Color> timelinePalette = [
+  Color(0xFFC96A1B), Color(0xFF406B64), Color(0xFF7E57C2), Color(0xFF1E88E5),
+  Color(0xFFD81B60), Color(0xFF43A047), Color(0xFF8D5B2A), Color(0xFF00897B),
+  Color(0xFF6D4C41), Color(0xFF5C6BC0), Color(0xFFF4511E), Color(0xFF7CB342),
+];
+
+Color _colorFor(String label) =>
+    timelinePalette[label.codeUnits.fold<int>(0, (a, b) => a + b) % timelinePalette.length];
+
+/// Proportional strip of periods with a "now" marker.
+class TimelineStrip extends StatelessWidget {
+  const TimelineStrip({required this.periods, super.key, this.now, this.height = 34});
+
+  final List<Period> periods;
+  final double? now;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    if (periods.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final s0 = periods.first.start;
+    final s1 = periods.last.end;
+    final span = (s1 - s0) <= 0 ? 1.0 : s1 - s0;
+    return LayoutBuilder(builder: (context, c) {
+      final w = c.maxWidth;
+      return SizedBox(
+        height: height + 14,
+        child: Stack(
+          children: [
+            Row(
+              children: [
+                for (final p in periods)
+                  Container(
+                    width: w * (p.end - p.start) / span,
+                    height: height,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: _colorFor(p.label).withValues(
+                          alpha: now != null && p.contains(now!) ? 1 : 0.55),
+                      border: Border.all(color: Colors.white, width: 0.5),
+                    ),
+                    child: Text(
+                      p.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.clip,
+                      style: const TextStyle(color: Colors.white, fontSize: 10),
+                    ),
+                  ),
+              ],
+            ),
+            if (now != null && now! >= s0 && now! <= s1)
+              Positioned(
+                left: (w * (now! - s0) / span - 1).clamp(0, w - 2),
+                top: 0,
+                child: Column(
+                  children: [
+                    Container(width: 2, height: height, color: Colors.black87),
+                    const Text('now', style: TextStyle(fontSize: 9)),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      );
+    });
+  }
+}
+
+/// Strip plus a nested, expandable list of periods.
+class TimelineView extends StatelessWidget {
+  const TimelineView({required this.periods, super.key, this.now});
+
+  final List<Period> periods;
+  final double? now;
+
+  @override
+  Widget build(BuildContext context) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TimelineStrip(periods: periods, now: now),
+        const SizedBox(height: 8),
+        for (final p in periods) _PeriodTile(period: p, now: now, depth: 0),
+      ],
+    );
+}
+
+class _PeriodTile extends StatelessWidget {
+  const _PeriodTile({required this.period, required this.depth, this.now});
+
+  final Period period;
+  final double? now;
+  final int depth;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final active = now != null && period.contains(now!);
+    final progress = active
+        ? ((now! - period.start) / (period.end - period.start)).clamp(0.0, 1.0)
+        : null;
+    final title = Row(
+      children: [
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(color: _colorFor(period.label), shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            period.label,
+            style: active
+                ? theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)
+                : theme.textTheme.bodyMedium,
+          ),
+        ),
+        if (active) Icon(Icons.play_arrow_rounded, size: 16, color: theme.colorScheme.primary),
+      ],
+    );
+    final sub = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('${period.startText} → ${period.endText}', style: theme.textTheme.bodySmall),
+        if (period.detail != null) Text(period.detail!, style: theme.textTheme.bodySmall),
+        if (progress != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: LinearProgressIndicator(value: progress, minHeight: 4),
+          ),
+      ],
+    );
+    if (period.children.isEmpty) {
+      return Padding(
+        padding: EdgeInsets.only(left: 16.0 * depth),
+        child: ListTile(dense: true, title: title, subtitle: sub),
+      );
+    }
+    return Padding(
+      padding: EdgeInsets.only(left: 12.0 * depth),
+      child: ExpansionTile(
+        dense: true,
+        initiallyExpanded: active && depth < 1,
+        title: title,
+        subtitle: sub,
+        children: [
+          for (final c in period.children)
+            _PeriodTile(period: c, now: now, depth: depth + 1),
+        ],
+      ),
+    );
+  }
+}

@@ -1,0 +1,345 @@
+import 'package:flutter/material.dart';
+
+/// Titled card with optional icon, subtitle and trailing action.
+class InfoCard extends StatelessWidget {
+  const InfoCard({
+    required this.title,
+    required this.child,
+    super.key,
+    this.icon,
+    this.subtitle,
+    this.trailing,
+    this.padding = const EdgeInsets.fromLTRB(16, 12, 16, 16),
+  });
+
+  final String title;
+  final String? subtitle;
+  final IconData? icon;
+  final Widget? trailing;
+  final Widget child;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: Padding(
+        padding: padding,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, size: 20, color: theme.colorScheme.primary),
+                  const SizedBox(width: 8),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: theme.textTheme.titleMedium),
+                      if (subtitle != null)
+                        Text(subtitle!, style: theme.textTheme.bodySmall),
+                    ],
+                  ),
+                ),
+                if (trailing != null) trailing!,
+              ],
+            ),
+            const SizedBox(height: 10),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One headline number or value with a label.
+class StatTile extends StatelessWidget {
+  const StatTile({
+    required this.label,
+    required this.value,
+    super.key,
+    this.caption,
+    this.color,
+    this.icon,
+  });
+
+  final String label;
+  final String value;
+  final String? caption;
+  final Color? color;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final c = color ?? theme.colorScheme.primary;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: c.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: c.withValues(alpha: 0.25)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 14, color: c),
+                const SizedBox(width: 4),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  style: theme.textTheme.labelSmall,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: theme.textTheme.titleMedium
+                ?.copyWith(color: c, fontWeight: FontWeight.w700),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          if (caption != null)
+            Text(
+              caption!,
+              style: theme.textTheme.bodySmall,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Responsive grid of [StatTile]s.
+class StatGrid extends StatelessWidget {
+  const StatGrid({required this.tiles, super.key, this.minTileWidth = 140});
+
+  final List<Widget> tiles;
+  final double minTileWidth;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+      builder: (context, c) {
+        final cols = (c.maxWidth / minTileWidth).floor().clamp(1, 6);
+        final w = (c.maxWidth - (cols - 1) * 8) / cols;
+        return Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [for (final t in tiles) SizedBox(width: w, child: t)],
+        );
+      },
+    );
+}
+
+/// Expandable section.
+class SectionAccordion extends StatelessWidget {
+  const SectionAccordion({
+    required this.title,
+    required this.children,
+    super.key,
+    this.subtitle,
+    this.icon,
+    this.initiallyExpanded = false,
+  });
+
+  final String title;
+  final String? subtitle;
+  final IconData? icon;
+  final bool initiallyExpanded;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Card(
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        leading: icon == null ? null : Icon(icon),
+        title: Text(title),
+        subtitle: subtitle == null ? null : Text(subtitle!),
+        initiallyExpanded: initiallyExpanded,
+        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
+      ),
+    );
+}
+
+/// Two-column label/value table.
+class KeyValueTable extends StatelessWidget {
+  const KeyValueTable({required this.rows, super.key});
+
+  final List<(String, String)> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Table(
+      columnWidths: const {0: IntrinsicColumnWidth(flex: 1), 1: FlexColumnWidth(2)},
+      defaultVerticalAlignment: TableCellVerticalAlignment.top,
+      children: [
+        for (final (k, v) in rows)
+          TableRow(
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: theme.dividerColor.withValues(alpha: 0.4)),
+              ),
+            ),
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                child: Text(k, style: theme.textTheme.labelMedium),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                child: SelectableText(v, style: theme.textTheme.bodyMedium),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+/// Scrollable data table with a header row; optional per-cell colouring.
+class DataTableCard extends StatelessWidget {
+  const DataTableCard({
+    required this.columns,
+    required this.rows,
+    super.key,
+    this.cellColor,
+  });
+
+  final List<String> columns;
+  final List<List<String>> rows;
+  final Color? Function(int row, int col, String value)? cellColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: DataTable(
+        headingRowHeight: 36,
+        dataRowMinHeight: 30,
+        dataRowMaxHeight: 52,
+        columnSpacing: 16,
+        headingTextStyle: theme.textTheme.labelMedium
+            ?.copyWith(fontWeight: FontWeight.w700),
+        columns: [for (final c in columns) DataColumn(label: Text(c))],
+        rows: [
+          for (var r = 0; r < rows.length; r++)
+            DataRow(
+              cells: [
+                for (var c = 0; c < columns.length; c++)
+                  DataCell(
+                    Container(
+                      color: cellColor?.call(r, c, _at(rows[r], c)),
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      alignment: Alignment.centerLeft,
+                      child: Text(_at(rows[r], c)),
+                    ),
+                  ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  static String _at(List<String> row, int c) => c < row.length ? row[c] : '';
+}
+
+/// Wrap of chips.
+class ChipWrap extends StatelessWidget {
+  const ChipWrap({required this.labels, super.key, this.color, this.selected, this.onSelected});
+
+  final List<String> labels;
+  final Color? color;
+  final String? selected;
+  final ValueChanged<String>? onSelected;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (final l in labels)
+          onSelected == null
+              ? Chip(
+                  label: Text(l),
+                  visualDensity: VisualDensity.compact,
+                  backgroundColor: color?.withValues(alpha: 0.12),
+                )
+              : ChoiceChip(
+                  label: Text(l),
+                  selected: l == selected,
+                  visualDensity: VisualDensity.compact,
+                  onSelected: (_) => onSelected!(l),
+                ),
+      ],
+    );
+}
+
+/// Bulleted list.
+class BulletList extends StatelessWidget {
+  const BulletList({required this.items, super.key});
+
+  final List<String> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodyMedium;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final i in items)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('•  ', style: style),
+                Expanded(child: Text(i, style: style)),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Centered message for empty or failed sections.
+class EmptyState extends StatelessWidget {
+  const EmptyState({required this.message, super.key, this.icon = Icons.info_outline});
+
+  final String message;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 36, color: Theme.of(context).colorScheme.outline),
+          const SizedBox(height: 8),
+          Text(message, textAlign: TextAlign.center),
+        ],
+      ),
+    );
+}
