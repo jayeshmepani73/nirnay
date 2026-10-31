@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nirnay_flutter/ui/astro/auto_view.dart';
@@ -5,6 +7,7 @@ import 'package:nirnay_flutter/ui/astro/kundli_controller.dart';
 import 'package:nirnay_flutter/ui/astro/screens/area_screen.dart';
 import 'package:nirnay_flutter/ui/astro/screens/chart_screen.dart';
 import 'package:nirnay_flutter/ui/astro/screens/dasha_screen.dart';
+import 'package:nirnay_flutter/ui/astro/screens/dosha_screen.dart';
 import 'package:nirnay_flutter/ui/astro/screens/explorer_screen.dart';
 import 'package:nirnay_flutter/ui/astro/screens/kundli_hub_screen.dart';
 import 'package:nirnay_flutter/ui/astro/screens/strength_screen.dart';
@@ -137,4 +140,60 @@ void main() {
     await _pump(tester, ExplorerScreen(controller: c));
     expect(find.text('Divisional Charts'), findsOneWidget);
   });
+
+  testWidgets('dosha screen shows a status tile and card per dosha',
+      (tester) async {
+    final c = _controller();
+    await _preload(tester, c, [doshaFile]);
+    await _pump(tester, DoshaScreen(controller: c));
+    await tester.pump();
+    expect(find.text('Present'), findsOneWidget);
+    expect(find.text('Absent'), findsNWidgets(2));
+    expect(find.text('Mangal Dosha'), findsWidgets);
+    await expectLater(find.byType(DoshaScreen),
+        matchesGoldenFile('goldens/dosha_screen.png'));
+  });
+
+  testWidgets('section areas show one tab per listed file', (tester) async {
+    final c = _controller();
+    const vastu = [
+      'Panchanga_Muhurta/Vastu_Ayadi_Report',
+      'Classical_Texts/Vastu_Ayadi_Shadvarga_Report',
+    ];
+    await _preload(tester, c, vastu);
+    await _pump(
+        tester, AreaScreen(controller: c, title: 'Vastu', sections: vastu));
+    await tester.pump();
+    expect(find.byType(Tab), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('hub lists the dosha, numerology and vastu areas',
+      (tester) async {
+    final titles = [for (final a in kundliAreas) a.title];
+    expect(
+        titles,
+        containsAll(
+            ['Doshas', 'Numerology & Divination', 'Vastu', 'All data']));
+  });
+
+  // KUNDLI_TREE points at a full generated tree; every file must render.
+  final full = Platform.environment['KUNDLI_TREE'];
+  testWidgets('every report file renders without errors', (tester) async {
+    final c =
+        KundliController.fromDirectory(full!, profile: KundliProfile.defaults);
+    final rels = [
+      for (final f in c.folders())
+        for (final n in c.files(f)) '$f/$n',
+    ];
+    expect(rels.length, greaterThan(100));
+    await _preload(tester, c, rels);
+    for (final r in rels) {
+      await _pump(
+          tester,
+          Scaffold(
+              body: SingleChildScrollView(child: AutoView(data: c.read(r)))));
+      expect(tester.takeException(), isNull, reason: r);
+    }
+  }, skip: full == null, timeout: const Timeout(Duration(minutes: 10)));
 }

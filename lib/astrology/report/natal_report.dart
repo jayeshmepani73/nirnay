@@ -75,6 +75,7 @@ import '../satyacharya/engine.dart' as sat;
 import '../strengths/combustion.dart' as cmb;
 import '../tajika/yogas.dart' as tjy;
 import '../transit_vedha.dart' as tv;
+import '../doshas/engine.dart' as dsh;
 import '../panchanga/dharma_sindhu_ekadashi.dart' as dse;
 
 part 'natal_report_more.dart';

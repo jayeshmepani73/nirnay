@@ -1,0 +1,67 @@
+{
+  "input_dimensions": {
+    "length_hasta": 15.0,
+    "breadth_hasta": 12.0,
+    "height_hasta": 10.0,
+    "perimeter_hasta": 54.0,
+    "area_sq_hasta": 180.0
+  },
+  "aaya": {
+    "formula": "(15.0 \u00d7 8) mod 12",
+    "raw_product": 120.0,
+    "remainder": 0,
+    "name": "Dhvaja",
+    "effect": "Victory, Fame",
+    "auspicious": true
+  },
+  "vyaya": {
+    "formula": "(12.0 \u00d7 9) mod 10",
+    "raw_product": 108.0,
+    "remainder": 8,
+    "prosperity_note": "Must be < Aaya for financial harmony"
+  },
+  "yoni": {
+    "formula": "(12.0 \u00d7 3) mod 8",
+    "raw_product": 36.0,
+    "remainder": 4,
+    "name": "Kita",
+    "direction": "South-West",
+    "auspicious": false
+  },
+  "rksha_nakshatra": {
+    "formula": "(54.0 \u00d7 8) mod 27",
+    "raw_product": 432.0,
+    "remainder": 0,
+    "nakshatra": "Ashwini",
+    "compatibility_note": "Must match owner's birth star tara-bala"
+  },
+  "vara": {
+    "formula": "(10.0 \u00d7 9) mod 7",
+    "raw_product": 90.0,
+    "remainder": 6,
+    "weekday": "Saturday",
+    "auspicious": false,
+    "risk": "loss"
+  },
+  "amsha": {
+    "formula": "(180.0 \u00d7 6) mod 9",
+    "raw_product": 1080.0,
+    "remainder": 0,
+    "name": "Indra",
+    "quality": "Power",
+    "auspicious": true
+  },
+  "master_verdict": {
+    "aaya_exceeds_vyaya": false,
+    "all_auspicious": false,
+    "verdict": "INAUSPICIOUS",
+    "logic_trace": [
+      "Aaya(0) > Vyaya(8) = False",
+      "Aaya auspicious = True",
+      "Yoni auspicious = False",
+      "Vara auspicious = False",
+      "Amsha auspicious = True",
+      "VERDICT: Dimensions must be recalculated for Vastu compliance"
+    ]
+  }
+}

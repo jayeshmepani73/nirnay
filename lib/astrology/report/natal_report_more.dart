@@ -406,3 +406,20 @@ extension NatalReportMore on NatalReport {
         mch.HemadriRemedialEngine().generateFullRemedialReport(affliction));
   }
 }
+
+/// Files the app adds beyond main.py's tree.
+extension NatalReportApp on NatalReport {
+  /// The Dosha_Analysis block of main.py's Natal_Horoscope_Analysis
+  /// (lines 1363-1366) on its own, since that file needs the panchanga.
+  Map<String, Object?> doshaAnalysis() => {
+        'Mangal_Dosha': dsh.checkMangalDosha(planets, asc),
+        'Pitra_Dosha': dsh.checkPitraDosha(planets, asc, upagrahas['Mandi']),
+        'Kaalsarp_Dosha': dsh.checkKaalsarp(planets, asc),
+      };
+
+  /// Runs [run] and writes the app-only files.
+  void runWithAppExtras() {
+    run();
+    _export('Doshas/Dosha_Analysis', doshaAnalysis());
+  }
+}

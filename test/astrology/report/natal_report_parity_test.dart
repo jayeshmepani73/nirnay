@@ -1,6 +1,7 @@
 @Tags(['report'])
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -54,4 +55,21 @@ void main() {
     print('checked ${files.length} report files');
     expect(bad, isEmpty, reason: '${files.length} files checked');
   }, skip: skip, timeout: const Timeout(Duration(minutes: 20)));
+
+  test('dosha analysis matches the Natal_Horoscope_Analysis block', () {
+    ensureJme();
+    const iso = '2026-10-31T06:00:00Z';
+    configureRun(const [], const {'ASTRO_NOW_UTC': iso});
+    final r = NatalReport(
+      birth: config.birth,
+      current: config.current,
+      nowUtc: parseUtcInstant(iso),
+      outDir: Directory.systemTemp.createTempSync('dosha_').path,
+      yogaDbPath: 'assets/astrology/yogas_merged_comprehensive.json',
+    )..core();
+    final g = jsonDecode(
+        File('$golden/Core_Horoscope/Natal_Horoscope_Analysis.json')
+            .readAsStringSync()) as Map;
+    expect(jsonEncode(r.doshaAnalysis()), jsonEncode(g['Dosha_Analysis']));
+  }, skip: skip);
 }

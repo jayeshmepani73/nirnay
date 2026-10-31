@@ -200,7 +200,7 @@ class KundliController extends ChangeNotifier {
           outDir: out,
           yogaDbPath: yogaPath,
           name: name,
-        ).run();
+        ).runWithAppExtras();
       });
       _cache.clear();
       generatedAt = DateTime.now();

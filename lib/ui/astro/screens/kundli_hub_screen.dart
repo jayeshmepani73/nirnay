@@ -7,6 +7,7 @@ import 'area_screen.dart';
 import 'birth_form_screen.dart';
 import 'chart_screen.dart';
 import 'dasha_screen.dart';
+import 'dosha_screen.dart';
 import 'explorer_screen.dart';
 import 'strength_screen.dart';
 import 'yogas_screen.dart';
@@ -45,6 +46,9 @@ final List<KundliArea> kundliAreas = [
   KundliArea('Yogas', Icons.auto_awesome, ['Divisional_Charts'],
       (c) => YogasScreen(controller: c),
       caption: 'Per chart'),
+  KundliArea('Doshas', Icons.shield_moon_outlined, ['Doshas'],
+      (c) => DoshaScreen(controller: c),
+      caption: 'Mangal, Pitra, Kaalsarp'),
   KundliArea('Jaimini', Icons.account_tree_outlined, ['Jaimini'],
       (c) => _area(c, 'Jaimini', ['Jaimini']),
       caption: 'Karakas, padas, argala'),
@@ -66,6 +70,30 @@ final List<KundliArea> kundliAreas = [
   KundliArea('Transits & Prashna', Icons.explore_outlined, ['Dynamic_Anchors'],
       (c) => _area(c, 'Transits, Prashna & more', ['Dynamic_Anchors']),
       caption: 'Numerology, samudrika, sakuna'),
+  KundliArea(
+      'Numerology & Divination',
+      Icons.casino_outlined,
+      ['Dynamic_Anchors'],
+      (c) => AreaScreen(
+              controller: c,
+              title: 'Numerology & Divination',
+              sections: const [
+                'Dynamic_Anchors/Katapayadi_Numerology_Report',
+                'Dynamic_Anchors/Prasna_Mathematics',
+                'Dynamic_Anchors/Sakuna_Omen_Report',
+                'Dynamic_Anchors/Samudrika_Physiognomy_Report',
+                'Classical_Texts/Anka_Yantra_Report',
+              ]),
+      caption: 'Katapayadi, sakuna, samudrika'),
+  KundliArea(
+      'Vastu',
+      Icons.home_work_outlined,
+      ['Panchanga_Muhurta', 'Classical_Texts'],
+      (c) => AreaScreen(controller: c, title: 'Vastu', sections: const [
+            'Panchanga_Muhurta/Vastu_Ayadi_Report',
+            'Classical_Texts/Vastu_Ayadi_Shadvarga_Report',
+          ]),
+      caption: 'Ayadi, Vastu Purusha'),
   KundliArea('Classical texts', Icons.history_edu, ['Classical_Texts'],
       (c) => _area(c, 'Classical texts', ['Classical_Texts']),
       caption: 'Vastu, kala nirnaya'),
