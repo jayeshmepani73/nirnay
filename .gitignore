@@ -46,3 +46,4 @@ app.*.map.json
 
 # Local astronomy kernels
 assets/kernels/*.bsp
+test/ui/failures/
