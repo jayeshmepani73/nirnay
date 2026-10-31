@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../kundli_controller.dart';
+import '../widgets/humanize.dart';
 import '../widgets/cards.dart';
 import '../widgets/kundli_chart.dart';
 import 'area_screen.dart';
@@ -186,7 +187,7 @@ class KundliHubScreen extends StatelessWidget {
               label: Text('${p.birth['latitude']}, ${p.birth['longitude']}')),
           Chip(
               avatar: const Icon(Icons.public, size: 16),
-              label: Text('${p.birth['timezone']}')),
+              label: Text(displayText('${p.birth['timezone']}'))),
           FilledButton.icon(
             onPressed: controller.busy || controller.kernelPath == null
                 ? null

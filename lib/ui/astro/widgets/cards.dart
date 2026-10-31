@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'humanize.dart';
+
 /// Titled card with optional icon, subtitle and trailing action.
 class InfoCard extends StatelessWidget {
   const InfoCard({
@@ -39,9 +41,11 @@ class InfoCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: theme.textTheme.titleMedium),
+                      Text(displayText(title),
+                          style: theme.textTheme.titleMedium),
                       if (subtitle != null)
-                        Text(subtitle!, style: theme.textTheme.bodySmall),
+                        Text(displayText(subtitle!),
+                            style: theme.textTheme.bodySmall),
                     ],
                   ),
                 ),
@@ -97,7 +101,7 @@ class StatTile extends StatelessWidget {
               ],
               Flexible(
                 child: Text(
-                  label,
+                  displayText(label),
                   style: theme.textTheme.labelSmall,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -106,7 +110,7 @@ class StatTile extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            value,
+            displayText(value),
             style: theme.textTheme.titleMedium
                 ?.copyWith(color: c, fontWeight: FontWeight.w700),
             maxLines: 2,
@@ -114,7 +118,7 @@ class StatTile extends StatelessWidget {
           ),
           if (caption != null)
             Text(
-              caption!,
+              displayText(caption!),
               style: theme.textTheme.bodySmall,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -169,8 +173,8 @@ class SectionAccordion extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: ExpansionTile(
           leading: icon == null ? null : Icon(icon),
-          title: Text(title),
-          subtitle: subtitle == null ? null : Text(subtitle!),
+          title: Text(displayText(title)),
+          subtitle: subtitle == null ? null : Text(displayText(subtitle!)),
           initiallyExpanded: initiallyExpanded,
           childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
@@ -206,11 +210,12 @@ class KeyValueTable extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-                child: Text(k, style: theme.textTheme.labelMedium),
+                child: Text(displayText(k), style: theme.textTheme.labelMedium),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-                child: SelectableText(v, style: theme.textTheme.bodyMedium),
+                child: SelectableText(displayText(v),
+                    style: theme.textTheme.bodyMedium),
               ),
             ],
           ),
@@ -244,7 +249,9 @@ class DataTableCard extends StatelessWidget {
         columnSpacing: 16,
         headingTextStyle:
             theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
-        columns: [for (final c in columns) DataColumn(label: Text(c))],
+        columns: [
+          for (final c in columns) DataColumn(label: Text(displayText(c)))
+        ],
         rows: [
           for (var r = 0; r < rows.length; r++)
             DataRow(
@@ -255,7 +262,7 @@ class DataTableCard extends StatelessWidget {
                       color: cellColor?.call(r, c, _at(rows[r], c)),
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       alignment: Alignment.centerLeft,
-                      child: Text(_at(rows[r], c)),
+                      child: Text(displayText(_at(rows[r], c))),
                     ),
                   ),
               ],
@@ -290,13 +297,13 @@ class ChipWrap extends StatelessWidget {
           for (final l in labels)
             if (onSelected == null)
               Chip(
-                label: Text(l),
+                label: Text(displayText(l)),
                 visualDensity: VisualDensity.compact,
                 backgroundColor: color?.withValues(alpha: 0.12),
               )
             else
               ChoiceChip(
-                label: Text(l),
+                label: Text(displayText(l)),
                 selected: l == selected,
                 visualDensity: VisualDensity.compact,
                 onSelected: (_) => onSelected!(l),
@@ -324,7 +331,7 @@ class BulletList extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('•  ', style: style),
-                Expanded(child: Text(i, style: style)),
+                Expanded(child: Text(displayText(i), style: style)),
               ],
             ),
           ),
@@ -349,7 +356,7 @@ class EmptyState extends StatelessWidget {
           children: [
             Icon(icon, size: 36, color: Theme.of(context).colorScheme.outline),
             const SizedBox(height: 8),
-            Text(message, textAlign: TextAlign.center),
+            Text(displayText(message), textAlign: TextAlign.center),
           ],
         ),
       );

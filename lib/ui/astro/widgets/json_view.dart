@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
 import 'cards.dart';
+import 'humanize.dart';
+
+export 'humanize.dart';
 
 /// Human label for an output key: `Sarva_Ashtakavarga` -> `Sarva Ashtakavarga`.
-String prettyKey(Object? k) {
-  final s = '$k'.replaceAll('_', ' ').trim();
-  return s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
-}
+String prettyKey(Object? k) => humanize(k);
 
 bool _isScalar(Object? v) => v == null || v is num || v is String || v is bool;
 
@@ -38,6 +38,9 @@ String formatValue(Object? v, {String? key}) {
   }
   if (v is List && v.every(_isScalar)) {
     return v.map(formatValue).join(', ');
+  }
+  if (v is String) {
+    return displayText(v);
   }
   return '$v';
 }
@@ -99,7 +102,7 @@ class JsonTreeView extends StatelessWidget {
         ],
       );
     }
-    return Text('$d');
+    return Text(displayText('$d'));
   }
 
   Widget _nested(BuildContext context, String title, Object? v) {
@@ -110,7 +113,7 @@ class JsonTreeView extends StatelessWidget {
         tilePadding: const EdgeInsets.symmetric(horizontal: 4),
         childrenPadding: const EdgeInsets.only(left: 8, bottom: 8),
         dense: true,
-        title: Text('$title$count'),
+        title: Text(displayText('$title$count')),
         expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
         children: [JsonTreeView(data: v, depth: depth + 1)],
       ),

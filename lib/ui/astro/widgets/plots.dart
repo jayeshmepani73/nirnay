@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'humanize.dart';
+
 /// One labelled value for bar and radar charts.
 class Datum {
   const Datum(this.label, this.value, {this.color});
@@ -73,7 +75,8 @@ class _BarPainter extends CustomPainter {
   void _label(Canvas c, String s, Offset at,
       {double maxW = 60, bool center = true, double size = 10}) {
     final tp = TextPainter(
-      text: TextSpan(text: s, style: text.copyWith(fontSize: size)),
+      text:
+          TextSpan(text: displayText(s), style: text.copyWith(fontSize: size)),
       textDirection: TextDirection.ltr,
       maxLines: 1,
       ellipsis: '…',
@@ -159,7 +162,7 @@ class HBarChartView extends StatelessWidget {
               children: [
                 SizedBox(
                   width: 110,
-                  child: Text(d.label,
+                  child: Text(displayText(d.label),
                       style: theme.textTheme.bodySmall,
                       overflow: TextOverflow.ellipsis),
                 ),
@@ -248,7 +251,7 @@ class LineChartView extends StatelessWidget {
                       height: 10,
                       color: _palette[i % _palette.length]),
                   const SizedBox(width: 4),
-                  Text(names[i], style: theme.textTheme.bodySmall),
+                  Text(displayText(names[i]), style: theme.textTheme.bodySmall),
                 ]),
             ],
           ),
@@ -306,7 +309,8 @@ class _LinePainter extends CustomPainter {
     final step = (xLabels.length / 8).ceil().clamp(1, 1000);
     for (var i = 0; i < xLabels.length; i += step) {
       final tp = TextPainter(
-        text: TextSpan(text: xLabels[i], style: text.copyWith(fontSize: 9)),
+        text: TextSpan(
+            text: displayText(xLabels[i]), style: text.copyWith(fontSize: 9)),
         textDirection: TextDirection.ltr,
         maxLines: 1,
       )..layout(maxWidth: 60);
@@ -416,7 +420,8 @@ class _RadarPainter extends CustomPainter {
     for (var i = 0; i < n; i++) {
       canvas.drawLine(c, pt(i, 1), gp);
       final tp = TextPainter(
-        text: TextSpan(text: axes[i], style: text.copyWith(fontSize: 10)),
+        text: TextSpan(
+            text: displayText(axes[i]), style: text.copyWith(fontSize: 10)),
         textDirection: TextDirection.ltr,
         maxLines: 1,
       )..layout(maxWidth: 70);

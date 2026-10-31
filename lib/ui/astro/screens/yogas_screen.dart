@@ -80,7 +80,8 @@ class _YogasScreenState extends State<YogasScreen> {
               title: '${y['name']}',
               icon: Icons.auto_awesome,
               children: [
-                if (y['description'] != null) Text('${y['description']}'),
+                if (y['description'] != null)
+                  Text(displayText('${y['description']}')),
                 const SizedBox(height: 8),
                 KeyValueTable(rows: [
                   for (final e in y.entries)

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'humanize.dart';
+
 /// One period on a timeline. [start]/[end] are on any shared numeric scale
 /// (decimal years or ages); [startText]/[endText] are what the user sees.
 class Period {
@@ -78,7 +80,7 @@ class TimelineStrip extends StatelessWidget {
                       border: Border.all(color: Colors.white, width: 0.5),
                     ),
                     child: Text(
-                      p.label,
+                      displayText(p.label),
                       maxLines: 1,
                       overflow: TextOverflow.clip,
                       style: const TextStyle(color: Colors.white, fontSize: 10),
@@ -147,7 +149,7 @@ class _PeriodTile extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            period.label,
+            displayText(period.label),
             style: active
                 ? theme.textTheme.bodyMedium
                     ?.copyWith(fontWeight: FontWeight.w700)
@@ -162,10 +164,10 @@ class _PeriodTile extends StatelessWidget {
     final sub = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('${period.startText} → ${period.endText}',
+        Text(displayText('${period.startText} → ${period.endText}'),
             style: theme.textTheme.bodySmall),
         if (period.detail != null)
-          Text(period.detail!, style: theme.textTheme.bodySmall),
+          Text(displayText(period.detail!), style: theme.textTheme.bodySmall),
         if (progress != null)
           Padding(
             padding: const EdgeInsets.only(top: 4),

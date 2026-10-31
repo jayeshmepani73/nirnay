@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'humanize.dart';
+
 enum ChartStyle { north, south }
 
 const List<String> signNames = [
@@ -108,7 +110,7 @@ class KundliChart extends StatelessWidget {
 void _text(Canvas c, String s, Offset center, double maxW, TextStyle st,
     {int maxLines = 4}) {
   final tp = TextPainter(
-    text: TextSpan(text: s, style: st),
+    text: TextSpan(text: displayText(s), style: st),
     textAlign: TextAlign.center,
     textDirection: TextDirection.ltr,
     maxLines: maxLines,

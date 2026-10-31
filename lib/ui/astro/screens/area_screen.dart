@@ -80,7 +80,7 @@ class AreaScreen extends StatelessWidget {
     final p = paths;
     if (p.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: Text(title)),
+        appBar: AppBar(title: Text(displayText(title))),
         body: const EmptyState(message: 'Nothing generated for this area yet.'),
       );
     }
@@ -88,7 +88,7 @@ class AreaScreen extends StatelessWidget {
       length: p.length,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(title),
+          title: Text(displayText(title)),
           bottom: p.length == 1
               ? null
               : TabBar(

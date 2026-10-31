@@ -205,9 +205,10 @@ class _ChartScreenState extends State<ChartScreen> {
                 for (final y in yogas)
                   ExpansionTile(
                     tilePadding: EdgeInsets.zero,
-                    title: Text('${y['name']}'),
-                    subtitle:
-                        y['category'] == null ? null : Text('${y['category']}'),
+                    title: Text(displayText('${y['name']}')),
+                    subtitle: y['category'] == null
+                        ? null
+                        : Text(displayText('${y['category']}')),
                     children: [
                       for (final e in y.entries)
                         if (e.key != 'name' && e.value != null)
