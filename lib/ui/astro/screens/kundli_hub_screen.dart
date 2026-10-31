@@ -29,6 +29,39 @@ Widget _area(KundliController c, String t, List<String> f) =>
     AreaScreen(controller: c, title: t, folders: f);
 
 final List<KundliArea> kundliAreas = [
+  KundliArea(
+      'Birth summary',
+      Icons.badge_outlined,
+      ['Core_Horoscope', 'Panchanga_Muhurta'],
+      (c) => AreaScreen(controller: c, title: 'Birth summary', sections: const [
+            'Core_Horoscope/Natal_Horoscope_Analysis',
+            'Panchanga_Muhurta/Panchanga_Predictions',
+            'Panchanga_Muhurta/Kunda_Lagna_Rectification',
+          ]),
+      caption: 'Panchanga, avakahada, lucky points'),
+  KundliArea(
+      'Muhurta now',
+      Icons.schedule,
+      ['Panchanga_Muhurta'],
+      (c) => AreaScreen(controller: c, title: 'Muhurta now', sections: const [
+            'Panchanga_Muhurta/Muhurta_Report',
+            'Panchanga_Muhurta/Sankranti_Phala_Report',
+          ]),
+      caption: 'Hora, choghadiya, Rahu kaal, Sankranti'),
+  KundliArea(
+      'Rhythms & Prashna',
+      Icons.air,
+      ['Dynamic_Anchors'],
+      (c) => AreaScreen(
+              controller: c,
+              title: 'Rhythms & Prashna',
+              sections: const [
+                'Dynamic_Anchors/Biological_Rhythm_Report',
+                'Dynamic_Anchors/Svara_Shastra_Report',
+                'Dynamic_Anchors/Individual_Transit_Report',
+                'Dynamic_Anchors/Prashna_Horary_Report',
+              ]),
+      caption: 'Svara, panchapakshi, tarabala, horary'),
   KundliArea('Chart', Icons.grid_view_rounded, ['Divisional_Charts'],
       (c) => ChartScreen(controller: c),
       caption: 'Rasi & vargas'),

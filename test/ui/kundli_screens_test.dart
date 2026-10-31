@@ -125,6 +125,7 @@ void main() {
     await _preload(tester, c, [
       'Jaimini/Chara_Karakas',
       'Core_Horoscope/Dispositors',
+      'Core_Horoscope/Natal_Horoscope_Analysis',
       'Core_Horoscope/Planetary_States'
     ]);
     await _pump(
@@ -134,7 +135,7 @@ void main() {
             title: 'Planets & Houses',
             folders: const ['Core_Horoscope']));
     await tester.pump();
-    expect(find.byType(Tab), findsNWidgets(2));
+    expect(find.byType(Tab), findsNWidgets(3));
     await _pump(tester, YogasScreen(controller: c));
     expect(find.text('Yogas per chart'), findsOneWidget);
     await _pump(tester, ExplorerScreen(controller: c));

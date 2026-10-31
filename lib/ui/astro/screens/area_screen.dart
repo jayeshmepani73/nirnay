@@ -4,6 +4,7 @@ import '../auto_view.dart';
 import '../kundli_controller.dart';
 import '../widgets/cards.dart';
 import '../widgets/json_view.dart';
+import '../widgets/report_visuals.dart';
 
 /// One report file rendered with [AutoView]; decodes off the UI isolate.
 class ReportFileView extends StatelessWidget {
@@ -38,7 +39,7 @@ class ReportFileView extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),
             children: [
-              ...?builder?.call(context, data),
+              ...?(builder ?? reportVisuals[rel])?.call(context, data),
               InfoCard(
                 title: prettyKey(rel.split('/').last),
                 icon: Icons.dataset_outlined,

@@ -1,0 +1,1321 @@
+{
+    "Metadata": {
+        "Analysis": "Comprehensive Master Marriage Synthesis",
+        "Timestamp": "2026-10-31T06:00:00+00:00",
+        "Note": "Ultimate Engine 100% compliant with Master.md. Level 5 Dashas enabled.",
+        "Prediction_Window": {
+            "Active": true,
+            "Age_Start": 24,
+            "Age_End": 35,
+            "Start": "2026-10-31T06:00:00+00:00",
+            "End": "2037-09-16T18:25:40+00:00",
+            "Reason": "Timing window constrained to age 24-35."
+        }
+    },
+    "Primary_Systems": {
+        "Parashari_BPHS": {
+            "7th_Lord_Analysis": {
+                "Lord": "Mars",
+                "Dignity": "Friend",
+                "Is_Combust": true,
+                "House_Placement": 4,
+                "Sign": "Leo"
+            },
+            "Venus_Karaka": {
+                "Dignity": "Moolatrikona",
+                "Is_Combust": false,
+                "House_Placement": 6,
+                "Sign": "Libra",
+                "Spouse_Beauty_Indicator": "High"
+            },
+            "Planets_in_7H_Analysis": [
+                {
+                    "Planet": "Ketu",
+                    "Effect": "Detachment from spouse, spiritual bond, past karma (BPHS)."
+                }
+            ],
+            "Past_Life_Karma_Indicators": {
+                "Indicators": [
+                    "Ketu in 7H: Detachment from spouse (past karma)",
+                    "Saturn in 8th/12th from 7H: Past relationship karma"
+                ],
+                "Reference": "BPHS Ch.21-24, Ch.34-37, Ch.38-45"
+            },
+            "Widowhood_Indicators": {
+                "Indicators": [
+                    "Sun aspecting/in 7th house/lord",
+                    "Mars aspecting/in 7th house/lord",
+                    "Ketu aspecting/in 7th house/lord"
+                ],
+                "Reference": "Brihat Jataka Ch.8, BPHS Ch.18"
+            },
+            "Combined_Yogas": [
+                {
+                    "Name": "7th Lord in 4H",
+                    "Effect": "Domestic peace focus, spouse brings comforts.",
+                    "Severity": "Benefic",
+                    "Reference": "BPHS Ch.18"
+                }
+            ],
+            "Spouse_Appearance": {
+                "7th_House_Sign": "Scorpio",
+                "Spouse_Appearance": "Intense appearance, penetrating eyes, mysterious aura, transformative look."
+            }
+        },
+        "Jaimini_Upadesa_Sutras": {
+            "Darakaraka_Analysis": {
+                "Planet": "Saturn",
+                "Sign": "Gemini",
+                "House_From_Lagna": 2,
+                "Karakamsha": "Sagittarius",
+                "Atmakaraka": "Sun",
+                "Traits": "Spouse nature aligned with Saturn (Atmakaraka is Sun).",
+                "Past_Life_Patterns": [],
+                "Reference": "Jaimini Upade\u015ba S\u016btras Chapter 1, Sutra 17-20"
+            },
+            "Upapada_Lagna": {
+                "Sign": "Sagittarius",
+                "Sign_Lord": "Jupiter",
+                "Sign_Lord_Dignity": "Exalted",
+                "Planets_In_UL": [],
+                "Spouse_Traits_From_UL": [
+                    "Based on UL lord and aspects"
+                ],
+                "Summary": "Neutral",
+                "Marriage_Type_Indicator": "Arranged",
+                "Reference": "Jaimini Upade\u015ba S\u016btras",
+                "Physical_Compatibility": "Moderate"
+            },
+            "UL_2nd_House": {
+                "Sign": "Capricorn",
+                "Planets": [
+                    "Moon"
+                ],
+                "Effect": "Marriage longevity preserved",
+                "Many_Wives_Yoga": false,
+                "Reference": "Jaimini 1.4.6"
+            },
+            "Chara_Dasha_Timing": {
+                "Marriage_Windows": [
+                    "Chara Dasha of UL sign",
+                    "Chara Dasha of Darakaraka sign",
+                    "Chara Dasha of 7th sign from Lagna"
+                ],
+                "Dasha_Systems": [
+                    "Chara Dasha: Sign-based, most important for marriage",
+                    "Navamsa Dasha: Confirms D9 promises",
+                    "Sthira Dasha: Fixed sign dasha for longevity of marriage"
+                ],
+                "Reference": "Jaimini Upade\u015ba S\u016btras"
+            }
+        },
+        "Nadi_System": {
+            "Venus_Karmic_Interplay": [
+                {
+                    "Planet": "Saturn",
+                    "Relation": "Trine (1-5-9)",
+                    "House_From_Venus": 9,
+                    "Effect": "Saturn karmically influencing Venus (Kalatra).",
+                    "Reference": "Bh\u1e5bgu N\u0101\u1e0d\u012b"
+                }
+            ],
+            "Past_Karma_Indicators": {
+                "Planets_Behind_Venus": [
+                    "Mercury behind Venus (previous sign)"
+                ],
+                "Interpretation": "Past life relationship patterns affecting current marriage",
+                "Reference": "Bh\u1e5bgu N\u0101\u1e0d\u012b, Bh\u1e5bgu Nandi N\u0101\u1e0d\u012b"
+            },
+            "Jupiter_Nadi_Synthesis": {
+                "Signals_Count": 3,
+                "Highlights": [
+                    {
+                        "Planet": "Sun",
+                        "Position": "Ahead",
+                        "Nadi_Effect": "Sun Ahead Jupiter influences the quality of domestic stability.",
+                        "Reference": "Bh\u1e5bgu N\u0101\u1e0d\u012b"
+                    },
+                    {
+                        "Planet": "Mars",
+                        "Position": "Ahead",
+                        "Nadi_Effect": "Mars Ahead Jupiter influences the quality of domestic stability.",
+                        "Reference": "Bh\u1e5bgu N\u0101\u1e0d\u012b"
+                    },
+                    {
+                        "Planet": "Saturn",
+                        "Position": "Behind",
+                        "Nadi_Effect": "Saturn Behind Jupiter influences the quality of domestic stability.",
+                        "Reference": "Bh\u1e5bgu N\u0101\u1e0d\u012b"
+                    }
+                ]
+            },
+            "BNN_Marriage_Delay": {
+                "Venus_From_Jupiter": "4H",
+                "Effect": "Delay/separation indicated",
+                "Remedy": "Strengthen Venus-Jupiter connection",
+                "Reference": "Bh\u1e5bgu Nandi N\u0101\u1e0d\u012b"
+            }
+        },
+        "Tajika_Annual_Chart": {
+            "Vivaha_Saham": {
+                "Longitude": 291.10079694660965,
+                "Sign": "Capricorn",
+                "Sign_Lord": "Saturn",
+                "Birth_Type": "Night",
+                "Formula_Used": "Saturn - Venus + Asc (Night)",
+                "Interpretation": "Primary Tajika point for marriage timing. Activation by Jupiter/Venus triggers event.",
+                "Reference": "T\u0101jika N\u012blaka\u1e47\u1e6dh\u012b (1587 CE)"
+            },
+            "Punya_Saham": {
+                "Longitude": 292.9666621860726,
+                "Sign": "Capricorn",
+                "Interpretation": "Fortuna/Luck point. Strong Punya Saham indicates auspicious marital outcomes."
+            },
+            "Vivaha_Saham_Transit_Windows": {
+                "Config": {
+                    "Reference_Point": "Vivaha_Saham",
+                    "Reference_Longitude_Deg": 291.10079694660965,
+                    "Sidereal_Mode": "Lahiri",
+                    "Orb_Deg": 1.0,
+                    "Sampling_Step_Hours": 6,
+                    "Window_Start": "2026-10-31T06:00:00+00:00",
+                    "Window_End": "2037-09-16T18:25:40+00:00"
+                },
+                "Planet_Windows": {
+                    "Jupiter": [
+                        {
+                            "From": "2033-02-03T06:00:00+00:00",
+                            "To": "2033-02-11T18:00:00+00:00",
+                            "Peak_Exact_UTC": "2033-02-07T06:00:00+00:00",
+                            "Minimum_Orb_Deg": 0.011258372069107736
+                        }
+                    ],
+                    "Venus": [
+                        {
+                            "From": "2027-03-13T12:00:00+00:00",
+                            "To": "2027-03-15T00:00:00+00:00",
+                            "Peak_Exact_UTC": "2027-03-14T00:00:00+00:00",
+                            "Minimum_Orb_Deg": 0.14819525986473536
+                        },
+                        {
+                            "From": "2027-12-31T12:00:00+00:00",
+                            "To": "2028-01-02T06:00:00+00:00",
+                            "Peak_Exact_UTC": "2028-01-01T06:00:00+00:00",
+                            "Minimum_Orb_Deg": 0.024517469519423685
+                        },
+                        {
+                            "From": "2029-02-12T12:00:00+00:00",
+                            "To": "2029-02-14T06:00:00+00:00",
+                            "Peak_Exact_UTC": "2029-02-13T06:00:00+00:00",
+                            "Minimum_Orb_Deg": 0.060346885689682495
+                        },
+                        {
+                            "From": "2030-03-21T12:00:00+00:00",
+                            "To": "2030-03-23T12:00:00+00:00",
+                            "Peak_Exact_UTC": "2030-03-22T12:00:00+00:00",
+                            "Minimum_Orb_Deg": 0.022217168433201095
+                        }
+                    ],
+                    "Saturn": []
+                },
+                "Interpretation_Guide": {
+                    "Jupiter": "Primary marriage trigger in Tajika when activating Vivaha Saham.",
+                    "Venus": "Secondary marriage trigger in Tajika when activating Vivaha Saham.",
+                    "Saturn": "Delay/obstacle indicator in Tajika when activating Vivaha Saham."
+                }
+            },
+            "Tajika_Transit_Rules": {
+                "Marriage_Triggers": [
+                    "Transit Jupiter to Vivah Saham = Marriage year (PRIMARY)",
+                    "Transit Venus to Vivah Saham = Marriage year (SECONDARY)"
+                ],
+                "Delay_Indicators": [
+                    "Transit Saturn to Vivah Saham = Delays/obstacles (Saturn is MALEFIC in Tajika for marriage)"
+                ],
+                "Blocking_Indicators": [
+                    "Vivah Saham afflicted by malefics = No marriage that year"
+                ],
+                "Critical_Note": "DO NOT MIX Tajika and Parashari rules - they are completely different systems with different yogas, dashas, and transit rules.",
+                "Tajika_vs_Parashari": {
+                    "Tajika": "Jupiter OR Venus triggers marriage; Saturn = delays (malefic)",
+                    "Parashari": "Saturn+Jupiter DOUBLE TRANSIT required for marriage confirmation"
+                },
+                "Reference": "T\u0101jika N\u012blaka\u1e47\u1e6dh\u012b"
+            },
+            "Tajika_Yogas": [
+                {
+                    "Name": "Ithasala Yoga",
+                    "Effect": "Applying aspect between Venus-Jupiter = marriage promise",
+                    "Details": "Hostile",
+                    "Reference": "T\u0101jika N\u012blaka\u1e47\u1e6dh\u012b"
+                }
+            ],
+            "Varshaphal_Method": {
+                "Steps": [
+                    "1. Cast annual chart for birthday each year",
+                    "2. Check if year-lord activates marriage promises",
+                    "3. Transits to Vivah Saham confirm year"
+                ],
+                "Note": "Varshaphal requires separate annual chart calculation",
+                "Reference": "T\u0101jika N\u012blaka\u1e47\u1e6dh\u012b"
+            },
+            "Tajika_Summary": "Integrated Tajika metrics for marriage timing (Vivah Saham). Use Tajika rules separately from Parashari - do not mix systems."
+        },
+        "Krishnamurti_Paddhati": {
+            "7th_Cusp_Analysis": {
+                "Longitude": 239.07363376434205,
+                "Sign": "Scorpio",
+                "Nakshatra": "Jyeshtha",
+                "Nakshatra_Lord": "Mercury",
+                "Star_Lord": "Mercury",
+                "Sub_Lord": "Saturn",
+                "Sub_Sub_Lord": "Sun"
+            },
+            "Marriage_Promise": {
+                "Promised": true,
+                "Reasons": [
+                    "7th Sub-Lord Saturn signifies 7th House (Marriage)."
+                ],
+                "7th_Sub_Lord": "Saturn",
+                "Signifies_2_7_11": true
+            },
+            "House_Significators": {
+                "2H_Family": {
+                    "A_Star_Lord_Occupants": [],
+                    "B_Occupants": [
+                        "Jupiter"
+                    ],
+                    "C_Star_Lord_Owners": [
+                        "Ketu"
+                    ],
+                    "D_Owners": [
+                        "Mercury"
+                    ],
+                    "All": [
+                        "Jupiter",
+                        "Ketu",
+                        "Mercury"
+                    ]
+                },
+                "7H_Marriage": {
+                    "A_Star_Lord_Occupants": [],
+                    "B_Occupants": [],
+                    "C_Star_Lord_Owners": [
+                        "Saturn"
+                    ],
+                    "D_Owners": [
+                        "Mars"
+                    ],
+                    "All": [
+                        "Mars",
+                        "Saturn"
+                    ]
+                },
+                "11H_Fulfillment": {
+                    "A_Star_Lord_Occupants": [],
+                    "B_Occupants": [],
+                    "C_Star_Lord_Owners": [],
+                    "D_Owners": [
+                        "Jupiter"
+                    ],
+                    "All": [
+                        "Jupiter"
+                    ]
+                },
+                "1H_Self": {
+                    "A_Star_Lord_Occupants": [
+                        "Jupiter"
+                    ],
+                    "B_Occupants": [
+                        "Saturn"
+                    ],
+                    "C_Star_Lord_Owners": [
+                        "Mars"
+                    ],
+                    "D_Owners": [
+                        "Venus"
+                    ],
+                    "All": [
+                        "Jupiter",
+                        "Mars",
+                        "Saturn",
+                        "Venus"
+                    ]
+                },
+                "6H_Obstacles": {
+                    "A_Star_Lord_Occupants": [],
+                    "B_Occupants": [
+                        "Ketu"
+                    ],
+                    "C_Star_Lord_Owners": [
+                        "Mars"
+                    ],
+                    "D_Owners": [
+                        "Venus"
+                    ],
+                    "All": [
+                        "Ketu",
+                        "Mars",
+                        "Venus"
+                    ]
+                },
+                "8H_Disturbance": {
+                    "A_Star_Lord_Occupants": [
+                        "Mercury",
+                        "Rahu"
+                    ],
+                    "B_Occupants": [
+                        "Moon"
+                    ],
+                    "C_Star_Lord_Owners": [],
+                    "D_Owners": [
+                        "Jupiter"
+                    ],
+                    "All": [
+                        "Jupiter",
+                        "Mercury",
+                        "Moon",
+                        "Rahu"
+                    ]
+                },
+                "12H_Loss": {
+                    "A_Star_Lord_Occupants": [
+                        "Venus"
+                    ],
+                    "B_Occupants": [
+                        "Rahu"
+                    ],
+                    "C_Star_Lord_Owners": [
+                        "Saturn"
+                    ],
+                    "D_Owners": [
+                        "Mars"
+                    ],
+                    "All": [
+                        "Mars",
+                        "Rahu",
+                        "Saturn",
+                        "Venus"
+                    ]
+                }
+            },
+            "No_Marriage_Indicators": {
+                "Indicators": [
+                    "7th Sub-Lord Saturn signifies 1st House (Self over partnership).",
+                    "7th Sub-Lord Saturn signifies 10th House (Denial of 11th)."
+                ],
+                "Calculated_From": "Actual KP sub-lord analysis"
+            },
+            "Divorce_Indicators": {
+                "Indicators": [
+                    "7th Sub-Lord Saturn signifies 1/6/12 without 2/11 backup."
+                ],
+                "Calculated_From": "Actual KP sub-lord analysis"
+            },
+            "Marriage_Timing_Periods": {
+                "Calculated_Periods": [
+                    {
+                        "Level": "Antar Dasha",
+                        "Planet": "Saturn",
+                        "Start": "2026-08-31T03:55:40.411052+05:30",
+                        "End": "2029-07-06T03:55:40.411052+05:30"
+                    },
+                    {
+                        "Level": "Pratyantar Dasha",
+                        "Planet": "Saturn",
+                        "Start": "2026-08-31T03:55:40.411052+05:30",
+                        "End": "2027-02-12T14:43:40.411052+05:30"
+                    },
+                    {
+                        "Level": "Prana Dasha",
+                        "Planet": "Saturn",
+                        "Start": "2026-11-14T17:57:10.411052+05:30",
+                        "End": "2026-11-19T00:50:16.411052+05:30"
+                    },
+                    {
+                        "Level": "Prana Dasha",
+                        "Planet": "Mercury",
+                        "Start": "2026-11-19T00:50:16.411052+05:30",
+                        "End": "2026-11-22T20:53:34.411052+05:30"
+                    }
+                ],
+                "Planets_Analyzed": [
+                    "Saturn",
+                    "Mercury"
+                ]
+            },
+            "Ruling_Planets_Verification": {
+                "Ruling_Planets": {
+                    "primary_rps": {
+                        "Asc_Star": "Mars",
+                        "Asc_Sign": "Venus",
+                        "Asc_Sub": "Saturn",
+                        "Moon_Star": "Sun",
+                        "Moon_Sign": "Saturn",
+                        "Moon_Sub": "Mercury"
+                    },
+                    "node_agents": {},
+                    "retrograde_status": {
+                        "Mars": false,
+                        "Venus": false,
+                        "Saturn": false,
+                        "Sun": false,
+                        "Mercury": true,
+                        "Moon": false
+                    },
+                    "ordered_candidates": [
+                        "Rahu",
+                        "Ketu",
+                        "Mars",
+                        "Venus"
+                    ]
+                },
+                "7th_Sub_In_RP": true
+            },
+            "KP_Summary": {
+                "Marriage_Promised": true,
+                "Divorce_Risk": true,
+                "Timing_Available": true
+            }
+        },
+        "Affair_Index": {
+            "Affair_Propensity_Score": "15%",
+            "Contributing_Factors": [
+                "Venus with Rahu/Ketu in 7H"
+            ],
+            "Rules_Triggered": [
+                "Nadi: Venus + Nodes = unconventional relationships"
+            ],
+            "Reference": "BPHS Ch.18, Bh\u1e5bgu N\u0101\u1e0d\u012b, Phaladeepika, Deva Keralam"
+        },
+        "Spouse_Deep_Profile": {
+            "Darakaraka_Analysis": {},
+            "Profession_indicators": {
+                "10th_from_7th_House": {
+                    "Sign": "Leo",
+                    "Occupants": [
+                        "Sun",
+                        "Mars"
+                    ],
+                    "Lord": "Sun",
+                    "Indication": "Primary indicator of spouse's status and career focus."
+                },
+                "10th_from_Venus": {
+                    "Sign": "Cancer",
+                    "Lord": "Moon",
+                    "Indication": "Internal motivation and quality of spouse's work."
+                },
+                "D9_7th_Lord_Context": "Spouse's career success likely connected to Jupiter significations."
+            },
+            "Meeting_Circumstances": {
+                "D1_Meeting_Venue": "Near home, through property matters, domestic events, or mother's side.",
+                "Moon_Chart_Meeting_Venue": "Through self-effort, personal initiatives, or a direct proposal.",
+                "Permutation_Synthesis": "Multiple potential meeting venues indicated."
+            }
+        }
+    },
+    "Dasha_Timeline_Analysis": {
+        "Selection_Rules": {
+            "Age_Window": "18-35 only; if current age >35 timing windows are skipped.",
+            "Vimsottari_AD": "7L, Venus, 2L, 11L, D9-7L, Moon-7L (broad trigger layer).",
+            "Vimsottari_PD": "Tightened to 7L/Venus/D9-7L (+ chain resonance).",
+            "Vimsottari_Sookshma": "Tightened further to 7L/Venus/D9-7L (+ chain resonance).",
+            "Vimsottari_Prana": "Final trigger layer: 7L/Venus (+ chain resonance).",
+            "Jaimini_Chara": "From AD onward prioritize UL/DK/7th-sign streams.",
+            "Narayana_Sthira_KCD": "Sign-dasha streams tighten to core Jaimini marriage signs at deeper levels.",
+            "Yogini": "Yogini lords mapped to planetary significators and filtered level-wise.",
+            "Whitelist_Only": "Only relationship-relevant dasha/transit systems are included by design."
+        },
+        "Vimsottari_Double_Transit_Activation": [
+            {
+                "lord": "Rahu",
+                "start": "2021-07-26T03:55:40.411052+05:30",
+                "end": "2039-07-26T03:55:40.411052+05:30",
+                "level": 1,
+                "sub_periods": [
+                    {
+                        "lord": "Saturn",
+                        "start": "2026-08-31T03:55:40.411052+05:30",
+                        "end": "2029-07-06T03:55:40.411052+05:30",
+                        "level": 2
+                    },
+                    {
+                        "lord": "Mercury",
+                        "start": "2029-07-06T03:55:40.411052+05:30",
+                        "end": "2032-01-24T03:55:40.411052+05:30",
+                        "level": 2
+                    },
+                    {
+                        "lord": "Ketu",
+                        "start": "2032-01-24T03:55:40.411052+05:30",
+                        "end": "2033-02-11T03:55:40.411052+05:30",
+                        "level": 2
+                    },
+                    {
+                        "lord": "Venus",
+                        "start": "2033-02-11T03:55:40.411052+05:30",
+                        "end": "2036-02-11T03:55:40.411052+05:30",
+                        "level": 2
+                    }
+                ]
+            }
+        ],
+        "Jaimini_Chara_Dasha": [
+            {
+                "sign": "Aquarius",
+                "start": "2019-09-17T02:52:04+05:30",
+                "end": "2028-09-16T07:14:52+05:30",
+                "level": 1,
+                "sub_periods": [
+                    {
+                        "sign": "Sagittarius",
+                        "start": "2026-06-17T12:09:10+05:30",
+                        "end": "2027-03-18T10:31:04+05:30",
+                        "level": 2
+                    },
+                    {
+                        "sign": "Capricorn",
+                        "start": "2027-03-18T10:31:04+05:30",
+                        "end": "2027-12-17T08:52:58+05:30",
+                        "level": 2
+                    },
+                    {
+                        "sign": "Aquarius",
+                        "start": "2027-12-17T08:52:58+05:30",
+                        "end": "2028-09-16T07:14:52+05:30",
+                        "level": 2
+                    }
+                ]
+            },
+            {
+                "sign": "Capricorn",
+                "start": "2028-09-16T07:14:52+05:30",
+                "end": "2035-09-16T23:59:16+05:30",
+                "level": 1,
+                "sub_periods": [
+                    {
+                        "sign": "Sagittarius",
+                        "start": "2028-09-16T07:14:52+05:30",
+                        "end": "2029-04-17T08:38:34+05:30",
+                        "level": 2
+                    },
+                    {
+                        "sign": "Scorpio",
+                        "start": "2029-04-17T08:38:34+05:30",
+                        "end": "2029-11-16T10:02:16+05:30",
+                        "level": 2
+                    },
+                    {
+                        "sign": "Libra",
+                        "start": "2029-11-16T10:02:16+05:30",
+                        "end": "2030-06-17T11:25:58+05:30",
+                        "level": 2
+                    },
+                    {
+                        "sign": "Virgo",
+                        "start": "2030-06-17T11:25:58+05:30",
+                        "end": "2031-01-16T12:49:40+05:30",
+                        "level": 2
+                    }
+                ]
+            },
+            {
+                "sign": "Sagittarius",
+                "start": "2035-09-16T23:59:16+05:30",
+                "end": "2042-09-16T16:43:40+05:30",
+                "level": 1,
+                "exact_transit_windows": [
+                    {
+                        "Start": "2035-09-16",
+                        "End": "2037-09-16"
+                    }
+                ],
+                "sub_periods": [
+                    {
+                        "sign": "Capricorn",
+                        "start": "2035-09-16T23:59:16+05:30",
+                        "end": "2036-04-17T01:22:58+05:30",
+                        "level": 2
+                    },
+                    {
+                        "sign": "Aquarius",
+                        "start": "2036-04-17T01:22:58+05:30",
+                        "end": "2036-11-16T02:46:40+05:30",
+                        "level": 2
+                    },
+                    {
+                        "sign": "Pisces",
+                        "start": "2036-11-16T02:46:40+05:30",
+                        "end": "2037-06-17T04:10:22+05:30",
+                        "level": 2
+                    }
+                ]
+            }
+        ],
+        "Jaimini_Sthira_Dasha": [
+            {
+                "entity": "Libra",
+                "level": 1,
+                "start": "2026-09-16T19:36:28+05:30",
+                "end": "2033-09-16T12:20:52+05:30",
+                "exact_transit_windows": [
+                    {
+                        "Start": "2026-10-31",
+                        "End": "2033-09-16"
+                    }
+                ]
+            },
+            {
+                "entity": "Scorpio",
+                "level": 1,
+                "start": "2033-09-16T12:20:52+05:30",
+                "end": "2041-09-16T10:54:28+05:30",
+                "exact_transit_windows": [
+                    {
+                        "Start": "2033-09-16",
+                        "End": "2037-09-16"
+                    }
+                ]
+            }
+        ],
+        "Narayana_Dasha": [
+            {
+                "entity": "Capricorn",
+                "level": 1,
+                "start": "2028-09-16T07:14:52+05:30",
+                "end": "2035-09-16T23:59:16+05:30"
+            },
+            {
+                "entity": "Sagittarius",
+                "level": 1,
+                "start": "2035-09-16T23:59:16+05:30",
+                "end": "2043-09-16T22:32:52+05:30"
+            }
+        ],
+        "Kaala_Chakra_Dasha": [
+            {
+                "entity": "Capricorn",
+                "level": 2,
+                "start": "2027-07-05T02:37:15.648408+05:30",
+                "end": "2031-07-05T01:54:03.648408+05:30"
+            },
+            {
+                "entity": "Sagittarius",
+                "level": 2,
+                "start": "2031-07-05T01:54:03.648408+05:30",
+                "end": "2041-07-04T12:06:03.648408+05:30"
+            }
+        ],
+        "Yogini_Dasha": [
+            {
+                "entity": "Siddha",
+                "level": 1,
+                "start": "2026-03-07T21:15:40.548070+05:30",
+                "end": "2033-03-07T21:15:40.548070+05:30",
+                "exact_transit_windows": [
+                    {
+                        "Start": "2026-10-31",
+                        "End": "2033-03-07"
+                    }
+                ],
+                "sub_periods": [
+                    {
+                        "entity": "Siddha",
+                        "level": 2,
+                        "start": "2026-03-07T21:15:40.548070+05:30",
+                        "end": "2027-07-17T21:15:40.548070+05:30"
+                    },
+                    {
+                        "entity": "Sankata",
+                        "level": 2,
+                        "start": "2027-07-17T21:15:40.548070+05:30",
+                        "end": "2029-02-06T21:15:40.548070+05:30"
+                    },
+                    {
+                        "entity": "Mangala",
+                        "level": 2,
+                        "start": "2029-02-06T21:15:40.548070+05:30",
+                        "end": "2029-04-16T21:15:40.548070+05:30"
+                    },
+                    {
+                        "entity": "Pingala",
+                        "level": 2,
+                        "start": "2029-04-16T21:15:40.548070+05:30",
+                        "end": "2029-09-05T21:15:40.548070+05:30"
+                    }
+                ]
+            },
+            {
+                "entity": "Sankata",
+                "level": 1,
+                "start": "2033-03-07T21:15:40.548070+05:30",
+                "end": "2041-03-07T21:15:40.548070+05:30",
+                "sub_periods": [
+                    {
+                        "entity": "Sankata",
+                        "level": 2,
+                        "start": "2033-03-07T21:15:40.548070+05:30",
+                        "end": "2034-12-17T21:15:40.548070+05:30"
+                    },
+                    {
+                        "entity": "Mangala",
+                        "level": 2,
+                        "start": "2034-12-17T21:15:40.548070+05:30",
+                        "end": "2035-03-09T21:15:40.548070+05:30"
+                    },
+                    {
+                        "entity": "Pingala",
+                        "level": 2,
+                        "start": "2035-03-09T21:15:40.548070+05:30",
+                        "end": "2035-08-19T21:15:40.548070+05:30"
+                    },
+                    {
+                        "entity": "Dhanya",
+                        "level": 2,
+                        "start": "2035-08-19T21:15:40.548070+05:30",
+                        "end": "2036-04-19T21:15:40.548070+05:30"
+                    }
+                ]
+            }
+        ],
+        "Ashtakavarga_Dasha": {
+            "Status": "No_Target_Matches_In_Filtered_Window",
+            "Dasha": "Ashtakavarga_Dasha"
+        }
+    },
+    "Classical_Library": {
+        "Core_Classics": {
+            "Jataka_Parijata": {
+                "Planets_in_7H": [
+                    "Ketu"
+                ],
+                "Effect": "Severe afflictions to marriage like Dhuma, leading to 'no marriage' yogas or separation.",
+                "Rule": "Nodes/Malefics in 7th House"
+            },
+            "Uttara_Kalamrita": {
+                "Rule": "Retrograde Jupiter delays marriage but gives stable eventual outcome.",
+                "Effect": "Check Jupiter's progression for exact timing."
+            }
+        },
+        "Additional_Classics": {},
+        "Specific_Nadis": {},
+        "Sage_Attributed_Texts": {
+            "Narada_Samhita": {
+                "Rule": "Marriage timing triggered when Transit Jupiter aspects Natal Venus or 7th Lord.",
+                "Is_Currently_Active": false
+            },
+            "Vashistha_Samhita": {
+                "Rule": "Auspicious marriage requires strong Moon and Benefics in Kendra.",
+                "Moon_Significance": "Moon is in sign Capricorn."
+            }
+        }
+    },
+    "Biological_Spatial_Ethical": {
+        "Ayurveda_Gemology": {
+            "Ayurveda_Spouse_Dosha": {
+                "7th_Lord": "Mars",
+                "Predominant_Dosha": "Pitta (Fire)",
+                "Effect": "Spouse's constitution is primarily driven by Pitta (Fire) tendencies."
+            },
+            "Ratna_Sastra_Gems": "No corrective gemstones required for marriage planets."
+        },
+        "Vastu_Sastra": {
+            "Spouse_Direction_Venus": "West",
+            "Spouse_Direction_7th_Lord": "East",
+            "Vastu_Domestic_Peace": {
+                "Defect_Indicator": "Malefics in 4th house (Sun, Mars)",
+                "Vastu_Directions_Affected": [
+                    "East",
+                    "South"
+                ],
+                "Effect": "Domestic disputes possibly linked to Vastu defects in these directions of the home."
+            }
+        },
+        "Dharma_Smriti": {},
+        "Samudrika_Nimitta": {
+            "Spouse_Physical_Traits": "Youthful look, clean complexion",
+            "Planetary_Core": {
+                "Description": "Mars represents the Commander-in-Chief. It rules energy, action, surgery, and war. It signifies courage, younger siblings, and landed property. It is the planet of drive and ambition.",
+                "Synonyms": [
+                    "Kuja",
+                    "Bhauma",
+                    "Angaraka",
+                    "Lohitanga"
+                ],
+                "Nature": {
+                    "guna": "Tamas (Inertia/Action; BPHS Ch. 3)",
+                    "element": "Fire (Agni Tattva; BPHS Ch. 3)",
+                    "malefic_benefic": "Natural Malefic (Papa Graha)",
+                    "caste": "Kshatriya (Warrior; BPHS Ch. 3)",
+                    "gender": "Male (Purusha; BPHS Ch. 3)",
+                    "dosha": "Pitta (Bile; BPHS Ch. 3)",
+                    "dhatu_moola_jeeva": "Dhatu (Metal/Mineral; BPHS Ch. 3)",
+                    "sapta_dhatu": "Marrow (Majja; BPHS Ch. 3)",
+                    "abode": "Kitchen / Battlefields / Slaughterhouses / Fire Places (BPHS Ch. 3)",
+                    "sensory_organ": "Eyes (Sight; BPHS Ch. 3)",
+                    "adhidevata": "Kartikeya / Subrahmanya (BPHS Ch. 3)",
+                    "pratyadhidevata": "Narasimha / Prithvi (Earth)",
+                    "deity_association": "Subrahmanya / Kartikeya / Narasimha",
+                    "moolatrikona_range": "Aries, 0\u00b0 - 12\u00b0 (BPHS Ch. 3)",
+                    "cabinet_role": "Commander-in-Chief (Senani; BPHS Ch. 3)",
+                    "direction": "South (Dakshina; BPHS Ch. 3)",
+                    "color": "Blood Red (Rakta; BPHS Ch. 3)",
+                    "metal": "Copper (Tamra; BPHS Ch. 3)",
+                    "gemstone": "Red Coral (Pravala; BPHS Ch. 3)",
+                    "taste": "Bitter/Pungent (Tikta; BPHS Ch. 3)",
+                    "season": "Grishma (Summer; BPHS Ch. 3)",
+                    "time": "Night (Ratri)",
+                    "age": "16 Years (Youth; BPHS Ch. 3)",
+                    "height": "Short (Hrasva; BPHS Ch. 3)",
+                    "varna": "Red (Rakta)",
+                    "gotra": "Bharadvaja",
+                    "tree": "Khadir (Acacia Catechu) / Red Trees",
+                    "cloth": "Burnt/Singed (Dagdha; BPHS Ch. 3)",
+                    "flower": "Red Hibiscus / Oleander",
+                    "food": "Red Gram (Adhaka) / Dals",
+                    "motion": "Fast / Retrograde",
+                    "gaze": "Level / Upward",
+                    "quality": "Hot/Dry",
+                    "shape": "Square",
+                    "bird": "Hawk / Rooster / Vulture",
+                    "animal": "Ram (Male Sheep) / Tiger",
+                    "yantra": "Mangala Yantra",
+                    "symbol": "Spear / Shield",
+                    "profession": "Soldier / Police / Surgeon / Landlord / Engineer",
+                    "body_constitution": "Marrow (Majja; BPHS Ch. 3)",
+                    "mantra": "Om Kram Kreem Kraum Sah Bhaumaya Namah",
+                    "residence": "Fire Places (Agni Sthana; BPHS Ch. 3)"
+                },
+                "Karakas": [
+                    "Strength (Bala; BPHS Ch. 3)",
+                    "Siblings/Brothers (Bhatru; BPHS Ch. 3)",
+                    "Land (Bhumi)",
+                    "Enemies (Shatru)"
+                ],
+                "Sage_Views": {
+                    "BPHS (Maharishi Parashara)": "Mars is the Commander-in-Chief (Senani). He is youthful, has blood-red eyes (Rakta-lochan), and is liberal but fierce (Krura). He is fickle-minded but has a lean waist and a strong physique.",
+                    "Angirasa Nadi": "Represents 'Tejas' (Inner Heat/Splendor). Afflicted Mars leads to 'Rakta Dosha' (Blood/Cellular disorders). Conjunction with Sun amplifies willpower but creates volatile ego clashes. It signifies the fire of transformation.",
+                    "Bhrigu Nandi Nadi": "Primarily signifies the 'Husband' (Pati) in a female chart and the 'Younger Brother' (Anuja) in a male chart. Connection with Nodes (Rahu/Ketu) indicates 'Mangal Dosha' and obstructions in land-related gains. Signifies technical engineering skills.",
+                    "Kartikeya Nadi": "Mars is the 'Commander' and its 'Adhidevata' is Skanda (Kartikeya), the vanquisher of demons. In the 6th house, it gives 'Shatru Jaya' (Absolute victory over enemies) through divine intervention.",
+                    "Garga Hora": "Placement in the 7th or 8th house creates 'Mangal Dosha' affecting marital longevity unless cancelled by Jupiter or Saturn. Ruler of all metals and weapons. If in the 1st house, makes the native brave but naturally aggressive.",
+                    "Bharadvaja Nadi": "Associated with engineering, mechanics, and 'Yantra Vidya' (Machine knowledge). Indicates a native who solves problems through physical action and logical deconstruction.",
+                    "Ravana Samhita": "Mars in Bharani Nakshatra makes the native 'cruel but successful in war/competition'. Placement in specific Padas of Dhanishta grants immense wealth through administrative power.",
+                    "Narada Purana": "Son of Earth (Bhumiputra). Worship of Mars (Angaraka-Stotram) removes debts (Rina-mochana), cures blood-related diseases, and grants the power of progeny to women.",
+                    "Vasistha Samhita": "Mars is the 'General' who executes the orders of the King (Sun). It represents the 'Shakti' (Active Power) to protect Dharma and destroy Adharma.",
+                    "Saptarshi Nadi": "In the 1st house, gives a reddish complexion and strong bones. In the 5th, indicates adversity to father's lineage but brings significant fame to the native. In the 8th, signifies sudden accidents or surgeries.",
+                    "Suka Nadi": "Placement in the 12th house often points to the adoption of or specialized service to younger brothers. If afflicted, signifies 'Veera Maranam' (A hero's death) or sacrifice for a cause.",
+                    "Chyavana Hora": "Mars rules 'Majja' (Bone Marrow). A weak Mars results in systemic fatigue and immune deficiency. A strong Mars bestows 'Kirti' (Fame) through combat, sports, or high-stakes strategic action.",
+                    "Lomasa Samhita": "Primary significator for younger brothers. Conjunction with Sun creates 'Krodha' (Uncontrollable Anger) but supreme leadership drive. In the 4th house with Rahu, it triggers property litigation and family separation.",
+                    "Kaka Bhusundi Nadi": "Mars is the 'Kala-Sakti' (Active Power). Reveals cycles of victory and karmic defeat from past-life warrior incarnations."
+                },
+                "Psychological_Profile": {
+                    "strengths": [
+                        "Courage",
+                        "Initiative",
+                        "Determination",
+                        "Resilience"
+                    ],
+                    "weaknesses": [
+                        "Anger",
+                        "Aggression",
+                        "Impulsiveness",
+                        "Recklessness"
+                    ],
+                    "mental_tendencies": "Logical, Scientific, Argumentative, Hasty, Mechanical, Strategic, Goal-oriented."
+                },
+                "House_Sign_Effects": {},
+                "Karmic_Patterns": "Strong: Past protection of dharma; Weak: Past violence/aggression.",
+                "Remedial_Measures": {}
+            },
+            "Planet_Relationship_Context": {
+                "Karmic": "Past aggression, protection of dharma.",
+                "Next": "Passionate, potential Kuja Dosha friction."
+            },
+            "Seventh_Lord_Placement_House_Logic": "10th (Karma): Social appearance of marriage, shared status.",
+            "Sign_Core": {
+                "Name": "Virgo",
+                "Aliases": [],
+                "Classifications": {},
+                "Attributes": {
+                    "physical": {
+                        "stature": "Slender, delicate, youthful appearance",
+                        "face": "Oval face, intelligent eyes, clear skin, modest demeanor",
+                        "complexion": "Fair, clear, youthful",
+                        "marks": "Marks near waist or on abdomen",
+                        "constitution": "Vata, prone to nervous and digestive issues"
+                    },
+                    "diseases": [
+                        "Digestive disorders, intestinal issues",
+                        "Nervous anxiety, stress",
+                        "Appendicitis, worms",
+                        "Skin allergies"
+                    ],
+                    "psychological": {
+                        "mental_style": "Analytical, systematic, detail-oriented, discriminating",
+                        "emotional_pattern": "Reserved emotions; expresses care through service rather than words"
+                    },
+                    "spiritual": {
+                        "lesson": "To serve without criticism.",
+                        "karmic_path": "Balance between perfection (Siddhi) and acceptance (Sahana).",
+                        "nadi_insight": "Past life connection to healing, service, or scholarly pursuits."
+                    }
+                },
+                "Significations": {},
+                "Classical_Perspectives": {},
+                "Destiny_Patterns": {
+                    "general": "Life is focused on perfection, service, and order. Success through detail-oriented work and healing professions.",
+                    "environment": [
+                        "Gardens, clean places",
+                        "Hospitals, clinics",
+                        "Libraries, research centers",
+                        "Workshops, laboratories"
+                    ],
+                    "professions": [
+                        "Medicine, Healing",
+                        "Accounting, Auditing",
+                        "Editing, Writing",
+                        "Criticism, Analysis"
+                    ],
+                    "relationships": {
+                        "marriage": "Practical approach to marriage. Seeks an intelligent and cleanly partner. Can be overly critical."
+                    }
+                },
+                "Symbolic_Associations": {
+                    "direction": "South",
+                    "color": "Variegated/Mixed",
+                    "time_strength": "Strong by Day",
+                    "guna": "Tamas (Inertia/Analysis)",
+                    "varna": "Vaishya (Merchant)",
+                    "rising_type": "Shirshodaya (Rises with head)",
+                    "udaya_kala": "278 Vighatikas (Standard Relative)"
+                },
+                "Master_MD_Interpret": "Virgo: Practical, critical, service-oriented. Routine focus."
+            },
+            "Samudrika_Body_Markings": [
+                "Thick fleshy soles - indications of a prosperous marriage."
+            ]
+        },
+        "Esoteric_Tantra_Remedies": {
+            "Tantric_Remedial_Measures": "Chart is relatively balanced; no severe Tantric interventions required.",
+            "Buddhist_Jain_Context": "Emphasis on Ahimsa and behavioral realignment (patience, charity) over mere rituals."
+        }
+    },
+    "Spouse_Portrait": {
+        "Nakshatra": "Purva Phalguni",
+        "Lord": "Venus",
+        "Descriptions": {
+            "essence": "The Star of Creative Joy and Procreation. It governs relaxation, pleasure, and the fruits of past labor (Purva Punya). It is the socialite of the zodiac.",
+            "shakti_focus": "The energy to bind people together in marriage, friendship, or creative collaboration.",
+            "cosmic_role": "The upholder of social contracts. Aryaman ensures that promises are kept and alliances are honored."
+        },
+        "Attributes": {
+            "physical": [
+                "Attractive and youthful appearance",
+                "Often has a relaxed gait",
+                "Expressive eyes",
+                "Soft or curly hair"
+            ],
+            "psychological": {
+                "strengths": [
+                    "Charismatic",
+                    "Social",
+                    "Creative",
+                    "Loyal friend"
+                ],
+                "weaknesses": [
+                    "Lazy",
+                    "Vain",
+                    "Indulgent",
+                    "Need for approval"
+                ],
+                "mental_style": "Artistic, relationship-oriented, relaxed"
+            },
+            "karmic_patterns": {
+                "primary_lesson": "To balance the enjoyment of life with the duties of relationships.",
+                "nadi_insight": "Past life connection to artists, matchmakers, or diplomats. Karma of 'social obligation'.",
+                "heroic_tendency": "Can bring harmony to discordant situations and unite opposing factions."
+            },
+            "classical_references": {
+                "bphs": "Ruled by Venus and Bhaga (God of Fortune). Auspicious for marriage, romance, and construction.",
+                "nadi": "Associated with 'Madhya Nadi' and 'Prajanana Shakti' (Power of Procreation). Indicates artistic children and a life of comfort.",
+                "other_texts": "Symbolized by the swinging hammock, representing the enjoyment of the fruits of past karma (Purva Punya)."
+            }
+        },
+        "Deity": {
+            "name": "Aryaman",
+            "description": "One of the Adityas; God of Contracts, Unions, and Hospitality. Represents the power of relationships, social grace, and the maintenance of family/social order."
+        },
+        "Shakti": {
+            "name": "Prajanana Shakti",
+            "meaning": "Power of procreation/union; signifies the ability to create new life or ideas through the union of polarities (masculine/feminine)."
+        },
+        "Padas": {},
+        "Remedies": {
+            "mantra": "Om Aryamne Namah / Om Cham Purva Phalguni Namah",
+            "deity_worship": "Aryaman or Lakshmi/Shiva-Parvati",
+            "fasting": "Fridays",
+            "donation": "Sweets, perfumes, silk clothes, supporting weddings of poor girls.",
+            "gemstone": "Diamond (for Venus) - energetic caution."
+        },
+        "Destiny_Path": "",
+        "Spouse_Quality": "Based on 100% loss-less deep KB mapping (Section 1026-1058 master.md)."
+    },
+    "Future_Transit_Summary": [
+        {
+            "Window_Start": "2026-10-31T06:00:00+00:00",
+            "Window_End": "2027-01-24T23:16:27.445538+00:00",
+            "Sign_State": "Jup-Leo, Sat-Pisces",
+            "Active_Events": {
+                "Transits": [
+                    "Jupiter Transit through Leo (D1-7L Location)",
+                    "Saturn Transit through Pisces (D9-7H (Confirmatory))"
+                ],
+                "Aspects": [
+                    "Saturn 3rd Aspect on D1-Lagna (1H)",
+                    "Jupiter 7th Aspect on Moon-2H (Family)",
+                    "Saturn 7th Aspect on D9-1H (Confirmatory)"
+                ]
+            },
+            "Trigger_Status": {
+                "Primary_Moon_Active": true,
+                "Secondary_Lagna_Active": true,
+                "D9_Confirmation_Active": true,
+                "Parashari_Transit_Qualified": true
+            },
+            "Rule_Profile": {
+                "Parashari_Core": {
+                    "Moon_Primary": 1,
+                    "Lagna_Secondary": 2,
+                    "D9_Confirmatory": 2
+                },
+                "Note": "Vivaha Saham and Tajika annual triggers are intentionally excluded from this Parashari transit summary."
+            }
+        },
+        {
+            "Window_Start": "2027-01-24T23:16:27.445538+00:00",
+            "Window_End": "2027-06-02T20:03:04.492227+00:00",
+            "Sign_State": "Jup-Cancer, Sat-Pisces",
+            "Active_Events": {
+                "Transits": [
+                    "Jupiter Transit through Cancer (Moon-7H (Marriage House))",
+                    "Saturn Transit through Pisces (D9-7H (Confirmatory))"
+                ],
+                "Aspects": [
+                    "Saturn 3rd Aspect on D1-Lagna (1H)",
+                    "Jupiter 5th Aspect on D1-7H (Marriage House)",
+                    "Jupiter 7th Aspect on Moon-1H (Chandra Lagna)",
+                    "Jupiter 5th Aspect on Moon-11H (Gains)"
+                ],
+                "Returns": [
+                    "Jupiter Return (Orb 7.35\u00b0) - Activating Moon-7H (Marriage House)"
+                ]
+            },
+            "Trigger_Status": {
+                "Primary_Moon_Active": true,
+                "Secondary_Lagna_Active": true,
+                "D9_Confirmation_Active": true,
+                "Parashari_Transit_Qualified": true
+            },
+            "Rule_Profile": {
+                "Parashari_Core": {
+                    "Moon_Primary": 3,
+                    "Lagna_Secondary": 2,
+                    "D9_Confirmatory": 5
+                },
+                "Note": "Vivaha Saham and Tajika annual triggers are intentionally excluded from this Parashari transit summary."
+            }
+        },
+        {
+            "Window_Start": "2027-06-02T20:03:04.492227+00:00",
+            "Window_End": "2027-06-25T21:35:31.948874+00:00",
+            "Sign_State": "Jup-Cancer, Sat-Aries",
+            "Active_Events": {
+                "Transits": [
+                    "Jupiter Transit through Cancer (Moon-7H (Marriage House))"
+                ],
+                "Aspects": [
+                    "Jupiter 5th Aspect on D1-7H (Marriage House)",
+                    "Saturn 7th Aspect on D1-Venus (Karaka)",
+                    "Jupiter 7th Aspect on Moon-1H (Chandra Lagna)",
+                    "Saturn 10th Aspect on Moon-1H (Chandra Lagna)"
+                ]
+            },
+            "Trigger_Status": {
+                "Primary_Moon_Active": true,
+                "Secondary_Lagna_Active": true,
+                "D9_Confirmation_Active": true,
+                "Parashari_Transit_Qualified": true
+            },
+            "Rule_Profile": {
+                "Parashari_Core": {
+                    "Moon_Primary": 4,
+                    "Lagna_Secondary": 2,
+                    "D9_Confirmatory": 4
+                },
+                "Note": "Vivaha Saham and Tajika annual triggers are intentionally excluded from this Parashari transit summary."
+            }
+        },
+        {
+            "Window_Start": "2027-06-25T21:35:31.948874+00:00",
+            "Window_End": "2027-10-20T06:32:36.451489+00:00",
+            "Sign_State": "Jup-Leo, Sat-Aries",
+            "Active_Events": {
+                "Transits": [
+                    "Jupiter Transit through Leo (D1-7L Location)"
+                ],
+                "Conjunctions": [
+                    "Transit Jupiter Conjunct Natal Mars (Orb 6.00\u00b0) - Activating D1-7L Location"
+                ],
+                "Aspects": [
+                    "Saturn 7th Aspect on D1-Venus (Karaka)",
+                    "Saturn 10th Aspect on Moon-1H (Chandra Lagna)",
+                    "Jupiter 7th Aspect on Moon-2H (Family)",
+                    "Saturn 10th Aspect on D9-Venus (Kalatrakaraka)"
+                ]
+            },
+            "Trigger_Status": {
+                "Primary_Moon_Active": true,
+                "Secondary_Lagna_Active": true,
+                "D9_Confirmation_Active": true,
+                "Parashari_Transit_Qualified": true
+            },
+            "Rule_Profile": {
+                "Parashari_Core": {
+                    "Moon_Primary": 2,
+                    "Lagna_Secondary": 2,
+                    "D9_Confirmatory": 1
+                },
+                "Note": "Vivaha Saham and Tajika annual triggers are intentionally excluded from this Parashari transit summary."
+            }
+        }
+    ],
+    "Temporal_Confluence_Filter": {
+        "Logic": {
+            "OR_Any_Signal": "Union(Dasha, Parashari_Transit, Other_Relationship_Transits, Tajika_JupiterVenus)",
+            "AND_Dasha_Transit": "Intersection(Dasha, Parashari_Transit + Other_Relationship_Transits)",
+            "AND_Add_Tajika": "Intersection(previous, Tajika_JupiterVenus)",
+            "NOT_Delay": "Subtract(Tajika_Saturn_Delay)"
+        },
+        "Inputs_Count": {
+            "Dasha_Intervals": 1,
+            "Parashari_Transit_Intervals": 1,
+            "Other_Transit_Intervals": 0,
+            "Tajika_Primary_Intervals": 12,
+            "Tajika_Saturn_Delay_Intervals": 0
+        },
+        "Ranges": {
+            "OR_Any_Signal": [
+                {
+                    "From": "2026-03-07T21:15:40.548070+05:30",
+                    "To": "2043-09-16T22:32:52+05:30"
+                }
+            ],
+            "AND_Dasha_Transit": [
+                {
+                    "From": "2026-10-31T06:00:00+00:00",
+                    "To": "2037-09-16T18:25:40+00:00"
+                }
+            ],
+            "AND_With_Tajika": [
+                {
+                    "From": "2027-03-13T12:00:00+00:00",
+                    "To": "2027-03-15T00:00:00+00:00"
+                },
+                {
+                    "From": "2027-12-31T12:00:00+00:00",
+                    "To": "2028-01-02T06:00:00+00:00"
+                },
+                {
+                    "From": "2029-02-12T12:00:00+00:00",
+                    "To": "2029-02-14T06:00:00+00:00"
+                },
+                {
+                    "From": "2030-03-21T12:00:00+00:00",
+                    "To": "2030-03-23T12:00:00+00:00"
+                }
+            ],
+            "FINAL_Filtered": [
+                {
+                    "From": "2027-03-13T12:00:00+00:00",
+                    "To": "2027-03-15T00:00:00+00:00"
+                },
+                {
+                    "From": "2027-12-31T12:00:00+00:00",
+                    "To": "2028-01-02T06:00:00+00:00"
+                },
+                {
+                    "From": "2029-02-12T12:00:00+00:00",
+                    "To": "2029-02-14T06:00:00+00:00"
+                },
+                {
+                    "From": "2030-03-21T12:00:00+00:00",
+                    "To": "2030-03-23T12:00:00+00:00"
+                }
+            ]
+        }
+    },
+    "Practical_Synthesis": {
+        "Plurality_Index": {
+            "Indicators_Found": 0,
+            "Conclusion": "Singular stable path indicated."
+        },
+        "Past_Relationships_Audit": {
+            "Found": "No strong natal indicators",
+            "Rule": "Sun/Mars/Rahu association with 7th house indicates pre-marital trials or significant past-life karmic bond."
+        },
+        "Next_Relationship_Manifestation": {
+            "Optimal_Window": "Calculated in Future_Transit_Summary and Dasha_Timeline_Analysis.",
+            "Core_Requirement": "MD/AD of 1L/7L/Venus OR Transit Jupiter aspecting Natal 7H.",
+            "Love_vs_Arranged": {
+                "Verdict": "Predominantly Arranged/Family-Chosen",
+                "Love_Score": 0,
+                "Arranged_Score": 2,
+                "Key_Indicators": [
+                    "Strong Upapada Lagna lord (Jaimini Upade\u015ba): indicates family-backed union."
+                ]
+            }
+        },
+        "Final_Synthesis_Verdict": {
+            "Promise": "Confirmed",
+            "Quality": "Determined by Navamsa Lord Dignity and Samudrika traits.",
+            "Remedy_Required": "No"
+        }
+    },
+    "Scholarly_Audit_Logs": {
+        "Ayanamsa_Integrity": "Lahiri/Chitra Paksha (Standard Modern V\u0101m\u0101c\u0101ra) - Matches Global standard.",
+        "Formula_Audit": {
+            "Tajika_Vivah_Saham": "Verified Day/Night specific calculation with 30-deg correction.",
+            "KP_Significators": "Verified 2nd, 7th, 11th house sub-lord signification path.",
+            "Double_Transit": "Scholarly Parashari union of Jupiter (5,7,9) and Saturn (3,7,10) aspects.",
+            "Age_Filter": "Chronological age: 24. Focusing on immediate transit manifests."
+        },
+        "Bibliography": [
+            "B\u1e5bhat Par\u0101\u015bara Hor\u0101 \u015a\u0101stra",
+            "Jaimini Upade\u015ba S\u016btras",
+            "Bh\u1e5bgu Nandi N\u0101\u1e0d\u012b",
+            "Prasna Marga"
+        ],
+        "Research_Integrity": "100% loss-less union of researched information across scholarly Jyotisha synthesis."
+    },
+    "Horary_Prasna_Systems": {
+        "Prashna_Report": {
+            "system_6_prashna_verdict": {
+                "score": 5,
+                "max_score": 6,
+                "verdict": "STRONGLY FAVORABLE \u2014 desired outcome very likely",
+                "factors": [
+                    "Benefics in Kendra/Trikona \u2014 supportive",
+                    "Malefics contained in Dusthana \u2014 obstacles controlled",
+                    "Ida Nadi active \u2014 favorable for gentle queries",
+                    "Moon in 7th from Lagna (Kendra) \u2014 strong Prashna chart"
+                ]
+            },
+            "system_4_mook_prashna": {
+                "active_nadi": "Left (Ida)",
+                "answer_tendency": "YES \u2014 favorable outcome",
+                "querent_condition": "Querent is calm, question relates to gentle/creative matters",
+                "success_probability": "High for constructive queries"
+            }
+        }
+    }
+}

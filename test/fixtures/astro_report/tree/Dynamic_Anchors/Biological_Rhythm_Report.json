@@ -1,0 +1,277 @@
+{
+  "Ayurvedic_Profile": {
+    "constitutional_dosha": {
+      "lagna_lord": "Venus",
+      "moon_lord": "Saturn",
+      "strongest_planet": "Moon",
+      "primary_dosha_makeup": "Primary: Kapha (Water/Phlegm) (Strongest Planet), Secondary: Kapha (Water/Phlegm) (Lagna Lord)",
+      "dosha_breakdown_by_planet": {
+        "Sun": "Pitta (Fire/Bile)",
+        "Moon": "Kapha (Water/Phlegm)",
+        "Mars": "Pitta (Fire/Bile)",
+        "Mercury": "Tridosha (Mixed)",
+        "Jupiter": "Kapha (Phlegm/Ether)",
+        "Venus": "Kapha (Water/Phlegm)",
+        "Saturn": "Vata (Air/Wind)",
+        "Rahu": "Vata (Air/Wind)",
+        "Ketu": "Vata (Air/Wind)"
+      }
+    },
+    "vitality_and_immunity": {
+      "status": "Compromised immunity detected.",
+      "lagna_lord_afflictions": [
+        "Placed in Dusthana (6th house)"
+      ],
+      "moon_afflictions": [
+        "None"
+      ]
+    },
+    "bphs_critical_health_points": {
+      "khara_drekkana_22nd": {
+        "kharesh_lord": "Sun",
+        "highly_susceptible_body_part": "Left Calf",
+        "description": "The 22nd Drekkana from Lagna. Its lord (Kharesh) and the body part it signifies are highly vulnerable to disease, surgery, or crisis during its periods."
+      },
+      "64th_navamsa_from_moon": {
+        "lord": "Venus",
+        "description": "The 64th Navamsa lord indicates sudden health crises, psychological trauma, or severe illness when activated by malefic transits or dashas."
+      }
+    },
+    "kala_purusha_anatomy": {
+      "description": "Planets placed in Dusthana houses (6th, 8th, 12th) activate disease in the body region ruled by their sign in the Kala Purusha (Cosmic Man) framework.",
+      "vulnerable_regions": [
+        {
+          "planet": "Venus",
+          "sign_placement": "Libra",
+          "house": 6,
+          "vulnerable_body_region": "Kidneys, Lumbar Region, Lower Back, Bladder",
+          "interpretation": "Venus in Libra (6th house) creates vulnerability in the Kidneys, Lumbar Region, Lower Back, Bladder region."
+        }
+      ]
+    },
+    "sapta_dhatu_tissue_analysis": {
+      "description": "Each planet governs a specific bodily tissue (Dhatu). When a planet is severely afflicted (Dusthana, Debilitation, Combustion, or heavy malefic aspects), its corresponding tissue weakens.",
+      "weakened_tissues": [
+        {
+          "planet": "Mars",
+          "dhatu": "Majja (Bone Marrow/Nerve)",
+          "tissue_function": "Immunity, neural function, reflexive energy, marrow production",
+          "affliction_reasons": [
+            "combust"
+          ],
+          "interpretation": "Mars is afflicted (combust), weakening the Majja (Bone Marrow/Nerve) tissue. This may cause issues related to: Immunity, neural function, reflexive energy, marrow production."
+        },
+        {
+          "planet": "Venus",
+          "dhatu": "Shukra (Reproductive/Semen)",
+          "tissue_function": "Fertility, sexual vitality, hormonal balance, creative energy",
+          "affliction_reasons": [
+            "placed in Dusthana (6th house)"
+          ],
+          "interpretation": "Venus is afflicted (placed in Dusthana (6th house)), weakening the Shukra (Reproductive/Semen) tissue. This may cause issues related to: Fertility, sexual vitality, hormonal balance, creative energy."
+        }
+      ]
+    },
+    "pathological_susceptibilities": {
+      "description": "Based on classical texts (BPHS, Phaladeepika, Saravali), planets placed in Dusthana houses or suffering from debilitation/combustion indicate susceptibility to specific diseases.",
+      "active_pathologies": [
+        {
+          "planet": "Mars",
+          "placement": "Leo (4th house)",
+          "dignity": "Friend",
+          "is_combust": true,
+          "body_rulership": "Rakta (Blood), Mamsa (Muscles), Majja (Marrow), Shira (Head), Upastha (Genitals), Guda (Rectum)",
+          "susceptible_diseases": [
+            "Aghataja Vrana (accidents, burns, cuts & surgical wounds)",
+            "Rakta Pitta & Raktaja Vikara (blood disorders, hemorrhage, Raktachapa/blood pressure)",
+            "Mamsa Shula & Shotha (muscular pain & inflammation)",
+            "Pidika, Visarpa & Pittaja Kushtha (boils, erysipelas & Pitta skin rashes)",
+            "Vishama Jwara (acute inflammatory fevers)",
+            "Arsha, Bhagandara & Gudaja Roga (piles, fistula & rectal diseases)",
+            "Shiro Abhighata (head injuries & concussions)",
+            "Upadamsha & Mutrakricchra (genital infections & urinary disorders)",
+            "Yakrit Vikara & Pittaja Roga (liver inflammation & bile excess)"
+          ],
+          "malefic_aspects": [
+            "Saturn"
+          ]
+        },
+        {
+          "planet": "Venus",
+          "placement": "Libra (6th house)",
+          "dignity": "Moolatrikona",
+          "is_combust": false,
+          "body_rulership": "Vrikka (Kidneys), Shukrashaya (Reproductive Organs), Mukha (Face), Kantha (Throat), Netra (Eyes)",
+          "susceptible_diseases": [
+            "Vandhyatva & Artava Kshaya (infertility & reproductive disorders)",
+            "Upadamsha & Phiranga (venereal diseases)",
+            "Ashmari & Vrikka Roga (kidney stones & renal disorders)",
+            "Prameha & Ikshurasa Meha (sugar-related urinary disorders, Kapha excess)",
+            "Mutrakricchra (painful/difficult urination)",
+            "Dhatukshaya & Shukra Vikara (tissue depletion & reproductive fluid disorders)",
+            "Kantha Roga & Tundikeri (throat diseases & tonsillar swelling)",
+            "Mukha Roga & Vyanga (facial diseases & blemishes)",
+            "Netra Roga \u2014 Vama Netra (eye disorders, left eye weakness)"
+          ],
+          "malefic_aspects": [
+            "None"
+          ]
+        }
+      ]
+    },
+    "dusthana_house_health_analysis": {
+      "description": "Detailed analysis of the 6th (Disease), 8th (Chronic/Death), and 12th (Hospitalization) houses \u2014 their lords, occupants, and health implications.",
+      "houses": {
+        "6th_house": {
+          "sign": "Libra",
+          "signification": "Diseases, immunity, intestines, digestive disorders, enemies of health, wounds, debts",
+          "lord": "Venus",
+          "lord_placement": "Libra (6th house)",
+          "lord_dignity": "Moolatrikona",
+          "occupying_planets": [
+            "Venus"
+          ]
+        },
+        "8th_house": {
+          "sign": "Sagittarius",
+          "signification": "Chronic diseases, death, longevity crisis, genitals, rectum, pelvic region, hidden illnesses",
+          "lord": "Jupiter",
+          "lord_placement": "Cancer (3th house)",
+          "lord_dignity": "Exalted",
+          "occupying_planets": [
+            "Empty"
+          ]
+        },
+        "12th_house": {
+          "sign": "Aries",
+          "signification": "Feet, left eye, hospitalization, confinement, sleep disorders, spiritual problems, bed pleasures",
+          "lord": "Mars",
+          "lord_placement": "Leo (4th house)",
+          "lord_dignity": "Friend",
+          "occupying_planets": [
+            "Empty"
+          ]
+        }
+      }
+    },
+    "ayurvedic_advice": "Focus on pacifying the dominant Dosha through diet and lifestyle. Extra caution is advised during the planetary periods of the Kharesh, 64th Navamsa Lord, and any planet triggering active pathologies. Consult an Ayurvedic practitioner for personalized Dosha management."
+  },
+  "Svara_Shastra": {
+    "source": "Shiva Svarodaya (395 Verses) \u2014 Lord Shiva to Parvati",
+    "timing": {
+      "minutes_since_sunrise": 274.0949164333333,
+      "current_hour_block": 5,
+      "minutes_in_current_tattva": 14.09491643333331
+    },
+    "system_1_nadi_dominance": {
+      "initial_at_sunrise": "Left (Ida)",
+      "current_dominance": "Left (Ida)",
+      "nadi_type": "Lunar/Chandra"
+    },
+    "system_2_tattva_cycle": {
+      "active_tattva": "Aap (Water)",
+      "description": "Auspicious, Growth/Nourishment (16 mins)",
+      "cycle_order": "Prithvi(20m) \u2192 Aap(16m) \u2192 Tejas(12m) \u2192 Vayu(8m) \u2192 Akasha(4m)"
+    },
+    "system_3_breath_length": {
+      "tattva": "Aap (Water)",
+      "exhalation_length_fingers": 16,
+      "exhalation_length_inches": 12,
+      "identification_quality": "Salty taste, White, Half-moon shape on mirror"
+    },
+    "system_4_directional_prediction": {
+      "auspicious_travel_directions": [
+        "South",
+        "West"
+      ],
+      "inauspicious_travel_directions": [
+        "North",
+        "East"
+      ],
+      "travel_guidance": "Long-distance travel is auspicious during Ida flow (Verse 113)."
+    },
+    "system_5_activity_compatibility": {
+      "by_tattva": {
+        "nature": "Auspicious \u2014 growth & movement",
+        "suitable_activities": [
+          "Short-term activities yielding quick results",
+          "Mental work & creative projects",
+          "Healing & cleansing rituals",
+          "Peaceful negotiations",
+          "Water-related ceremonies",
+          "Administering medicine & treatment",
+          "Planting & nurturing growth"
+        ],
+        "unsuitable_for": "May yield mediocre results for long-term material ventures",
+        "general_outcome": "Auspicious; traveler will return safely",
+        "special_rule": "If Water flows in Ida Nadi \u2192 abundant rains & good crops predicted"
+      },
+      "by_nadi": {
+        "nature": "Lunar/Chandra Swara \u2014 gentle, creative, nurturing",
+        "suitable_activities": [
+          "Meditation & spiritual pursuits",
+          "Charity & acts of service",
+          "Healing & administering medicine",
+          "Learning, study & teaching",
+          "Long-distance travel",
+          "Wearing new ornaments/clothes",
+          "Treaty signing & peace-making",
+          "Marriage & auspicious rites",
+          "Building temples & religious works",
+          "Cultivating land & agriculture",
+          "Singing, music & art",
+          "Emotional conversations"
+        ],
+        "unsuitable_for": "Warfare, confrontation, harsh or cruel tasks",
+        "verse_ref": "Verse 113: All works performed during lunar swara are successful"
+      }
+    },
+    "system_6_prashna_svara": {
+      "answer": "Ask from direction South/West for YES; other directions = NO",
+      "active_nadi": "Left (Ida)"
+    },
+    "overall_auspiciousness": {
+      "is_auspicious": true,
+      "reason": "Aap (Water) is auspicious in Ida Nadi"
+    },
+    "reference_constants": {
+      "system_7_longevity_rules": {
+        "continuous_pingala_16_prahars": "Life expectancy: approximately 2 more years",
+        "continuous_pingala_3_days_nights": "Life expectancy: approximately 1 more year",
+        "continuous_pingala_1_month": "Life expectancy: approximately 2 more days",
+        "continuous_sushumna_5_ghatis": "Indicates immediate death / extremely critical condition",
+        "ideal_pattern": "Left (Ida) flows during day, Right (Pingala) at night \u2192 long life",
+        "daily_breath_count": "21,600 breaths per 24 hours (15 per minute) is the ideal rate",
+        "note": "These rules require real-time breath observation and cannot be computed from a birth chart"
+      },
+      "system_9_gender_prediction": {
+        "ida_dominant": "Female child predicted",
+        "pingala_dominant": "Male child predicted",
+        "sushumna_dominant": "Indeterminate / Napumsaka (neither) / miscarriage risk",
+        "note": "Requires observation of active Nadi at the exact moment of conception"
+      },
+      "system_10_death_signs": {
+        "cannot_see_eyebrow_shadow": "Death predicted in 9 days",
+        "cannot_hear_sound_when_ears_closed": "Death predicted in 7 days",
+        "tongue_appears_black": "Death predicted in 6 months",
+        "note": "These are observational signs, not chart-computed"
+      }
+    }
+  },
+  "Panchapakshi_Biorhythms": {
+    "birth_details": {
+      "janma_pakshi": "Cock",
+      "paksha": "Shukla"
+    },
+    "current_state": {
+      "mode": "Day",
+      "paksha": "Krishna",
+      "yama_number": 3,
+      "activity": "Eat",
+      "minutes_into_yama": 2.974899446666677,
+      "yama_duration_min": 135.56000849333333,
+      "night_activity": null
+    }
+  },
+  "Hindu_Calendar_Ritu": "Monsoon"
+}

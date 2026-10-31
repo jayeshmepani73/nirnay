@@ -9,6 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../astrology/astronomy/jme_compat.dart';
 import '../../astrology/core/config.dart' as config;
+import '../../astrology/core/py_compat.dart' show PyDateTime;
+import '../../astrology/core/py_json.dart' show pyJsonDumps;
 import '../../astrology/core/runtime_clock.dart';
 import '../../astrology/report/natal_report.dart';
 
@@ -184,11 +186,11 @@ class KundliController extends ChangeNotifier {
       }
       final birth = active.birth;
       final name = active.name;
-      await Isolate.run(() {
+      final live = await Isolate.run(() {
         configureJmeCompat(kernelPath: k);
         final now = configureRun(const [], const {});
         Directory(out).createSync(recursive: true);
-        NatalReport(
+        final report = NatalReport(
           birth: birth,
           current: {
             'latitude': birth['latitude']!,
@@ -200,9 +202,13 @@ class KundliController extends ChangeNotifier {
           outDir: out,
           yogaDbPath: yogaPath,
           name: name,
-        ).runWithAppExtras();
+        );
+        report.runWithAppExtras();
+        return liveSections(report.exported);
       });
-      _cache.clear();
+      _cache
+        ..clear()
+        ..addAll(live);
       generatedAt = DateTime.now();
     } on Object catch (e) {
       error = '$e';
@@ -262,6 +268,25 @@ class KundliController extends ChangeNotifier {
     _cache[rel] = v;
     return v;
   }
+}
+
+/// The sections computed by the engines in this run, as the screens read
+/// them (JSON values), keyed like the report files. Dasha timelines are
+/// left to the files, which reshape them on export.
+Map<String, Object?> liveSections(Map<String, Object?> exported) {
+  final out = <String, Object?>{};
+  for (final e in exported.entries) {
+    if (e.key.startsWith('Dashas/') || !e.key.contains('/')) {
+      continue;
+    }
+    try {
+      out[e.key] = jsonDecode(pyJsonDumps(e.value,
+          defaultFn: (o) => o is PyDateTime ? o.isoformat() : '$o'));
+    } on Object {
+      // Values Python itself cannot encode stay file-backed.
+    }
+  }
+  return out;
 }
 
 /// Orders `D2` before `D10` and plain text alphabetically.

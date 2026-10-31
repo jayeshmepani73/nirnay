@@ -1,0 +1,239 @@
+{
+  "Basic_Details": {
+    "Ascendant": "Taurus",
+    "Ascendant_Lord": "Venus",
+    "Rasi": "Capricorn",
+    "Rasi_Lord": "Saturn",
+    "Nakshatra": "Uttara Ashadha",
+    "Nakshatra_Lord": "Sun",
+    "Charan": 3,
+    "Julian_Day": "2452534.27"
+  },
+  "Hindu_Calendar": {
+    "Ayana": "Southward Course",
+    "Ritu": "Monsoon",
+    "Vikram_Samvat": 2059,
+    "Gujarati_Samvat": 2058,
+    "Saka_Samvat": 1924,
+    "Kali_Samvat": 5103,
+    "Samvatsara": "Chitrabhanu",
+    "Samvatsara_South": "Chitrabhanu",
+    "Samvatsara_South_Prefix": "South",
+    "Samvatsara_North": "Manmatha",
+    "Samvatsara_Brihaspati": "Durmukhi",
+    "Samvatsara_Brihaspati_Model": "classical_ss",
+    "Samvatsara_Brihaspati_Model_Status": "canonical",
+    "Samvatsara_North_Display": "Manmatha / Durmukhi",
+    "Samvatsara_Gujarati": "Vijaya",
+    "Samvatsara_Systems": {
+      "south_shaka": {
+        "region": "South",
+        "era": "Shaka",
+        "era_year": 1924,
+        "name": "Chitrabhanu",
+        "system": "south_lunisolar_continuous"
+      },
+      "north_vikram": {
+        "region": "North",
+        "era": "Vikram_Chaitradi",
+        "era_year": 2059,
+        "name": "Manmatha",
+        "system": "north_lunisolar"
+      },
+      "north_brihaspati": {
+        "region": "North/Classical",
+        "era": "Barhaspatya_Mean_Sign",
+        "era_year": null,
+        "name": "Durmukhi",
+        "system": "barhaspatya_mean_sign",
+        "model": "classical_ss",
+        "model_status": "canonical",
+        "model_family": "traditional_barhaspatya"
+      },
+      "gujarati_vikram": {
+        "region": "Gujarat",
+        "era": "Gujarati_Vikram",
+        "era_year": 2058,
+        "name": "Vijaya",
+        "system": "gujarati_lunisolar"
+      }
+    },
+    "Month_Amanta": "Bhadrapada",
+    "Month_Purnimanta": "Bhadrapada",
+    "Calendar_Type": "Purnimanta / Amavasyant (Calculated)"
+  },
+  "Chart_Auxiliary": {
+    "Dasha_Balance": "Sun 1 Y 10 M 8 D",
+    "Sun_Sign": "Leo",
+    "Moon_Sign": "Capricorn"
+  },
+  "Dosha_Analysis": {
+    "Mangal_Dosha": {
+      "Has_Dosha": true,
+      "Status": "LESS_EFFECTIVE",
+      "Description": "Present (from Lagna)",
+      "Exceptions": "Leo",
+      "Has_Dosha_With_Cancellation": false,
+      "Remedies": {
+        "Simple": "Feed red lentils and jaggery to cows on Tuesdays. Recite Hanuman Chalisa.",
+        "Mantra": "Om Kram Krim Krom Sah Bhomayay Namah. \nRecite Batuk Bhairav Mantra: 'Om Hreen Bum Batu-Kaye Apad-Uddha-Ranaye Kuru Kuru Batu-Kaye Hreen Om Namah Shivaye'",
+        "Pooja": "Kumbh Vivah is a ritual incase of High Mangal Dosha."
+      }
+    },
+    "Pitra_Dosha": {
+      "Has_Dosha": false,
+      "Type": "None",
+      "Mode": "jp_8_34",
+      "Description": "No Pitra Dosha.",
+      "Effects": [
+        "None"
+      ]
+    },
+    "Kaalsarp_Dosha": {
+      "Has_Dosha": false,
+      "Type": "None",
+      "Direction": "None",
+      "Description": "No Kaalsarp Dosha Detected."
+    }
+  },
+  "Panchanga": {
+    "Tithi": {
+      "index": 11,
+      "name": "Eleventh Lunar Day of Bright Half",
+      "paksha": "Shukla",
+      "paksha_name": "Bright Half (waxing)",
+      "fraction_left": 0.4969254083288064
+    },
+    "Vara": {
+      "index": 1,
+      "name": "Monday"
+    },
+    "Nakshatra": {
+      "name": "Uttara Ashadha",
+      "pada": 3,
+      "lord": "Sun"
+    },
+    "Yoga": {
+      "index": 5,
+      "name": "Shobhana"
+    },
+    "Karana": {
+      "name": "Vishti",
+      "index": 22
+    },
+    "Sunrise": "06:38:00",
+    "Sunset": "18:54:16",
+    "Ishtkaal": "42:50:34",
+    "Ishtkaal_30": "42:50:34",
+    "Ishtkaal_30_Parts": {
+      "ghati": 42,
+      "pala": 50,
+      "vipala": 34
+    },
+    "Ishtkaal_60": "43:13:36",
+    "Ishtkaal_60_Parts": {
+      "ghati": 43,
+      "pala": 13,
+      "vipala": 36
+    },
+    "Ishtkaal_Parts": {
+      "ghati": 42,
+      "pala": 50,
+      "vipala": 34
+    },
+    "sun_sunrise_lon": 149.13616041038708,
+    "moon_sunrise_lon": 266.7773508529052,
+    "sunrise_hm": [
+      6,
+      38
+    ],
+    "sunrise_dt": "2002-09-16T06:38:00.408364+05:30",
+    "sunset_dt": "2002-09-16T18:54:16.384322+05:30",
+    "next_sunrise_dt": "2002-09-17T06:38:18.910456+05:30"
+  },
+  "Avkahada_Chakra": {
+    "Varna": "Vaishya",
+    "Vashya": "Chatushpad",
+    "Yoni": "Mongoose",
+    "Gana": "Manushya",
+    "Nadi": "Antya",
+    "Symbol": "Tusk",
+    "Name_Alphabet": "Ja",
+    "Tatva": "Earth",
+    "Yunja": "Parbhaag",
+    "Paya": "Copper (Nakshatra) / Silver (House)"
+  },
+  "Ghatak_Chakra": {
+    "Bad_Month": "Baisakh",
+    "Bad_Tithi": "4, 9, 14",
+    "Bad_Day": "Tuesday",
+    "Bad_Nakshatra": "Rohini",
+    "Bad_Yoga": "Ganda",
+    "Bad_Karan": "Shakuni",
+    "Bad_Prahar": "4",
+    "Bad_Lagna": "Aquarius",
+    "Bad_Rasi": "Singh",
+    "Bad_Planets": "Moon, Mars, Jupiter (Calc)"
+  },
+  "Favourable_Points": {
+    "Numerology": {
+      "Name_Number": 4,
+      "Name_Number_Chaldean": 4,
+      "Name_Number_Pythagorean": 9,
+      "Radical_Number": 7,
+      "Radical_Ruler": "Ketu",
+      "Destiny_Number": 2,
+      "Friendly_Numbers": "5, 6, 8",
+      "Evil_Numbers": "1, 2, 9",
+      "Neutral_Numbers": "3, 4"
+    },
+    "Gemstones": {
+      "Life_Stone": {
+        "Type": "Life Stone",
+        "Stone": "Diamond",
+        "Planet": "Venus",
+        "Metal": "Silver",
+        "Finger": "Middle Finger",
+        "Mantra": "Om Ven Namah"
+      },
+      "Lucky_Stone": {
+        "Type": "Lucky Stone",
+        "Stone": "Blue Sapphire",
+        "Planet": "Saturn",
+        "Metal": "Iron",
+        "Finger": "Middle Finger",
+        "Mantra": "Om Sat Namah"
+      },
+      "Benefic_Stone": {
+        "Type": "Benefic Stone",
+        "Stone": "Emerald",
+        "Planet": "Mercury",
+        "Metal": "Gold",
+        "Finger": "Little Finger",
+        "Mantra": "Om Mer Namah"
+      }
+    },
+    "Astrological_Points": {
+      "Yogakaraka": "Saturn",
+      "Lucky_Numbers": "6, 15, 24, 33",
+      "Lucky_Days": "Wed, Fri, Sat",
+      "Lucky_Stone": "Blue Sapphire",
+      "Lucky_Metal": "Iron",
+      "Friendly_Signs": "Capricorn, Aquarius, Taurus, Libra, Gemini, Virgo, Cancer, Leo",
+      "Good_Planets": "Mercury, Saturn"
+    }
+  },
+  "Birth_Details": {
+    "Date": "16-09-2002",
+    "Time": "23:55:40",
+    "Place": "Bhuj, Gujarat, India",
+    "Latitude": 23.25,
+    "Longitude": 69.666667,
+    "Timezone": "Asia/Kolkata"
+  },
+  "Configuration": {
+    "Ayanamsa": "TRUE_LAHIRI",
+    "Ayanamsa_Degree": "23.874740",
+    "Calculation_Engine": "JPL Moshier Ephemeris (jpl-moshier-ephemeris-python)"
+  }
+}

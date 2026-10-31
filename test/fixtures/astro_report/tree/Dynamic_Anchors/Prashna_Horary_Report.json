@@ -1,0 +1,64 @@
+{
+  "source": "Pra\u015bna M\u0101rga (1649 CE) / Pra\u015bna Tantra / Krishneeya",
+  "system_1_arudha_rashi": {
+    "note": "No question number provided \u2014 use Mook Prashna (System 4)"
+  },
+  "system_2_chhatra_rashi": {
+    "prashna_lagna_idx": 8,
+    "prashna_lagna_name": "Dhanu (Sagittarius)",
+    "chhatra_rashi_idx": 2,
+    "chhatra_rashi_name": "Mithuna (Gemini)",
+    "meaning": "The 7th house from Prashna Lagna acts as protective umbrella",
+    "strength_note": "If Chhatra lord is strong (exalted/own/friendly sign) \u2192 protection assured"
+  },
+  "system_3_directional_significator": {
+    "note": "No direction provided \u2014 significator not computed"
+  },
+  "system_4_mook_prashna": {
+    "active_nadi": "Left (Ida)",
+    "answer_tendency": "YES \u2014 favorable outcome",
+    "querent_condition": "Querent is calm, question relates to gentle/creative matters",
+    "success_probability": "High for constructive queries"
+  },
+  "system_5_prashna_lagna_strength": {
+    "prashna_lagna": "Dhanu (Sagittarius)",
+    "moon_sign": "Mithuna (Gemini)",
+    "benefics_in_kendra": [
+      "Moon"
+    ],
+    "benefics_in_trikona": [
+      "Jupiter"
+    ],
+    "malefics_in_dusthana": [
+      "Mars"
+    ],
+    "lagna_lord_dignity": "Unknown",
+    "is_lagna_strong": true,
+    "are_malefics_contained": true
+  },
+  "system_6_prashna_verdict": {
+    "score": 5,
+    "max_score": 6,
+    "verdict": "STRONGLY FAVORABLE \u2014 desired outcome very likely",
+    "factors": [
+      "Benefics in Kendra/Trikona \u2014 supportive",
+      "Malefics contained in Dusthana \u2014 obstacles controlled",
+      "Ida Nadi active \u2014 favorable for gentle queries",
+      "Moon in 7th from Lagna (Kendra) \u2014 strong Prashna chart"
+    ]
+  },
+  "reference_house_meanings": {
+    "1": "Self, body, health, appearance, character of querent",
+    "2": "Wealth, family, speech, food, possessions",
+    "3": "Siblings, courage, communication, short travel",
+    "4": "Mother, land, vehicles, home, happiness, education",
+    "5": "Children, intelligence, mantras, past merit (purva punya)",
+    "6": "Enemies, disease, debts, obstacles, servants, litigation",
+    "7": "Spouse, business partner, trade, missing person, war",
+    "8": "Death, longevity, hidden things, inheritance, occult",
+    "9": "Father, guru, dharma, fortune, long-distance travel, pilgrimage",
+    "10": "Career, karma, authority, government, public life",
+    "11": "Gains, fulfillment, elder siblings, income, desires",
+    "12": "Loss, expenditure, imprisonment, moksha, foreign lands"
+  }
+}
