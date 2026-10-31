@@ -48,3 +48,9 @@ Every output file is listed in a "All data" explorer (JsonTreeView), so no field
 3. Hub, birth input, Chart, Strength, Dashas.
 4. The remaining areas, one at a time.
 5. Analyze, test, Linux desktop build, screenshots.
+
+## Panchanga-dependent reports and coverage (2026-10-31)
+- Hub areas added: **Birth summary** (Natal horoscope analysis, panchanga predictions, Kunda lagna), **Muhurta now** (muhurta report, Sankranti phala), **Rhythms & Prashna** (biological rhythm, svara, individual transit, prashna). Master marriage analysis has dedicated visuals in the Relationship area.
+- Dedicated builders live in `lib/ui/astro/widgets/report_visuals.dart` and apply wherever the file opens (hub areas and the All data explorer).
+- Generation keeps every section in memory from the engine run (`liveSections`); the written files are the cache for later launches.
+- Coverage matrix: `docs/FRONTEND_COVERAGE.md` (76 of 157 files / 309 of 793 sections dedicated; the rest render through the generic view in their area tabs). Next pieces: KP, Jaimini, Nadi, Tajika, Lal Kitab, medical/gemology, classical texts, esoteric chakras.

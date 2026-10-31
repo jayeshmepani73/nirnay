@@ -79,6 +79,22 @@ void main() {
           controller: c, title: 'Jaimini', folders: const ['Jaimini']),
       'nadi': AreaScreen(
           controller: c, title: 'Nadi & Bhrigu', folders: const ['Nadi']),
+      for (final (n, rel) in const [
+        ('natal_analysis', 'Core_Horoscope/Natal_Horoscope_Analysis'),
+        ('panchanga_predictions', 'Panchanga_Muhurta/Panchanga_Predictions'),
+        ('kunda_lagna', 'Panchanga_Muhurta/Kunda_Lagna_Rectification'),
+        ('muhurta', 'Panchanga_Muhurta/Muhurta_Report'),
+        ('sankranti', 'Panchanga_Muhurta/Sankranti_Phala_Report'),
+        ('svara', 'Dynamic_Anchors/Svara_Shastra_Report'),
+        ('bio_rhythm', 'Dynamic_Anchors/Biological_Rhythm_Report'),
+        ('individual_transit', 'Dynamic_Anchors/Individual_Transit_Report'),
+        ('prashna', 'Dynamic_Anchors/Prashna_Horary_Report'),
+        ('marriage', 'Relationship/Master_Marriage_Analysis'),
+      ])
+        n: AreaScreen(
+            controller: c,
+            title: rel.split('/').last.replaceAll('_', ' '),
+            sections: [rel]),
     };
     for (final MapEntry(key: name, value: w) in shots.entries) {
       final key = GlobalKey();
