@@ -36,12 +36,21 @@ void main() {
 
   testWidgets('cards, stats, chips, bullets and tables render', (t) async {
     await t.pumpWidget(_wrap(const Column(children: [
-      InfoCard(title: 'Card', subtitle: 'sub', icon: Icons.star, child: Text('body')),
+      InfoCard(
+          title: 'Card',
+          subtitle: 'sub',
+          icon: Icons.star,
+          child: Text('body')),
       StatGrid(tiles: [StatTile(label: 'L', value: '42')]),
       ChipWrap(labels: ['a', 'b']),
       BulletList(items: ['one', 'two']),
       KeyValueTable(rows: [('k', 'v')]),
-      DataTableCard(columns: ['A', 'B'], rows: [['1', '2']]),
+      DataTableCard(columns: [
+        'A',
+        'B'
+      ], rows: [
+        ['1', '2']
+      ]),
       SectionAccordion(title: 'Acc', children: [Text('inside')]),
     ])));
     expect(find.text('Card'), findsOneWidget);
@@ -55,15 +64,38 @@ void main() {
 
   testWidgets('plots and timeline paint without errors', (t) async {
     await t.pumpWidget(_wrap(const Column(children: [
-      BarChartView(data: [Datum('Su', 5), Datum('Mo', 7)], reference: 6, referenceLabel: 'min'),
+      BarChartView(
+          data: [Datum('Su', 5), Datum('Mo', 7)],
+          reference: 6,
+          referenceLabel: 'min'),
       HBarChartView(data: [Datum('x', 1), Datum('y', -2)]),
-      LineChartView(xLabels: ['a', 'b', 'c'], series: {'s': [1, 3, 2], 't': [2, 2, 2]}),
-      RadarChartView(axes: ['a', 'b', 'c', 'd'], series: {'s': [1, 2, 3, 4]}),
+      LineChartView(xLabels: [
+        'a',
+        'b',
+        'c'
+      ], series: {
+        's': [1, 3, 2],
+        't': [2, 2, 2]
+      }),
+      RadarChartView(axes: [
+        'a',
+        'b',
+        'c',
+        'd'
+      ], series: {
+        's': [1, 2, 3, 4]
+      }),
       TimelineView(now: 2.5, periods: [
         Period(label: 'Sun', start: 0, end: 2, startText: '0', endText: '2'),
-        Period(label: 'Moon', start: 2, end: 5, startText: '2', endText: '5', children: [
-          Period(label: 'Mars', start: 2, end: 3),
-        ]),
+        Period(
+            label: 'Moon',
+            start: 2,
+            end: 5,
+            startText: '2',
+            endText: '5',
+            children: [
+              Period(label: 'Mars', start: 2, end: 3),
+            ]),
       ]),
     ])));
     expect(t.takeException(), isNull);
@@ -71,7 +103,8 @@ void main() {
     expect(find.text('Mars'), findsOneWidget); // active period expanded
   });
 
-  testWidgets('json tree shows flat values, record tables and nested sections', (t) async {
+  testWidgets('json tree shows flat values, record tables and nested sections',
+      (t) async {
     await t.pumpWidget(_wrap(const JsonTreeView(data: {
       'Total_Score': 12.5,
       'longitude': [10, 5, 30.0],

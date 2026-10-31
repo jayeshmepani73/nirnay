@@ -25,17 +25,27 @@ class Period {
 }
 
 const List<Color> timelinePalette = [
-  Color(0xFFC96A1B), Color(0xFF406B64), Color(0xFF7E57C2), Color(0xFF1E88E5),
-  Color(0xFFD81B60), Color(0xFF43A047), Color(0xFF8D5B2A), Color(0xFF00897B),
-  Color(0xFF6D4C41), Color(0xFF5C6BC0), Color(0xFFF4511E), Color(0xFF7CB342),
+  Color(0xFFC96A1B),
+  Color(0xFF406B64),
+  Color(0xFF7E57C2),
+  Color(0xFF1E88E5),
+  Color(0xFFD81B60),
+  Color(0xFF43A047),
+  Color(0xFF8D5B2A),
+  Color(0xFF00897B),
+  Color(0xFF6D4C41),
+  Color(0xFF5C6BC0),
+  Color(0xFFF4511E),
+  Color(0xFF7CB342),
 ];
 
-Color _colorFor(String label) =>
-    timelinePalette[label.codeUnits.fold<int>(0, (a, b) => a + b) % timelinePalette.length];
+Color _colorFor(String label) => timelinePalette[
+    label.codeUnits.fold<int>(0, (a, b) => a + b) % timelinePalette.length];
 
 /// Proportional strip of periods with a "now" marker.
 class TimelineStrip extends StatelessWidget {
-  const TimelineStrip({required this.periods, super.key, this.now, this.height = 34});
+  const TimelineStrip(
+      {required this.periods, super.key, this.now, this.height = 34});
 
   final List<Period> periods;
   final double? now;
@@ -103,13 +113,13 @@ class TimelineView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        TimelineStrip(periods: periods, now: now),
-        const SizedBox(height: 8),
-        for (final p in periods) _PeriodTile(period: p, now: now, depth: 0),
-      ],
-    );
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TimelineStrip(periods: periods, now: now),
+          const SizedBox(height: 8),
+          for (final p in periods) _PeriodTile(period: p, now: now, depth: 0),
+        ],
+      );
 }
 
 class _PeriodTile extends StatelessWidget {
@@ -131,25 +141,31 @@ class _PeriodTile extends StatelessWidget {
         Container(
           width: 10,
           height: 10,
-          decoration: BoxDecoration(color: _colorFor(period.label), shape: BoxShape.circle),
+          decoration: BoxDecoration(
+              color: _colorFor(period.label), shape: BoxShape.circle),
         ),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             period.label,
             style: active
-                ? theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)
+                ? theme.textTheme.bodyMedium
+                    ?.copyWith(fontWeight: FontWeight.w700)
                 : theme.textTheme.bodyMedium,
           ),
         ),
-        if (active) Icon(Icons.play_arrow_rounded, size: 16, color: theme.colorScheme.primary),
+        if (active)
+          Icon(Icons.play_arrow_rounded,
+              size: 16, color: theme.colorScheme.primary),
       ],
     );
     final sub = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('${period.startText} → ${period.endText}', style: theme.textTheme.bodySmall),
-        if (period.detail != null) Text(period.detail!, style: theme.textTheme.bodySmall),
+        Text('${period.startText} → ${period.endText}',
+            style: theme.textTheme.bodySmall),
+        if (period.detail != null)
+          Text(period.detail!, style: theme.textTheme.bodySmall),
         if (progress != null)
           Padding(
             padding: const EdgeInsets.only(top: 4),

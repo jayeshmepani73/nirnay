@@ -11,7 +11,10 @@ String prettyKey(Object? k) {
 bool _isScalar(Object? v) => v == null || v is num || v is String || v is bool;
 
 bool _isDms(Object? v) =>
-    v is List && v.length == 3 && v.every((e) => e is num) && (v[0] as num) == (v[0] as num).truncate();
+    v is List &&
+    v.length == 3 &&
+    v.every((e) => e is num) &&
+    (v[0] as num) == (v[0] as num).truncate();
 
 /// Text for a scalar or a short scalar list.
 String formatValue(Object? v, {String? key}) {
@@ -22,7 +25,9 @@ String formatValue(Object? v, {String? key}) {
     if (v.isNaN || v.isInfinite) {
       return '$v';
     }
-    return v == v.truncateToDouble() ? v.toStringAsFixed(1) : v.toStringAsFixed(4);
+    return v == v.truncateToDouble()
+        ? v.toStringAsFixed(1)
+        : v.toStringAsFixed(4);
   }
   if (v is bool) {
     return v ? 'Yes' : 'No';
@@ -39,7 +44,10 @@ String formatValue(Object? v, {String? key}) {
 
 bool _dmsKey(String k) {
   final l = k.toLowerCase();
-  return l.contains('longitude') || l.contains('degree') || l.contains('dms') || l == 'lon';
+  return l.contains('longitude') ||
+      l.contains('degree') ||
+      l.contains('dms') ||
+      l == 'lon';
 }
 
 bool _isFlat(Object? v) =>
@@ -86,7 +94,8 @@ class JsonTreeView extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (var i = 0; i < d.length; i++) _nested(context, _itemTitle(d[i], i), d[i]),
+          for (var i = 0; i < d.length; i++)
+            _nested(context, _itemTitle(d[i], i), d[i]),
         ],
       );
     }
@@ -110,7 +119,17 @@ class JsonTreeView extends StatelessWidget {
 
   static String _itemTitle(Object? v, int i) {
     if (v is Map) {
-      for (final k in const ['name', 'planet', 'lord', 'sign', 'house', 'title', 'yoga', 'label', 'id']) {
+      for (final k in const [
+        'name',
+        'planet',
+        'lord',
+        'sign',
+        'house',
+        'title',
+        'yoga',
+        'label',
+        'id'
+      ]) {
         final x = v[k];
         if (x != null && _isScalar(x)) {
           return '${prettyKey(k)}: ${formatValue(x)}';

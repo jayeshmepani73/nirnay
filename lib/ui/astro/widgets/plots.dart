@@ -70,7 +70,8 @@ class _BarPainter extends CustomPainter {
   final double? reference;
   final String? referenceLabel;
 
-  void _label(Canvas c, String s, Offset at, {double maxW = 60, bool center = true, double size = 10}) {
+  void _label(Canvas c, String s, Offset at,
+      {double maxW = 60, bool center = true, double size = 10}) {
     final tp = TextPainter(
       text: TextSpan(text: s, style: text.copyWith(fontSize: size)),
       textDirection: TextDirection.ltr,
@@ -109,7 +110,8 @@ class _BarPainter extends CustomPainter {
           cx + barW / 2, math.max(y(d.value), y(0)));
       canvas.drawRRect(
         RRect.fromRectAndCorners(r,
-            topLeft: const Radius.circular(4), topRight: const Radius.circular(4)),
+            topLeft: const Radius.circular(4),
+            topRight: const Radius.circular(4)),
         Paint()..color = d.color ?? color,
       );
       _label(canvas, _fmt(d.value), Offset(cx, r.top - 13), maxW: slot);
@@ -124,7 +126,8 @@ class _BarPainter extends CustomPainter {
         canvas.drawLine(Offset(x, ry), Offset(x + 4, ry), p);
       }
       if (referenceLabel != null) {
-        _label(canvas, referenceLabel!, Offset(2, ry - 12), center: false, maxW: 160);
+        _label(canvas, referenceLabel!, Offset(2, ry - 12),
+            center: false, maxW: 160);
       }
     }
   }
@@ -135,7 +138,8 @@ class _BarPainter extends CustomPainter {
 
 /// Horizontal bars, good for long labels.
 class HBarChartView extends StatelessWidget {
-  const HBarChartView({required this.data, super.key, this.color, this.maxValue});
+  const HBarChartView(
+      {required this.data, super.key, this.color, this.maxValue});
 
   final List<Datum> data;
   final Color? color;
@@ -144,8 +148,8 @@ class HBarChartView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final maxV = maxValue ??
-        data.map((d) => d.value.abs()).fold<double>(0, math.max);
+    final maxV =
+        maxValue ?? data.map((d) => d.value.abs()).fold<double>(0, math.max);
     return Column(
       children: [
         for (final d in data)
@@ -166,7 +170,8 @@ class HBarChartView extends StatelessWidget {
                       value: maxV == 0 ? 0 : (d.value.abs() / maxV).clamp(0, 1),
                       minHeight: 12,
                       color: d.color ?? color ?? theme.colorScheme.primary,
-                      backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                      backgroundColor:
+                          theme.colorScheme.surfaceContainerHighest,
                     ),
                   ),
                 ),
@@ -198,9 +203,15 @@ class LineChartView extends StatelessWidget {
   final double height;
 
   static const _palette = [
-    Color(0xFFC96A1B), Color(0xFF406B64), Color(0xFF7E57C2),
-    Color(0xFF1E88E5), Color(0xFFD81B60), Color(0xFF43A047),
-    Color(0xFF8D5B2A), Color(0xFF00897B), Color(0xFF6D4C41),
+    Color(0xFFC96A1B),
+    Color(0xFF406B64),
+    Color(0xFF7E57C2),
+    Color(0xFF1E88E5),
+    Color(0xFFD81B60),
+    Color(0xFF43A047),
+    Color(0xFF8D5B2A),
+    Color(0xFF00897B),
+    Color(0xFF6D4C41),
   ];
 
   @override
@@ -217,7 +228,10 @@ class LineChartView extends StatelessWidget {
             painter: _LinePainter(
               xLabels: xLabels,
               series: series,
-              colors: [for (var i = 0; i < names.length; i++) _palette[i % _palette.length]],
+              colors: [
+                for (var i = 0; i < names.length; i++)
+                  _palette[i % _palette.length]
+              ],
               text: theme.textTheme.bodySmall!,
               grid: theme.dividerColor,
             ),
@@ -229,7 +243,10 @@ class LineChartView extends StatelessWidget {
             children: [
               for (var i = 0; i < names.length; i++)
                 Row(mainAxisSize: MainAxisSize.min, children: [
-                  Container(width: 10, height: 10, color: _palette[i % _palette.length]),
+                  Container(
+                      width: 10,
+                      height: 10,
+                      color: _palette[i % _palette.length]),
                   const SizedBox(width: 4),
                   Text(names[i], style: theme.textTheme.bodySmall),
                 ]),
@@ -269,7 +286,8 @@ class _LinePainter extends CustomPainter {
     final span = maxV == minV ? 1.0 : maxV - minV;
     final w = size.width - left;
     final h = size.height - bottom - top;
-    double x(int i) => left + (xLabels.length == 1 ? w / 2 : w * i / (xLabels.length - 1));
+    double x(int i) =>
+        left + (xLabels.length == 1 ? w / 2 : w * i / (xLabels.length - 1));
     double y(double v) => top + h * (maxV - v) / span;
     final gp = Paint()
       ..color = grid.withValues(alpha: 0.4)
@@ -278,7 +296,9 @@ class _LinePainter extends CustomPainter {
       final v = minV + span * k / 4;
       canvas.drawLine(Offset(left, y(v)), Offset(size.width, y(v)), gp);
       final tp = TextPainter(
-        text: TextSpan(text: _fmt(double.parse(v.toStringAsFixed(1))), style: text.copyWith(fontSize: 9)),
+        text: TextSpan(
+            text: _fmt(double.parse(v.toStringAsFixed(1))),
+            style: text.copyWith(fontSize: 9)),
         textDirection: TextDirection.ltr,
       )..layout();
       tp.paint(canvas, Offset(0, y(v) - 6));
@@ -374,8 +394,8 @@ class _RadarPainter extends CustomPainter {
     }
     final c = size.center(Offset.zero);
     final r = size.shortestSide / 2 - 28;
-    final maxV = maxValue ??
-        series.values.expand((e) => e).fold<double>(0, math.max);
+    final maxV =
+        maxValue ?? series.values.expand((e) => e).fold<double>(0, math.max);
     Offset pt(int i, double frac) {
       final a = -math.pi / 2 + 2 * math.pi * i / n;
       return c + Offset(math.cos(a), math.sin(a)) * r * frac;

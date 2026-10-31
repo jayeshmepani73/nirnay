@@ -22,8 +22,14 @@ void main() {
     ensureJme();
     const iso = '2026-10-31T06:00:00Z';
     configureRun(const [], const {'ASTRO_NOW_UTC': iso});
-    final out = Directory.systemTemp.createTempSync('natal_report_');
-    addTearDown(() => out.deleteSync(recursive: true));
+    // NATAL_REPORT_OUT keeps the generated tree for inspection.
+    final keep = Platform.environment['NATAL_REPORT_OUT'];
+    final out = keep != null
+        ? (Directory(keep)..createSync(recursive: true))
+        : Directory.systemTemp.createTempSync('natal_report_');
+    if (keep == null) {
+      addTearDown(() => out.deleteSync(recursive: true));
+    }
     NatalReport(
       birth: config.birth,
       current: config.current,

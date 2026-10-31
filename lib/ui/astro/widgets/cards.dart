@@ -134,16 +134,16 @@ class StatGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-      builder: (context, c) {
-        final cols = (c.maxWidth / minTileWidth).floor().clamp(1, 6);
-        final w = (c.maxWidth - (cols - 1) * 8) / cols;
-        return Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [for (final t in tiles) SizedBox(width: w, child: t)],
-        );
-      },
-    );
+        builder: (context, c) {
+          final cols = (c.maxWidth / minTileWidth).floor().clamp(1, 6);
+          final w = (c.maxWidth - (cols - 1) * 8) / cols;
+          return Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [for (final t in tiles) SizedBox(width: w, child: t)],
+          );
+        },
+      );
 }
 
 /// Expandable section.
@@ -165,18 +165,18 @@ class SectionAccordion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      clipBehavior: Clip.antiAlias,
-      child: ExpansionTile(
-        leading: icon == null ? null : Icon(icon),
-        title: Text(title),
-        subtitle: subtitle == null ? null : Text(subtitle!),
-        initiallyExpanded: initiallyExpanded,
-        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-        expandedCrossAxisAlignment: CrossAxisAlignment.start,
-        children: children,
-      ),
-    );
+        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        clipBehavior: Clip.antiAlias,
+        child: ExpansionTile(
+          leading: icon == null ? null : Icon(icon),
+          title: Text(title),
+          subtitle: subtitle == null ? null : Text(subtitle!),
+          initiallyExpanded: initiallyExpanded,
+          childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          expandedCrossAxisAlignment: CrossAxisAlignment.start,
+          children: children,
+        ),
+      );
 }
 
 /// Two-column label/value table.
@@ -189,14 +189,18 @@ class KeyValueTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Table(
-      columnWidths: const {0: IntrinsicColumnWidth(flex: 1), 1: FlexColumnWidth(2)},
+      columnWidths: const {
+        0: IntrinsicColumnWidth(flex: 1),
+        1: FlexColumnWidth(2)
+      },
       defaultVerticalAlignment: TableCellVerticalAlignment.top,
       children: [
         for (final (k, v) in rows)
           TableRow(
             decoration: BoxDecoration(
               border: Border(
-                bottom: BorderSide(color: theme.dividerColor.withValues(alpha: 0.4)),
+                bottom: BorderSide(
+                    color: theme.dividerColor.withValues(alpha: 0.4)),
               ),
             ),
             children: [
@@ -238,8 +242,8 @@ class DataTableCard extends StatelessWidget {
         dataRowMinHeight: 30,
         dataRowMaxHeight: 52,
         columnSpacing: 16,
-        headingTextStyle: theme.textTheme.labelMedium
-            ?.copyWith(fontWeight: FontWeight.w700),
+        headingTextStyle:
+            theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
         columns: [for (final c in columns) DataColumn(label: Text(c))],
         rows: [
           for (var r = 0; r < rows.length; r++)
@@ -266,7 +270,12 @@ class DataTableCard extends StatelessWidget {
 
 /// Wrap of chips.
 class ChipWrap extends StatelessWidget {
-  const ChipWrap({required this.labels, super.key, this.color, this.selected, this.onSelected});
+  const ChipWrap(
+      {required this.labels,
+      super.key,
+      this.color,
+      this.selected,
+      this.onSelected});
 
   final List<String> labels;
   final Color? color;
@@ -275,24 +284,24 @@ class ChipWrap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      children: [
-        for (final l in labels)
-          onSelected == null
-              ? Chip(
-                  label: Text(l),
-                  visualDensity: VisualDensity.compact,
-                  backgroundColor: color?.withValues(alpha: 0.12),
-                )
-              : ChoiceChip(
-                  label: Text(l),
-                  selected: l == selected,
-                  visualDensity: VisualDensity.compact,
-                  onSelected: (_) => onSelected!(l),
-                ),
-      ],
-    );
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          for (final l in labels)
+            onSelected == null
+                ? Chip(
+                    label: Text(l),
+                    visualDensity: VisualDensity.compact,
+                    backgroundColor: color?.withValues(alpha: 0.12),
+                  )
+                : ChoiceChip(
+                    label: Text(l),
+                    selected: l == selected,
+                    visualDensity: VisualDensity.compact,
+                    onSelected: (_) => onSelected!(l),
+                  ),
+        ],
+      );
 }
 
 /// Bulleted list.
@@ -325,21 +334,22 @@ class BulletList extends StatelessWidget {
 
 /// Centered message for empty or failed sections.
 class EmptyState extends StatelessWidget {
-  const EmptyState({required this.message, super.key, this.icon = Icons.info_outline});
+  const EmptyState(
+      {required this.message, super.key, this.icon = Icons.info_outline});
 
   final String message;
   final IconData icon;
 
   @override
   Widget build(BuildContext context) => Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 36, color: Theme.of(context).colorScheme.outline),
-          const SizedBox(height: 8),
-          Text(message, textAlign: TextAlign.center),
-        ],
-      ),
-    );
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 36, color: Theme.of(context).colorScheme.outline),
+            const SizedBox(height: 8),
+            Text(message, textAlign: TextAlign.center),
+          ],
+        ),
+      );
 }

@@ -14,6 +14,8 @@ import 'package:nirnay_flutter/ui/theme/app_theme.dart';
 import 'package:nirnay_flutter/ui/screens/more_menu_screen.dart';
 import 'package:nirnay_flutter/ui/widgets/twilight_phases_card.dart';
 import 'package:nirnay_flutter/ui/widgets/solar_transits_card.dart';
+import 'package:nirnay_flutter/ui/astro/kundli_controller.dart';
+import 'package:nirnay_flutter/ui/astro/screens/kundli_hub_screen.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 
@@ -156,6 +158,8 @@ class MainDashboard extends StatefulWidget {
 
 class _MainDashboardState extends State<MainDashboard> {
   int _currentIndex = 0;
+  late final KundliController _kundli =
+      KundliController(kernelPath: widget.jplKernelPath);
   Map<String, dynamic>? _todayDataCache;
   DateTime? _lastCacheTime;
   String? _todayLoadError;
@@ -164,6 +168,7 @@ class _MainDashboardState extends State<MainDashboard> {
   static const _titles = [
     'Today',
     'Calendar',
+    'Kundli',
     'More',
   ];
 
@@ -406,6 +411,7 @@ class _MainDashboardState extends State<MainDashboard> {
   @override
   void initState() {
     super.initState();
+    unawaited(_kundli.init());
     unawaited(_refreshTodayCache(widget.settingsController.settings));
   }
 
@@ -476,6 +482,10 @@ class _MainDashboardState extends State<MainDashboard> {
               NavigationDestination(
                 icon: Icon(Icons.calendar_month_rounded),
                 label: 'Month',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.auto_graph_rounded),
+                label: 'Kundli',
               ),
               NavigationDestination(
                 icon: Icon(Icons.more_horiz_rounded),
@@ -586,6 +596,8 @@ class _MainDashboardState extends State<MainDashboard> {
           jplKernelPath: widget.jplKernelPath,
         );
       case 2:
+        return KundliHubScreen(controller: _kundli);
+      case 3:
         return MoreMenuScreen(
           panchangService: widget.panchangService!,
           settingsController: widget.settingsController,

@@ -1,0 +1,1669 @@
+{
+  "chart": "D1",
+  "system": "Parashari",
+  "ayanamsa": "TRUE_LAHIRI",
+  "source": "Direct Calculation",
+  "houses": [
+    {
+      "house": 1,
+      "rashi": "Taurus",
+      "planetary_positions": [
+        {
+          "planet": "Asc",
+          "longitude": [
+            59,
+            0,
+            12.806230056963841
+          ],
+          "degree": [
+            29,
+            0,
+            12.806230056963841
+          ],
+          "nakshatra": "Mrigashira",
+          "pada": 2,
+          "nakshalord": "Mars"
+        },
+        {
+          "planet": "Rahu",
+          "longitude": [
+            48,
+            46,
+            47.6077100363932
+          ],
+          "degree": [
+            18,
+            46,
+            47.6077100363932
+          ],
+          "nakshatra": "Rohini",
+          "pada": 3,
+          "nakshalord": "Moon",
+          "synonyms": [
+            "Tamas",
+            "Svarbhanu",
+            "Vidhuntuda",
+            "Asura",
+            "Phani",
+            "Gupta",
+            "Ahi",
+            "Saimhikeya",
+            "Agharipu",
+            "Sura-shatru",
+            "Chandravairi",
+            "Bhujanga",
+            "Krisnavarna",
+            "Ghora",
+            "Dhumra",
+            "Patila",
+            "Kala"
+          ],
+          "dignity": "Exalted",
+          "strength_dignity": "Exalted",
+          "sign_relationship": null,
+          "is_exalted": true,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": true,
+          "is_combust": false,
+          "separation_from_sun": null,
+          "combustion_orb": null
+        },
+        {
+          "planet": "Kaala",
+          "longitude": [
+            38,
+            43,
+            54.9739212418001
+          ],
+          "degree": [
+            8,
+            43,
+            54.9739212418001
+          ],
+          "nakshatra": "Krittika",
+          "pada": 4,
+          "nakshalord": "Sun",
+          "dignity": null,
+          "strength_dignity": null,
+          "sign_relationship": null,
+          "is_exalted": false,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": false
+        },
+        {
+          "planet": "Bhava Lagna",
+          "longitude": [
+            49,
+            15,
+            12.903925933005667
+          ],
+          "degree": [
+            19,
+            15,
+            12.903925933005667
+          ],
+          "nakshatra": "Rohini",
+          "pada": 3,
+          "nakshalord": "Moon",
+          "dignity": null,
+          "strength_dignity": null,
+          "sign_relationship": null,
+          "is_exalted": false,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": false
+        }
+      ]
+    },
+    {
+      "house": 2,
+      "rashi": "Gemini",
+      "planetary_positions": [
+        {
+          "planet": "Saturn",
+          "longitude": [
+            64,
+            39,
+            2.5608512500389224
+          ],
+          "degree": [
+            4,
+            39,
+            2.5608512500389224
+          ],
+          "nakshatra": "Mrigashira",
+          "pada": 4,
+          "nakshalord": "Mars",
+          "synonyms": [
+            "Manda",
+            "Sauri",
+            "Kkona",
+            "Yama",
+            "Pangu",
+            "Asita",
+            "Arkiputra",
+            "Shanaishchara",
+            "Chhayaputra",
+            "Suryaputra",
+            "Pingala",
+            "Babhru",
+            "Raudra",
+            "Antaka",
+            "Nilavasas",
+            "Kala",
+            "Kruradrishti",
+            "Sapti"
+          ],
+          "dignity": "Neutral",
+          "strength_dignity": "Neutral",
+          "sign_relationship": "neutral",
+          "is_exalted": false,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": false,
+          "separation_from_sun": 85.18790792630082,
+          "combustion_orb": 15.0
+        },
+        {
+          "planet": "Vyatipata",
+          "longitude": [
+            76,
+            49,
+            40.97061418698104
+          ],
+          "degree": [
+            16,
+            49,
+            40.97061418698104
+          ],
+          "nakshatra": "Ardra",
+          "pada": 4,
+          "nakshalord": "Rahu",
+          "aliases": [
+            "Pata"
+          ],
+          "dignity": null,
+          "strength_dignity": null,
+          "sign_relationship": null,
+          "is_exalted": false,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": false
+        },
+        {
+          "planet": "Mrityu",
+          "longitude": [
+            80,
+            32,
+            58.50726838835271
+          ],
+          "degree": [
+            20,
+            32,
+            58.50726838835271
+          ],
+          "nakshatra": "Punarvasu",
+          "pada": 1,
+          "nakshalord": "Jupiter",
+          "dignity": null,
+          "strength_dignity": null,
+          "sign_relationship": null,
+          "is_exalted": false,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": false
+        }
+      ]
+    },
+    {
+      "house": 3,
+      "rashi": "Cancer",
+      "planetary_positions": [
+        {
+          "planet": "Jupiter",
+          "longitude": [
+            105,
+            43,
+            17.242044751806134
+          ],
+          "degree": [
+            15,
+            43,
+            17.242044751806134
+          ],
+          "nakshatra": "Pushya",
+          "pada": 4,
+          "nakshalord": "Saturn",
+          "synonyms": [
+            "Brihaspati",
+            "Jiva",
+            "Suracharya",
+            "Vachaspati",
+            "Ijya",
+            "Prajapati",
+            "Vakpati",
+            "Angirasa",
+            "Dhisana",
+            "Chitrashikhandija",
+            "Devaguru",
+            "Gishpati",
+            "Indrapurohita",
+            "Tridivesha",
+            "Devamantri"
+          ],
+          "dignity": "Exalted",
+          "strength_dignity": "Exalted",
+          "sign_relationship": "neutral",
+          "is_exalted": true,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": false,
+          "separation_from_sun": 44.11716315032811,
+          "combustion_orb": 11.0
+        },
+        {
+          "planet": "Indrachapa",
+          "longitude": [
+            103,
+            10,
+            19.029385813018962
+          ],
+          "degree": [
+            13,
+            10,
+            19.029385813018962
+          ],
+          "nakshatra": "Pushya",
+          "pada": 3,
+          "nakshalord": "Saturn",
+          "aliases": [
+            "Kodanda",
+            "Rainbow"
+          ],
+          "alias": "Kodanda",
+          "dignity": null,
+          "strength_dignity": null,
+          "sign_relationship": null,
+          "is_exalted": false,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": false
+        },
+        {
+          "planet": "Upaketu",
+          "longitude": [
+            119,
+            50,
+            19.02938593300405
+          ],
+          "degree": [
+            29,
+            50,
+            19.02938593300405
+          ],
+          "nakshatra": "Ashlesha",
+          "pada": 4,
+          "nakshalord": "Mercury",
+          "aliases": [
+            "Sikhi"
+          ],
+          "dignity": null,
+          "strength_dignity": null,
+          "sign_relationship": null,
+          "is_exalted": false,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": false
+        },
+        {
+          "planet": "Artha Prahara",
+          "longitude": [
+            99,
+            51,
+            52.17728962106435
+          ],
+          "degree": [
+            9,
+            51,
+            52.17728962106435
+          ],
+          "nakshatra": "Pushya",
+          "pada": 2,
+          "nakshalord": "Saturn",
+          "dignity": null,
+          "strength_dignity": null,
+          "sign_relationship": null,
+          "is_exalted": false,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": false
+        },
+        {
+          "planet": "Yama Ghantaka",
+          "longitude": [
+            119,
+            17,
+            47.473483564481285
+          ],
+          "degree": [
+            29,
+            17,
+            47.473483564481285
+          ],
+          "nakshatra": "Ashlesha",
+          "pada": 4,
+          "nakshalord": "Mercury",
+          "dignity": null,
+          "strength_dignity": null,
+          "sign_relationship": null,
+          "is_exalted": false,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": false
+        }
+      ]
+    },
+    {
+      "house": 4,
+      "rashi": "Leo",
+      "planetary_positions": [
+        {
+          "planet": "Sun",
+          "longitude": [
+            149,
+            50,
+            19.02938593300405
+          ],
+          "degree": [
+            29,
+            50,
+            19.02938593300405
+          ],
+          "nakshatra": "Uttara Phalguni",
+          "pada": 1,
+          "nakshalord": "Sun",
+          "synonyms": [
+            "Aditya",
+            "Ravi",
+            "Bhanu",
+            "Arka",
+            "Savita",
+            "Mitra",
+            "Pusha",
+            "Tapana",
+            "Helios",
+            "\u0100ditya",
+            "Bh\u0101nu",
+            "Dinakara",
+            "Pu\u1e63\u0101",
+            "Hira\u1e47yagarbha",
+            "Bh\u0101skara",
+            "Vi\u1e63\u1e47u",
+            "Vivasv\u0101n",
+            "M\u0101rtanda",
+            "Div\u0101kara",
+            "Prabh\u0101kara",
+            "Sahasr\u0101\u1e41\u015bu",
+            "Jagaccak\u1e63u",
+            "Lokacak\u1e63u",
+            "Grahar\u0101ja",
+            "\u0100tm\u0101",
+            "Pitra",
+            "Jagatpati",
+            "Karmas\u0101k\u1e63\u012b",
+            "Sarv\u0101tmak",
+            "Puru\u1e63a",
+            "Praj\u0101pati"
+          ],
+          "dignity": "Own",
+          "strength_dignity": "Own",
+          "sign_relationship": "own",
+          "is_exalted": false,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": true,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": false,
+          "separation_from_sun": 0.0,
+          "combustion_orb": null
+        },
+        {
+          "planet": "Mars",
+          "longitude": [
+            137,
+            40,
+            41.71013738767897
+          ],
+          "degree": [
+            17,
+            40,
+            41.71013738767897
+          ],
+          "nakshatra": "Purva Phalguni",
+          "pada": 2,
+          "nakshalord": "Venus",
+          "synonyms": [
+            "Kuja",
+            "Bhauma",
+            "Angaraka",
+            "Lohitanga",
+            "Dhara-suta",
+            "Skanda",
+            "Kartikeya",
+            "Vakra",
+            "Avaneya",
+            "Mahisuta",
+            "Raktavarna",
+            "Kshitija",
+            "Krura",
+            "Rudhira",
+            "Bhumiputra",
+            "Grahnayaka",
+            "Ara",
+            "Kona"
+          ],
+          "dignity": "Friend",
+          "strength_dignity": "Friend",
+          "sign_relationship": "friend",
+          "is_exalted": false,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": true,
+          "separation_from_sun": 12.160366457929257,
+          "combustion_orb": 17.0
+        }
+      ]
+    },
+    {
+      "house": 5,
+      "rashi": "Virgo",
+      "planetary_positions": [
+        {
+          "planet": "Mercury",
+          "longitude": [
+            169,
+            9,
+            51.30739195531987
+          ],
+          "degree": [
+            19,
+            9,
+            51.30739195531987
+          ],
+          "nakshatra": "Hasta",
+          "pada": 3,
+          "nakshalord": "Moon",
+          "synonyms": [
+            "Saumya",
+            "Rauhineya",
+            "Tunga",
+            "Vida",
+            "Jna",
+            "Bodhana",
+            "Kumar",
+            "Indu-putra",
+            "Ekanga",
+            "Shyamanga",
+            "Hemna",
+            "Parada",
+            "Sutaka",
+            "Chandraja"
+          ],
+          "dignity": "Exalted",
+          "strength_dignity": "Exalted",
+          "sign_relationship": "own",
+          "is_exalted": true,
+          "is_debilitated": false,
+          "is_moolatrikona": true,
+          "is_own_sign": true,
+          "is_vargottama": false,
+          "is_retrograde": true,
+          "is_combust": false,
+          "separation_from_sun": 19.325632779450643,
+          "combustion_orb": 12.0
+        },
+        {
+          "planet": "Pranapada",
+          "longitude": [
+            178,
+            8,
+            16.520185930785374
+          ],
+          "degree": [
+            28,
+            8,
+            16.520185930785374
+          ],
+          "nakshatra": "Chitra",
+          "pada": 2,
+          "nakshalord": "Mars",
+          "dignity": null,
+          "strength_dignity": null,
+          "sign_relationship": null,
+          "is_exalted": false,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": false
+        },
+        {
+          "planet": "Pranapada Lagna",
+          "longitude": [
+            178,
+            8,
+            16.520185930785374
+          ],
+          "degree": [
+            28,
+            8,
+            16.520185930785374
+          ],
+          "nakshatra": "Chitra",
+          "pada": 2,
+          "nakshalord": "Mars",
+          "dignity": null,
+          "strength_dignity": null,
+          "sign_relationship": null,
+          "is_exalted": false,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": false
+        },
+        {
+          "planet": "Indu Lagna",
+          "longitude": [
+            155,
+            52,
+            31.851746128568266
+          ],
+          "degree": [
+            5,
+            52,
+            31.851746128568266
+          ],
+          "nakshatra": "Uttara Phalguni",
+          "pada": 3,
+          "nakshalord": "Sun",
+          "dignity": null,
+          "strength_dignity": null,
+          "sign_relationship": null,
+          "is_exalted": false,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": false
+        }
+      ]
+    },
+    {
+      "house": 6,
+      "rashi": "Libra",
+      "planetary_positions": [
+        {
+          "planet": "Venus",
+          "longitude": [
+            192,
+            33,
+            12.498073512217616
+          ],
+          "degree": [
+            12,
+            33,
+            12.498073512217616
+          ],
+          "nakshatra": "Swati",
+          "pada": 2,
+          "nakshalord": "Rahu",
+          "synonyms": [
+            "Bhargava",
+            "Bhrigusuta",
+            "Kavi",
+            "Sita",
+            "Asuracharya",
+            "Kama",
+            "Kalatra",
+            "Usanas",
+            "Daityaguru",
+            "Kavya",
+            "Shveta",
+            "Pushpavan",
+            "Surashatruguru",
+            "Ditisutaguru"
+          ],
+          "dignity": "Moolatrikona",
+          "strength_dignity": "Moolatrikona",
+          "sign_relationship": "own",
+          "is_exalted": false,
+          "is_debilitated": false,
+          "is_moolatrikona": true,
+          "is_own_sign": true,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": false,
+          "separation_from_sun": 42.71485241321645,
+          "combustion_orb": 10.0
+        }
+      ]
+    },
+    {
+      "house": 7,
+      "rashi": "Scorpio",
+      "planetary_positions": [
+        {
+          "planet": "Ketu",
+          "longitude": [
+            228,
+            46,
+            47.6077100363932
+          ],
+          "degree": [
+            18,
+            46,
+            47.6077100363932
+          ],
+          "nakshatra": "Jyeshtha",
+          "pada": 1,
+          "nakshalord": "Mercury",
+          "synonyms": [
+            "Shikhi",
+            "Dhvaja",
+            "Dhumraketu",
+            "Mokshakaraka",
+            "Ahi-Puchcha",
+            "Dragon's Tail",
+            "Brahma-putra",
+            "Anala",
+            "Akacha",
+            "Mrityu-putra",
+            "Rudra-netra",
+            "Aghi",
+            "Minda",
+            "Kuliya"
+          ],
+          "dignity": "Exalted",
+          "strength_dignity": "Exalted",
+          "sign_relationship": null,
+          "is_exalted": true,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": true,
+          "is_combust": false,
+          "separation_from_sun": null,
+          "combustion_orb": null
+        },
+        {
+          "planet": "Vighati Lagna",
+          "longitude": [
+            214,
+            19,
+            41.39138589031063
+          ],
+          "degree": [
+            4,
+            19,
+            41.39138589031063
+          ],
+          "nakshatra": "Anuradha",
+          "pada": 1,
+          "nakshalord": "Saturn",
+          "dignity": null,
+          "strength_dignity": null,
+          "sign_relationship": null,
+          "is_exalted": false,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": false
+        }
+      ]
+    },
+    {
+      "house": 8,
+      "rashi": "Sagittarius",
+      "planetary_positions": [
+        {
+          "planet": "Parivesha",
+          "longitude": [
+            256,
+            49,
+            40.97061418698104
+          ],
+          "degree": [
+            16,
+            49,
+            40.97061418698104
+          ],
+          "nakshatra": "Purva Ashadha",
+          "pada": 2,
+          "nakshalord": "Venus",
+          "aliases": [
+            "Upaketu"
+          ],
+          "alias": "Paridhi",
+          "dignity": null,
+          "strength_dignity": null,
+          "sign_relationship": null,
+          "is_exalted": false,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": false
+        }
+      ]
+    },
+    {
+      "house": 9,
+      "rashi": "Capricorn",
+      "planetary_positions": [
+        {
+          "planet": "Moon",
+          "longitude": [
+            275,
+            52,
+            31.851746128568266
+          ],
+          "degree": [
+            5,
+            52,
+            31.851746128568266
+          ],
+          "nakshatra": "Uttara Ashadha",
+          "pada": 3,
+          "nakshalord": "Sun",
+          "synonyms": [
+            "Soma",
+            "Indu",
+            "Shashi",
+            "Vidhu",
+            "Nishakara",
+            "Kumudanatha",
+            "Sheetamshu",
+            "Shashank",
+            "Taradhipa",
+            "Nakshatrapati",
+            "Oshadhipati",
+            "Udupa",
+            "Uduraj",
+            "Himamshu",
+            "Chandrama",
+            "Sudhamshu",
+            "Glau",
+            "Mriganka",
+            "Kalanidhi",
+            "Dvijaraja",
+            "Kshaparaka",
+            "Amritasu",
+            "Jaivatrika"
+          ],
+          "dignity": "Enemy",
+          "strength_dignity": "Enemy",
+          "sign_relationship": "enemy",
+          "is_exalted": false,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": false,
+          "separation_from_sun": 126.03689510005432,
+          "combustion_orb": 12.0
+        },
+        {
+          "planet": "Dhuma",
+          "longitude": [
+            283,
+            10,
+            19.029385813018962
+          ],
+          "degree": [
+            13,
+            10,
+            19.029385813018962
+          ],
+          "nakshatra": "Shravana",
+          "pada": 1,
+          "nakshalord": "Moon",
+          "dignity": null,
+          "strength_dignity": null,
+          "sign_relationship": null,
+          "is_exalted": false,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": false
+        }
+      ]
+    },
+    {
+      "house": 10,
+      "rashi": "Aquarius",
+      "planetary_positions": [
+        {
+          "planet": "Hora Lagna",
+          "longitude": [
+            308,
+            40,
+            6.778465932802646
+          ],
+          "degree": [
+            8,
+            40,
+            6.778465932802646
+          ],
+          "nakshatra": "Shatabhisha",
+          "pada": 1,
+          "nakshalord": "Rahu",
+          "dignity": null,
+          "strength_dignity": null,
+          "sign_relationship": null,
+          "is_exalted": false,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": false
+        },
+        {
+          "planet": "Sree Lagna",
+          "longitude": [
+            307,
+            38,
+            32.803442564859324
+          ],
+          "degree": [
+            7,
+            38,
+            32.803442564859324
+          ],
+          "nakshatra": "Shatabhisha",
+          "pada": 1,
+          "nakshalord": "Rahu",
+          "dignity": null,
+          "strength_dignity": null,
+          "sign_relationship": null,
+          "is_exalted": false,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": false
+        }
+      ]
+    },
+    {
+      "house": 11,
+      "rashi": "Pisces",
+      "planetary_positions": []
+    },
+    {
+      "house": 12,
+      "rashi": "Aries",
+      "planetary_positions": [
+        {
+          "planet": "Gulika",
+          "longitude": [
+            0,
+            2,
+            21.061915485065015
+          ],
+          "degree": [
+            0,
+            2,
+            21.061915485065015
+          ],
+          "nakshatra": "Ashwini",
+          "pada": 1,
+          "nakshalord": "Ketu",
+          "aliases": [
+            "Kshana"
+          ],
+          "dignity": null,
+          "strength_dignity": null,
+          "sign_relationship": null,
+          "is_exalted": false,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": false
+        },
+        {
+          "planet": "Mandi",
+          "longitude": [
+            16,
+            27,
+            47.96404464007395
+          ],
+          "degree": [
+            16,
+            27,
+            47.96404464007395
+          ],
+          "nakshatra": "Bharani",
+          "pada": 1,
+          "nakshalord": "Venus",
+          "aliases": [
+            "Manda",
+            "Yamaputra"
+          ],
+          "dignity": null,
+          "strength_dignity": null,
+          "sign_relationship": null,
+          "is_exalted": false,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": false
+        },
+        {
+          "planet": "Ghati Lagna",
+          "longitude": [
+            6,
+            54,
+            48.40208593301213
+          ],
+          "degree": [
+            6,
+            54,
+            48.40208593301213
+          ],
+          "nakshatra": "Ashwini",
+          "pada": 3,
+          "nakshalord": "Ketu",
+          "dignity": null,
+          "strength_dignity": null,
+          "sign_relationship": null,
+          "is_exalted": false,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": false
+        },
+        {
+          "planet": "Varnada Lagna",
+          "longitude": [
+            0,
+            0,
+            0.0
+          ],
+          "degree": [
+            0,
+            0,
+            0.0
+          ],
+          "nakshatra": "Ashwini",
+          "pada": 1,
+          "nakshalord": "Ketu",
+          "dignity": null,
+          "strength_dignity": null,
+          "sign_relationship": null,
+          "is_exalted": false,
+          "is_debilitated": false,
+          "is_moolatrikona": false,
+          "is_own_sign": false,
+          "is_vargottama": false,
+          "is_retrograde": false,
+          "is_combust": false
+        }
+      ]
+    }
+  ],
+  "yogas": [
+    {
+      "name": "Adhi Yoga",
+      "description": "Adhi names benefics placed in the signs that follow the Moon, a combination read as support over hardship. The chart includes it when at least one of Mercury, Jupiter, and Venus occupies the 6th, 7th, or 8th sign from the Moon. Those three signs need not all be occupied, and the Moon itself is not counted among these benefics. The traditional reading is leadership, wealth, victory over enemies, long life, and a respected name. Mercury is left out when it shares a sign with the Sun, Mars, Saturn, Rahu, Ketu, or a waning Moon. The Moon is waning when it is at least 180 degrees ahead of the Sun. A malefic in the 6th, 7th, or 8th does not block the combination, and a missing Moon means it does not form.",
+      "status": "Active",
+      "system": "Parashara",
+      "rule": "At least one of Mercury, Jupiter, and Venus is in the 6th, 7th, or 8th sign from the Moon. The three signs need not all be occupied. The Moon itself is not counted as one of these benefics. Mercury is left out when it shares a sign with the Sun, Mars, Saturn, Rahu, Ketu, or a waning Moon. The Moon is waning when it is at least 180 degrees ahead of the Sun. A malefic in the 6th, 7th, or 8th does not block the combination. If the Moon is missing, the combination does not form.",
+      "cancellation_rules": [],
+      "strength_conditions": []
+    },
+    {
+      "name": "Amala",
+      "description": "Amala means spotless, and the name is read as an unblemished reputation. The chart includes it when the 10th from the ascendant is occupied and every occupant is a natural benefic. If that house does not qualify, the 10th from the Moon is used under the same test. The traditional reading is lasting fame, honor from rulers, comfort, generosity toward relatives, and a clean character. Rahu or Ketu in the house blocks it, because every body there counts, and the Moon is never treated as an occupant of the 10th sign from itself. Jupiter and Venus count as benefics, and the Moon counts as a benefic when it is waxing, less than 180 degrees ahead of the Sun, or when the Sun's longitude or the Moon's longitude is missing. Mercury is left out when it shares a sign with the Sun, Mars, Saturn, Rahu, Ketu, or a waning Moon, and the Moon is waning when it is at least 180 degrees ahead of the Sun.",
+      "status": "Active",
+      "system": "Parashara",
+      "rule": "The 10th from the ascendant is used first. It must have at least one occupant, and every occupant must be a natural benefic. If it does not qualify, the 10th from the Moon is used under the same requirement. Every body in the house counts, including Rahu and Ketu, so a node blocks the combination. Jupiter and Venus count as benefics. The Moon counts as a benefic when it is waxing. The Moon is waxing when it is less than 180 degrees ahead of the Sun. If the Sun's longitude or the Moon's longitude is missing, the Moon is still counted as a benefic. Mercury is left out when it shares a sign with the Sun, Mars, Saturn, Rahu, Ketu, or a waning Moon. The Moon is waning when it is at least 180 degrees ahead of the Sun. The Moon is never treated as an occupant of the 10th sign from itself.",
+      "cancellation_rules": [],
+      "strength_conditions": []
+    },
+    {
+      "name": "Asubha Yoga",
+      "description": "Asubha means inauspicious, a combination read as strain on the self. The chart includes it when a malefic occupies the ascendant, or when the 12th and the 2nd each hold a malefic. One malefic in the ascendant is enough, and other planets may share the 2nd or the 12th. The traditional reading is unhappiness, a restless appetite, a bent toward harmful or disloyal acts, and poverty or loss of station. Among the seven planets, the Sun, Mars, and Saturn are malefic, the Moon is malefic only when it is waning, and the Moon is waning when it is at least 180 degrees ahead of the Sun. If the Sun or the Moon is missing, the Moon is not treated as malefic. Mercury is malefic when it shares a sign with the Sun, Mars, Saturn, Rahu, Ketu, or that waning Moon, Rahu and Ketu are malefics when they are in the chart, and if the benefic pattern Subha is also present, Asubha still forms and the result is mixed.",
+      "status": "Active",
+      "system": "Parashara",
+      "rule": "A malefic is in the ascendant, or malefics occupy both the 12th and the 2nd. One malefic in the ascendant is enough. The 2nd and the 12th must each hold a malefic, and they need not be the only planets there. Among the seven planets, the Sun, Mars, and Saturn are malefic. The Moon is malefic when it is waning. The Moon is waning when it is at least 180 degrees ahead of the Sun. If the Sun or the Moon is missing, the Moon is not treated as malefic. Mercury is malefic when it shares a sign with the Sun, Mars, Saturn, Rahu, Ketu, or that waning Moon. Rahu and Ketu are malefics when they are in the chart. If benefics also satisfy Subha, Asubha still forms, and the result is mixed.",
+      "cancellation_rules": [],
+      "strength_conditions": []
+    },
+    {
+      "name": "Bhadra Dosha",
+      "description": "Bhadra Dosha names birth in Vishti, the karana also called Bhadra, a span read as an inauspicious time. The chart includes it when the Sun and the Moon are both present and the Moon's distance ahead of the Sun, wrapped into a full circle, falls in one of eight spans of 6 degrees. Those spans, with the start included and the end left out, are 42 to 48, 84 to 90, 126 to 132, 168 to 174, 210 to 216, 252 to 258, 294 to 300, and 336 to 342 degrees. The traditional reading is obstacles in good work, trouble with health, misfortune, and harsh speech. The first span runs from 42 degrees up to, but not including, 48 degrees.",
+      "status": "Active",
+      "system": "Parashara",
+      "rule": "The Sun and the Moon are both in the chart. Take the Moon's longitude minus the Sun's and wrap it into a full circle. The combination is included when that distance falls in one of these spans, the start included and the end left out: 42 to 48, 84 to 90, 126 to 132, 168 to 174, 210 to 216, 252 to 258, 294 to 300, and 336 to 342 degrees.",
+      "cancellation_rules": [],
+      "strength_conditions": [],
+      "strength_analysis": {
+        "is_formed": true,
+        "source": "BPHS 85.2"
+      }
+    },
+    {
+      "name": "Daridra Yoga",
+      "description": "Daridra means poverty. The chart includes it when any one of its patterns is present. Those patterns use a lord of the 2nd or the 7th as the planet that joins or aspects, and they use the Sun, Mars, Saturn, Rahu, and Ketu as malefics. The traditional reading is constant financial struggle, debt, and want. One pattern is enough, whether it falls on the ascendant, the 2nd, an exchange of lords, or the ninth division.",
+      "status": "Active",
+      "system": "Parashara",
+      "rule": "Any one of the following is enough. A lord of the 2nd or the 7th is the planet meant wherever a joining or aspecting lord of those houses is named. The malefics are the Sun, Mars, Saturn, Rahu, and Ketu. Where a benefic aspect is used, the benefics are Jupiter, Venus, the Moon, and Mercury. Mercury is left out when it shares a sign with the Sun, Mars, Saturn, Rahu, Ketu, or a waning Moon. The Moon is waning when it is at least 180 degrees ahead of the Sun. Joined means the same sign. The ascendant lord is in the 12th and the 12th lord is in the 1st, and a lord of the 2nd or the 7th joins or aspects either of those two lords. Or the ascendant lord is in the 6th and the 6th lord is in the 1st, with that same join or aspect. Or Ketu and the Moon are in the ascendant sign, the ascendant lord is in the 8th, and a lord of the 2nd or the 7th joins or aspects the ascendant lord. Or the ascendant lord is in the 6th, 8th, or 12th and shares that sign with one of the Sun, Mars, Saturn, Rahu, or Ketu other than itself, and the 2nd lord is in the 6th or is debilitated. Or the ascendant lord shares its sign with a different lord of the 6th, 8th, or 12th, and at least one of these is also true: a malefic aspects that sign, Saturn shares the sign, or no qualifying benefic aspects that sign. Rahu and Ketu count as aspecting malefics in that pattern, from the 5th, 7th, and 9th signs from themselves. Or the 5th lord is in the 6th and the 9th lord is in the 12th, and a lord of the 2nd or the 7th aspects either of them. Or one of the Sun, Mars, Saturn, Rahu, or Ketu is in the ascendant, that planet does not rule the 9th or the 10th, and a lord of the 2nd or the 7th joins or aspects it. Or a lord of the 6th, 8th, or 12th occupies a sign, the lord of that sign is in the 6th, 8th, or 12th, and the sign is shared by a malefic other than that lord, or is aspected by the Sun, Mars, or Saturn other than that lord. Rahu and Ketu do not count by aspect in that last pattern, though they can still count by sharing the sign. Or the lord of the sign the Moon occupies in the ninth division is in the same sign as a lord of the 2nd or the 7th, or is itself in the 2nd or the 7th. That ninth-division place of the Moon is used only when the ninth division contains the Moon. It is not taken from the birth degree when the ninth division omits the Moon. Or the ascendant lord and the lord of the ninth-division ascendant are each in the 6th, 8th, or 12th, and a lord of the 2nd or the 7th joins or aspects either. The ninth-division ascendant is taken from the ascendant's degree. Or Mars and Saturn are both in the 2nd, and Mercury does not aspect the 2nd. Or the Sun is in the 2nd, and Saturn aspects the 2nd.",
+      "cancellation_rules": [],
+      "strength_conditions": [],
+      "strength_analysis": {
+        "is_formed": true,
+        "bphs_42_clauses": [
+          "42.10"
+        ],
+        "maraka_lords": [
+          "Mars",
+          "Mercury"
+        ]
+      }
+    },
+    {
+      "name": "Dharma-Karmadhipati",
+      "description": "Dharma-Karmadhipati names the link between the lord of fortune, the 9th, and the lord of work, the 10th. The chart includes it when the 9th lord and the 10th lord are the same planet, share a sign, fully aspect each other, or at least one occupies a sign the other owns. A full exchange of signs is included in that last link. When one planet rules both houses, the combination is included even if that planet is not placed in the chart, while the other links need both lords placed in the chart. The traditional reading is success, wealth, fame, a righteous course of work, and recognition that can reach high office. The lords need not stand in angles or trines.",
+      "status": "Active",
+      "system": "Parashara",
+      "rule": "The 9th lord and the 10th lord are the same planet, or both are in the chart and one of the following links holds. They are in the same sign, or each aspects the other, or at least one sits in a sign owned by the other. A mutual exchange of signs is included in that occupation link. The same-planet case is included even when that planet is not placed in the chart. The other links need both lords placed in the chart. They need not stand in angles or trines.",
+      "cancellation_rules": [],
+      "strength_conditions": []
+    },
+    {
+      "name": "Gaja-Kesari",
+      "description": "Gaja-Kesari names the elephant and the lion, wisdom set beside courage. The chart includes it when Jupiter is in an angle from the ascendant or from the Moon, and Venus, Mercury, or the Moon joins or aspects Jupiter, while Jupiter is not debilitated, combust, or in an enemy sign. The traditional reading is virtue, intelligence, wealth, lasting fame, a steady mind, and a capacity to lead. Mercury does not count when it shares its sign with the Sun, Mars, Saturn, Rahu, or Ketu, and a waning Moon in Mercury's sign does not by itself remove Mercury. The linking Moon counts while it is waxing, or when the Sun's position is missing.",
+      "status": "Active",
+      "system": "Parashara",
+      "rule": "Jupiter is in an angle from the ascendant (the 1st, 4th, 7th, or 10th), or in an angle from the Moon (the Moon's own sign, or the 4th, 7th, or 10th sign from the Moon). Jupiter is also joined with, or aspected by, Venus, Mercury, or the Moon. The Moon counts only when it is waxing, or when the Sun's longitude is missing. The Moon is waxing when it is less than 180 degrees ahead of the Sun. Mercury does not count when it shares its sign with the Sun, Mars, Saturn, Rahu, or Ketu. A waning Moon in Mercury's sign does not by itself remove Mercury. Jupiter is not debilitated, not combust, and not in a sign whose lord is an enemy or great enemy by the compound relation. That relation joins natural friendship with temporary friendship. The sign lord is a temporary friend when it is in the 2nd, 3rd, 4th, 10th, 11th, or 12th from Jupiter. Jupiter's own sign is not an enemy sign. If that sign lord has no position, Jupiter is not removed for an enemy sign. Combustion uses the chart's combustion record when it has one, and otherwise the usual combustion distances. If Jupiter or the Moon is missing, the combination does not form.",
+      "cancellation_rules": [],
+      "strength_conditions": [
+        "Jupiter is not debilitated.",
+        "Jupiter is not combust. A combustion record in the chart is used when present; otherwise the usual combustion distances apply.",
+        "Jupiter is not in a sign whose lord is an enemy or great enemy by the compound relation. Natural friendship is combined with temporary friendship, and the sign lord is a temporary friend when it is in the 2nd, 3rd, 4th, 10th, 11th, or 12th from Jupiter. Jupiter's own sign is not an enemy sign. If that sign lord has no position, Jupiter is not removed for an enemy sign."
+      ]
+    },
+    {
+      "name": "Kendra/Kona Rajayoga",
+      "description": "Kendra/Kona Rajayoga names a royal link between an angle and a trine, the houses of action and of fortune. The chart includes it when a planet other than the ascendant lord rules at least one angle, the 1st, 4th, 7th, or 10th, and at least one trine, the 1st, 5th, or 9th, and does not also rule the 6th, 8th, or 12th. That planet need not be placed in the chart. It is also included when an angle lord and a different trine lord are both in the chart, each is the ascendant lord or else free of the 6th, 8th, and 12th, and they share a sign, each aspects the other, they exchange signs, or one occupies a sign the other owns. The traditional reading is royal station, success, authority, wealth, fame, and the power to influence others. A trine lord merely occupying an angle, or an angle lord merely occupying a trine, does not form it.",
+      "status": "Active",
+      "system": "Parashara",
+      "rule": "Either way is enough. A yogakaraka forms it: a planet other than the ascendant lord that owns at least one of the 1st, 4th, 7th, and 10th and at least one of the 1st, 5th, and 9th, and that does not also own the 6th, 8th, or 12th. That planet does not have to be placed in the chart. Otherwise an angle lord and a different trine lord form it. Each of those two is either the ascendant lord or not a lord of the 6th, 8th, or 12th. Both are in the chart, and they are in the same sign, each aspects the other, they exchange signs, or one sits in a sign owned by the other. A trine lord merely occupying an angle, or an angle lord merely occupying a trine, does not form it.",
+      "cancellation_rules": [],
+      "strength_conditions": []
+    },
+    {
+      "name": "Mridanga",
+      "description": "Mridanga names a drum, the one sounded to announce a royal arrival. The chart includes it when the ascendant lord is strong and at least one other planet, not the ascendant lord itself, is exalted, in moolatrikona, or in its own sign and stands in an angle or a trine, the 1st, 4th, 5th, 7th, 9th, or 10th. One such planet is enough, and the planets considered run from the Sun through Ketu. The traditional reading is a station near royalty, contentment, a commanding presence, material ease, and public honor. Rahu and Ketu count only when exaltation, moolatrikona, or own sign is given for them, and those other planets are judged by dignity and house, not by Shadbala.",
+      "status": "Active",
+      "system": "Parashara",
+      "rule": "The ascendant lord is strong. At least one other planet, from the Sun through Ketu and excluding the ascendant lord, is exalted, in moolatrikona, or in its own sign, and is in the 1st, 4th, 5th, 7th, 9th, or 10th. One such planet is enough. Rahu and Ketu count when their dignity is exaltation, moolatrikona, or own sign. Those other planets are judged by dignity and house, not by Shadbala.",
+      "cancellation_rules": [],
+      "strength_conditions": [
+        "The ascendant lord is strong when that planet's Shadbala total reaches the minimum used for it: Sun 390, Moon 360, Mars 300, Mercury 420, Jupiter 390, Venus 330, and Saturn 300. When no Shadbala total is available, exaltation, moolatrikona, or own sign is used instead, and the result stays provisional. Only the ascendant lord is measured by Shadbala."
+      ]
+    },
+    {
+      "name": "Ubhayachari",
+      "description": "Ubhayachari means both sides, planets standing to either side of the Sun. The chart includes it when at least one of Mars, Mercury, Jupiter, Venus, and Saturn is in the 2nd sign from the Sun and at least one of those planets is in the 12th sign from the Sun. One planet on each side is enough, and the signs are whole signs. The traditional reading gives a royal station, happiness, a strong body, leadership, wealth, and an air of authority. A benefic planet is traditionally read as strengthening that result, and a malefic planet as adding impulse, strain, or trouble with money or health. The Sun, the Moon, Rahu, and Ketu do not count.",
+      "status": "Active",
+      "system": "Parashara",
+      "rule": "At least one of Mars, Mercury, Jupiter, Venus, and Saturn is in the 2nd sign from the Sun, and at least one of those planets is in the 12th sign from the Sun. One planet on each side is enough. The Sun, the Moon, Rahu, and Ketu are not counted. Houses are whole signs.",
+      "cancellation_rules": [],
+      "strength_conditions": []
+    },
+    {
+      "name": "Vasi",
+      "description": "Vasi points to hidden support in the sign just behind the Sun. The chart includes it when at least one of Mars, Mercury, Jupiter, Venus, and Saturn is in the 12th sign from the Sun, by whole sign. One such planet is enough. The traditional reading gives skill in arts and crafts, a generous nature, learning, fame, and strength of body and mind. A benefic planet is traditionally read as strengthening those traits, and a malefic planet as pulling against them. The Sun, the Moon, Rahu, and Ketu do not count.",
+      "status": "Active",
+      "system": "Parashara",
+      "rule": "At least one of Mars, Mercury, Jupiter, Venus, and Saturn is in the 12th sign from the Sun, by whole sign. One planet is enough. The Sun, the Moon, Rahu, and Ketu are not counted.",
+      "cancellation_rules": [],
+      "strength_conditions": []
+    },
+    {
+      "name": "Vesi Yoga",
+      "description": "Vesi points to visible support in the sign just ahead of the Sun. The chart includes it when at least one of Mars, Mercury, Jupiter, Venus, and Saturn is in the 2nd sign from the Sun, by whole sign. One such planet is enough. The traditional reading gives a fair manner, honest speech, a long frame, a relaxed disposition, general happiness, and modest wealth. Whether that planet is benefic or malefic does not change the inclusion, though a benefic is traditionally read as strengthening those traits and a malefic as turning them aside. The Sun, the Moon, Rahu, and Ketu do not count.",
+      "status": "Active",
+      "system": "Parashara",
+      "rule": "At least one of Mars, Mercury, Jupiter, Venus, and Saturn is in the 2nd sign from the Sun, by whole sign. One planet is enough. Whether that planet is benefic or malefic does not change the inclusion. The Sun, the Moon, Rahu, and Ketu are not counted.",
+      "cancellation_rules": [],
+      "strength_conditions": []
+    },
+    {
+      "name": "Daridra Yoga (Phaladeepika)",
+      "description": "Daridra means poverty, here read from the 11th, the house of gains. The chart includes it when the lord of the 11th is in the 6th, 8th, or 12th from the ascendant, or when a malefic joins or aspects the 11th. Planets that count by sharing that sign are the Sun, Mars, Saturn, Rahu, and Ketu. Only the Sun, Mars, and Saturn count by aspect: the Sun aspects the 7th sign from itself, Mars the 4th, 7th, and 8th, and Saturn the 3rd, 7th, and 10th. The traditional reading gives financial struggle, an inability to keep money, and debt. Rahu and Ketu can join the 11th but do not aspect it, the Moon is not counted as a malefic, and houses are whole signs.",
+      "status": "Active",
+      "system": "Parashara/Phaladeepika",
+      "rule": "The lord of the 11th is in the 6th, 8th, or 12th from the ascendant, or the 11th sign is joined or aspected by a malefic. Planets that count by sharing the sign are the Sun, Mars, Saturn, Rahu, and Ketu. Only the Sun, Mars, and Saturn count by aspect: the Sun aspects the 7th sign from itself, Mars the 4th, 7th, and 8th, and Saturn the 3rd, 7th, and 10th. Rahu and Ketu do not aspect the sign. The Moon is not a malefic here. Houses are whole signs.",
+      "cancellation_rules": [],
+      "strength_conditions": [],
+      "strength_analysis": {
+        "is_formed": true,
+        "pd_name": "Daridra",
+        "bhava": 11,
+        "bhava_lord": "Jupiter",
+        "bhava_lord_house": 3,
+        "lord_in_dusthana": false,
+        "malefics_joining": [],
+        "malefics_aspecting": [
+          "Mars",
+          "Saturn"
+        ],
+        "source": "Phaladeepika 6.57"
+      }
+    },
+    {
+      "name": "Dur Yoga",
+      "description": "Dur means a hard lot, here read from the 10th, the house of work and public standing. The chart includes it when the lord of the 10th is in the 6th, 8th, or 12th from the ascendant, or when a malefic joins or aspects the 10th. Planets that count by sharing that sign are the Sun, Mars, Saturn, Rahu, and Ketu. Only the Sun, Mars, and Saturn count by aspect: the Sun aspects the 7th sign from itself, Mars the 4th, 7th, and 8th, and Saturn the 3rd, 7th, and 10th. The traditional reading gives poverty, misery, constant obstacles in the career, and failure in public life. Rahu and Ketu can join the 10th but do not aspect it, the Moon is not counted as a malefic, and houses are whole signs.",
+      "status": "Active",
+      "system": "Parashara/Phaladeepika",
+      "rule": "The lord of the 10th is in the 6th, 8th, or 12th from the ascendant, or the 10th sign is joined or aspected by a malefic. Planets that count by sharing the sign are the Sun, Mars, Saturn, Rahu, and Ketu. Only the Sun, Mars, and Saturn count by aspect: the Sun aspects the 7th sign from itself, Mars the 4th, 7th, and 8th, and Saturn the 3rd, 7th, and 10th. Rahu and Ketu do not aspect the sign. The Moon is not a malefic here. Houses are whole signs.",
+      "cancellation_rules": [],
+      "strength_conditions": [],
+      "strength_analysis": {
+        "is_formed": true,
+        "pd_name": "Duryoga",
+        "bhava": 10,
+        "bhava_lord": "Saturn",
+        "bhava_lord_house": 2,
+        "lord_in_dusthana": false,
+        "malefics_joining": [],
+        "malefics_aspecting": [
+          "Sun",
+          "Mars"
+        ],
+        "source": "Phaladeepika 6.57"
+      }
+    },
+    {
+      "name": "Duskrti Yoga",
+      "description": "Duskrti means wrongful action, here read from the 7th. The chart includes it when the lord of the 7th is in the 6th, 8th, or 12th from the ascendant, or when a malefic joins or aspects the 7th. Planets that count by sharing that sign are the Sun, Mars, Saturn, Rahu, and Ketu. Only the Sun, Mars, and Saturn count by aspect: the Sun aspects the 7th sign from itself, Mars the 4th, 7th, and 8th, and Saturn the 3rd, 7th, and 10th. The traditional reading gives unrighteous conduct and harmful acts carried on under a show of knowledge. Rahu and Ketu can join the 7th but do not aspect it, the Moon is not counted as a malefic, and houses are whole signs.",
+      "status": "Active",
+      "system": "Parashara/Phaladeepika",
+      "rule": "The lord of the 7th is in the 6th, 8th, or 12th from the ascendant, or the 7th sign is joined or aspected by a malefic. Planets that count by sharing the sign are the Sun, Mars, Saturn, Rahu, and Ketu. Only the Sun, Mars, and Saturn count by aspect: the Sun aspects the 7th sign from itself, Mars the 4th, 7th, and 8th, and Saturn the 3rd, 7th, and 10th. Rahu and Ketu do not aspect the sign. The Moon is not a malefic here. Houses are whole signs.",
+      "cancellation_rules": [],
+      "strength_conditions": [],
+      "strength_analysis": {
+        "is_formed": true,
+        "pd_name": "Dushkriti",
+        "bhava": 7,
+        "bhava_lord": "Mars",
+        "bhava_lord_house": 4,
+        "lord_in_dusthana": false,
+        "malefics_joining": [
+          "Ketu"
+        ],
+        "malefics_aspecting": [
+          "Mars"
+        ],
+        "source": "Phaladeepika 6.57"
+      }
+    },
+    {
+      "name": "Harsha Yoga",
+      "description": "Harsha means joy, here read from the lord of the 6th, the house of enemies and illness. The chart includes it when the lord of the 6th is in the chart and stands in the 6th, 8th, or 12th from the ascendant. The 6th lord in the 6th counts. The traditional reading gives unexpected happiness, vitality, success that comes out of adversity, and victory over enemies. A malefic in the 6th, or aspecting it, is not required.",
+      "status": "Active",
+      "system": "Parashara/Phaladeepika",
+      "rule": "The lord of the 6th is in the chart and is in the 6th, 8th, or 12th from the ascendant. The 6th lord in the 6th counts. A malefic in the 6th, or aspecting it, is not required.",
+      "cancellation_rules": [],
+      "strength_conditions": []
+    },
+    {
+      "name": "Kuhu Yoga",
+      "description": "Kuhu is read as trouble in the home, from the 4th. The chart includes it when the lord of the 4th is in the 6th, 8th, or 12th from the ascendant, or when a malefic joins or aspects the 4th. Planets that count by sharing that sign are the Sun, Mars, Saturn, Rahu, and Ketu. Only the Sun, Mars, and Saturn count by aspect: the Sun aspects the 7th sign from itself, Mars the 4th, 7th, and 8th, and Saturn the 3rd, 7th, and 10th. The traditional reading gives domestic unhappiness, loss of a mother's comfort, and an unstable early home. Rahu and Ketu can join the 4th but do not aspect it, the Moon is not counted as a malefic, and houses are whole signs.",
+      "status": "Active",
+      "system": "Parashara/Phaladeepika",
+      "rule": "The lord of the 4th is in the 6th, 8th, or 12th from the ascendant, or the 4th sign is joined or aspected by a malefic. Planets that count by sharing the sign are the Sun, Mars, Saturn, Rahu, and Ketu. Only the Sun, Mars, and Saturn count by aspect: the Sun aspects the 7th sign from itself, Mars the 4th, 7th, and 8th, and Saturn the 3rd, 7th, and 10th. Rahu and Ketu do not aspect the sign. The Moon is not a malefic here. Houses are whole signs.",
+      "cancellation_rules": [],
+      "strength_conditions": [],
+      "strength_analysis": {
+        "is_formed": true,
+        "pd_name": "Kuhu",
+        "bhava": 4,
+        "bhava_lord": "Sun",
+        "bhava_lord_house": 4,
+        "lord_in_dusthana": false,
+        "malefics_joining": [
+          "Sun",
+          "Mars"
+        ],
+        "malefics_aspecting": [
+          "Saturn"
+        ],
+        "source": "Phaladeepika 6.57"
+      }
+    },
+    {
+      "name": "Jaimini Rajayoga (AK-PK)",
+      "description": "This pairing joins the Atmakaraka, the significator of the self, with the Putrakaraka, the significator of children and creative work. The chart includes it when the two share a sign or sign-aspect each other, not by ordinary planetary aspect, and both must already be identified in the chart. The traditional reading gives children and creative work a central place, with intelligence and fortune through progeny or what one makes. If either significator is not identified, the combination is not included.",
+      "status": "Active",
+      "system": "Jaimini",
+      "rule": "The Atmakaraka and the Putrakaraka are both identified. They form the combination in the same sign, with no degree limit, or by sign aspect. Sign aspect holds when both are in dual signs, or when one is in a movable sign and the other is in a fixed sign other than the sign immediately after that movable sign. Two different movable signs do not aspect each other, nor do two different fixed signs, nor a dual sign and a sign that is not dual. Ordinary planetary aspect does not count. If either significator is not identified, the combination is not included. A movable sign, Aries, Cancer, Libra, or Capricorn, aspects every fixed sign except the next one. A fixed sign, Taurus, Leo, Scorpio, or Aquarius, aspects every movable sign except the previous one. A dual sign, Gemini, Virgo, Sagittarius, or Pisces, aspects the other dual signs. A sign does not aspect the sign it occupies.",
+      "cancellation_rules": [],
+      "strength_conditions": []
+    },
+    {
+      "name": "Parajata Yoga",
+      "description": "Parajata names a birth regarded as irregular, a question over parentage. The chart includes it when the Sun, the Moon, and Jupiter are all present and Jupiter fails to cover both the ascendant and the Moon. Jupiter covers a sign by occupying it or by his 5th, 7th, or 9th aspect. When the Sun and Moon share a sign, the chart also includes it if Jupiter misses that sign or if Mars, Saturn, Rahu, or Ketu sits there with them. If the Sun, the Moon, or Jupiter is missing, the combination is absent.",
+      "status": "Active",
+      "system": "Jaimini",
+      "rule": "The Sun, the Moon, and Jupiter must all be present. Jupiter covers a sign by occupying it or by his 5th, 7th, or 9th aspect. The combination is included when Jupiter does not cover both the ascendant and the Moon's sign. When the Sun and Moon share a sign, it is also included if Jupiter does not cover that sign, or if Mars, Saturn, Rahu, or Ketu occupies it.",
+      "cancellation_rules": [],
+      "strength_conditions": [],
+      "strength_analysis": {
+        "is_formed": true,
+        "mode": "bj_5_6",
+        "reasons": [
+          "Jupiter does not aspect both Lagna and Moon"
+        ]
+      }
+    },
+    {
+      "name": "Senadhipa Yoga",
+      "description": "Senadhipa names the commander of an army. The chart includes it when at least one of the Sun, Mars, Saturn, Rahu, or Ketu occupies the 3rd sign and at least one of them occupies the 6th sign, counting from the Atmakaraka, from the arudha of the ascendant, or from the ascendant. One of those three starting places is enough. The traditional reading is leadership in arms or in executive command, with courage and a mind for strategy. The Moon does not count as a malefic here. When the arudha is not already given, count from the ascendant to its lord and the same count onward, move a result in the ascendant to the 10th, and move a result in the 7th to the 4th.",
+      "status": "Active",
+      "system": "Jaimini",
+      "rule": "From at least one of the Atmakaraka's sign, the arudha of the ascendant, or the ascendant, both the 3rd sign and the 6th sign must contain at least one of the Sun, Mars, Saturn, Rahu, or Ketu. The Moon is not in that set. Use the arudha already given for the chart when it is given; otherwise count from the ascendant to its lord and the same count onward, moving a result in the ascendant to the 10th and a result in the 7th to the 4th.",
+      "cancellation_rules": [],
+      "strength_conditions": []
+    },
+    {
+      "name": "Sreemanta Yoga",
+      "description": "Sreemanta names the wealthy one, a mark of prosperity. The chart includes it when any planet occupies the 11th sign from the arudha of the ascendant, or any planet's sign aspect reaches that 11th sign. The arudha is counted from the ascendant to its lord and the same count onward, a result in the ascendant moves to the 10th, and a result in the 7th moves to the 4th. A movable sign (Aries, Cancer, Libra, or Capricorn) looks at every fixed sign except the one beside it, a fixed sign (Taurus, Leo, Scorpio, or Aquarius) looks at every movable sign except the one beside it, and a dual sign (Gemini, Virgo, Sagittarius, or Pisces) looks at the other dual signs. No particular planet is required, and the planet does not have to be strong.",
+      "status": "Active",
+      "system": "Jaimini",
+      "rule": "The arudha of the ascendant is counted from the ascendant to its lord and the same count onward. A result in the ascendant moves to the 10th, and a result in the 7th moves to the 4th. Any planet in the 11th sign from that arudha, or any planet whose sign aspect reaches that 11th sign, includes the combination. Sign aspect means a movable sign (Aries, Cancer, Libra, or Capricorn) looks at every fixed sign except the one beside it, a fixed sign (Taurus, Leo, Scorpio, or Aquarius) looks at every movable sign except the one beside it, and a dual sign (Gemini, Virgo, Sagittarius, or Pisces) looks at the other dual signs.",
+      "cancellation_rules": [],
+      "strength_conditions": [],
+      "strength_analysis": {
+        "is_formed": true,
+        "arudha_lagna_sign": 11,
+        "influences_11th_from_AL": [
+          [
+            "Sun",
+            "aspects"
+          ],
+          [
+            "Moon",
+            "occupies"
+          ],
+          [
+            "Mars",
+            "aspects"
+          ],
+          [
+            "Rahu",
+            "aspects"
+          ],
+          [
+            "Ketu",
+            "aspects"
+          ]
+        ],
+        "fair_means": true,
+        "questionable_means": true,
+        "malefics_in_12th_from_AL": [],
+        "source": "BPHS Bhava Padas 8-15; Jaimini 1.3.2-5"
+      }
+    },
+    {
+      "name": "Subhargala",
+      "description": "Subhargala names benefic support, a helpful intervention for the ascendant. The chart includes it when a planet other than Rahu or Ketu sign-aspects the ascendant and at least one support counted from its sign is clear. For the 2nd, the 4th, or the 11th, that sign holds a planet other than Rahu or Ketu and its blocking sign, the 12th, the 10th, or the 3rd, is empty or holds strictly fewer such planets; for the 3rd, more than two of the Sun, Mars, Saturn, or a Moon that is not benefic stand there, and no blocking sign is used; for the trines, the 5th holds only benefics or exalted planets and the 9th is empty, or the 9th holds only benefics or exalted planets and the 5th is empty. Benefics are Jupiter and Venus, Mercury unless it shares a sign with the Sun, Mars, Saturn, Rahu, Ketu, or the Moon when the Moon is 180 degrees or more ahead of the Sun, and the Moon itself when it is less than 180 degrees ahead of the Sun. The traditional reading is positive intervention, the 2nd for wealth and family, the 4th for home and feeling, and the 11th for gains. An equal count blocks the 2nd, 4th, or 11th, Rahu and Ketu never count as occupants, from an even sign the count is also taken backward, and sign aspect means a movable sign (Aries, Cancer, Libra, or Capricorn) looks at every fixed sign except the one beside it, a fixed sign (Taurus, Leo, Scorpio, or Aquarius) looks at every movable sign except the one beside it, and a dual sign (Gemini, Virgo, Sagittarius, or Pisces) looks at the other dual signs.",
+      "status": "Active",
+      "system": "Jaimini",
+      "rule": "A planet other than Rahu or Ketu must sign-aspect the ascendant. From that planet, at least one support must be clear. For the 2nd, 4th, or 11th, the sign holds a planet other than Rahu or Ketu, and its blocking sign \u2014 the 12th, the 10th, or the 3rd \u2014 is empty or holds strictly fewer such planets. An equal count blocks that place. For the 3rd, more than two malefics stand there, counted as the Sun, Mars, Saturn, or a Moon that is not benefic, and no blocking sign is used. For the trines, the 5th holds only benefics or exalted planets and the 9th is empty, or the 9th holds only benefics or exalted planets and the 5th is empty. Benefics are Jupiter, Venus, and Mercury, dropping Mercury when it shares a sign with the Sun, Mars, Saturn, Rahu, Ketu, or the Moon at 180 degrees or more ahead of the Sun, plus the Moon when it is less than 180 degrees ahead of the Sun. Rahu and Ketu never count as occupants. From an even sign the same count is also taken backward. Sign aspect means a movable sign (Aries, Cancer, Libra, or Capricorn) looks at every fixed sign except the one beside it, a fixed sign (Taurus, Leo, Scorpio, or Aquarius) looks at every movable sign except the one beside it, and a dual sign (Gemini, Virgo, Sagittarius, or Pisces) looks at the other dual signs.",
+      "cancellation_rules": [
+        "Rahu in the same sign as the aspecting planet removes that planet from the combination."
+      ],
+      "strength_conditions": []
+    },
+    {
+      "name": "Upapada Yoga",
+      "description": "Upapada names the arudha of the 12th, the sign read for marriage and the spouse. The chart includes it when a benefic occupies that sign, or when the Upapada's sign aspect reaches the benefic's sign. Jupiter, Venus, and Mercury can serve, and so can the Moon when the Moon is less than 180 degrees ahead of the Sun. The traditional reading is a fortunate marriage, a partner of good character and standing, and support or children through the union. When the Upapada is not already given, count from the 12th to its lord and the same count onward, move a result in the 12th to the 10th from the 12th, and move a result in the 7th from the 12th to the 4th from the 12th; for Scorpio use the stronger of Mars and Ketu, and for Aquarius the stronger of Saturn and Rahu, the one with more planets in its sign or, if those counts match, the higher degree. Sign aspect means a movable sign (Aries, Cancer, Libra, or Capricorn) looks at every fixed sign except the one beside it, a fixed sign (Taurus, Leo, Scorpio, or Aquarius) looks at every movable sign except the one beside it, and a dual sign (Gemini, Virgo, Sagittarius, or Pisces) looks at the other dual signs.",
+      "status": "Active",
+      "system": "Jaimini",
+      "rule": "When the chart already gives the Upapada, that sign is used. Otherwise count from the 12th house to its lord and the same count onward. A result in the 12th itself moves to the 10th from the 12th, and a result in the 7th from the 12th moves to the 4th from the 12th. For Scorpio the lord used is the stronger of Mars and Ketu, and for Aquarius the stronger of Saturn and Rahu, taking the one with more planets in its sign and, if those counts match, the higher degree in the sign. A benefic must occupy the Upapada sign, or the Upapada's sign aspect must reach the benefic's sign. Benefics are Jupiter, Venus, and Mercury, plus the Moon when the Moon is less than 180 degrees ahead of the Sun. Sign aspect means a movable sign (Aries, Cancer, Libra, or Capricorn) looks at every fixed sign except the one beside it, a fixed sign (Taurus, Leo, Scorpio, or Aquarius) looks at every movable sign except the one beside it, and a dual sign (Gemini, Virgo, Sagittarius, or Pisces) looks at the other dual signs.",
+      "cancellation_rules": [],
+      "strength_conditions": [],
+      "strength_analysis": {
+        "is_formed": true,
+        "ul_sign": 8,
+        "benefics": [
+          "Mercury"
+        ],
+        "malefic_affliction": [],
+        "benefic_protection": true,
+        "note": "UL per BPHS 29.1-5; JS 1.4.2 affliction cancelled by JS 1.4.3 when benefic_protection."
+      }
+    },
+    {
+      "name": "Arishta Bhanga (Kendra-Shubha)",
+      "description": "Arishta Bhanga names a breaking of misfortune, read as protection where the chart would otherwise look harsh. The chart includes it when any one pattern is present. Mercury, Jupiter, or Venus may occupy an angle (the 1st, 4th, 7th, or 10th), omitting Mercury when it shares its sign with the Sun, Mars, Saturn, Rahu, Ketu, or the Moon in the dark half; a strong Jupiter may occupy the ascendant; a strong ascendant lord may occupy an angle; or Jupiter may share Mars's sign or cast his 5th, 7th, or 9th aspect on Mars. In the bright half, when the Moon is less than 180 degrees ahead of the Sun, it is included when the Sun is in the 1st, 2nd, 3rd, 4th, 5th, or 6th and Jupiter, Venus, or Mercury aspects the ascendant by planetary aspect, omitting Mercury when it shares its sign with those same planets; in the dark half, when the Moon is 180 degrees or more ahead of the Sun, it is included when the Sun is in the 7th, 8th, 9th, 10th, 11th, or 12th; and it is included when at least one benefic occupies the 1st, 4th, 5th, 7th, 9th, or 10th and at least one malefic has benefics in both neighboring signs. The traditional reading is relief from the harshest setbacks, with health, money, and family ties more able to recover. Rahu and Ketu are not counted in that flanking pattern, the half of the month must be known and the Sun must be in the chart before a half-month pattern can apply, benefics there are Jupiter, Venus, Mercury unless it shares a sign with the Sun, Mars, Saturn, Rahu, Ketu, or the Moon in the dark half, and the Moon in the bright half, and malefics there are the Sun, Mars, Saturn, and the Moon in the dark half.",
+      "status": "Active",
+      "system": "Garga Hora",
+      "rule": "Any one pattern is enough. Mercury, Jupiter, or Venus occupies an angle (the 1st, 4th, 7th, or 10th). Mercury is omitted when it shares its sign with the Sun, Mars, Saturn, Rahu, Ketu, or the Moon in the dark half. Jupiter is in the ascendant and is strong. The ascendant lord is in an angle and is strong. Jupiter shares Mars's sign, or Jupiter's 5th, 7th, or 9th aspect reaches Mars. In the bright half, when the Moon is less than 180 degrees ahead of the Sun, the Sun is in the 1st, 2nd, 3rd, 4th, 5th, or 6th, and Jupiter, Venus, or Mercury aspects the ascendant by planetary aspect, with Mercury omitted when it shares a sign with the Sun, Mars, Saturn, Rahu, Ketu, or the Moon in the dark half. In the dark half, the Sun is in the 7th, 8th, 9th, 10th, 11th, or 12th. Or at least one benefic occupies the 1st, 4th, 5th, 7th, 9th, or 10th, and at least one malefic has benefics in both neighboring signs. Benefics there are Jupiter, Venus, Mercury unless it shares a sign with the Sun, Mars, Saturn, Rahu, Ketu, or the Moon in the dark half, and the Moon in the bright half. Malefics there are the Sun, Mars, Saturn, and the Moon in the dark half. Rahu and Ketu are not counted in that flanking pattern. The half of the month has to be known, and the Sun has to be in the chart, before the half-month patterns can apply.",
+      "cancellation_rules": [],
+      "strength_conditions": [
+        "Jupiter in the ascendant counts only when it is strong, and the ascendant lord in an angle counts only when it is strong.",
+        "When a sixfold-strength total is available, it must reach the planet's minimum: Sun 390, Moon 360, Mars 300, Mercury 420, Jupiter 390, Venus 330, and Saturn 300. If no total is available, the planet must be exalted, in moolatrikona, or in its own sign."
+      ],
+      "strength_analysis": {
+        "is_formed": true,
+        "branches": [
+          "BPHS 10.9"
+        ]
+      }
+    },
+    {
+      "name": "Arishta Yoga (Garga - Rahu/Moon)",
+      "description": "The name points to misfortune from the pairing of Rahu and the Moon. The chart includes it for any one of these whole-sign pairs: Rahu in the 1st with the Moon in the 6th, 7th, or 9th; Rahu in the 4th with the Moon in an angle (the 1st, 4th, 7th, or 10th); Rahu in the 7th with the Moon in the 1st; Rahu in the 8th with the Moon in the 2nd; or both in the 6th. Rahu and the Moon merely sharing a sign does not include it, and no other pair is enough.",
+      "status": "Active",
+      "system": "Garga Hora",
+      "rule": "Any one whole-sign pair is enough. Rahu is in the 1st and the Moon is in the 6th, 7th, or 9th. Rahu is in the 4th and the Moon is in the 1st, 4th, 7th, or 10th. Rahu is in the 7th and the Moon is in the 1st. Rahu is in the 8th and the Moon is in the 2nd. Rahu and the Moon are both in the 6th. Rahu and the Moon merely sharing a sign does not include it.",
+      "cancellation_rules": [],
+      "strength_conditions": [],
+      "strength_analysis": {
+        "is_formed": true,
+        "status": "Arishta",
+        "rules": [
+          "GH 8: death within 20 days"
+        ],
+        "bhanga": [],
+        "mother_excepted": false,
+        "note": "Rahu-Moon arishta per Garga Hora; bhanga lists GH 20-25 cancellers met."
+      }
+    },
+    {
+      "name": "Gopura Yoga",
+      "description": "Gopura names the city gate. The chart includes it when one of the Sun, Moon, Mars, Mercury, Jupiter, Venus, or Saturn has exactly four beneficial divisional placements, counted in the birth chart and in the second, third, seventh, ninth, tenth, twelfth, sixteenth, thirtieth, and sixtieth divisions. Fewer or more than that does not qualify, and a friendly sign does not add a placement. The traditional reading is command of an army, ownership of immovable property, and protection of one's kin. The count is set aside when that planet is combust, defeated, debilitated, weak, or in the sleeping state.",
+      "status": "Active",
+      "system": "Lomasa Samhita",
+      "rule": "At least one of the Sun, Moon, Mars, Mercury, Jupiter, Venus, and Saturn has exactly 4 beneficial divisional placements, not more and not fewer. The placements are counted in D1, D2, D3, D7, D9, D10, D12, D16, D30, and D60. A division counts when the planet is exalted, in moolatrikona, or in its own sign there, or when the lord of that divisional sign rules the 1st, 4th, 7th, or 10th from the Arudha ascendant. A friendly sign does not count. A division with no longitude is left out of the count and does not reject the planet. A planet absent from the chart is skipped. The Arudha ascendant is counted from the ascendant lord by as many signs as that lord stands from the ascendant. If the sign reached is the ascendant, the 10th is used. If the sign reached is the 7th, the 4th is used. If the ascendant lord is missing, the Arudha ascendant is the ascendant. A planet's count is cleared when that planet is combust, defeated, debilitated in the birth chart, weak, or in Sayana, the sleeping state. Defeat, weakness, and Sayana are used only when the chart marks them. Weakness is also used when a strength total is supplied and falls short of the minimum for that planet. Combustion is taken from a combustion mark, and, when there is no mark, from the planet's nearness to the Sun.",
+      "cancellation_rules": [],
+      "strength_conditions": [
+        "A division counted by dignity is exalted, in moolatrikona, or in the planet's own sign. A friendly sign is not enough."
+      ],
+      "strength_analysis": {
+        "qualifying_planets": [
+          {
+            "planet": "Sun",
+            "beneficial_vargas": 4
+          },
+          {
+            "planet": "Mercury",
+            "beneficial_vargas": 4
+          }
+        ],
+        "required_vargas": 4,
+        "is_formed": true,
+        "note": "4 good vargas (Dasavarga).",
+        "source": "BPHS 6.42-53 (Dasavarga)"
+      }
+    },
+    {
+      "name": "Paravata Yoga",
+      "description": "Paravata names a high flight. The chart includes it when one of the Sun, Moon, Mars, Mercury, Jupiter, Venus, or Saturn has exactly six beneficial divisional placements, counted in the birth chart and in the second, third, seventh, ninth, tenth, twelfth, sixteenth, thirtieth, and sixtieth divisions. Fewer or more than that does not qualify, and a friendly sign does not add a placement. The traditional reading is supreme wisdom, ownership of conveyances, and a turning away from base desires. The count is set aside when that planet is combust, defeated, debilitated, weak, or in the sleeping state.",
+      "status": "Active",
+      "system": "Lomasa Samhita",
+      "rule": "At least one of the Sun, Moon, Mars, Mercury, Jupiter, Venus, and Saturn has exactly 6 beneficial divisional placements, not more and not fewer. The placements are counted in D1, D2, D3, D7, D9, D10, D12, D16, D30, and D60. A division counts when the planet is exalted, in moolatrikona, or in its own sign there, or when the lord of that divisional sign rules the 1st, 4th, 7th, or 10th from the Arudha ascendant. A friendly sign does not count. A division with no longitude is left out of the count and does not reject the planet. A planet absent from the chart is skipped. The Arudha ascendant is counted from the ascendant lord by as many signs as that lord stands from the ascendant. If the sign reached is the ascendant, the 10th is used. If the sign reached is the 7th, the 4th is used. If the ascendant lord is missing, the Arudha ascendant is the ascendant. A planet's count is cleared when that planet is combust, defeated, debilitated in the birth chart, weak, or in Sayana, the sleeping state. Defeat, weakness, and Sayana are used only when the chart marks them. Weakness is also used when a strength total is supplied and falls short of the minimum for that planet. Combustion is taken from a combustion mark, and, when there is no mark, from the planet's nearness to the Sun.",
+      "cancellation_rules": [],
+      "strength_conditions": [
+        "A division counted by dignity is exalted, in moolatrikona, or in the planet's own sign. A friendly sign is not enough."
+      ],
+      "strength_analysis": {
+        "qualifying_planets": [
+          {
+            "planet": "Venus",
+            "beneficial_vargas": 6
+          }
+        ],
+        "required_vargas": 6,
+        "is_formed": true,
+        "note": "High Flight. 6+ beneficial vargas per Lomasa Shodashavarga.",
+        "source": "BPHS 6.42-53 (Dasavarga)"
+      }
+    },
+    {
+      "name": "Simhasana Yoga",
+      "description": "Simhasana names the throne. The chart includes it when one of the Sun, Moon, Mars, Mercury, Jupiter, Venus, or Saturn has exactly five beneficial divisional placements, counted in the birth chart and in the second, third, seventh, ninth, tenth, twelfth, sixteenth, thirtieth, and sixtieth divisions. Fewer or more than that does not qualify, and a friendly sign does not add a placement. The traditional reading is a high place in government, company of rulers, and a fearless nature. The count is set aside when that planet is combust, defeated, debilitated, weak, or in the sleeping state.",
+      "status": "Active",
+      "system": "Lomasa Samhita",
+      "rule": "At least one of the Sun, Moon, Mars, Mercury, Jupiter, Venus, and Saturn has exactly 5 beneficial divisional placements, not more and not fewer. The placements are counted in D1, D2, D3, D7, D9, D10, D12, D16, D30, and D60. A division counts when the planet is exalted, in moolatrikona, or in its own sign there, or when the lord of that divisional sign rules the 1st, 4th, 7th, or 10th from the Arudha ascendant. A friendly sign does not count. A division with no longitude is left out of the count and does not reject the planet. A planet absent from the chart is skipped. The Arudha ascendant is counted from the ascendant lord by as many signs as that lord stands from the ascendant. If the sign reached is the ascendant, the 10th is used. If the sign reached is the 7th, the 4th is used. If the ascendant lord is missing, the Arudha ascendant is the ascendant. A planet's count is cleared when that planet is combust, defeated, debilitated in the birth chart, weak, or in Sayana, the sleeping state. Defeat, weakness, and Sayana are used only when the chart marks them. Weakness is also used when a strength total is supplied and falls short of the minimum for that planet. Combustion is taken from a combustion mark, and, when there is no mark, from the planet's nearness to the Sun.",
+      "cancellation_rules": [],
+      "strength_conditions": [
+        "A division counted by dignity is exalted, in moolatrikona, or in the planet's own sign. A friendly sign is not enough."
+      ],
+      "strength_analysis": {
+        "qualifying_planets": [
+          {
+            "planet": "Moon",
+            "beneficial_vargas": 5
+          }
+        ],
+        "required_vargas": 5,
+        "is_formed": true,
+        "note": "5 good vargas (Dasavarga).",
+        "source": "BPHS 6.42-53 (Dasavarga)"
+      }
+    },
+    {
+      "name": "Ithasala Yoga",
+      "description": "Ithasala names an applying connection. The chart includes it when the ascendant lord is paired with the 10th lord, and also with the Moon when the ascendant lord is not the Moon, and the first pair with an applying link is kept. An applying link means the connection has reached exactness, is still applying, has passed exactness by no more than one degree, or meets the limit of the applying range. The traditional reading is union, agreement, and completion of the matter. A meeting that stays beyond that range does not count, and only the Sun, Moon, Mars, Mercury, Jupiter, Venus, and Saturn are used, and if the ascendant lord is both the 10th lord and the Moon, there is no pair and the combination is absent.",
+      "status": "Active",
+      "system": "Tajika Neelakanthi",
+      "rule": "The ascendant lord is paired with the 10th lord when they are different planets, and also with the Moon when the ascendant lord is not the Moon. The first pair that meets the condition is kept. If the ascendant lord is both the 10th lord and the Moon, there is no pair and the combination is absent. Only the Sun, Moon, Mars, Mercury, Jupiter, Venus, and Saturn are used. An applying link means the connection has reached exactness, is still applying, has passed exactness by no more than one degree, or meets the limit of the applying range. A meeting that stays beyond that range does not count.",
+      "cancellation_rules": [],
+      "strength_conditions": [],
+      "strength_analysis": {
+        "swifter": "Moon",
+        "slower": "Venus",
+        "orb": 12.0,
+        "aspect": "inimical_secret",
+        "count": 10,
+        "swifter_deg": 5.875514373924602,
+        "slower_deg": 12.553471687086727,
+        "diff": 6.677957313162125,
+        "type": "itthasala_ongoing",
+        "strength20": 8.870071144729792,
+        "strength_beyond_swifter_orb": false,
+        "days_remaining_yadava": 80.1354877579455,
+        "slower_retrograde": false,
+        "pair": [
+          "Venus",
+          "Moon"
+        ],
+        "is_formed": true,
+        "unverified_global": [
+          "speed: mean-motion order used (true speeds unavailable)"
+        ]
+      }
+    },
+    {
+      "name": "Rudda Yoga",
+      "description": "Rudda names an obstruction. The chart includes it when the ascendant lord is paired with the 10th lord, and also with the Moon when the ascendant lord is not the Moon, and the first pair that has an applying link, with at least one planet retrograde, marked combust, or in the 6th, 8th, or 12th, is kept. An applying link means the connection has reached exactness, is still applying, has passed exactness by no more than one degree, or meets the limit of the applying range. The traditional reading is a block even when the matter seems close to finishing: refusal by authority, a problem with documents, interference by another party, a sudden restriction, or an outside veto. If combustion is not indicated, that reason is not met. A meeting that stays beyond that range does not count, and only the Sun, Moon, Mars, Mercury, Jupiter, Venus, and Saturn are used, and if the ascendant lord is both the 10th lord and the Moon, there is no pair and the combination is absent.",
+      "status": "Active",
+      "system": "Tajika Neelakanthi",
+      "rule": "The ascendant lord is paired with the 10th lord when they are different planets, and also with the Moon when the ascendant lord is not the Moon. The first pair that meets the condition is kept. If the ascendant lord is both the 10th lord and the Moon, there is no pair and the combination is absent. Only the Sun, Moon, Mars, Mercury, Jupiter, Venus, and Saturn are used. The pair has an applying link. An applying link means the connection has reached exactness, is still applying, has passed exactness by no more than one degree, or meets the limit of the applying range. A meeting that stays beyond that range does not count. At least one of the two planets is retrograde, is marked combust, or occupies the 6th, 8th, or 12th. If combustion is not indicated, that reason is not met.",
+      "cancellation_rules": [],
+      "strength_conditions": [],
+      "strength_analysis": {
+        "formed": true,
+        "reasons": [
+          [
+            "Venus",
+            "house 6"
+          ]
+        ],
+        "tbh_4_26_timing": null,
+        "unverified": [
+          "'approaching the sun's rays' and 'overcome by a malefic' not operationalised"
+        ],
+        "pair": [
+          "Venus",
+          "Moon"
+        ],
+        "is_formed": true,
+        "unverified_global": [
+          "speed: mean-motion order used (true speeds unavailable)"
+        ]
+      }
+    },
+    {
+      "name": "Duphali-Kuttha Yoga",
+      "description": "Duphali-Kuttha names a two-part fruit. The chart includes it when the ascendant lord is paired with the 10th lord when they differ, and with the Moon when the ascendant lord is not the Moon, the first such pair has an applying link, the slower planet is in its own sign, in its exaltation sign, or is the lord of the decan of its degree, and the faster planet lacks dignity. An applying link means the connection has reached exactness, is still applying, has passed exactness by no more than one degree, or meets the limit of the applying range. The traditional reading is a result in two phases, or both an immediate benefit and a further one. Dignity means the planet is in its own sign or exaltation, or it rules the bound, decan, or navamsa of its place, and those dignities do not count at the junction between signs. A meeting that stays beyond that range does not count, and only the Sun, Moon, Mars, Mercury, Jupiter, Venus, and Saturn are used, and if the ascendant lord is both the 10th lord and the Moon, there is no pair and the combination is absent.",
+      "status": "Active",
+      "system": "Tajika Neelakanthi",
+      "rule": "The ascendant lord is paired with the 10th lord when they are different planets, and also with the Moon when the ascendant lord is not the Moon. The first pair that meets the condition is kept. If the ascendant lord is both the 10th lord and the Moon, there is no pair and the combination is absent. Only the Sun, Moon, Mars, Mercury, Jupiter, Venus, and Saturn are used. The pair has an applying link. An applying link means the connection has reached exactness, is still applying, has passed exactness by no more than one degree, or meets the limit of the applying range. A meeting that stays beyond that range does not count. The slower planet is in its own sign, in its exaltation sign, or is the lord of the decan of its degree. The faster planet lacks dignity. Dignity here means the planet is in its own sign or exaltation, or it rules the bound, decan, or navamsa of its place. Those dignities do not count at the junction between signs.",
+      "cancellation_rules": [],
+      "strength_conditions": [],
+      "strength_analysis": {
+        "formed": true,
+        "slower": "Venus",
+        "swifter": "Moon",
+        "alternate_commentator_swifter_dignified": false,
+        "pair": [
+          "Venus",
+          "Moon"
+        ],
+        "is_formed": true,
+        "unverified_global": [
+          "speed: mean-motion order used (true speeds unavailable)"
+        ]
+      }
+    },
+    {
+      "name": "Durpaha Yoga",
+      "description": "Durpaha names difficulty in obtaining a result. The chart includes it when the ascendant lord is paired with the 10th lord and they differ, so that either planet of that pair can form it, or, if neither does, when the Moon is tried with the ascendant lord, provided the ascendant lord is not the Moon, and either of those can form it. Any one of these is enough for that planet: it is marked combust, it is retrograde, the Sun, Mars, or Saturn contacts its sign, it occupies the 6th, 8th, or 12th, it rules the sign opposite the sign it occupies, or it has an applying link with another planet that is in that other planet's fall. The traditional reading is struggle, repeated attempts, postponement, and a high cost of effort, not an assured denial. Conjunction counts as contact, an applying link has reached exactness, is still applying, has passed exactness by no more than one degree, or meets the limit of the applying range, and if combustion is not indicated that reason is not met. A meeting beyond that range does not count, only the Sun, Moon, Mars, Mercury, Jupiter, Venus, and Saturn are used, and if the ascendant lord is both the 10th lord and the Moon, there is no pair and the combination is absent.",
+      "status": "Active",
+      "system": "Tajika Neelakanthi",
+      "rule": "The ascendant lord is paired with the 10th lord when they differ, and either planet of that pair can form the combination. If neither does, the ascendant lord is paired with the Moon when the ascendant lord is not the Moon, and either of those can form it. If the ascendant lord is both the 10th lord and the Moon, there is no pair and the combination is absent. Only the Sun, Moon, Mars, Mercury, Jupiter, Venus, and Saturn are used. Any one of these is enough for that planet. It is marked combust. It is retrograde. The Sun, Mars, or Saturn aspects its sign, and conjunction counts. It occupies the 6th, 8th, or 12th. It rules the sign opposite the sign it occupies. Or it has an applying link with another planet that is in that other planet's fall. An applying link means the connection has reached exactness, is still applying, has passed exactness by no more than one degree, or meets the limit of the applying range. A meeting that stays beyond that range does not count. If combustion is not indicated, that reason is not met.",
+      "cancellation_rules": [],
+      "strength_conditions": [],
+      "strength_analysis": {
+        "pair": [
+          "Venus",
+          "Saturn"
+        ],
+        "is_formed": true,
+        "planets": {
+          "Venus": {
+            "formed": true,
+            "planet": "Venus",
+            "reasons": [
+              "malefic contact: Mars,Saturn,Sun",
+              "house 6"
+            ],
+            "unverified": [
+              "mouth/tail of Rahu not evaluated",
+              "ST 2.73-74 Moon rules not evaluated"
+            ]
+          },
+          "Saturn": {
+            "formed": true,
+            "planet": "Saturn",
+            "reasons": [
+              "malefic contact: Mars,Sun"
+            ],
+            "unverified": [
+              "mouth/tail of Rahu not evaluated",
+              "ST 2.73-74 Moon rules not evaluated"
+            ]
+          }
+        },
+        "unverified": [
+          "speed: mean-motion order used (true speeds unavailable)"
+        ]
+      }
+    },
+    {
+      "name": "N\u012bh\u015bva (Nissva) Yoga",
+      "description": "N\u012bh\u015bva, also called Nissva, names a penniless condition. The chart includes it from the 2nd house when the lord of the 2nd is in the 6th, 8th, or 12th, or a malefic joins the 2nd or aspects it. A malefic that joins the 2nd may be the Sun, Mars, Saturn, Rahu, or Ketu. A malefic that aspects the 2nd is the Sun, Mars, or Saturn. The traditional reading is a denial of stored wealth, family continuity, steady speech, and the ability to keep what is gained. If the 2nd lord is missing, only that lord's placement fails, and a malefic joining or aspecting the 2nd can still form the combination.",
+      "status": "Active",
+      "system": "Phaladeepika (Mantre\u015bvara)",
+      "rule": "This is judged from the 2nd house. The lord of the 2nd occupies the 6th, 8th, or 12th, or a malefic joins the 2nd or aspects it. A malefic that joins the 2nd may be the Sun, Mars, Saturn, Rahu, or Ketu. A malefic that aspects the 2nd is the Sun, Mars, or Saturn. If the 2nd lord is missing, only the lord's placement fails, and a malefic joining or aspecting the 2nd can still form the combination.",
+      "cancellation_rules": [],
+      "strength_conditions": [],
+      "strength_analysis": {
+        "is_formed": true,
+        "pd_name": "Nihsva",
+        "bhava": 2,
+        "bhava_lord": "Mercury",
+        "bhava_lord_house": 5,
+        "lord_in_dusthana": false,
+        "malefics_joining": [
+          "Saturn"
+        ],
+        "malefics_aspecting": [],
+        "source": "Phaladeepika 6.57"
+      }
+    }
+  ]
+}
