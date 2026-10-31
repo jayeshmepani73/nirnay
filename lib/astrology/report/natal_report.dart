@@ -71,6 +71,12 @@ import '../nadi/transits.dart' as ndt;
 import '../nadi_systems/core.dart' as nsc;
 import '../nadi_systems/nadi_systems.dart' as nss;
 import '../panchanga/muhurta_chintamani.dart' as mch;
+import '../panchanga/muhurta.dart' as mu;
+import '../panchanga/panchanga.dart' as pc;
+import '../panchanga/sankranti.dart' as sk;
+import '../divination/prashna.dart' as prs;
+import '../medical/svara.dart' as svr;
+import '../nadi/panchapakshi.dart' as ppk;
 import '../satyacharya/engine.dart' as sat;
 import '../strengths/combustion.dart' as cmb;
 import '../tajika/yogas.dart' as tjy;
@@ -79,6 +85,7 @@ import '../doshas/engine.dart' as dsh;
 import '../panchanga/dharma_sindhu_ekadashi.dart' as dse;
 
 part 'natal_report_more.dart';
+part 'natal_report_panchanga.dart';
 
 const List<String> _seven = [
   'Sun',
@@ -145,6 +152,7 @@ class NatalReport {
   late final Map<String, int> planetsHouses;
   late final Map<String, Object?> houseLords;
   late final double cAsc;
+  Map<String, Object?> bnnData = {};
 
   void _export(String filename, Object? data) =>
       exportGenericData(filename, data, outDir: outDir);
@@ -169,6 +177,7 @@ class NatalReport {
     chartTables();
     jaiminiSatyaNadi();
     occultSystems();
+    panchangaSections();
   }
 
   /// main.py 196-244.

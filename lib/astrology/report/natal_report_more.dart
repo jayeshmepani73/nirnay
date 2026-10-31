@@ -82,7 +82,8 @@ extension NatalReportMore on NatalReport {
       'lon': birth['longitude']!,
     };
     final ct = getPlanets(tDict);
-    _export('Nadi/Bhrigu_Nandi_Nadi', nde.calculateBnnTransits(planets, ct));
+    bnnData = nde.calculateBnnTransits(planets, ct);
+    _export('Nadi/Bhrigu_Nandi_Nadi', bnnData);
 
     final directional = ndt.checkDirectionalTransit(ct, planets);
     final tulya = ndt.checkNavamsaTulyaRasiTransit(ct, planets, d9Planets, asc);
