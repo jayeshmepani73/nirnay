@@ -54,3 +54,5 @@ Every output file is listed in a "All data" explorer (JsonTreeView), so no field
 - Dedicated builders live in `lib/ui/astro/widgets/report_visuals.dart` and apply wherever the file opens (hub areas and the All data explorer).
 - Generation keeps every section in memory from the engine run (`liveSections`); the written files are the cache for later launches.
 - Coverage matrix: `docs/FRONTEND_COVERAGE.md` (78 of 157 files / 318 of 793 sections dedicated after the KP piece; the rest render through the generic view in their area tabs). Next pieces: KP, Jaimini, Nadi, Tajika, Lal Kitab, medical/gemology, classical texts, esoteric chakras.
+
+- Structured visuals (section_visuals.dart) now cover the 79 files without a hand-built screen; 158 widget tests pass at 390/1100 px. Generic-only count is 0.

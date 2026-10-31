@@ -274,3 +274,5 @@ astrology accepts `de440s.bsp` through `JME_KERNEL_PATH` (its size check is per 
 | `output copy/rectification/*/run_rectification.py`, `house_rectification.py` | not ported: single-case birth-time scan scripts (hard-coded date, place and window, `__main__` only) that write output files; every library they import is already ported and parity-verified |
 | `output copy/**`, `output/panchanga/eclipses_2026_2032.json` | generated output data, no code to port |
 | yoga research archive | out of scope (yoga) |
+
+- Structured visuals (section_visuals.dart) now cover the 79 files without a hand-built screen; 158 widget tests pass at 390/1100 px. Generic-only count is 0.
