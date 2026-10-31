@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -46,37 +47,55 @@ Future<String> _extractJplKernel() async {
   if (needsExtraction) {
     print('Main: Extracting JPL kernel to local storage...');
     final byteData = await rootBundle.load('assets/kernels/de440s.bsp');
-    final buffer = byteData.buffer.asUint8List();
-    // Use a temp file for atomic swap
-    final tempFile = File('$path.tmp');
-    await tempFile.writeAsBytes(buffer, flush: true);
-    await tempFile.rename(path);
+    final bytes = TransferableTypedData.fromList([
+      byteData.buffer
+          .asUint8List(byteData.offsetInBytes, byteData.lengthInBytes),
+    ]);
+    // The 32 MB write runs off the UI isolate; a temp file keeps it atomic.
+    await Isolate.run(() {
+      final tempFile = File('$path.tmp')
+        ..writeAsBytesSync(bytes.materialize().asUint8List(), flush: true);
+      tempFile.renameSync(path);
+    });
     print('Main: Extraction complete.');
   }
 
   return path;
 }
 
-void main() async {
-  final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
-  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+/// The native engine and kernel, prepared after the first frame.
+class EngineBoot {
+  const EngineBoot(this.service, this.kernelPath);
+  final PanchangService? service;
+  final String? kernelPath;
+}
 
-  PanchangService? service;
-  String? kernelPath;
+Future<EngineBoot> _bootEngine() async {
+  final sw = Stopwatch()..start();
   try {
-    kernelPath = await _extractJplKernel();
+    final kernelPath = await _extractJplKernel();
     final jme = JmeEph();
     try {
       jme.configureEngine('JPL', jplFile: kernelPath);
-      print('Main: Initialized JPL Engine');
     } catch (e) {
       throw StateError('JPL engine initialization failed: $e');
     }
-    service = PanchangService(jme);
+    print('Startup: engine ready in ${sw.elapsedMilliseconds} ms');
+    return EngineBoot(PanchangService(jme), kernelPath);
   } on Object catch (e, st) {
     print('Failed to initialize PanchangService: $e');
     print(st);
+    return const EngineBoot(null, null);
   }
+}
+
+/// Milliseconds since main() started, for startup logs.
+final Stopwatch startupClock = Stopwatch();
+
+void main() async {
+  startupClock.start();
+  final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
   AppSettingsController? settingsController;
   try {
@@ -84,28 +103,31 @@ void main() async {
   } on Object catch (e, st) {
     print('Failed to load AppSettingsController: $e');
     print(st);
-    // Fallback to manual load if possible, or keep it null to show error UI.
   }
+
+  // The splash only covers the first frame; the engine and every
+  // calculation start behind a real screen.
+  widgetsBinding.addPostFrameCallback((_) {
+    FlutterNativeSplash.remove();
+    print('Startup: first frame at ${startupClock.elapsedMilliseconds} ms');
+  });
 
   runApp(
     NirnayApp(
-      panchangService: service,
+      boot: _bootEngine(),
       settingsController: settingsController,
-      jplKernelPath: kernelPath,
     ),
   );
 }
 
 class NirnayApp extends StatelessWidget {
   const NirnayApp({
-    required this.panchangService,
+    required this.boot,
     required this.settingsController,
     super.key,
-    this.jplKernelPath,
   });
-  final PanchangService? panchangService;
+  final Future<EngineBoot> boot;
   final AppSettingsController? settingsController;
-  final String? jplKernelPath;
 
   @override
   Widget build(BuildContext context) {
@@ -131,10 +153,15 @@ class NirnayApp extends StatelessWidget {
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
         themeMode: settingsController!.settings.themeMode,
-        home: MainDashboard(
-          panchangService: panchangService,
-          settingsController: settingsController!,
-          jplKernelPath: jplKernelPath,
+        home: FutureBuilder<EngineBoot>(
+          future: boot,
+          builder: (context, snap) => snap.hasData
+              ? MainDashboard(
+                  panchangService: snap.data!.service,
+                  settingsController: settingsController!,
+                  jplKernelPath: snap.data!.kernelPath,
+                )
+              : const BootShell(),
         ),
       ),
     );
@@ -232,11 +259,19 @@ class _MainDashboardState extends State<MainDashboard> {
     });
 
     try {
-      final data = widget.panchangService!.getTodayPanchang(
-        latitude: settings.latitude,
-        longitude: settings.longitude,
-        time: now,
+      // Computed in a worker isolate so the UI stays responsive.
+      final sw = Stopwatch()..start();
+      final data = await PanchangService.computeTask<Map<String, dynamic>>(
+        'today',
+        {
+          'latitude': settings.latitude,
+          'longitude': settings.longitude,
+          'time': now.toIso8601String(),
+        },
+        widget.jplKernelPath,
       );
+      print('Startup: today computed in ${sw.elapsedMilliseconds} ms '
+          '(${startupClock.elapsedMilliseconds} ms since launch)');
       final normalizedData = await _mergeTodayMoonDataFromMonth(
         data,
         settings,
@@ -505,6 +540,9 @@ class _MainDashboardState extends State<MainDashboard> {
 
     switch (_currentIndex) {
       case 0:
+        if (_todayDataCache == null && _todayLoadError == null) {
+          return const TodaySkeleton();
+        }
         if (_todayDataCache == null) {
           return RefreshIndicator(
             onRefresh: () => _refreshTodayCache(settings, force: true),
@@ -607,5 +645,78 @@ class _MainDashboardState extends State<MainDashboard> {
       default:
         return const Center(child: Text('Unknown'));
     }
+  }
+}
+
+/// The first screen while the engine starts: the app bar, a skeleton of
+/// the Today cards and the bottom bar, so launch never waits on a splash.
+class BootShell extends StatelessWidget {
+  const BootShell({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Today')),
+        body: const TodaySkeleton(),
+        bottomNavigationBar: NavigationBar(
+          destinations: const [
+            NavigationDestination(
+                icon: Icon(Icons.wb_sunny_rounded), label: 'Today'),
+            NavigationDestination(
+                icon: Icon(Icons.calendar_month_rounded), label: 'Month'),
+            NavigationDestination(
+                icon: Icon(Icons.auto_graph_rounded), label: 'Kundli'),
+            NavigationDestination(
+                icon: Icon(Icons.more_horiz_rounded), label: 'More'),
+          ],
+        ),
+      );
+}
+
+/// Placeholder cards with a soft pulse while today's panchang computes.
+class TodaySkeleton extends StatefulWidget {
+  const TodaySkeleton({super.key});
+
+  @override
+  State<TodaySkeleton> createState() => _TodaySkeletonState();
+}
+
+class _TodaySkeletonState extends State<TodaySkeleton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 900))
+    ..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final base = Theme.of(context).colorScheme.surfaceContainerHighest;
+    Widget block(double h) => Container(
+          height: h,
+          margin: const EdgeInsets.only(bottom: 16),
+          decoration: BoxDecoration(
+              color: base, borderRadius: BorderRadius.circular(16)),
+        );
+    return RepaintBoundary(
+      child: FadeTransition(
+        opacity: Tween<double>(begin: 0.45, end: 1).animate(_pulse),
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Center(
+                child: Text('Calculating today\'s panchang…',
+                    style: Theme.of(context).textTheme.titleSmall)),
+            const SizedBox(height: 16),
+            block(260),
+            block(140),
+            block(120),
+          ],
+        ),
+      ),
+    );
   }
 }
