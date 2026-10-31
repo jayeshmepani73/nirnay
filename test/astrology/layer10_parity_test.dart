@@ -30,6 +30,7 @@ import 'package:nirnay_flutter/astrology/nadi/timing.dart' as nt;
 import 'package:nirnay_flutter/astrology/nadi_systems/nadi_systems.dart';
 import 'package:nirnay_flutter/astrology/tajika/engine.dart' as te;
 import 'package:nirnay_flutter/astrology/astronomy/eclipse_service.dart';
+import 'package:nirnay_flutter/astrology/main_calcs.dart' as mc;
 
 import 'parity_support.dart';
 
@@ -675,6 +676,61 @@ void main() {
       }
     }
     expect(i, 44);
+  });
+  test('main.py inline calculations', () {
+    final s = _m(g['main_inline']);
+    var n = 0;
+    for (final r in _l(s['kp_new'])) {
+      final t = _l(r);
+      expectSame(
+          t[6],
+          () => mc.kpNewSystem(f(t[0]), f(t[1]), f(t[2]), dt(t[3]),
+              _l(t[4]).cast<String>(), t[5]! as String),
+          'kp_new ${n++}');
+    }
+    for (final r in _l(s['varsha'])) {
+      final t = _l(r);
+      expectSame(t[2], () => mc.getVarshaChart(dt(t[0]), _m(dec(t[1]))),
+          'varsha ${n++}');
+    }
+    for (final r in _l(s['bhava_ranks'])) {
+      final t = _l(r);
+      Map<String, Object?> build() {
+        final houses = <Object?, Object?>{};
+        final hm = _l(_l(_m(t[0])['map'])[0])[1];
+        for (final e in _l(_m(hm)['map'])) {
+          houses[_l(e)[0]] = dec(_l(e)[1]);
+        }
+        return {'houses': houses};
+      }
+
+      expectSame(t[1], () => mc.addBhavaBalaRanks(build()), 'bhava ${n++}');
+    }
+    for (final r in _l(s['tables'])) {
+      final t = _l(r);
+      final pl = pm(t[0]);
+      final asc = f(t[1]);
+      final st = t[2] == null ? null : _m(dec(t[2]));
+      final w = 'tables ${n++}';
+      expectSame(t[3], () => mc.dispositorChains(pl), '$w disp');
+      expectSame(t[4], () => mc.argalaReport(pl), '$w argala');
+      expectSame(t[5], () => mc.planetaryAnalysis(pl, asc, st), '$w pa');
+      expectSame(t[6], () => mc.houseLordsTable(pl, asc), '$w lords');
+      expectSame(t[7], () => mc.aspectTables(pl, asc), '$w aspects');
+      expectSame(t[8], () => mc.nadiConnections(pl), '$w nadi');
+      expectSame(t[9], () => mc.tajikaAspectPairs(pl), '$w tajika');
+      final pt = t[12] == null ? pl : pm(t[12]);
+      expectSame(t[10], () => mc.nakshatraAttributes(pt, asc), '$w nak');
+      expectSame(t[11], () => mc.signAttributes(pt, asc), '$w sign');
+    }
+    for (final r in _l(s['horary'])) {
+      final t = _l(r);
+      expectSame(
+          t[4],
+          () => mc.kpHoraryFromMoon(f(t[0]), dt(t[1]), f(t[2]), f(t[3])),
+          'horary ${n++}');
+    }
+    expect(n, 7 + 8 + 40 + 150 + 30);
   });
 }
 

@@ -939,10 +939,80 @@ def sec_eclipse():
                      err(lambda jd=jd, la=la, lo=lo, tz=tz: svc.next_solar_eclipse(jd, la, lo, tz))])
     OUTD["eclipse"] = rows
 
+# --- main.py inline calculations (tool/astrology_parity/main_inline_ref.py) --
+def sec_main_inline():
+    import pytz
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import main_inline_ref as mr
+    from astronomy.ephemeris import to_jd_utc
+    from astronomy.sun_times import get_birth_datetime
+    out = {}
+    rows = []
+    for k, b in enumerate(births(7)):
+        jd = to_jd_utc(b)[0]
+        bdt = get_birth_datetime(b)
+        retro = rng.sample(PLANETS, rng.randint(0, 3))
+        ay = "TRUE_LAHIRI" if k != 5 else "nope"
+        rows.append([enc(jd), enc(b["latitude"]), enc(b["longitude"]), enc(bdt), retro, ay,
+                     err(lambda: mr.kp_new_system(jd, b["latitude"], b["longitude"], bdt, retro, ay))])
+    out["kp_new"] = rows
+    rows = []
+    for k, b in enumerate(births(8)):
+        y = rng.randint(1900, 2100)
+        tz = pytz.timezone(rng.choice(["Asia/Kolkata", "UTC", "America/New_York", "Australia/Sydney"]))
+        dtv = tz.localize(datetime.datetime(y, rng.randint(1, 12), rng.randint(1, 28), rng.randint(0, 23),
+                                            rng.randint(0, 59), rng.randint(0, 59), rng.randint(0, 999999)))
+        bb = {"latitude": b["latitude"], "longitude": b["longitude"], "timezone": b["timezone"]}
+        rows.append([enc(dtv), enc(bb), err(lambda: mr.get_varsha_chart(dtv, bb))])
+    out["varsha"] = rows
+    rows = []
+    for k in range(40):
+        vals = [rng.choice([1.0, 2.5, 3.0]) if k % 3 == 0 else rng.uniform(0, 600) for _ in range(12)]
+        if k % 5 == 1:
+            vals[3] = 7
+        houses = {h: {"bhava_bala_total": vals[h - 1], "x": h} for h in rng.sample(range(1, 13), 12)}
+        bbv = {"houses": houses}
+        rows.append([enc(bbv), err(lambda: mr.add_bhava_bala_ranks(bbv))])
+    out["bhava_ranks"] = rows
+    rows = []
+    for k in range(150):
+        pl = {p: lonv() for p in PLANETS if rng.random() > 0.05}
+        if k % 9 == 2:
+            pl["Uranus"] = lonv()
+        asc = lonv()
+        st = None
+        if k % 3:
+            st = {p: {"is_retrograde": rng.choice([True, False]), "is_combust": rng.choice([True, False])}
+                  for p in PLANETS if rng.random() < 0.7}
+        pt = None
+        if k % 4:
+            pt = {**pl, "Ascendant": lonv()} if k % 11 == 3 else pl
+        rows.append([enc(pl), enc(asc), enc(st),
+                     err(lambda: mr.dispositor_chains(pl)),
+                     err(lambda: mr.argala_report(pl)),
+                     err(lambda: mr.planetary_analysis(pl, asc, st)),
+                     err(lambda: mr.house_lords_table(pl, asc)),
+                     err(lambda: mr.aspect_tables(pl, asc)),
+                     err(lambda: mr.nadi_connections(pl)),
+                     err(lambda: mr.tajika_aspect_pairs(pl)),
+                     err(lambda: mr.nakshatra_attributes(pt if pt is not None else pl, asc)),
+                     err(lambda: mr.sign_attributes(pt if pt is not None else pl, asc)),
+                     enc(pt)])
+    out["tables"] = rows
+    rows = []
+    for k in range(30):
+        m = lonv() if k % 4 else rng.choice([0.0, 359.999999, 123.456789, 0.000249])
+        now = datetime.datetime(rng.randint(1950, 2100), rng.randint(1, 12), rng.randint(1, 28),
+                                rng.randint(0, 23), rng.randint(0, 59), rng.randint(0, 59), tzinfo=pytz.UTC)
+        la, lo = rng.uniform(-60, 60), rng.uniform(-180, 180)
+        rows.append([enc(m), enc(now), enc(la), enc(lo), err(lambda: mr.kp_horary_from_moon(m, now, la, lo))])
+    out["horary"] = rows
+    OUTD["main_inline"] = out
+
 
 SECTIONS = [sec_chart_generation, sec_satyacharya, sec_kp_engine, sec_nadi_timing,
             sec_sage_nadi, sec_tajika_engine, sec_lalkitab_engine, sec_anka_yantra,
-            sec_prashna, sec_samudrika, sec_svara, sec_gemology, sec_ayurveda, sec_longevity, sec_death_prediction, sec_vastu, sec_samhita, sec_sakuna, sec_transit_vedha, sec_matchmaking, sec_chart_input, sec_master_engine, sec_eclipse]
+            sec_prashna, sec_samudrika, sec_svara, sec_gemology, sec_ayurveda, sec_longevity, sec_death_prediction, sec_vastu, sec_samhita, sec_sakuna, sec_transit_vedha, sec_matchmaking, sec_chart_input, sec_master_engine, sec_eclipse, sec_main_inline]
 
 if __name__ == "__main__":
     only = set(sys.argv[1:])
