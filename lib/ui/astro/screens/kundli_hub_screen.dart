@@ -4,10 +4,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../kundli_controller.dart';
+import '../auto_view.dart';
 import '../widgets/humanize.dart';
 import '../widgets/cards.dart';
 import '../widgets/house_details.dart';
 import '../widgets/kundli_chart.dart';
+import '../widgets/timeline.dart';
 import 'area_screen.dart';
 import 'birth_form_screen.dart';
 import 'chart_screen.dart';
@@ -246,6 +248,23 @@ class KundliHubScreen extends StatelessWidget {
             value: '${(d1['yogas'] as List?)?.length ?? 0}',
             icon: Icons.auto_awesome),
       ]),
+      FutureBuilder<Object?>(
+        future: controller.load('Dashas/Vimsottari_Dasha_Timeline'),
+        builder: (context, snap) {
+          final periods = periodsFromJson(snap.data);
+          final chain =
+              periods == null ? const <Period>[] : runningChain(periods);
+          return chain.isEmpty
+              ? const SizedBox.shrink()
+              : Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: DashaNowHero(
+                      chain: chain.take(2).toList(),
+                      title: 'RUNNING DASHA (VIMSOTTARI)'),
+                );
+        },
+      ),
+      _questions(context, d1),
       InfoCard(
         title: 'Rasi chart (D1)',
         icon: Icons.grid_view_rounded,
@@ -260,6 +279,37 @@ class KundliHubScreen extends StatelessWidget {
       ),
     ];
   }
+
+  /// Life questions and the house that answers each; a chip opens that
+  /// house's details from the rasi chart.
+  static const questions = <(String, IconData, int)>[
+    ('Career', Icons.work_outline, 10),
+    ('Marriage', Icons.favorite_outline, 7),
+    ('Health', Icons.healing_outlined, 6),
+    ('Wealth', Icons.savings_outlined, 2),
+    ('Children', Icons.child_friendly_outlined, 5),
+    ('Education', Icons.school_outlined, 4),
+    ('Travel', Icons.flight_outlined, 9),
+    ('Spirituality', Icons.self_improvement, 12),
+  ];
+
+  Widget _questions(BuildContext context, Map<String, Object?> d1) => InfoCard(
+        title: 'What do you want to know?',
+        subtitle: 'Each opens the house that answers it',
+        icon: Icons.help_outline,
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final (q, icon, house) in questions)
+              ActionChip(
+                avatar: Icon(icon, size: 16),
+                label: Text('$q · H$house'),
+                onPressed: () => showHouseDetails(context, d1, house),
+              ),
+          ],
+        ),
+      );
 
   Widget _grid(BuildContext context) {
     final present = controller.folders().toSet();

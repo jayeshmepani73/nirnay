@@ -74,6 +74,8 @@ void main() {
     expect(find.byType(KundliChart), findsOneWidget);
     expect(find.text('Strength'), findsOneWidget);
     expect(find.text('All data'), findsOneWidget);
+    expect(find.text('Career · H10'), findsOneWidget);
+    expect(find.text('Marriage · H7'), findsOneWidget);
     await expectLater(find.byType(KundliHubScreen),
         matchesGoldenFile('goldens/kundli_hub.png'));
   });
