@@ -16,6 +16,7 @@ class EngineWorker {
   EngineWorker._();
 
   static Future<SendPort>? _port;
+  static Isolate? _isolate;
   static final Queue<_Job> _fore = Queue();
   static final Queue<_Job> _back = Queue();
   static bool _busy = false;
@@ -54,14 +55,40 @@ class EngineWorker {
     }));
   }
 
+  static Future<(bool, Object?, String?)> _roundTrip(_Job job) async {
+    final port = await (_port ??= _start());
+    final reply = ReceivePort();
+    port.send((job.task, reply.sendPort));
+    final msg = await reply.first;
+    reply.close();
+    return msg! as (bool, Object?, String?);
+  }
+
+  /// True for an engine failure that is not a property of the inputs: a
+  /// pure series (ERFA dtdb) reporting a non-finite value for finite
+  /// arguments points at corrupted per-thread engine state, not at the date.
+  static bool isEngineStateFault(Object? message) {
+    final text = '$message';
+    return text.contains('non-finite offset');
+  }
+
+  /// Replaces the engine isolate with a fresh one (new per-thread memos);
+  /// the next task re-opens the kernel.
+  static void restart() {
+    _isolate?.kill(priority: Isolate.immediate);
+    _isolate = null;
+    _port = null;
+  }
+
   static Future<void> _send(_Job job) async {
     try {
-      final port = await (_port ??= _start());
-      final reply = ReceivePort();
-      port.send((job.task, reply.sendPort));
-      final msg = await reply.first;
-      reply.close();
-      final (ok, value, trace) = msg! as (bool, Object?, String?);
+      var (ok, value, trace) = await _roundTrip(job);
+      if (!ok && isEngineStateFault(value)) {
+        // Same task, same inputs, on a fresh engine isolate: the result is
+        // computed in full again, never patched or rounded.
+        restart();
+        (ok, value, trace) = await _roundTrip(job);
+      }
       if (ok) {
         job.done.complete(value);
       } else {
@@ -77,7 +104,7 @@ class EngineWorker {
 
   static Future<SendPort> _start() async {
     final ready = ReceivePort();
-    await Isolate.spawn(_main, ready.sendPort, debugName: 'engine');
+    _isolate = await Isolate.spawn(_main, ready.sendPort, debugName: 'engine');
     final port = await ready.first;
     ready.close();
     return port! as SendPort;

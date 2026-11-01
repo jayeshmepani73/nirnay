@@ -19,13 +19,24 @@ Map<String, Object> _birth(int y, int mo, int d, int h, int mi, int s) => {
       'minute': mi,
       'second': s,
       'timezone': 'Asia/Kolkata',
-      'latitude': 21.17,
-      'longitude': 72.83,
+      'latitude': 23.25,
+      'longitude': 69.666667,
       'altitude': 0.0,
-      'place': 'Surat',
+      'place': 'Bhuj',
     };
 
 int _twice(int x) => x * 2;
+
+/// Fails once with the engine-state message, then succeeds: the marker file
+/// survives the isolate restart.
+int _faultOnce(String marker) {
+  final f = File(marker);
+  if (!f.existsSync()) {
+    f.writeAsStringSync('1');
+    throw StateError('ERFA TDB-TT iteration returned a non-finite offset');
+  }
+  return 7;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -36,13 +47,31 @@ void main() {
     expect(await EngineWorker.run(_twice, 21), 42);
   });
 
+  test('an engine-state fault is retried once on a fresh isolate', () async {
+    final dir = Directory.systemTemp.createTempSync('fault');
+    expect(await EngineWorker.run(_faultOnce, '${dir.path}/m'), 7);
+    expect(EngineWorker.isEngineStateFault('date out of range'), isFalse);
+    dir.deleteSync(recursive: true);
+  });
+
+  test('matchmaking for the two profiles runs through the worker', () async {
+    Future<String> match() async => jsonEncode(await evaluateMatch(
+          kernelPath: kernel!,
+          groom: {..._birth(2002, 9, 16, 23, 55, 40), 'gender': 'Male'},
+          bride: {..._birth(2005, 9, 19, 23, 55, 11), 'gender': 'Female'},
+        ));
+    final first = await match();
+    EngineWorker.restart();
+    expect(await match(), first);
+  }, skip: skip, timeout: const Timeout(Duration(minutes: 5)));
+
   test('today panchang is identical before and after a kundli run', () async {
     Future<String> today() async => jsonEncode(
           await PanchangService.computeTask<Map<String, dynamic>>(
             'today',
             {
               'latitude': 23.25,
-              'longitude': 69.67,
+              'longitude': 69.666667,
               'time': DateTime(2026, 10, 31, 9).toIso8601String(),
             },
             kernel,
