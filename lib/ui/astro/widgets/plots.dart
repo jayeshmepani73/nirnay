@@ -224,8 +224,7 @@ class HBarChartView extends StatelessWidget {
                 SizedBox(
                   width: 110,
                   child: Text(displayText(d.label),
-                      style: theme.textTheme.bodySmall,
-                      overflow: TextOverflow.ellipsis),
+                      style: theme.textTheme.bodySmall),
                 ),
                 Expanded(
                   child: ClipRRect(

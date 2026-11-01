@@ -916,22 +916,16 @@ class PanchangCard extends StatelessWidget {
                 Text(
                   _astroTileTimeFormat.format(parsed),
                   style: timeStyle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
                 Text(
                   _astroTileDateFormat.format(parsed),
                   style: dateStyle,
-                  maxLines: compact ? 2 : 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ] else
                 Text(
                   time,
                   style: timeStyle,
-                  maxLines: compact ? 3 : 2,
-                  overflow: TextOverflow.ellipsis,
                 ),
             ],
           ),
@@ -1622,8 +1616,6 @@ class _YearObservanceViewState extends State<YearObservanceView> {
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(
                       item['description'].toString(),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: scheme.onSurfaceVariant,
                           ),

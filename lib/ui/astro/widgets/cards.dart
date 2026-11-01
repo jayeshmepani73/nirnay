@@ -103,7 +103,6 @@ class StatTile extends StatelessWidget {
                 child: Text(
                   displayText(label),
                   style: theme.textTheme.labelSmall,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -113,15 +112,11 @@ class StatTile extends StatelessWidget {
             displayText(value),
             style: theme.textTheme.titleMedium
                 ?.copyWith(color: c, fontWeight: FontWeight.w700),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
           ),
           if (caption != null)
             Text(
               displayText(caption!),
               style: theme.textTheme.bodySmall,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
             ),
         ],
       ),
@@ -129,25 +124,68 @@ class StatTile extends StatelessWidget {
   }
 }
 
-/// Responsive grid of [StatTile]s.
+/// Columns for a row of cards: one to three, fewer on a narrow screen or
+/// with large text, so labels wrap instead of being cut.
+int cardColumns(BuildContext context, double width, {double minWidth = 150}) {
+  final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+  return (width / (minWidth * scale)).floor().clamp(1, 3);
+}
+
+/// Cards in rows of one to three (see [cardColumns]); the cards in a row
+/// share the tallest card's height.
+class CardRows extends StatelessWidget {
+  const CardRows({
+    required this.children,
+    super.key,
+    this.minWidth = 150,
+    this.spacing = 8,
+  });
+
+  final List<Widget> children;
+  final double minWidth;
+  final double spacing;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, c) {
+          final cols = cardColumns(context, c.maxWidth, minWidth: minWidth);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < children.length; i += cols) ...[
+                if (i > 0) SizedBox(height: spacing),
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var j = 0; j < cols; j++) ...[
+                        if (j > 0) SizedBox(width: spacing),
+                        Expanded(
+                          child: i + j < children.length
+                              ? children[i + j]
+                              : const SizedBox.shrink(),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          );
+        },
+      );
+}
+
+/// Responsive grid of [StatTile]s (one to three per row).
 class StatGrid extends StatelessWidget {
-  const StatGrid({required this.tiles, super.key, this.minTileWidth = 140});
+  const StatGrid({required this.tiles, super.key, this.minTileWidth = 150});
 
   final List<Widget> tiles;
   final double minTileWidth;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, c) {
-          final cols = (c.maxWidth / minTileWidth).floor().clamp(1, 6);
-          final w = (c.maxWidth - (cols - 1) * 8) / cols;
-          return Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [for (final t in tiles) SizedBox(width: w, child: t)],
-          );
-        },
-      );
+  Widget build(BuildContext context) =>
+      CardRows(minWidth: minTileWidth, children: tiles);
 }
 
 /// Expandable section.

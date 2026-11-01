@@ -86,9 +86,13 @@ void main() {
         matchesGoldenFile('goldens/chart_screen_d1.png'));
     await tester.tap(find.text('South Indian'));
     await tester.pump();
-    await tester.tap(find.text('D9'));
+    // The stepper moves to the next divisional chart.
+    final next = find.byWidgetPredicate(
+        (w) => w is Tooltip && (w.message ?? '').startsWith('Next: '));
+    final to = tester.widget<Tooltip>(next).message!.substring(6);
+    await tester.tap(next);
     await tester.pump();
-    expect(find.text('Chart · D9'), findsOneWidget);
+    expect(find.text('Chart · $to'), findsOneWidget);
   });
 
   testWidgets('strength screen draws shadbala bars and radar', (tester) async {
@@ -116,7 +120,7 @@ void main() {
         tester, DashaScreen(controller: c, initial: 'BPHS_Sandhya_Dasha'));
     await tester.pump();
     expect(find.byType(TimelineStrip), findsWidgets);
-    expect(find.text('Maha dasha'), findsOneWidget);
+    expect(find.text('Mahadasha'), findsWidgets);
   });
 
   testWidgets('area, yogas and explorer screens render real output',

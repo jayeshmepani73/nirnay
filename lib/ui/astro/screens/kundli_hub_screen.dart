@@ -266,18 +266,18 @@ class KundliHubScreen extends StatelessWidget {
     // Warm the likely next areas while the user looks at the hub.
     WidgetsBinding.instance.addPostFrameCallback((_) =>
         controller.prefetch([for (final a in kundliAreas) ...a.prefetch]));
-    return GridView(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-          maxCrossAxisExtent: 200, mainAxisExtent: 132),
+    return Padding(
       padding: const EdgeInsets.all(4),
-      children: [
-        for (final a in kundliAreas)
-          _tile(
-              context, a, a.folders.isEmpty || a.folders.any(present.contains),
-              generating: _generating(a)),
-      ],
+      child: CardRows(
+        minWidth: 120,
+        spacing: 4,
+        children: [
+          for (final a in kundliAreas)
+            _tile(context, a,
+                a.folders.isEmpty || a.folders.any(present.contains),
+                generating: _generating(a)),
+        ],
+      ),
     );
   }
 
@@ -311,18 +311,14 @@ class KundliHubScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(a.icon, color: scheme.primary),
-                const Spacer(),
-                Text(a.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleSmall),
+                const SizedBox(height: 16),
+                Text(a.title, style: Theme.of(context).textTheme.titleSmall),
                 Text(
                     generating && !present
                         ? 'Generating…'
                         : enabled
                             ? a.caption
                             : 'Not available for this profile',
-                    maxLines: 2,
                     style: Theme.of(context).textTheme.bodySmall),
               ],
             ),
