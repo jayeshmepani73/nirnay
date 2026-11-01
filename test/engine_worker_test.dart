@@ -95,6 +95,20 @@ void main() {
     }
     expect(c.error, isNull);
 
+    // Birth-time fine tuner: charts recomputed on the worker for +5 min.
+    final base = jsonEncode(c.read('Divisional_Charts/D1'));
+    c.setBirthOffset(const Duration(minutes: 5));
+    final until = DateTime.now().add(const Duration(minutes: 3));
+    while (!c.rectifiedReady && DateTime.now().isBefore(until)) {
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
+    expect(c.rectifyError, isNull);
+    expect(c.rectifiedReady, isTrue);
+    expect(c.chart('D1'), isNotNull);
+    expect(c.chart('D9'), isNotNull);
+    c.setBirthOffset(Duration.zero);
+    expect(jsonEncode(c.chart('D1')), base);
+
     final match = await evaluateMatch(
       kernelPath: kernel!,
       groom: {..._birth(2002, 9, 16, 23, 55, 40), 'gender': 'Male'},

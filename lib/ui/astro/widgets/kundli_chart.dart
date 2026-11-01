@@ -632,11 +632,15 @@ class KundliChart extends StatelessWidget {
       {required this.data,
       super.key,
       this.style = ChartStyle.north,
-      this.title});
+      this.title,
+      this.onHouseTap});
 
   final KundliChartData data;
   final ChartStyle style;
   final String? title;
+
+  /// Called with the house (1..12) under a tap; null makes the chart inert.
+  final ValueChanged<int>? onHouseTap;
 
   @override
   Widget build(BuildContext context) {
@@ -651,9 +655,22 @@ class KundliChart extends StatelessWidget {
             title: style == ChartStyle.south ? title : null,
             fontFamily: DefaultTextStyle.of(context).style.fontFamily ??
                 theme.textTheme.bodyMedium?.fontFamily);
-        return CustomPaint(
+        final paint = CustomPaint(
           size: Size(s, s),
           painter: _ChartPainter(layout, style, theme, s, data.ascSign),
+        );
+        final tap = onHouseTap;
+        if (tap == null) return paint;
+        return Semantics(
+          hint: 'Tap a house for its details',
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapUp: (d) {
+              final h = houseAt(layout, d.localPosition);
+              if (h != null) tap(h);
+            },
+            child: paint,
+          ),
         );
       }),
     );
@@ -761,4 +778,25 @@ class KundliChartLegend extends StatelessWidget {
       item('H1', Theme.of(context).colorScheme.outline, 'House'),
     ]);
   }
+}
+
+/// The house whose region contains [p], if any.
+int? houseAt(ChartLayout layout, Offset p) {
+  for (final e in layout.regions.entries) {
+    if (_inside(e.value, p)) return e.key;
+  }
+  return null;
+}
+
+bool _inside(List<Offset> poly, Offset p) {
+  var inside = false;
+  for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    final a = poly[i];
+    final b = poly[j];
+    if ((a.dy > p.dy) != (b.dy > p.dy) &&
+        p.dx < (b.dx - a.dx) * (p.dy - a.dy) / (b.dy - a.dy) + a.dx) {
+      inside = !inside;
+    }
+  }
+  return inside;
 }

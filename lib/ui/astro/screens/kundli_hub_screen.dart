@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../kundli_controller.dart';
 import '../widgets/humanize.dart';
 import '../widgets/cards.dart';
+import '../widgets/house_details.dart';
 import '../widgets/kundli_chart.dart';
 import 'area_screen.dart';
 import 'birth_form_screen.dart';
@@ -251,7 +252,9 @@ class KundliHubScreen extends StatelessWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 340),
-            child: KundliChart(data: KundliChartData.fromExport(d1)),
+            child: KundliChart(
+                data: KundliChartData.fromExport(d1),
+                onHouseTap: (h) => showHouseDetails(context, d1, h)),
           ),
         ),
       ),

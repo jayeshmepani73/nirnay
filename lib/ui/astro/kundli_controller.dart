@@ -424,6 +424,98 @@ class KundliController extends ChangeNotifier {
     }
   }
 
+  // ---- Birth-time fine tuner (rectification) for the charts ----
+
+  /// Offset added to the birth time for the chart screen (zero: as entered).
+  Duration birthOffset = Duration.zero;
+
+  /// Divisional charts at the offset birth time, keyed by varga.
+  Map<String, Object?>? _rectified;
+  String? _rectifiedFor;
+  String get _rectifyKey => '${active.id}|${active.dateText}|$birthOffset';
+  bool rectifyBusy = false;
+  String? rectifyError;
+  Timer? _rectifyDebounce;
+
+  /// The adjusted birth time (civil, at the birth place).
+  DateTime get adjustedBirth {
+    final b = active.birth;
+    int i(String k) => (b[k]! as num).toInt();
+    return DateTime(i('year'), i('month'), i('day'), i('hour'), i('minute'),
+            i('second'))
+        .add(birthOffset);
+  }
+
+  /// Moves the birth time by [d]; the charts follow after a short pause.
+  void stepBirth(Duration d) => setBirthOffset(birthOffset + d);
+
+  void setBirthOffset(Duration d) {
+    birthOffset = d;
+    rectifyError = null;
+    _rectifyDebounce?.cancel();
+    if (d != Duration.zero && _rectifiedFor != _rectifyKey) {
+      _rectifyDebounce =
+          Timer(const Duration(milliseconds: 500), _runRectified);
+    }
+    notifyListeners();
+  }
+
+  /// Whether the charts for [birthOffset] are ready.
+  bool get rectifiedReady =>
+      birthOffset == Duration.zero || _rectifiedFor == _rectifyKey;
+
+  /// Chart [varga] at the current birth offset.
+  Map<String, Object?>? chart(String varga) {
+    if (birthOffset == Duration.zero) {
+      return read('Divisional_Charts/$varga') as Map<String, Object?>?;
+    }
+    if (_rectifiedFor != _rectifyKey) return null;
+    return _rectified?['Divisional_Charts/$varga'] as Map<String, Object?>?;
+  }
+
+  Future<void> _runRectified() async {
+    final k = kernelPath;
+    if (k == null || _root == null || rectifyBusy) return;
+    final target = _rectifyKey;
+    rectifyBusy = true;
+    notifyListeners();
+    final t = adjustedBirth;
+    final birth = <String, Object>{
+      ...active.engineBirth,
+      'year': t.year,
+      'month': t.month,
+      'day': t.day,
+      'hour': t.hour,
+      'minute': t.minute,
+      'second': t.second,
+    };
+    final yogaPath = '$_root/yogas_merged_comprehensive.json';
+    try {
+      await _ensureYogaDb(yogaPath);
+      final live = await EngineWorker.run(
+        _chartsOnly,
+        _ReportJob(
+          kernel: k,
+          birth: birth,
+          name: active.name,
+          outDir: '',
+          yogaPath: yogaPath,
+          token: 'rectify|$target',
+        ),
+      );
+      _rectified = live;
+      _rectifiedFor = target;
+    } on Object catch (e) {
+      rectifyError = '$e';
+    } finally {
+      rectifyBusy = false;
+      notifyListeners();
+    }
+    if (rectifyError == null && !rectifiedReady) {
+      unawaited(_runRectified());
+    }
+  }
+
   // ---- Snapshot time for transit and other time-based sections ----
 
   /// Moves [snapshot] by [d] (from now when unset) and recomputes the
@@ -606,6 +698,44 @@ Map<String, Object?> _primary(_ReportJob job) {
     final held = _buildPrimary(job);
     _hold(job.token, held);
     return liveSections(held.$1.exported);
+  });
+}
+
+/// Only the birth chart and the divisional charts (with their yogas) for
+/// [job]'s birth, as the chart screen's birth-time fine tuner needs.
+Map<String, Object?> _chartsOnly(_ReportJob job) {
+  configureJmeCompat(kernelPath: job.kernel);
+  return withEngineSession(() {
+    final now = configureRun(const [], const {});
+    final temp = Directory.systemTemp.createTempSync('kundli_rect_');
+    try {
+      final report = NatalReport(
+        birth: job.birth,
+        current: {
+          'latitude': job.birth['latitude']!,
+          'longitude': job.birth['longitude']!,
+          'altitude': job.birth['altitude']!,
+          'timezone': job.birth['timezone']!,
+        },
+        nowUtc: now,
+        outDir: temp.path,
+        yogaDbPath: job.yogaPath,
+        name: job.name,
+      )
+        ..core()
+        ..yogasAndCharts();
+      // The charts are written straight to files, so read them back.
+      final dir = Directory('${temp.path}/Divisional_Charts');
+      return {
+        if (dir.existsSync())
+          for (final f in dir.listSync().whereType<File>())
+            if (f.path.endsWith('.json'))
+              'Divisional_Charts/${f.uri.pathSegments.last.replaceAll('.json', '')}':
+                  jsonDecode(f.readAsStringSync()),
+      };
+    } finally {
+      temp.deleteSync(recursive: true);
+    }
   });
 }
 

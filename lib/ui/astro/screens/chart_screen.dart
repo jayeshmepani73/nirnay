@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../kundli_controller.dart';
 import '../widgets/cards.dart';
 import '../widgets/json_view.dart';
+import '../widgets/house_details.dart';
 import '../widgets/kundli_chart.dart';
+import '../widgets/varga_stepper.dart';
 
 /// Rasi and divisional charts: North/South toggle, varga chips, planet and
 /// house tables and the chart's yogas.
@@ -25,13 +27,17 @@ class _ChartScreenState extends State<ChartScreen> {
   String _varga = 'D1';
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+      listenable: widget.controller, builder: (context, _) => _build(context));
+
+  Widget _build(BuildContext context) {
     final c = widget.controller;
     final vargas = c.files('Divisional_Charts');
-    final chart = c.read('Divisional_Charts/$_varga') as Map<String, Object?>?;
+    final chart = c.chart(_varga);
+    final base = c.read('Divisional_Charts/$_varga');
     return Scaffold(
       appBar: AppBar(title: Text('Chart · $_varga')),
-      body: chart == null
+      body: base == null
           ? const EmptyState(message: 'Generate the kundli first.')
           : ListView(
               padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),
@@ -50,46 +56,56 @@ class _ChartScreenState extends State<ChartScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                ChipWrap(
-                  labels: vargas,
+                VargaStepper(
+                  vargas: vargas,
                   selected: _varga,
                   onSelected: (v) => setState(() => _varga = v),
                 ),
-                const SizedBox(height: 8),
-                InfoCard(
-                  title: '${chart['chart']} chart',
-                  subtitle:
-                      '${chart['system'] ?? ''} · ${chart['ayanamsa'] ?? ''}',
-                  icon: Icons.grid_view_rounded,
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 420),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          KundliChart(
-                            data: KundliChartData.fromExport(chart),
-                            style: _style,
-                          ),
-                          const SizedBox(height: 12),
-                          const KundliChartLegend(),
-                        ],
+                BirthTimeTuner(controller: c),
+                if (chart == null)
+                  const Padding(
+                    padding: EdgeInsets.all(32),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else ...[
+                  InfoCard(
+                    title: '${chart['chart']} chart',
+                    subtitle:
+                        '${chart['system'] ?? ''} · ${chart['ayanamsa'] ?? ''}'
+                        ' · tap a house for details',
+                    icon: Icons.grid_view_rounded,
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 420),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            KundliChart(
+                              data: KundliChartData.fromExport(chart),
+                              style: _style,
+                              onHouseTap: (h) =>
+                                  showHouseDetails(context, chart, h),
+                            ),
+                            const SizedBox(height: 12),
+                            const KundliChartLegend(),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-                _stats(context, chart),
-                InfoCard(
-                  title: 'Planets',
-                  icon: Icons.public,
-                  child: _planetTable(chart),
-                ),
-                InfoCard(
-                  title: 'Houses',
-                  icon: Icons.home_work_outlined,
-                  child: _houseTable(chart),
-                ),
-                _yogas(chart),
+                  _stats(context, chart),
+                  InfoCard(
+                    title: 'Planets',
+                    icon: Icons.public,
+                    child: _planetTable(chart),
+                  ),
+                  InfoCard(
+                    title: 'Houses',
+                    icon: Icons.home_work_outlined,
+                    child: _houseTable(chart),
+                  ),
+                  _yogas(chart),
+                ],
               ],
             ),
     );
