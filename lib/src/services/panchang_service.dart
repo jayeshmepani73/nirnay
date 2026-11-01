@@ -3197,6 +3197,31 @@ class PanchangService {
     return civil;
   }
 
+  /// First local instant (microseconds since the epoch) of civil [date]
+  /// from which [panchangAnchorDate] returns [date] itself: the earliest
+  /// microsecond whose UT Julian day is not before sunrise. Null when the
+  /// day has no sunrise (then every instant anchors to [date]). Lets a
+  /// caller resolve the panchang day of any instant of [date] without the
+  /// engine.
+  int? panchangDayBoundary(DateTime date, double latitude, double longitude) {
+    final civil = DateTime(date.year, date.month, date.day);
+    final sunrise = sunService.getSunriseSunsetJd(
+      _toJdStartOfDay(civil),
+      latitude,
+      longitude,
+    )['sunrise'];
+    if (sunrise == null) return null;
+    var us = ((sunrise - 2440587.5) * 86400e6).floor();
+    DateTime at(int v) => DateTime.fromMicrosecondsSinceEpoch(v);
+    while (_toJd(at(us)) >= sunrise) {
+      us--;
+    }
+    while (_toJd(at(us)) < sunrise) {
+      us++;
+    }
+    return us;
+  }
+
   /// Numeric JD from a snapshot's Resolution_Context (0.0 when absent).
   static double _jdOrZero(Map<String, dynamic> snapshot, String key) {
     final ctx = snapshot['Resolution_Context'] as Map<String, dynamic>?;
@@ -6255,6 +6280,12 @@ Future<dynamic> _panchangWorker(Map<String, dynamic> request) async {
     switch (type) {
       case 'init':
         return true;
+      case 'anchorBoundary':
+        return service.panchangDayBoundary(
+          DateTime.parse(params['date'] as String),
+          (params['latitude'] as num).toDouble(),
+          (params['longitude'] as num).toDouble(),
+        );
       case 'anchor':
         return service
             .panchangAnchorDate(

@@ -34,11 +34,15 @@ class EngineWorker {
     A arg, {
     bool background = false,
   }) {
+    submitted++;
     final job = _Job(_Task<A, T>(fn, arg));
     (background ? _back : _fore).add(job);
     _pump();
     return job.done.future.then((v) => v as T);
   }
+
+  /// Tasks submitted since start (for tests: a warm cache submits none).
+  static int submitted = 0;
 
   /// Number of tasks waiting or running (for tests and diagnostics).
   static int get pending => _fore.length + _back.length + (_busy ? 1 : 0);

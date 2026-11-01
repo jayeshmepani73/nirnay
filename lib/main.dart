@@ -9,6 +9,7 @@ import 'package:nirnay_flutter/src/services/kernel_asset.dart';
 import 'package:nirnay_flutter/src/services/panchang_service.dart';
 import 'package:nirnay_flutter/src/settings/app_settings.dart';
 import 'package:nirnay_flutter/src/settings/app_settings_controller.dart';
+import 'package:nirnay_flutter/src/services/today_cache.dart';
 import 'package:nirnay_flutter/src/services/view_cache_store.dart';
 import 'package:nirnay_flutter/ui/screens/home_screen.dart';
 import 'package:nirnay_flutter/ui/theme/app_theme.dart';
@@ -177,31 +178,18 @@ class _MainDashboardState extends State<MainDashboard> {
 
   /// The panchang day for [time] (it starts at sunrise), from the engine
   /// isolate: the native engine is only called there.
-  Future<String> _todayCacheKey(AppSettings settings, DateTime time) async {
-    var anchor = time;
-    try {
-      anchor = DateTime.parse(await PanchangService.computeTask<String>(
-        'anchor',
-        {
-          'latitude': settings.latitude,
-          'longitude': settings.longitude,
-          'time': time.toIso8601String(),
-        },
-        widget.jplKernelPath,
-      ));
-    } on Object catch (e) {
-      print('Panchang day lookup failed, using the civil date: $e');
-    }
-    final date = DateFormat('yyyy-MM-dd').format(anchor);
-    final lat = settings.latitude.toStringAsFixed(4);
-    final lon = settings.longitude.toStringAsFixed(4);
-    return [
-      date,
-      lat,
-      lon,
+  Future<String> _todayCacheKey(AppSettings settings, DateTime time) =>
+      TodayCache(viewCacheStore, widget.jplKernelPath).key(settings, time);
+
+  /// Points the disk cache at the current place and calendar settings.
+  void _syncCacheScope(AppSettings settings) {
+    viewCacheStore.scope = ViewCacheStore.scopeFor([
+      settings.latitude,
+      settings.longitude,
+      settings.timezone,
       settings.monthType.name,
       settings.yearType.name,
-    ].join('_');
+    ]);
   }
 
   Future<void> _refreshTodayCache(
@@ -209,6 +197,7 @@ class _MainDashboardState extends State<MainDashboard> {
     bool force = false,
   }) async {
     if (widget.panchangService == null) return;
+    _syncCacheScope(settings);
 
     final now = DateTime.now();
     if (!force &&
@@ -229,13 +218,19 @@ class _MainDashboardState extends State<MainDashboard> {
     final todayCacheKey = await _todayCacheKey(settings, now);
     final cached =
         await viewCacheStore.readMap(_todayCacheNamespace, todayCacheKey);
-    if (cached != null && mounted) {
-      setState(() {
-        _todayDataCache = cached;
-        _lastCacheTime = now;
-        _todayLoadError = null;
-      });
+    if (cached != null) {
+      // Computed once per key (day, place, settings): a later open the same
+      // day shows it without touching the engine.
+      if (mounted) {
+        setState(() {
+          _todayDataCache = cached;
+          _lastCacheTime = now;
+          _todayLoadError = null;
+        });
+      }
       FlutterNativeSplash.remove();
+      _startBackgroundWarmup(settings);
+      return;
     }
 
     setState(() {
@@ -362,6 +357,9 @@ class _MainDashboardState extends State<MainDashboard> {
         for (final dt in months) {
           final key =
               '${dt.year.toString().padLeft(4, '0')}-${dt.month.toString().padLeft(2, '0')}';
+          if (await viewCacheStore.readMap(_monthCacheNamespace, key) != null) {
+            continue;
+          }
           final computed =
               await PanchangService.computeTask<Map<String, dynamic>>(
             'month',
@@ -377,6 +375,16 @@ class _MainDashboardState extends State<MainDashboard> {
             background: true,
           );
           await viewCacheStore.writeJson(_monthCacheNamespace, key, computed);
+        }
+        final haveFestivals = await viewCacheStore.readMap(
+                _festivalCacheNamespace, year.toString()) !=
+            null;
+        final haveVrats = await viewCacheStore.readMap(
+                _vratCacheNamespace, year.toString()) !=
+            null;
+        if (haveFestivals && haveVrats) {
+          print('Main: Background pre-calculation complete (cached).');
+          return;
         }
         final festivals =
             await PanchangService.computeTask<Map<String, dynamic>>(
@@ -501,6 +509,7 @@ class _MainDashboardState extends State<MainDashboard> {
       animation: widget.settingsController,
       builder: (context, _) {
         final settings = widget.settingsController.settings;
+        _syncCacheScope(settings);
 
         return Scaffold(
           appBar: AppBar(
