@@ -109,12 +109,11 @@ class JsonTreeView extends StatelessWidget {
     final count = v is List ? ' (${v.length})' : '';
     return Padding(
       padding: EdgeInsets.only(left: depth == 0 ? 0 : 4),
-      child: ExpansionTile(
+      child: LeveledExpansion(
         tilePadding: const EdgeInsets.symmetric(horizontal: 4),
         childrenPadding: const EdgeInsets.only(left: 8, bottom: 8),
         dense: true,
         title: Text(displayText('$title$count')),
-        expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
         children: [JsonTreeView(data: v, depth: depth + 1)],
       ),
     );

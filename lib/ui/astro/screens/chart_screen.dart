@@ -226,7 +226,7 @@ class _ChartScreenState extends State<ChartScreen> {
           : Column(
               children: [
                 for (final y in yogas)
-                  ExpansionTile(
+                  LeveledExpansion(
                     tilePadding: EdgeInsets.zero,
                     title: Text(displayText('${y['name']}')),
                     subtitle: y['category'] == null

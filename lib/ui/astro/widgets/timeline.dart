@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'cards.dart' show LeveledExpansion;
 import 'humanize.dart';
 import 'kundli_chart.dart' show bodyShort, signNames, signShort;
 
@@ -265,7 +266,7 @@ class _PeriodTile extends StatelessWidget {
     }
     return Padding(
       padding: EdgeInsets.only(left: 12.0 * depth),
-      child: ExpansionTile(
+      child: LeveledExpansion(
         dense: true,
         initiallyExpanded: active,
         title: title,

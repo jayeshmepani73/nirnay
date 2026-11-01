@@ -206,19 +206,118 @@ class SectionAccordion extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Card(
-        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        clipBehavior: Clip.antiAlias,
-        child: ExpansionTile(
-          leading: icon == null ? null : Icon(icon),
-          title: Text(displayText(title)),
-          subtitle: subtitle == null ? null : Text(displayText(subtitle!)),
-          initiallyExpanded: initiallyExpanded,
-          childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-          expandedCrossAxisAlignment: CrossAxisAlignment.start,
-          children: children,
+  Widget build(BuildContext context) {
+    final tile = LeveledExpansion(
+      leading: icon == null ? null : Icon(icon),
+      title: Text(displayText(title)),
+      subtitle: subtitle == null ? null : Text(displayText(subtitle!)),
+      initiallyExpanded: initiallyExpanded,
+      childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      children: children,
+    );
+    return AccordionLevel.of(context) >= AccordionLevel.max
+        ? tile
+        : Card(
+            margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            clipBehavior: Clip.antiAlias,
+            child: tile,
+          );
+  }
+}
+
+/// How many collapsible levels enclose a widget. Screens open at most
+/// [max] levels; anything deeper is shown inline under a heading.
+class AccordionLevel extends InheritedWidget {
+  const AccordionLevel({required this.level, required super.child, super.key});
+
+  final int level;
+
+  /// Most nested collapsible levels on a screen.
+  static const max = 2;
+
+  static int of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AccordionLevel>()?.level ?? 0;
+
+  @override
+  bool updateShouldNotify(AccordionLevel old) => old.level != level;
+}
+
+/// An [ExpansionTile] that counts toward [AccordionLevel]: inside
+/// [AccordionLevel.max] open levels it becomes a titled, always-open block.
+class LeveledExpansion extends StatelessWidget {
+  const LeveledExpansion({
+    required this.title,
+    required this.children,
+    super.key,
+    this.leading,
+    this.subtitle,
+    this.initiallyExpanded = false,
+    this.dense,
+    this.tilePadding,
+    this.childrenPadding,
+  });
+
+  final Widget title;
+  final Widget? leading;
+  final Widget? subtitle;
+  final bool initiallyExpanded;
+  final bool? dense;
+  final EdgeInsetsGeometry? tilePadding;
+  final EdgeInsetsGeometry? childrenPadding;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final level = AccordionLevel.of(context);
+    final inner = AccordionLevel(
+      level: level + 1,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    );
+    if (level >= AccordionLevel.max) {
+      final theme = Theme.of(context);
+      return Container(
+        margin: const EdgeInsets.only(top: 8, bottom: 4),
+        padding: const EdgeInsets.only(left: 10),
+        decoration: BoxDecoration(
+          border:
+              Border(left: BorderSide(color: theme.colorScheme.outlineVariant)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(children: [
+              if (leading != null) ...[leading!, const SizedBox(width: 8)],
+              Expanded(
+                child: DefaultTextStyle.merge(
+                  style: theme.textTheme.titleSmall,
+                  child: title,
+                ),
+              ),
+            ]),
+            if (subtitle != null)
+              DefaultTextStyle.merge(
+                  style: theme.textTheme.bodySmall, child: subtitle!),
+            const SizedBox(height: 4),
+            AccordionLevel(level: level, child: inner.child),
+          ],
         ),
       );
+    }
+    return ExpansionTile(
+      leading: leading,
+      title: title,
+      subtitle: subtitle,
+      dense: dense,
+      tilePadding: tilePadding,
+      initiallyExpanded: initiallyExpanded,
+      childrenPadding: childrenPadding,
+      expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [inner],
+    );
+  }
 }
 
 /// Two-column label/value table.
