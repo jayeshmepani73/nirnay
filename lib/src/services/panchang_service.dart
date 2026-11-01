@@ -28,15 +28,6 @@ import 'package:nirnay_flutter/src/engine/jme_extensions.dart';
 import 'package:nirnay_flutter/src/services/output_formatter.dart';
 import 'package:nirnay_flutter/src/services/engine_worker.dart';
 
-class _QueuedPanchangTask {
-  const _QueuedPanchangTask({
-    required this.run,
-    required this.completer,
-  });
-  final Future<dynamic> Function() run;
-  final Completer<dynamic> completer;
-}
-
 class PanchangService {
   PanchangService(this.jme)
       : sunService = SunService(jme),
@@ -77,57 +68,32 @@ class PanchangService {
   /// Native JME/JPL work is kept single-flight. The FFI layer is process-wide
   /// and can crash the app if multiple workers enter the native ephemeris at
   /// the same time.
-  static final Queue<_QueuedPanchangTask> _pendingTasks = Queue();
-  static int _activeTaskCount = 0;
-  static const int _maxParallelTasks = 1;
-
+  /// Runs a panchang task on the engine worker. Background tasks
+  /// (prefetch) wait behind every foreground one, so a screen the user
+  /// opens is never queued behind a warm-up.
   static Future<T> computeTask<T>(
     String taskType,
     Map<String, dynamic> params,
-    String? jplKernelPath,
-  ) async {
-    final completer = Completer<T>();
-    _pendingTasks.add(_QueuedPanchangTask(
-      run: () async {
-        final result = await _executeIsolate(taskType, params, jplKernelPath);
-        return result as T;
-      },
-      completer: completer,
-    ));
-    _drainWorkerQueue();
-    return completer.future;
-  }
-
-  static void _drainWorkerQueue() {
-    while (_activeTaskCount < _maxParallelTasks && _pendingTasks.isNotEmpty) {
-      final task = _pendingTasks.removeFirst();
-      _activeTaskCount++;
-      unawaited(task.run().then((value) {
-        if (!task.completer.isCompleted) {
-          task.completer.complete(value);
-        }
-      }).catchError((Object error, StackTrace stackTrace) {
-        if (!task.completer.isCompleted) {
-          task.completer.completeError(error, stackTrace);
-        }
-      }).whenComplete(() {
-        _activeTaskCount--;
-        _drainWorkerQueue();
-      }));
-    }
+    String? jplKernelPath, {
+    bool background = false,
+  }) async {
+    final result = await _executeIsolate(taskType, params, jplKernelPath,
+        background: background);
+    return result as T;
   }
 
   static Future<dynamic> _executeIsolate(
     String taskType,
     Map<String, dynamic> params,
-    String? jplKernelPath,
-  ) {
+    String? jplKernelPath, {
+    bool background = false,
+  }) {
     final payload = {
       'type': taskType,
       'params': params,
       'jplPath': jplKernelPath,
     };
-    return EngineWorker.run(_panchangWorker, payload);
+    return EngineWorker.run(_panchangWorker, payload, background: background);
   }
 
   List<Map<String, dynamic>> _filterWindowsToRange(

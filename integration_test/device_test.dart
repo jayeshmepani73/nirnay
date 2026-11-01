@@ -48,16 +48,19 @@ void main() {
         PanchangService.computeTask<Map<String, dynamic>>(
           type,
           {
-            'latitude': 21.17,
-            'longitude': 72.83,
+            'latitude': 23.25,
+            'longitude': 69.666667,
             'time': t.toIso8601String(),
           },
           kernel,
         );
     final now = DateTime(2026, 11, 1, 9);
     sw = Stopwatch()..start();
+    await task('todayCore', now);
+    _log('today core (first content)', sw);
+    sw = Stopwatch()..start();
     final today = await task('today', now);
-    _log('today panchang (cold)', sw);
+    _log('today panchang (full, after core)', sw);
     sw = Stopwatch()..start();
     await task('today', now);
     _log('today panchang (warm)', sw);

@@ -138,3 +138,40 @@ Parity:
   - kundli full compute, including background marriage: 23.0 s → 21.9 s
   - live sections: 68 → 36 ms
   - section opens: 14–531 ms
+
+## Cold start and progressive Today (v2.0.0-test4)
+
+`PERF=1 flutter test test/perf/cold_start_test.dart` runs the app's start
+sequence on one fresh engine isolate (box, x86-64):
+
+| Step | Time | Since start |
+|---|---:|---:|
+| engine init (kernel open) | 36 ms | 37 ms |
+| **today core: first content** | 2,212 ms | **2,249 ms** |
+| today full (festivals, vrats, eclipses) | 16,320 ms | 18,569 ms |
+| prefetch: yearly festivals (background) | 51,573 ms | 70,143 ms |
+| prefetch: yearly vrats (background) | 1,000 ms | 71,143 ms |
+| prefetch: month (background) | 7,297 ms | 78,441 ms |
+
+Before this change the first content appeared only after the full today,
+about 19 s on the box (30–50 s on a phone). Now:
+
+- `todayCore` returns everything except the keys that need the yearly
+  festival/vrat rules or the eclipse search (`PanchangService.todayDeferredKeys`),
+  listed in `pending_sections`; the home screen shows a placeholder for
+  them. Every value present equals the full payload
+  (`test/today_core_test.dart`).
+- The full payload replaces it and goes to the daily disk cache
+  (`today_v2`, keyed by date and place); a launch with a cached day shows
+  it at once and refreshes in the background.
+- Prefetch (month −1/0/+1, then yearly festivals and vrats) runs as
+  background jobs on the engine worker: a task from a screen the user opens
+  runs before any queued prefetch, and months come before the 51 s
+  festival scan so the Month tab never waits for it. Kundli's deferred
+  files already run as background jobs; matchmaking runs on demand.
+- The extra serial queue inside `PanchangService.computeTask` was removed;
+  it held foreground panchang tasks behind prefetch before they reached
+  the worker's priority queues.
+- On-device timings: `flutter test integration_test/device_test.dart -d <device>`
+  prints `DEVICE` lines (kernel extract, init, today core, today full,
+  matchmaking, kundli primary and deferred).

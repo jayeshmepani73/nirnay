@@ -267,6 +267,8 @@ class _MainDashboardState extends State<MainDashboard> {
           });
         }
         FlutterNativeSplash.remove();
+        // Month, festival and vrat prefetch queue behind the full today.
+        _startBackgroundWarmup(settings);
       }
       // Computed in a worker isolate so the UI stays responsive.
       final sw = Stopwatch()..start();
@@ -355,6 +357,27 @@ class _MainDashboardState extends State<MainDashboard> {
       ];
 
       try {
+        // Months first: a Month tab opened now waits for at most one
+        // month, not the yearly festival scan.
+        for (final dt in months) {
+          final key =
+              '${dt.year.toString().padLeft(4, '0')}-${dt.month.toString().padLeft(2, '0')}';
+          final computed =
+              await PanchangService.computeTask<Map<String, dynamic>>(
+            'month',
+            {
+              'year': dt.year,
+              'month': dt.month,
+              'latitude': settings.latitude,
+              'longitude': settings.longitude,
+              'monthType': settings.monthType.name,
+              'yearType': settings.yearType.name,
+            },
+            widget.jplKernelPath,
+            background: true,
+          );
+          await viewCacheStore.writeJson(_monthCacheNamespace, key, computed);
+        }
         final festivals =
             await PanchangService.computeTask<Map<String, dynamic>>(
           'festivals',
@@ -364,6 +387,7 @@ class _MainDashboardState extends State<MainDashboard> {
             'longitude': settings.longitude,
           },
           widget.jplKernelPath,
+          background: true,
         );
         // Skip caching empty yearly payloads (avoids permanent empty listing).
         final festItems = festivals['items'];
@@ -380,6 +404,7 @@ class _MainDashboardState extends State<MainDashboard> {
             'longitude': settings.longitude,
           },
           widget.jplKernelPath,
+          background: true,
         );
         final vratItems = vrats['items'];
         if (vratItems is List && vratItems.isNotEmpty) {
@@ -387,24 +412,6 @@ class _MainDashboardState extends State<MainDashboard> {
               _vratCacheNamespace, year.toString(), vrats);
         }
 
-        for (final dt in months) {
-          final key =
-              '${dt.year.toString().padLeft(4, '0')}-${dt.month.toString().padLeft(2, '0')}';
-          final computed =
-              await PanchangService.computeTask<Map<String, dynamic>>(
-            'month',
-            {
-              'year': dt.year,
-              'month': dt.month,
-              'latitude': settings.latitude,
-              'longitude': settings.longitude,
-              'monthType': settings.monthType.name,
-              'yearType': settings.yearType.name,
-            },
-            widget.jplKernelPath,
-          );
-          await viewCacheStore.writeJson(_monthCacheNamespace, key, computed);
-        }
         print('Main: Background pre-calculation complete.');
       } on Object catch (e) {
         print('Main: Background pre-calculation failed: $e');
