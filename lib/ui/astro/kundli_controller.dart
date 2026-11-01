@@ -99,6 +99,13 @@ class KundliController extends ChangeNotifier {
     }
   }
 
+  /// Generates into [root] (tests); profiles are not persisted.
+  @visibleForTesting
+  KundliController.atRoot(String root, {required this.kernelPath}) {
+    _root = root;
+    _useActiveDir();
+  }
+
   static const _prefsKey = 'kundli_profiles_v1';
   static const _activeKey = 'kundli_active_v1';
 
@@ -270,7 +277,7 @@ class KundliController extends ChangeNotifier {
         yogaPath: yogaPath,
         token: '${active.id}|natal|${++_generation}',
       );
-      final live = await EngineWorker.run(() => _primary(job));
+      final live = await EngineWorker.run(_primary, job);
       _forget(active.id);
       for (final e in live.entries) {
         _memo[_key(e.key)] = e.value;
@@ -301,8 +308,8 @@ class KundliController extends ChangeNotifier {
       _deferred.putIfAbsent('$profileId|$rel', Completer<Object?>.new);
     }
     bool latest() => _latestJob[profileId] == job.token;
-    unawaited(EngineWorker.run(() => _deferredRun(job), background: true)
-        .then<void>((live) {
+    unawaited(EngineWorker.run(_deferredRun, job, background: true).then<void>(
+        (live) {
       if (latest()) {
         for (final e in live.entries) {
           _memo['$profileId|${e.key}'] = e.value;
@@ -454,17 +461,18 @@ class KundliController extends ChangeNotifier {
     final yogaPath = '$_root/yogas_merged_comprehensive.json';
     try {
       await _ensureYogaDb(yogaPath);
-      final live = await EngineWorker.run(() => _snapshotPrimary(
-            _ReportJob(
-              kernel: k,
-              birth: birth,
-              name: name,
-              outDir: '',
-              yogaPath: yogaPath,
-              token: key,
-              nowIso: iso,
-            ),
-          ));
+      final live = await EngineWorker.run(
+        _snapshotPrimary,
+        _ReportJob(
+          kernel: k,
+          birth: birth,
+          name: name,
+          outDir: '',
+          yogaPath: yogaPath,
+          token: key,
+          nowIso: iso,
+        ),
+      );
       _snapRuns[key] = live;
       while (_snapRuns.length > _snapKeep) {
         _snapRuns.remove(_snapRuns.keys.first);
@@ -492,7 +500,8 @@ class KundliController extends ChangeNotifier {
     final yogaPath = '$_root/yogas_merged_comprehensive.json';
     final iso = snapKey.substring(snapKey.indexOf('|') + 1);
     final live = await (_snapDeferredRuns[snapKey] ??= EngineWorker.run(
-      () => _deferredRun(_ReportJob(
+      _deferredRun,
+      _ReportJob(
         kernel: k,
         birth: birth,
         name: name,
@@ -500,7 +509,7 @@ class KundliController extends ChangeNotifier {
         yogaPath: yogaPath,
         token: snapKey,
         nowIso: '${iso.split('.').first.replaceAll('Z', '')}Z',
-      )),
+      ),
     ).whenComplete(() => _snapDeferredRuns.remove(snapKey)));
     _snapRuns[snapKey]?.addAll(live);
     return live[rel];

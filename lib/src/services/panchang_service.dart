@@ -127,7 +127,7 @@ class PanchangService {
       'params': params,
       'jplPath': jplKernelPath,
     };
-    return EngineWorker.run(() => _panchangWorker(payload));
+    return EngineWorker.run(_panchangWorker, payload);
   }
 
   List<Map<String, dynamic>> _filterWindowsToRange(
@@ -6242,6 +6242,8 @@ Future<dynamic> _panchangWorker(Map<String, dynamic> request) async {
     }
 
     switch (type) {
+      case 'init':
+        return true;
       case 'anchor':
         return service
             .panchangAnchorDate(
@@ -6267,6 +6269,13 @@ Future<dynamic> _panchangWorker(Map<String, dynamic> request) async {
             error: e,
           );
         }
+      case 'todayFallback':
+        return service.getTodayPanchangFallback(
+          latitude: (params['latitude'] as num).toDouble(),
+          longitude: (params['longitude'] as num).toDouble(),
+          time: DateTime.parse(params['time'] as String),
+          error: params['error'] as String,
+        );
       case 'festivals':
         final year = (params['year'] as num).toInt();
         final lat = (params['latitude'] as num).toDouble();

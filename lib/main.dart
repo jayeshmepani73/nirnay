@@ -77,12 +77,14 @@ Future<EngineBoot> _bootEngine() async {
   final sw = Stopwatch()..start();
   try {
     final kernelPath = await _extractJplKernel();
-    final jme = JmeEph();
+    // The engine is opened on the engine isolate, the only place that
+    // calls it; the UI isolate makes no native engine call.
     try {
-      jme.configureEngine('JPL', jplFile: kernelPath);
+      await PanchangService.computeTask<bool>('init', const {}, kernelPath);
     } catch (e) {
       throw StateError('JPL engine initialization failed: $e');
     }
+    final jme = JmeEph();
     print('Startup: engine ready in ${sw.elapsedMilliseconds} ms');
     return EngineBoot(PanchangService(jme), kernelPath);
   } on Object catch (e, st) {
@@ -315,11 +317,16 @@ class _MainDashboardState extends State<MainDashboard> {
     } on Object catch (e) {
       print('Error refreshing today cache: $e');
       try {
-        final fallback = widget.panchangService!.getTodayPanchangFallback(
-          latitude: settings.latitude,
-          longitude: settings.longitude,
-          time: now,
-          error: e,
+        final fallback =
+            await PanchangService.computeTask<Map<String, dynamic>>(
+          'todayFallback',
+          {
+            'latitude': settings.latitude,
+            'longitude': settings.longitude,
+            'time': now.toIso8601String(),
+            'error': '$e',
+          },
+          widget.jplKernelPath,
         );
         if (mounted) {
           setState(() {

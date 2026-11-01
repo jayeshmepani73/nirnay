@@ -92,16 +92,8 @@ class ElectionalController extends ChangeNotifier {
     };
     final withReference = reference == null;
     try {
-      final json = await EngineWorker.run(() {
-        configureJmeCompat(kernelPath: k);
-        return withEngineSession(() {
-          final now = configureRun(['--now', iso], const {});
-          return jsonEncode(liveSections({
-            ...electionalSections(place: place, nowUtc: now),
-            if (withReference) ...referenceSections(),
-          }));
-        });
-      });
+      final json = await EngineWorker.run(
+          _electionalJson, (k, place, iso, withReference));
       final v = (jsonDecode(json) as Map).cast<String, Object?>();
       if (withReference) {
         reference = {
@@ -130,4 +122,18 @@ class ElectionalController extends ChangeNotifier {
       unawaited(refresh());
     }
   }
+}
+
+/// The electional (and optionally reference) sections as JSON, computed on
+/// the engine isolate.
+String _electionalJson((String, Map<String, Object>, String, bool) job) {
+  final (kernel, place, iso, withReference) = job;
+  configureJmeCompat(kernelPath: kernel);
+  return withEngineSession(() {
+    final now = configureRun(['--now', iso], const {});
+    return jsonEncode(liveSections({
+      ...electionalSections(place: place, nowUtc: now),
+      if (withReference) ...referenceSections(),
+    }));
+  });
 }

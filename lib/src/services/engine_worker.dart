@@ -20,13 +20,20 @@ class EngineWorker {
   static final Queue<_Job> _back = Queue();
   static bool _busy = false;
 
-  /// Runs [task] on the engine isolate and returns its (sendable) result.
-  /// [task] must capture only sendable values.
-  static Future<T> run<T>(
-    FutureOr<T> Function() task, {
+  /// Runs `fn(arg)` on the engine isolate and returns its (sendable)
+  /// result.
+  ///
+  /// [fn] must be a top-level or static function (a tear-off carries no
+  /// captured state), and [arg] must be sendable data. A closure written
+  /// inside a method can capture `this` and other unsendable objects
+  /// (controllers, completers) even when it does not use them, so closures
+  /// are not accepted here.
+  static Future<T> run<A, T>(
+    FutureOr<T> Function(A arg) fn,
+    A arg, {
     bool background = false,
   }) {
-    final job = _Job(task);
+    final job = _Job(_Task<A, T>(fn, arg));
     (background ? _back : _fore).add(job);
     _pump();
     return job.done.future.then((v) => v as T);
@@ -81,10 +88,10 @@ class EngineWorker {
     out.send(inbox.sendPort);
     var chain = Future<void>.value();
     inbox.listen((m) {
-      final (task, reply) = m! as (FutureOr<Object?> Function(), SendPort);
+      final (task, reply) = m! as (_Task<Object?, Object?>, SendPort);
       chain = chain.then((_) async {
         try {
-          reply.send((true, await task(), null));
+          reply.send((true, await task.call(), null));
         } on Object catch (e, st) {
           reply.send((false, '$e', '$st'));
         }
@@ -93,8 +100,16 @@ class EngineWorker {
   }
 }
 
+/// A function and its argument, as sent to the engine isolate.
+class _Task<A, T> {
+  _Task(this.fn, this.arg);
+  final FutureOr<T> Function(A arg) fn;
+  final A arg;
+  FutureOr<T> call() => fn(arg);
+}
+
 class _Job {
   _Job(this.task);
-  final FutureOr<Object?> Function() task;
+  final _Task<Object?, Object?> task;
   final done = Completer<Object?>();
 }

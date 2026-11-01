@@ -15,15 +15,19 @@ Future<Map<String, Object?>> evaluateMatch({
   required Map<String, Object> groom,
   required Map<String, Object> bride,
 }) =>
-    EngineWorker.run(() {
-      configureJmeCompat(kernelPath: kernelPath);
-      return withEngineSession(() {
-        Map<String, Object?> person(Map<String, Object> b) =>
-            ci.personFromChart(getPlanets(b), getAscendant(b));
-        // Exact fractions (points) become numbers for display.
-        return (jsonDecode(jsonEncode(mm.evaluate(person(groom), person(bride)),
-                    toEncodable: (o) => o is PyFraction ? o.toDouble() : '$o'))
-                as Map)
-            .cast<String, Object?>();
-      });
-    });
+    EngineWorker.run(_evaluate, (kernelPath, groom, bride));
+
+Map<String, Object?> _evaluate(
+  (String, Map<String, Object>, Map<String, Object>) job,
+) {
+  final (kernelPath, groom, bride) = job;
+  configureJmeCompat(kernelPath: kernelPath);
+  return withEngineSession(() {
+    Map<String, Object?> person(Map<String, Object> b) =>
+        ci.personFromChart(getPlanets(b), getAscendant(b));
+    // Exact fractions (points) become numbers for display.
+    return (jsonDecode(jsonEncode(mm.evaluate(person(groom), person(bride)),
+            toEncodable: (o) => o is PyFraction ? o.toDouble() : '$o')) as Map)
+        .cast<String, Object?>();
+  });
+}
