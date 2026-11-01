@@ -77,6 +77,31 @@ void main() {
     }
   }
 
+  for (final scale in [1.0, 1.3, 2.0]) {
+    testWidgets('month cell shows whole tithi names, text x$scale',
+        (tester) async {
+      await tester.runAsync(loadRealFonts);
+      const names = ['Chaturdashi', 'Trayodashi', 'Amavasya', 'Pratipada'];
+      await tester.pumpWidget(host(
+        Center(
+          child: SizedBox(
+            width: 38,
+            child: Column(children: [
+              for (final n in names) TithiBadge(name: n, paksha: 'Krishna'),
+            ]),
+          ),
+        ),
+        scale: scale,
+      ));
+      expect(tester.takeException(), isNull);
+      for (final n in names) {
+        final t = tester.widget<Text>(find.text(n));
+        expect(t.overflow, isNot(TextOverflow.ellipsis));
+        expect(find.byType(FittedBox), findsNWidgets(names.length));
+      }
+    });
+  }
+
   final outDir = Platform.environment['SCREENSHOT_DIR'];
   testWidgets('screenshots', (tester) async {
     await tester.runAsync(loadRealFonts);

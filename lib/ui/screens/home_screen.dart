@@ -3227,30 +3227,9 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
 
   Widget _buildTithiBadge(BuildContext context, Map<String, dynamic> entry) {
     final tithi = entry['tithi'] as Map<String, dynamic>? ?? {};
-    final name = tithi['name']?.toString() ?? '';
-    final paksha = tithi['paksha']?.toString() ?? 'Shukla';
-
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.symmetric(horizontal: 4),
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      decoration: BoxDecoration(
-        color: paksha == 'Shukla'
-            ? Colors.orange.withValues(alpha: 0.08)
-            : Colors.indigo.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(
-        name.split(' ').first,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: 8.5,
-          fontWeight: FontWeight.w700,
-          color: paksha == 'Shukla' ? Colors.orange[900] : Colors.indigo[900],
-        ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
+    return TithiBadge(
+      name: tithi['name']?.toString() ?? '',
+      paksha: tithi['paksha']?.toString() ?? 'Shukla',
     );
   }
 
@@ -4607,4 +4586,45 @@ class _PendingObservances extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The tithi name in a month calendar cell. The whole name is always shown.
+class TithiBadge extends StatelessWidget {
+  const TithiBadge({required this.name, required this.paksha, super.key});
+
+  final String name;
+  final String paksha;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        margin: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        decoration: BoxDecoration(
+          color: paksha == 'Shukla'
+              ? Colors.orange.withValues(alpha: 0.08)
+              : Colors.indigo.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        // The whole name is always shown: long names (Chaturdashi,
+        // Trayodashi) scale down to fit the cell instead of being cut off.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Text(
+              name.split(' ').first,
+              textAlign: TextAlign.center,
+              softWrap: false,
+              style: TextStyle(
+                fontSize: 9.5,
+                fontWeight: FontWeight.w700,
+                color: paksha == 'Shukla'
+                    ? Colors.orange[900]
+                    : Colors.indigo[900],
+              ),
+            ),
+          ),
+        ),
+      );
 }
