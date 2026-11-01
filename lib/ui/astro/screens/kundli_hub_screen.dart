@@ -1,3 +1,4 @@
+import 'package:nirnay_flutter/astrology/report/natal_report.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -271,12 +272,21 @@ class KundliHubScreen extends StatelessWidget {
       children: [
         for (final a in kundliAreas)
           _tile(
-              context, a, a.folders.isEmpty || a.folders.any(present.contains)),
+              context, a, a.folders.isEmpty || a.folders.any(present.contains),
+              generating: _generating(a)),
       ],
     );
   }
 
-  Widget _tile(BuildContext context, KundliArea a, bool enabled) {
+  /// Whether a section of [a] is still being computed in the background
+  /// (the marriage and dosha analyses follow the rest of the report).
+  bool _generating(KundliArea a) => NatalReport.deferredSections.any((rel) =>
+      a.folders.contains(rel.split('/').first) &&
+      controller.pendingSection(rel));
+
+  Widget _tile(BuildContext context, KundliArea a, bool present,
+      {bool generating = false}) {
+    final enabled = present || generating;
     final scheme = Theme.of(context).colorScheme;
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -303,9 +313,13 @@ class KundliHubScreen extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleSmall),
-                Text(enabled ? a.caption : 'Not generated yet',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                Text(
+                    generating && !present
+                        ? 'Generating…'
+                        : enabled
+                            ? a.caption
+                            : 'Not available for this profile',
+                    maxLines: 2,
                     style: Theme.of(context).textTheme.bodySmall),
               ],
             ),
