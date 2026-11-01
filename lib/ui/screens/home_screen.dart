@@ -13,6 +13,7 @@ import 'package:nirnay_flutter/src/settings/app_settings.dart';
 import 'package:nirnay_flutter/src/services/view_cache_store.dart';
 import 'package:nirnay_flutter/ui/theme/app_theme.dart';
 import 'package:nirnay_flutter/ui/widgets/astro_symbols.dart';
+import 'package:nirnay_flutter/ui/widgets/day_timeline_band.dart';
 
 final DateFormat _astroDateTimeParser = DateFormat('dd/MM/yyyy hh:mm:ss a');
 final DateFormat _astroTileTimeFormat = DateFormat('hh:mm a');
@@ -84,6 +85,7 @@ class PanchangCard extends StatelessWidget {
     return Column(
       children: [
         _buildHinduHeader(context, todayData, settings),
+        _buildRightNow(context, todayData),
         _buildActionStrip(context, todayData),
         if (todayData['Ekadashi_Observance'] != null)
           Padding(
@@ -94,7 +96,6 @@ class PanchangCard extends StatelessWidget {
             ),
           ),
         _buildTodayObservances(context, todayData),
-        _buildRightNow(context, todayData),
         Card(
           elevation: 0,
           shape: RoundedRectangleBorder(
@@ -108,12 +109,15 @@ class PanchangCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'Astro Dashboard',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: scheme.primary,
-                          ),
+                    Flexible(
+                      child: Text(
+                        'Astro Dashboard',
+                        style:
+                            Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: scheme.primary,
+                                ),
+                      ),
                     ),
                     moonPhase,
                   ],
@@ -270,6 +274,8 @@ class PanchangCard extends StatelessWidget {
               'The limb or window that is running at this minute.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
+            const SizedBox(height: 12),
+            _heroTiles(context, current),
             if (data['Ishtkaal_Parts'] is Map ||
                 data['Ishtkaal_30_Parts'] is Map) ...[
               const SizedBox(height: 12),
@@ -312,7 +318,8 @@ class PanchangCard extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 8),
-            for (final item in current)
+            for (final item
+                in current.where((i) => !_heroLabels.contains(i['label'])))
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Row(
@@ -326,20 +333,96 @@ class PanchangCard extends StatelessWidget {
                       ),
                     ),
                     Expanded(
-                      child: Text(item['value']?.toString() ?? ''),
+                      child: Text.rich(TextSpan(children: [
+                        TextSpan(text: item['value']?.toString() ?? ''),
+                        if ((item['until']?.toString() ?? '').isNotEmpty)
+                          TextSpan(
+                            text: '  until ${item['until']}',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                      ])),
                     ),
-                    if ((item['until']?.toString() ?? '').isNotEmpty)
-                      Text(
-                        'until ${item['until']}',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
                   ],
                 ),
               ),
+            ..._buildTimeline(context, data),
           ],
         ),
       ),
     );
+  }
+
+  static const _heroLabels = {'Hora', 'Choghadiya', 'Lagna'};
+
+  /// Hora, choghadiya and lagna as three prominent tiles, as in the mock-up.
+  Widget _heroTiles(BuildContext context, List<Map<String, dynamic>> current) {
+    final picked = [
+      for (final l in _heroLabels)
+        ...current.where((i) => i['label'] == l).take(1),
+    ];
+    if (picked.isEmpty) return const SizedBox.shrink();
+    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context).textTheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (i, item) in picked.indexed) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppTheme.primaryColor.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: scheme.outlineVariant),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(item['label']?.toString() ?? '',
+                      style: theme.labelMedium
+                          ?.copyWith(color: AppTheme.primaryColor)),
+                  const SizedBox(height: 2),
+                  Text(item['value']?.toString() ?? '',
+                      style: theme.titleSmall
+                          ?.copyWith(fontWeight: FontWeight.w800)),
+                  if ((item['until']?.toString() ?? '').isNotEmpty)
+                    Text('until ${item['until']}', style: theme.bodySmall),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// The day-timeline band under the hero, built from the day's named
+  /// windows. Nothing is shown when the payload lacks the windows.
+  List<Widget> _buildTimeline(BuildContext context, Map<String, dynamic> data) {
+    final windows = ((data['classical_karmakala'] as List?) ?? const [])
+        .whereType<Map<dynamic, dynamic>>()
+        .map(Map<String, dynamic>.from)
+        .toList();
+    final rise = _sunriseInstant(data);
+    final set = _sunsetInstant(data);
+    if (windows.isEmpty || rise == null || set == null) return const [];
+    return [
+      const Divider(height: 24),
+      Text('Day timeline',
+          style: Theme.of(context)
+              .textTheme
+              .titleSmall
+              ?.copyWith(fontWeight: FontWeight.w800)),
+      const SizedBox(height: 8),
+      DayTimelineBand(
+        windows: windows,
+        sunrise: rise,
+        sunset: set,
+        now: DateTime.now(),
+      ),
+      const SizedBox(height: 8),
+    ];
   }
 
   String _activeLabel(Map<String, dynamic> item) {
@@ -950,14 +1033,16 @@ class PanchangCard extends StatelessWidget {
                   fontWeight: FontWeight.w500,
                 ),
           ),
-          const Spacer(),
-          Text(
+          const SizedBox(width: 12),
+          Expanded(
+              child: Text(
             value,
+            textAlign: TextAlign.end,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: scheme.onSurface,
                 ),
-          ),
+          )),
         ],
       ),
     );

@@ -1,0 +1,101 @@
+// Renders the app's main screens from fixtures at phone widths and text
+// sizes, failing on any overflow. With SCREENSHOT_DIR set it also writes PNG
+// screenshots with real fonts.
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nirnay_flutter/src/settings/app_settings.dart';
+import 'package:nirnay_flutter/ui/screens/home_screen.dart';
+import 'package:nirnay_flutter/ui/theme/app_theme.dart';
+
+Future<void> loadRealFonts() async {
+  final root = Platform.environment['FLUTTER_ROOT'] ??
+      File(Platform.resolvedExecutable).parent.parent.parent.parent.parent.path;
+  final dir = '$root/bin/cache/artifacts/material_fonts';
+  Future<ByteData> bytes(String f) async =>
+      ByteData.sublistView(File('$dir/$f').readAsBytesSync());
+  final roboto = FontLoader('Roboto');
+  for (final f in [
+    'Roboto-Regular.ttf',
+    'Roboto-Medium.ttf',
+    'Roboto-Bold.ttf'
+  ]) {
+    roboto.addFont(bytes(f));
+  }
+  await roboto.load();
+  await (FontLoader('MaterialIcons')
+        ..addFont(bytes('MaterialIcons-Regular.otf')))
+      .load();
+}
+
+Map<String, dynamic> todayFixture() =>
+    jsonDecode(File('test/fixtures/today_payload.json').readAsStringSync())
+        as Map<String, dynamic>;
+
+/// Screens rendered by this test, by name. Each later screen adds itself.
+Map<String, Widget Function()> screens() => {
+      'today': () => SingleChildScrollView(
+            child: PanchangCard(
+              todayData: todayFixture(),
+              settings: AppSettings.defaults(timezone: 'Asia/Kolkata'),
+            ),
+          ),
+    };
+
+Widget host(Widget child, {double scale = 1, bool dark = true}) => MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme.copyWith(
+          textTheme: AppTheme.lightTheme.textTheme.apply(fontFamily: 'Roboto')),
+      darkTheme: AppTheme.darkTheme.copyWith(
+          textTheme: AppTheme.darkTheme.textTheme.apply(fontFamily: 'Roboto')),
+      themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+      home: MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+        child: Scaffold(body: child),
+      ),
+    );
+
+void main() {
+  for (final MapEntry(key: name, value: build) in screens().entries) {
+    for (final width in [360.0, 412.0]) {
+      for (final scale in [1.0, 1.3, 2.0]) {
+        testWidgets('$name at $width dp, text x$scale', (tester) async {
+          await tester.runAsync(loadRealFonts);
+          tester.view.physicalSize = Size(width * 3, 915 * 3);
+          tester.view.devicePixelRatio = 3;
+          addTearDown(tester.view.reset);
+          await tester.pumpWidget(host(build(), scale: scale));
+          await tester.pump(const Duration(milliseconds: 300));
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  }
+
+  final outDir = Platform.environment['SCREENSHOT_DIR'];
+  testWidgets('screenshots', (tester) async {
+    await tester.runAsync(loadRealFonts);
+    tester.view.physicalSize = const Size(412 * 2.5, 1800 * 2.5);
+    tester.view.devicePixelRatio = 2.5;
+    addTearDown(tester.view.reset);
+    Directory(outDir!).createSync(recursive: true);
+    for (final MapEntry(key: name, value: build) in screens().entries) {
+      final key = GlobalKey();
+      await tester.pumpWidget(RepaintBoundary(key: key, child: host(build())));
+      await tester.pump(const Duration(milliseconds: 300));
+      final boundary =
+          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      await tester.runAsync(() async {
+        final img = await boundary.toImage(pixelRatio: 2.5);
+        final data = await img.toByteData(format: ui.ImageByteFormat.png);
+        File('$outDir/app_$name.png')
+            .writeAsBytesSync(data!.buffer.asUint8List());
+      });
+    }
+  }, skip: outDir == null);
+}
