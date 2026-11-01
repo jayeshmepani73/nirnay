@@ -9,7 +9,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
+import 'package:nirnay_flutter/src/services/panchang_service.dart';
 import 'package:nirnay_flutter/src/settings/app_settings.dart';
+import 'package:nirnay_flutter/src/settings/app_settings_controller.dart';
+import 'package:nirnay_flutter/ui/screens/more_menu_screen.dart';
+import 'package:nirnay_flutter/ui/screens/settings_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:nirnay_flutter/ui/astro/kundli_controller.dart';
 import 'package:nirnay_flutter/ui/astro/screens/match_screen.dart';
 import 'package:nirnay_flutter/ui/astro/widgets/muhurta_planner.dart';
@@ -44,6 +50,8 @@ Map<String, dynamic> todayFixture() =>
     jsonDecode(File('test/fixtures/today_payload.json').readAsStringSync())
         as Map<String, dynamic>;
 
+late AppSettingsController settingsController;
+
 /// Screens rendered by this test, by name. Each later screen adds itself.
 Map<String, Widget Function()> screens() => {
       'today': () => SingleChildScrollView(
@@ -61,6 +69,12 @@ Map<String, Widget Function()> screens() => {
                     .readAsStringSync()) as Map)
                 .cast<String, Object?>(),
           ),
+      'more': () => MoreMenuScreen(
+            panchangService:
+                PanchangService(JmeEph()..configureEngine('MOSHIER')),
+            settingsController: settingsController,
+          ),
+      'settings': () => SettingsScreen(controller: settingsController),
     };
 
 Widget host(Widget child, {double scale = 1, bool dark = true}) => MaterialApp(
@@ -77,6 +91,11 @@ Widget host(Widget child, {double scale = 1, bool dark = true}) => MaterialApp(
     );
 
 void main() {
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    settingsController = await AppSettingsController.load();
+  });
+
   for (final MapEntry(key: name, value: build) in screens().entries) {
     for (final width in [360.0, 412.0]) {
       for (final scale in [1.0, 1.3, 2.0]) {
