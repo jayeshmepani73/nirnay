@@ -106,21 +106,11 @@ class _DashaBody extends StatelessWidget {
             );
           }
           final now = nowFor(periods);
-          final current = <Period>[];
-          if (now != null) {
-            var level = periods;
-            while (true) {
-              final hit = level.where((p) => p.contains(now)).firstOrNull;
-              if (hit == null) {
-                break;
-              }
-              current.add(hit);
-              level = hit.children;
-            }
-          }
+          final current = runningChain(periods);
           return ListView(
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),
             children: [
+              if (current.isNotEmpty) DashaNowHero(chain: current),
               if (current.isNotEmpty)
                 StatGrid(tiles: [
                   for (var i = 0; i < current.length; i++)
@@ -148,4 +138,63 @@ class _DashaBody extends StatelessWidget {
           );
         },
       );
+}
+
+/// The running period at each level, from the top level down.
+List<Period> runningChain(List<Period> periods) {
+  final now = nowFor(periods);
+  final out = <Period>[];
+  if (now == null) {
+    return out;
+  }
+  var level = periods;
+  while (true) {
+    final hit = level.where((p) => p.contains(now)).firstOrNull;
+    if (hit == null) {
+      break;
+    }
+    out.add(hit);
+    level = hit.children;
+  }
+  return out;
+}
+
+/// "Now" hero: the running chain (Mahadasha › Antardasha › …) and when the
+/// innermost period ends.
+class DashaNowHero extends StatelessWidget {
+  const DashaNowHero({required this.chain, super.key, this.title = 'NOW'});
+
+  final List<Period> chain;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final last = chain.last;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: scheme.primary.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: scheme.primary.withValues(alpha: 0.4)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title,
+              style:
+                  theme.textTheme.labelMedium?.copyWith(color: scheme.primary)),
+          const SizedBox(height: 4),
+          Text(chain.map((p) => p.label).join(' › '),
+              style: theme.textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 4),
+          Text('${dashaLevelName(chain.length - 1)} until ${last.endText}',
+              style: theme.textTheme.bodyMedium),
+        ],
+      ),
+    );
+  }
 }

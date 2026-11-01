@@ -121,6 +121,7 @@ void main() {
     await tester.pump();
     expect(find.byType(TimelineStrip), findsWidgets);
     expect(find.text('Mahadasha'), findsWidgets);
+    expect(find.byType(DashaNowHero), findsOneWidget);
   });
 
   testWidgets('area, yogas and explorer screens render real output',
