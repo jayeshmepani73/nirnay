@@ -243,6 +243,31 @@ class _MainDashboardState extends State<MainDashboard> {
     });
 
     try {
+      final params = {
+        'latitude': settings.latitude,
+        'longitude': settings.longitude,
+        'time': now.toIso8601String(),
+      };
+      // Nothing cached for today: show the day's limbs and timings first;
+      // festivals, vrats and eclipses (yearly searches) follow.
+      if (cached == null) {
+        final sw = Stopwatch()..start();
+        final core = await PanchangService.computeTask<Map<String, dynamic>>(
+          'todayCore',
+          params,
+          widget.jplKernelPath,
+        );
+        print('Startup: today core in ${sw.elapsedMilliseconds} ms '
+            '(${startupClock.elapsedMilliseconds} ms since launch)');
+        if (mounted) {
+          setState(() {
+            _todayDataCache = core;
+            _lastCacheTime = null;
+            _todayLoadError = null;
+          });
+        }
+        FlutterNativeSplash.remove();
+      }
       // Computed in a worker isolate so the UI stays responsive.
       final sw = Stopwatch()..start();
       final data = await PanchangService.computeTask<Map<String, dynamic>>(

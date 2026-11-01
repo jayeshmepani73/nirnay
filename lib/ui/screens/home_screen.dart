@@ -363,6 +363,9 @@ class PanchangCard extends StatelessWidget {
           .whereType<Map<dynamic, dynamic>>()
           .map(Map<String, dynamic>.from),
     ];
+    final pending =
+        ((data['pending_sections'] as List?) ?? const []).contains('festivals');
+    if (pending) return const _PendingObservances();
     if (items.isEmpty) return const SizedBox.shrink();
     final scheme = Theme.of(context).colorScheme;
     return Padding(
@@ -4488,4 +4491,43 @@ class _EclipseMetric {
 
   final String label;
   final String value;
+}
+
+/// Placeholder while the yearly festival, vrat and eclipse searches finish.
+class _PendingObservances extends StatelessWidget {
+  const _PendingObservances();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Row(
+          children: [
+            const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Checking festivals, vrats and eclipses for today',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

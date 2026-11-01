@@ -3237,11 +3237,49 @@ class PanchangService {
     return ((ctx?[key] as num?) ?? 0.0).toDouble();
   }
 
+  /// Keys of [getTodayPanchang] that need the yearly festival and vrat
+  /// rules or the eclipse search; [getTodayPanchangCore] leaves them out.
+  static const todayDeferredKeys = [
+    'festivals',
+    'vrats',
+    'is_festival',
+    'is_vrat',
+    'is_eclipse',
+    'Shannavati_Shraddha',
+    'Mahadiksha_Guidance',
+  ];
+
+  /// Today's panchang without the parts that need the yearly festival and
+  /// vrat rules or the eclipse search ([todayDeferredKeys] are absent and
+  /// listed under `pending_sections`). Every value present is the same as
+  /// in [getTodayPanchang].
+  Map<String, dynamic> getTodayPanchangCore({
+    required double latitude,
+    required double longitude,
+    required DateTime time,
+  }) {
+    final out = _buildToday(
+        latitude: latitude, longitude: longitude, time: time, core: true);
+    for (final k in todayDeferredKeys) {
+      out.remove(k);
+    }
+    out['pending_sections'] = todayDeferredKeys;
+    return out;
+  }
+
   Map<String, dynamic> getTodayPanchang({
     required double latitude,
     required double longitude,
     required DateTime time,
     double elevation = 0.0,
+  }) =>
+      _buildToday(latitude: latitude, longitude: longitude, time: time);
+
+  Map<String, dynamic> _buildToday({
+    required double latitude,
+    required double longitude,
+    required DateTime time,
+    bool core = false,
   }) {
     final anchor = panchangAnchorDate(time, latitude, longitude);
     final snapshot = _getDailySnapshot(anchor, latitude, longitude);
@@ -3257,44 +3295,51 @@ class PanchangService {
     var solarTransits = const <String, String>{};
     final sidePayloadErrors = <String>[];
 
-    try {
-      final festivalData = _resolveYearlyRules(anchor.year, latitude, longitude,
-          isVratOnly: false, month: anchor.month);
-      festivals = (festivalData['items'] as List)
-          .cast<Map<String, dynamic>>()
-          .where((f) => f['date'] == isoDate)
-          .toList();
-    } on Object catch (e) {
-      sidePayloadErrors.add('festivals: $e');
-      print('Today festivals failed: $e');
+    if (!core) {
+      try {
+        final festivalData = _resolveYearlyRules(
+            anchor.year, latitude, longitude,
+            isVratOnly: false, month: anchor.month);
+        festivals = (festivalData['items'] as List)
+            .cast<Map<String, dynamic>>()
+            .where((f) => f['date'] == isoDate)
+            .toList();
+      } on Object catch (e) {
+        sidePayloadErrors.add('festivals: $e');
+        print('Today festivals failed: $e');
+      }
     }
 
-    try {
-      final vratData = _resolveYearlyRules(anchor.year, latitude, longitude,
-          isVratOnly: true, month: anchor.month);
-      vrats = (vratData['items'] as List)
-          .cast<Map<String, dynamic>>()
-          .where((v) => v['date'] == isoDate)
-          .toList();
-    } on Object catch (e) {
-      sidePayloadErrors.add('vrats: $e');
-      print('Today vrats failed: $e');
+    if (!core) {
+      try {
+        final vratData = _resolveYearlyRules(anchor.year, latitude, longitude,
+            isVratOnly: true, month: anchor.month);
+        vrats = (vratData['items'] as List)
+            .cast<Map<String, dynamic>>()
+            .where((v) => v['date'] == isoDate)
+            .toList();
+      } on Object catch (e) {
+        sidePayloadErrors.add('vrats: $e');
+        print('Today vrats failed: $e');
+      }
     }
 
-    try {
-      eclipses = getEclipses(
-        startYear: anchor.year,
-        endYear: anchor.year,
-        latitude: latitude,
-        longitude: longitude,
-        fromYear: anchor.year,
-        fromMonth: anchor.month,
-        toYear: anchor.year,
-        toMonth: anchor.month,
-      );
-    } on Object catch (e) {
-      sidePayloadErrors.add('eclipses: $e');
-      print('Today eclipses failed: $e');
+    if (!core) {
+      try {
+        eclipses = getEclipses(
+          startYear: anchor.year,
+          endYear: anchor.year,
+          latitude: latitude,
+          longitude: longitude,
+          fromYear: anchor.year,
+          fromMonth: anchor.month,
+          toYear: anchor.year,
+          toMonth: anchor.month,
+        );
+      } on Object catch (e) {
+        sidePayloadErrors.add('eclipses: $e');
+        print('Today eclipses failed: $e');
+      }
     }
 
     final snapResCtx = snapshot['Resolution_Context'] as Map<String, dynamic>;
@@ -6269,6 +6314,12 @@ Future<dynamic> _panchangWorker(Map<String, dynamic> request) async {
             error: e,
           );
         }
+      case 'todayCore':
+        return service.getTodayPanchangCore(
+          latitude: (params['latitude'] as num).toDouble(),
+          longitude: (params['longitude'] as num).toDouble(),
+          time: DateTime.parse(params['time'] as String),
+        );
       case 'todayFallback':
         return service.getTodayPanchangFallback(
           latitude: (params['latitude'] as num).toDouble(),
