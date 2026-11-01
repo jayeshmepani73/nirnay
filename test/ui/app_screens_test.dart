@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nirnay_flutter/src/settings/app_settings.dart';
+import 'package:nirnay_flutter/ui/astro/widgets/muhurta_planner.dart';
 import 'package:nirnay_flutter/ui/screens/home_screen.dart';
 import 'package:nirnay_flutter/ui/theme/app_theme.dart';
 
@@ -33,6 +34,10 @@ Future<void> loadRealFonts() async {
       .load();
 }
 
+Map<String, Object?> electionalFixture() => jsonDecode(
+        File('test/fixtures/electional_sections.json').readAsStringSync())
+    as Map<String, Object?>;
+
 Map<String, dynamic> todayFixture() =>
     jsonDecode(File('test/fixtures/today_payload.json').readAsStringSync())
         as Map<String, dynamic>;
@@ -45,6 +50,7 @@ Map<String, Widget Function()> screens() => {
               settings: AppSettings.defaults(timezone: 'Asia/Kolkata'),
             ),
           ),
+      'muhurta': () => MuhurtaPlanner(data: electionalFixture()),
     };
 
 Widget host(Widget child, {double scale = 1, bool dark = true}) => MaterialApp(
@@ -101,6 +107,21 @@ void main() {
       }
     });
   }
+
+  testWidgets('muhurta planner: activity chips and best window',
+      (tester) async {
+    tester.view.physicalSize = const Size(412 * 3, 2400 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(host(MuhurtaPlanner(data: electionalFixture())));
+    expect(find.text('12:12:12 PM – 12:57:23 PM'), findsOneWidget);
+    expect(find.textContaining('MARRIAGE'), findsOneWidget);
+    await tester.tap(find.text('Travel'));
+    await tester.pump();
+    expect(find.textContaining('TRAVEL'), findsOneWidget);
+    expect(find.textContaining('Disha Shool'), findsOneWidget);
+    expect(find.text('Kujasthama'), findsOneWidget);
+  });
 
   final outDir = Platform.environment['SCREENSHOT_DIR'];
   testWidgets('screenshots', (tester) async {

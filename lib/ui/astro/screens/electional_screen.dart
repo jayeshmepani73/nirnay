@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../electional_controller.dart';
 import '../widgets/cards.dart';
 import '../widgets/humanize.dart';
+import '../widgets/muhurta_planner.dart';
 import '../widgets/report_visuals.dart';
 import '../widgets/section_visuals.dart';
 import '../widgets/time_stepper.dart';
@@ -45,7 +46,7 @@ class ElectionalScreen extends StatelessWidget {
           final s = controller.sections;
           final data = s == null ? null : {...s, ...?controller.reference};
           return DefaultTabController(
-            length: sections.length,
+            length: sections.length + 1,
             child: Column(
               children: [
                 TimeStepper(
@@ -59,7 +60,10 @@ class ElectionalScreen extends StatelessWidget {
                 TabBar(
                   isScrollable: true,
                   tabAlignment: TabAlignment.start,
-                  tabs: [for (final (_, t) in sections) Tab(text: t)],
+                  tabs: [
+                    const Tab(text: 'Plan'),
+                    for (final (_, t) in sections) Tab(text: t),
+                  ],
                 ),
                 Expanded(
                   child: controller.error != null && data == null
@@ -69,6 +73,7 @@ class ElectionalScreen extends StatelessWidget {
                           ? const Center(child: CircularProgressIndicator())
                           : TabBarView(
                               children: [
+                                MuhurtaPlanner(data: data),
                                 for (final (rel, _) in sections)
                                   _SectionList(
                                     rel: rel,
