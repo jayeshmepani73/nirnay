@@ -24,12 +24,18 @@ class ElectionalScreen extends StatelessWidget {
     ('Classical_Texts/Surya_Siddhanta_Ephemeris', 'Surya Siddhanta'),
     ('Dynamic_Anchors/Sakuna_Omen_Report', 'Sakuna'),
     ('Panchanga_Muhurta/Vastu_Ayadi_Report', 'Vastu'),
-    ('Classical_Texts/Vastu_Ayadi_Shadvarga_Report', 'Vastu Shadvarga'),
     ('Dynamic_Anchors/Katapayadi_Numerology_Report', 'Katapayadi'),
     ('Dynamic_Anchors/Prasna_Mathematics', 'Prasna numbers'),
     ('Dynamic_Anchors/Samudrika_Physiognomy_Report', 'Samudrika'),
-    ('Classical_Texts/Kala_Nirnaya_Report', 'Kala Nirnaya'),
     ('Classical_Texts/Anka_Yantra_Report', 'Yantras'),
+  ];
+
+  /// Sections removed from this tab because another screen shows them:
+  /// Kala Nirnaya (Ekadashi and Makara punya kaal: Month day sheet and the
+  /// almanac) and the Vastu shadvarga, which is now part of the Vastu tab.
+  static const removed = [
+    'Classical_Texts/Kala_Nirnaya_Report',
+    'Classical_Texts/Vastu_Ayadi_Shadvarga_Report',
   ];
 
   @override
@@ -64,7 +70,15 @@ class ElectionalScreen extends StatelessWidget {
                           : TabBarView(
                               children: [
                                 for (final (rel, _) in sections)
-                                  _SectionList(rel: rel, data: data[rel]),
+                                  _SectionList(
+                                    rel: rel,
+                                    data: data[rel],
+                                    extra: rel ==
+                                            'Panchanga_Muhurta/Vastu_Ayadi_Report'
+                                        ? data['Classical_Texts/'
+                                            'Vastu_Ayadi_Shadvarga_Report']
+                                        : null,
+                                  ),
                               ],
                             ),
                 ),
@@ -76,17 +90,33 @@ class ElectionalScreen extends StatelessWidget {
 }
 
 class _SectionList extends StatelessWidget {
-  const _SectionList({required this.rel, required this.data});
+  const _SectionList({required this.rel, required this.data, this.extra});
 
   final String rel;
   final Object? data;
+
+  /// A second section shown under this one (the Vastu shadvarga).
+  final Object? extra;
 
   @override
   Widget build(BuildContext context) {
     if (data == null) {
       return const EmptyState(message: 'Not available for this moment.');
     }
-    final children = (reportVisuals[rel] ?? sectionVisuals)(context, data);
+    final builder = rel == 'Panchanga_Muhurta/Muhurta_Report'
+        ? electionalMuhurtaVisuals
+        : reportVisuals[rel] ?? sectionVisuals;
+    final children = [
+      ...builder(context, data),
+      if (extra != null) ...[
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 16, 8, 4),
+          child: Text('Ayadi shadvarga (hasta measures)',
+              style: Theme.of(context).textTheme.titleMedium),
+        ),
+        ...sectionVisuals(context, extra),
+      ],
+    ];
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),
       itemCount: children.length,

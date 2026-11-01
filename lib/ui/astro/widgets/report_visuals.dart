@@ -149,18 +149,20 @@ List<Widget> muhurtaVisuals(BuildContext context, Object? data) {
   final ab = _m(d['Abhijit_Muhurta']);
   return [
     StatGrid(tiles: [
-      StatTile(
-          label: 'Hora',
-          value: _t(hora['ruler']),
-          caption:
-              '#${_t(hora['hora_number'])} · ${_t(hora['hora_duration_minutes'])}',
-          icon: Icons.schedule),
-      StatTile(
-          label: 'Choghadiya',
-          value: _t(ch['name']),
-          caption: '${_t(ch['mode'])} #${_t(ch['division'])}',
-          color: _good(ch['is_auspicious'] as bool?),
-          icon: Icons.view_week_outlined),
+      if (hora.isNotEmpty)
+        StatTile(
+            label: 'Hora',
+            value: _t(hora['ruler']),
+            caption:
+                '#${_t(hora['hora_number'])} · ${_t(hora['hora_duration_minutes'])}',
+            icon: Icons.schedule),
+      if (ch.isNotEmpty)
+        StatTile(
+            label: 'Choghadiya',
+            value: _t(ch['name']),
+            caption: '${_t(ch['mode'])} #${_t(ch['division'])}',
+            color: _good(ch['is_auspicious'] as bool?),
+            icon: Icons.view_week_outlined),
       // Tarabala and Chandrabala are natal-relative; the electional
       // (birth-free) muhurta has neither.
       if (tb.isNotEmpty)
@@ -184,34 +186,36 @@ List<Widget> muhurtaVisuals(BuildContext context, Object? data) {
           color: _good(pr['is_auspicious'] as bool?),
           icon: Icons.filter_5),
     ]),
-    InfoCard(
-      title: 'Inauspicious periods today',
-      icon: Icons.block,
-      child: DataTableCard(
-        columns: const ['Period', 'Start', 'End', 'Length'],
-        rows: [
-          for (final e in _m(d['Rahu_Kaal_Gulika_Yamaganda']).entries)
-            [
-              humanize(e.key),
-              _t(_m(e.value)['start']),
-              _t(_m(e.value)['end']),
-              _t(_m(e.value)['duration_min'])
-            ],
-        ],
+    if (d['Rahu_Kaal_Gulika_Yamaganda'] != null)
+      InfoCard(
+        title: 'Inauspicious periods today',
+        icon: Icons.block,
+        child: DataTableCard(
+          columns: const ['Period', 'Start', 'End', 'Length'],
+          rows: [
+            for (final e in _m(d['Rahu_Kaal_Gulika_Yamaganda']).entries)
+              [
+                humanize(e.key),
+                _t(_m(e.value)['start']),
+                _t(_m(e.value)['end']),
+                _t(_m(e.value)['duration_min'])
+              ],
+          ],
+        ),
       ),
-    ),
-    InfoCard(
-      title: 'Abhijit muhurta',
-      icon: Icons.wb_sunny_outlined,
-      subtitle: _t(ab['nature']),
-      child: KeyValueTable(rows: [
-        ('Start', _t(ab['abhijit_start'])),
-        ('Solar noon', _t(ab['solar_noon'])),
-        ('End', _t(ab['abhijit_end'])),
-        ('Length', _t(ab['muhurta_duration_minutes'])),
-        ('Suitable for', _t(ab['suitable_for'])),
-      ]),
-    ),
+    if (ab.isNotEmpty)
+      InfoCard(
+        title: 'Abhijit muhurta',
+        icon: Icons.wb_sunny_outlined,
+        subtitle: _t(ab['nature']),
+        child: KeyValueTable(rows: [
+          ('Start', _t(ab['abhijit_start'])),
+          ('Solar noon', _t(ab['solar_noon'])),
+          ('End', _t(ab['abhijit_end'])),
+          ('Length', _t(ab['muhurta_duration_minutes'])),
+          ('Suitable for', _t(ab['suitable_for'])),
+        ]),
+      ),
     InfoCard(
       title: 'Mahadoshas now',
       icon: Icons.report_gmailerrorred,
@@ -238,6 +242,30 @@ List<Widget> muhurtaVisuals(BuildContext context, Object? data) {
             selected:
                 '${cb['house_from_moon']} ${_l(cb['auspicious_houses']).contains(cb['house_from_moon']) ? '✓' : '✗'}'),
       ),
+  ];
+}
+
+/// Parts of the muhurta report that Today's "Right now" card already
+/// shows for the current moment (and the day sheet tabs for the day).
+const muhurtaShownOnToday = [
+  'Hora',
+  'Chogadiya',
+  'Rahu_Kaal_Gulika_Yamaganda',
+  'Abhijit_Muhurta',
+];
+
+/// The muhurta report for the Muhurta tab, without [muhurtaShownOnToday].
+List<Widget> electionalMuhurtaVisuals(BuildContext context, Object? data) {
+  final d = {..._m(data)}
+    ..removeWhere((k, _) => muhurtaShownOnToday.contains(k));
+  return [
+    ...muhurtaVisuals(context, d),
+    const InfoCard(
+      title: 'Hora, Choghadiya, Rahu Kaal and Abhijit',
+      icon: Icons.wb_sunny_outlined,
+      child: Text('These run on the Today tab under "Right now", and a '
+          "day's full tables are in its day sheet in the Month tab."),
+    ),
   ];
 }
 
