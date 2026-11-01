@@ -221,3 +221,21 @@ String displayText(String s) {
   r = r.replaceAllMapped(_camelToken, (m) => humanize(m[0]));
   return r;
 }
+
+/// Classical names of the nested dasha levels, from the top. Parashari
+/// nakshatra dashas (Vimshottari, Ashtottari, Yogini and the rest) and the
+/// Jaimini sign dashas (Chara, Narayana …) use the same sequence.
+const dashaLevelNames = [
+  'Mahadasha',
+  'Antardasha',
+  'Pratyantardasha',
+  'Sookshma dasha',
+  'Prana dasha',
+  'Deha dasha',
+];
+
+/// Name of dasha level [depth] (0 = Mahadasha); deeper levels fall back to
+/// "Sub-period N".
+String dashaLevelName(int depth) => depth >= 0 && depth < dashaLevelNames.length
+    ? dashaLevelNames[depth]
+    : 'Sub-period ${depth + 1}';

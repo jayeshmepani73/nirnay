@@ -118,7 +118,6 @@ class _DashaBody extends StatelessWidget {
               level = hit.children;
             }
           }
-          const levels = ['Maha', 'Antar', 'Pratyantar', 'Sookshma', 'Prana'];
           return ListView(
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),
             children: [
@@ -126,9 +125,7 @@ class _DashaBody extends StatelessWidget {
                 StatGrid(tiles: [
                   for (var i = 0; i < current.length; i++)
                     StatTile(
-                      label: i < levels.length
-                          ? '${levels[i]} dasha'
-                          : 'Level ${i + 1}',
+                      label: dashaLevelName(i),
                       value: current[i].label,
                       caption:
                           '${current[i].startText} – ${current[i].endText}',

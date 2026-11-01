@@ -138,10 +138,14 @@ class TimelineStrip extends StatelessWidget {
 
 /// Strip plus a nested, expandable list of periods.
 class TimelineView extends StatelessWidget {
-  const TimelineView({required this.periods, super.key, this.now});
+  const TimelineView(
+      {required this.periods, super.key, this.now, this.depth = 0});
 
   final List<Period> periods;
   final double? now;
+
+  /// Dasha level of [periods] (0 = Mahadasha).
+  final int depth;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -149,17 +153,32 @@ class TimelineView extends StatelessWidget {
         children: [
           TimelineStrip(periods: periods, now: now),
           const SizedBox(height: 8),
-          for (final p in periods) _PeriodTile(period: p, now: now, depth: 0),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(dashaLevelName(depth),
+                style: Theme.of(context).textTheme.labelLarge),
+          ),
+          for (final p in periods)
+            _PeriodTile(period: p, now: now, depth: 0, level: depth),
         ],
       );
 }
 
 class _PeriodTile extends StatelessWidget {
-  const _PeriodTile({required this.period, required this.depth, this.now});
+  const _PeriodTile(
+      {required this.period,
+      required this.depth,
+      required this.level,
+      this.now});
 
   final Period period;
   final double? now;
+
+  /// Nesting inside this view: one expandable level at most.
   final int depth;
+
+  /// Dasha level of [period] (0 = Mahadasha).
+  final int level;
 
   @override
   Widget build(BuildContext context) {
@@ -211,16 +230,58 @@ class _PeriodTile extends StatelessWidget {
         child: ListTile(dense: true, title: title, subtitle: sub),
       );
     }
+    if (depth >= 1) {
+      // Deeper levels open on their own page instead of nesting further.
+      return Padding(
+        padding: EdgeInsets.only(left: 16.0 * depth),
+        child: ListTile(
+          dense: true,
+          title: title,
+          subtitle: sub,
+          trailing: Tooltip(
+            message: dashaLevelName(level + 1),
+            child: const Icon(Icons.chevron_right),
+          ),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+              builder: (_) => Scaffold(
+                appBar: AppBar(
+                  title: Text('${displayText(period.label)} · '
+                      '${dashaLevelName(level + 1)}'),
+                ),
+                body: ListView(
+                  padding: const EdgeInsets.all(8),
+                  children: [
+                    TimelineView(
+                        periods: period.children, now: now, depth: level + 1),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Padding(
       padding: EdgeInsets.only(left: 12.0 * depth),
       child: ExpansionTile(
         dense: true,
-        initiallyExpanded: active && depth < 1,
+        initiallyExpanded: active,
         title: title,
         subtitle: sub,
         children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 16),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(dashaLevelName(level + 1),
+                  style: theme.textTheme.labelMedium),
+            ),
+          ),
           for (final c in period.children)
-            _PeriodTile(period: c, now: now, depth: depth + 1),
+            _PeriodTile(
+                period: c, now: now, depth: depth + 1, level: level + 1),
         ],
       ),
     );
