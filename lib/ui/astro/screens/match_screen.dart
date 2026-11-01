@@ -147,6 +147,59 @@ class _MatchScreenState extends State<MatchScreen> {
         ),
       );
 
+  /// Ashtakoota score as the hero. Both modes are shown side by side; the
+  /// engine gives no merged verdict, so neither does this card.
+  Widget _scoreHero(
+      BuildContext context, Map<dynamic, dynamic> ak, Object? ashtakoota) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final total = (ak['adjusted_total'] as num?)?.toDouble() ?? 0;
+    final a = (ashtakoota as Map?) ?? const {};
+    String mode(String k) => _status((a[k] as Map?)?['status']);
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: scheme.primary.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: scheme.primary.withValues(alpha: 0.4)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('ASHTAKOOTA',
+              style:
+                  theme.textTheme.labelMedium?.copyWith(color: scheme.primary)),
+          const SizedBox(height: 4),
+          Text.rich(TextSpan(children: [
+            TextSpan(
+                text: _num(total),
+                style: theme.textTheme.displaySmall
+                    ?.copyWith(fontWeight: FontWeight.w800)),
+            TextSpan(text: ' / 36', style: theme.textTheme.titleLarge),
+          ])),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+                value: (total / 36).clamp(0.0, 1.0), minHeight: 8),
+          ),
+          const SizedBox(height: 8),
+          if (ak['restored_total'] != null)
+            Text('After cancellations: ${ak['restored_total']}',
+                style: theme.textTheme.bodyMedium),
+          Text('With cancellations: ${mode('with_cancellations')}',
+              style: theme.textTheme.bodyMedium),
+          Text('Without cancellations: ${mode('without_cancellations')}',
+              style: theme.textTheme.bodyMedium),
+        ],
+      ),
+    );
+  }
+
+  static String _num(double v) =>
+      v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+
   @override
   Widget build(BuildContext context) {
     final r = _result;
@@ -177,13 +230,8 @@ class _MatchScreenState extends State<MatchScreen> {
                   'Kuja dosha and Prasna Marga matching.',
               icon: Icons.favorite_border),
         if (r != null) ...[
+          if (ak.isNotEmpty) _scoreHero(context, ak, systems['ashtakoota']),
           StatGrid(tiles: [
-            if (ak.isNotEmpty)
-              StatTile(
-                  label: 'Ashtakoota',
-                  value: '${ak['adjusted_total']} / 36',
-                  caption: 'After cancellations ${ak['restored_total']}',
-                  icon: Icons.favorite),
             for (final e in systems.entries)
               StatTile(
                   label: humanize(e.key),

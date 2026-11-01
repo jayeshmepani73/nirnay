@@ -10,6 +10,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nirnay_flutter/src/settings/app_settings.dart';
+import 'package:nirnay_flutter/ui/astro/kundli_controller.dart';
+import 'package:nirnay_flutter/ui/astro/screens/match_screen.dart';
 import 'package:nirnay_flutter/ui/astro/widgets/muhurta_planner.dart';
 import 'package:nirnay_flutter/ui/screens/home_screen.dart';
 import 'package:nirnay_flutter/ui/theme/app_theme.dart';
@@ -51,6 +53,14 @@ Map<String, Widget Function()> screens() => {
             ),
           ),
       'muhurta': () => MuhurtaPlanner(data: electionalFixture()),
+      'match': () => MatchScreen(
+            controller: KundliController.fromDirectory(
+                'test/fixtures/astro_report/tree',
+                profile: KundliProfile.defaults),
+            initialResult: (jsonDecode(File('test/fixtures/match_result.json')
+                    .readAsStringSync()) as Map)
+                .cast<String, Object?>(),
+          ),
     };
 
 Widget host(Widget child, {double scale = 1, bool dark = true}) => MaterialApp(
@@ -116,11 +126,18 @@ void main() {
     await tester.pumpWidget(host(MuhurtaPlanner(data: electionalFixture())));
     expect(find.text('12:12:12 PM – 12:57:23 PM'), findsOneWidget);
     expect(find.textContaining('MARRIAGE'), findsOneWidget);
-    await tester.tap(find.text('Travel'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Travel'));
     await tester.pump();
     expect(find.textContaining('TRAVEL'), findsOneWidget);
     expect(find.textContaining('Disha Shool'), findsOneWidget);
     expect(find.text('Kujasthama'), findsOneWidget);
+  });
+
+  testWidgets('match shows the Ashtakoota score hero', (tester) async {
+    await tester.pumpWidget(host(screens()['match']!()));
+    expect(find.text('ASHTAKOOTA'), findsOneWidget);
+    expect(find.textContaining('With cancellations:'), findsOneWidget);
+    expect(find.textContaining('Without cancellations:'), findsWidgets);
   });
 
   final outDir = Platform.environment['SCREENSHOT_DIR'];
