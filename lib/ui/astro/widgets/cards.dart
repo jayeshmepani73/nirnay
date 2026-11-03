@@ -233,7 +233,7 @@ class AccordionLevel extends InheritedWidget {
   final int level;
 
   /// Most nested collapsible levels on a screen.
-  static const max = 2;
+  static const max = 1;
 
   static int of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AccordionLevel>()?.level ?? 0;

@@ -159,6 +159,22 @@ void main() {
     expect(find.textContaining('Without cancellations:'), findsWidgets);
   });
 
+  testWidgets('match shows Dashakoota like Ashtakoota, no nested accordion',
+      (tester) async {
+    tester.view.physicalSize = const Size(360 * 3, 6000 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(host(screens()['match']!()));
+    expect(find.text('DASHAKOOTA'), findsOneWidget);
+    expect(find.text('The ten checks'), findsOneWidget);
+    expect(find.text('Mahendra'), findsWidgets);
+    expect(find.byType(ExpansionTile), findsNothing);
+    await tester.tap(find.text('Without'));
+    await tester.pump();
+    expect(find.text('DASHAKOOTA'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   final outDir = Platform.environment['SCREENSHOT_DIR'];
   testWidgets('screenshots', (tester) async {
     await tester.runAsync(loadRealFonts);

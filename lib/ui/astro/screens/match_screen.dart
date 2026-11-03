@@ -5,7 +5,7 @@ import '../match_engine.dart';
 import '../widgets/cards.dart';
 import '../widgets/humanize.dart';
 import '../widgets/plots.dart';
-import '../widgets/section_visuals.dart';
+import '../widgets/match_visuals.dart';
 import 'birth_form_screen.dart';
 
 /// Matchmaking between two people, chosen from the saved profiles or
@@ -30,6 +30,7 @@ class _MatchScreenState extends State<MatchScreen> {
   KundliProfile? _groom;
   KundliProfile? _bride;
   bool _busy = false;
+  bool _withCancellations = true;
   String? _error;
   Map<String, Object?>? _result;
   final Map<String, Map<String, Object?>> _memo = {};
@@ -197,6 +198,12 @@ class _MatchScreenState extends State<MatchScreen> {
     );
   }
 
+  Map<dynamic, dynamic> _modeOf(Object? system) =>
+      ((system as Map?)?[_withCancellations
+          ? 'with_cancellations'
+          : 'without_cancellations'] as Map?) ??
+      const {};
+
   static String _num(double v) =>
       v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 
@@ -204,8 +211,9 @@ class _MatchScreenState extends State<MatchScreen> {
   Widget build(BuildContext context) {
     final r = _result;
     final systems = (r?['systems'] as Map?)?.cast<String, Object?>() ?? {};
-    final ak = ((systems['ashtakoota'] as Map?)?['with_cancellations']
-            as Map?)?['computed_value'] as Map? ??
+    final ak = ((systems['ashtakoota'] as Map?)?[_withCancellations
+            ? 'with_cancellations'
+            : 'without_cancellations'] as Map?)?['computed_value'] as Map? ??
         const {};
     final kootas = (ak['kootas'] as Map?)?.cast<String, Object?>() ?? {};
     return ListView(
@@ -231,16 +239,33 @@ class _MatchScreenState extends State<MatchScreen> {
               icon: Icons.favorite_border),
         if (r != null) ...[
           if (ak.isNotEmpty) _scoreHero(context, ak, systems['ashtakoota']),
-          StatGrid(tiles: [
-            for (final e in systems.entries)
-              StatTile(
-                  label: humanize(e.key),
-                  value: _status(((e.value as Map?)?['with_cancellations']
-                      as Map?)?['status']),
-                  caption:
-                      'Without cancellations: ${_status(((e.value as Map?)?['without_cancellations'] as Map?)?['status'])}',
-                  icon: Icons.fact_check_outlined),
-          ]),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment(value: true, label: Text('With cancellations')),
+                ButtonSegment(value: false, label: Text('Without')),
+              ],
+              selected: {_withCancellations},
+              onSelectionChanged: (v) =>
+                  setState(() => _withCancellations = v.first),
+            ),
+          ),
+          InfoCard(
+            title: 'Verdict by system',
+            icon: Icons.fact_check_outlined,
+            child: VerdictTable(
+              header: ('System', 'Verdict', 'Rule'),
+              rows: [
+                for (final e in systems.entries)
+                  (
+                    humanize(e.key),
+                    matchStatus(_modeOf(e.value)['status']),
+                    '${_modeOf(e.value)['reason'] ?? ''}',
+                  ),
+              ],
+            ),
+          ),
           if (kootas.isNotEmpty)
             InfoCard(
               title: 'Koota points',
@@ -260,7 +285,12 @@ class _MatchScreenState extends State<MatchScreen> {
                 ]),
               ]),
             ),
-          ...sectionVisuals(context, r),
+          ...dashakootaVisuals(
+              context, systems['dashakoota'], _withCancellations),
+          ...kujaVisuals(context, systems['kuja'], _withCancellations),
+          ...prasnaMargaVisuals(
+              context, systems['prasna_marga'], _withCancellations),
+          ...cancellationVisuals(context, r['cancellations_fired']),
         ],
       ],
     );

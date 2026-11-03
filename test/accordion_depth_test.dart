@@ -46,7 +46,7 @@ void main() {
           home: Scaffold(
               body: SingleChildScrollView(child: Builder(builder: b)))));
 
-  testWidgets('nested section accordions stop at two levels', (tester) async {
+  testWidgets('nested section accordions stop at one level', (tester) async {
     await pump(
         tester,
         (_) => const SectionAccordion(title: 'One', children: [
@@ -57,25 +57,25 @@ void main() {
               ]),
             ]));
     await _expandAll(tester);
-    expect(_openLevels(tester), 2);
+    expect(_openLevels(tester), 1);
     expect(find.text('Three'), findsOneWidget);
     expect(find.text('Four'), findsOneWidget);
     expect(find.text('leaf'), findsOneWidget);
   });
 
-  testWidgets('section visuals of deep data open at most two levels',
+  testWidgets('section visuals of deep data open at most one level',
       (tester) async {
     await pump(tester,
         (context) => Column(children: sectionVisuals(context, _deep(6))));
     await _expandAll(tester);
-    expect(_openLevels(tester), lessThanOrEqualTo(2));
+    expect(_openLevels(tester), lessThanOrEqualTo(1));
     expect(find.text('leaf text'), findsOneWidget);
   });
 
-  testWidgets('the data explorer opens at most two levels', (tester) async {
+  testWidgets('the data explorer opens at most one level', (tester) async {
     await pump(tester, (_) => JsonTreeView(data: _deep(6)));
     await _expandAll(tester);
-    expect(_openLevels(tester), lessThanOrEqualTo(2));
+    expect(_openLevels(tester), lessThanOrEqualTo(1));
     expect(find.textContaining('leaf text'), findsOneWidget);
   });
 }
