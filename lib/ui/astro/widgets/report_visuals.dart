@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../auto_view.dart';
+import 'arudha_visuals.dart';
 import 'cards.dart';
 import 'humanize.dart';
 import 'plots.dart';
@@ -811,6 +812,8 @@ List<Widget> kpCuspsVisuals(BuildContext context, Object? data) {
 
 /// File path → dedicated builder for the files above.
 const Map<String, ReportBuilder> reportVisuals = {
+  'Jaimini/Arudha_Padas': arudhaVisuals,
+  'Jaimini/Jaimini_Arudha_Padas': arudhaVisuals,
   'Core_Horoscope/Natal_Horoscope_Analysis': natalAnalysisVisuals,
   'Panchanga_Muhurta/Muhurta_Report': muhurtaVisuals,
   'Panchanga_Muhurta/Panchanga_Predictions': panchangaPredictionVisuals,
@@ -823,4 +826,11 @@ const Map<String, ReportBuilder> reportVisuals = {
   'Relationship/Master_Marriage_Analysis': marriageVisuals,
   'KP/KP_System': kpSystemVisuals,
   'KP/KP_Cusps_Detailed': kpCuspsVisuals,
+};
+
+/// Reports whose builder shows every value, so the raw data card is left
+/// out.
+const completeVisuals = {
+  'Jaimini/Arudha_Padas',
+  'Jaimini/Jaimini_Arudha_Padas',
 };

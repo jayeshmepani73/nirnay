@@ -1,0 +1,54 @@
+{
+  "AL": {
+    "sign": "Pisces",
+    "sign_id": 12
+  },
+  "A2": {
+    "sign": "Virgo",
+    "sign_id": 6
+  },
+  "A3": {
+    "sign": "Aries",
+    "sign_id": 1
+  },
+  "A4": {
+    "sign": "Taurus",
+    "sign_id": 2
+  },
+  "A5": {
+    "sign": "Gemini",
+    "sign_id": 3
+  },
+  "A6": {
+    "sign": "Cancer",
+    "sign_id": 4
+  },
+  "A7": {
+    "sign": "Aquarius",
+    "sign_id": 11
+  },
+  "A8": {
+    "sign": "Aquarius",
+    "sign_id": 11
+  },
+  "A9": {
+    "sign": "Scorpio",
+    "sign_id": 8
+  },
+  "A10": {
+    "sign": "Libra",
+    "sign_id": 7
+  },
+  "A11": {
+    "sign": "Scorpio",
+    "sign_id": 8
+  },
+  "A12": {
+    "sign": "Sagittarius",
+    "sign_id": 9
+  },
+  "UL": {
+    "sign": "Sagittarius",
+    "sign_id": 9
+  }
+}

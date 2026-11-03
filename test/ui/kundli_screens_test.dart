@@ -193,6 +193,31 @@ void main() {
         ['Transits', 'Rhythms']);
   });
 
+  testWidgets('arudha padas: named rows, sign position, house from lagna',
+      (tester) async {
+    final c = _controller();
+    await _preload(tester, c, ['Jaimini/Arudha_Padas', 'Divisional_Charts/D1']);
+    await _pump(
+        tester,
+        AreaScreen(
+            controller: c,
+            title: 'Jaimini',
+            sections: const ['Jaimini/Arudha_Padas']),
+        size: const Size(412, 4000));
+    await tester.pumpAndSettle();
+    expect(find.text('A1 · Arudha Lagna (AL)'), findsOneWidget);
+    expect(find.text('A10 · Rajya Pada'), findsOneWidget);
+    expect(find.text('Karma Pada · Swarga Pada'), findsOneWidget);
+    expect(find.text('29° 00′ 12.8″'), findsWidgets);
+    expect(find.text('House 11'), findsWidgets);
+    expect(find.text('359'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.tapAt(tester.getCenter(find.byType(KundliChart)) -
+        Offset(0, tester.getSize(find.byType(KundliChart)).height / 4));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('house 1 from lagna'), findsOneWidget);
+  });
+
   // KUNDLI_TREE points at a full generated tree; every file must render.
   final full = Platform.environment['KUNDLI_TREE'];
   testWidgets('every report file renders without errors', (tester) async {

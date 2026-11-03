@@ -110,16 +110,26 @@ const _symbolFallback = [
 /// One body as drawn in a chart cell.
 class ChartBody {
   const ChartBody(this.name,
-      {this.retrograde = false, this.combust = false, this.dignity = 0});
+      {this.retrograde = false,
+      this.combust = false,
+      this.dignity = 0,
+      this.color,
+      this.label});
 
   final String name;
+
+  /// Text colour; the theme's when null.
+  final Color? color;
+
+  /// Text drawn instead of the usual abbreviation.
+  final String? label;
   final bool retrograde;
   final bool combust;
 
   /// +1 exalted, -1 debilitated, 0 neither.
   final int dignity;
 
-  String get abbr => bodyShort[name] ?? humanize(name);
+  String get abbr => label ?? bodyShort[name] ?? humanize(name);
   bool get isAscendant => name == 'Asc' || name == 'Ascendant';
 
   /// Plain text of the token (abbreviation and markers).
@@ -131,7 +141,7 @@ class ChartBody {
     final base = TextStyle(
         fontSize: size,
         fontWeight: isAscendant ? FontWeight.w800 : FontWeight.w600,
-        color: isAscendant ? ChartColors.ascendant : text,
+        color: isAscendant ? ChartColors.ascendant : (color ?? text),
         height: 1.1,
         fontFamily: _family,
         fontFamilyFallback: _symbolFallback);

@@ -4,6 +4,7 @@ import '../auto_view.dart';
 import '../kundli_controller.dart';
 import '../widgets/cards.dart';
 import '../widgets/json_view.dart';
+import '../widgets/report_scope.dart';
 import '../widgets/report_visuals.dart';
 import '../widgets/section_visuals.dart';
 import '../widgets/time_stepper.dart';
@@ -40,17 +41,21 @@ class ReportFileView extends StatelessWidget {
           }
           final children = [
             ...(builder ?? reportVisuals[rel] ?? sectionVisuals)(context, data),
-            InfoCard(
-              title: prettyKey(rel.split('/').last),
-              icon: Icons.dataset_outlined,
-              child: AutoView(data: data),
-            ),
+            if (!completeVisuals.contains(rel))
+              InfoCard(
+                title: prettyKey(rel.split('/').last),
+                icon: Icons.dataset_outlined,
+                child: AutoView(data: data),
+              ),
           ];
           // Built lazily, each card painted on its own layer.
-          return ListView.builder(
-            padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),
-            itemCount: children.length,
-            itemBuilder: (_, i) => RepaintBoundary(child: children[i]),
+          return ReportScope(
+            controller: controller,
+            child: ListView.builder(
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),
+              itemCount: children.length,
+              itemBuilder: (_, i) => RepaintBoundary(child: children[i]),
+            ),
           );
         },
       );
