@@ -206,9 +206,14 @@ class AutoView extends StatelessWidget {
     final children = <Widget>[];
     // Numeric map -> bar chart.
     if (d.length >= 2 && d.values.every((v) => v is num)) {
+      final signs = signKeyed(d.keys);
       final data = [
         for (final MapEntry(:key, :value) in d.entries)
-          Datum(_shortLabel(key), (value! as num).toDouble()),
+          Datum(
+              signs
+                  ? keyLabel(key, signs: true).substring(0, 3)
+                  : _shortLabel(key),
+              (value! as num).toDouble()),
       ];
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -219,7 +224,7 @@ class AutoView extends StatelessWidget {
             HBarChartView(data: data),
           KeyValueTable(rows: [
             for (final MapEntry(:key, :value) in d.entries)
-              (prettyKey(key), formatValue(value, key: '$key')),
+              (keyLabel(key, signs: signs), formatValue(value, key: '$key')),
           ]),
         ],
       );
@@ -310,7 +315,10 @@ class AutoView extends StatelessWidget {
             ),
           ),
         DataTableCard(
-          columns: ['', ...cols.map(prettyKey)],
+          columns: [
+            '',
+            for (final c in cols) keyLabel(c, signs: signKeyed(cols)),
+          ],
           rows: rows,
           cellColor: (r, c, v) => switch (v) {
             'Yes' => scheme.primaryContainer,

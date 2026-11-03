@@ -239,3 +239,22 @@ const dashaLevelNames = [
 String dashaLevelName(int depth) => depth >= 0 && depth < dashaLevelNames.length
     ? dashaLevelNames[depth]
     : 'Sub-period ${depth + 1}';
+
+const _zodiac = [
+  'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', //
+  'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces',
+];
+
+/// True when [keys] hold every index `0`..`11`: the zodiac from Aries, as in
+/// Ashtakavarga bindu maps.
+bool signKeyed(Iterable<Object?> keys) {
+  final s = {for (final k in keys) '$k'};
+  return List.generate(12, (i) => '$i').every(s.contains);
+}
+
+/// Label for [key]: the sign name when [signs] and the key is a sign index,
+/// else the humanized key.
+String keyLabel(Object? key, {required bool signs}) {
+  final i = int.tryParse('$key');
+  return signs && i != null && i >= 0 && i < 12 ? _zodiac[i] : humanize(key);
+}

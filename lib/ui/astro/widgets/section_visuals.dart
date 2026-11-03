@@ -97,6 +97,7 @@ class _Section {
     }
     if (data is! Map) return [Text(_t(data))];
     final m = data.map((k, v) => MapEntry('$k', v));
+    final signs = signKeyed(m.keys);
     final scalars = [
       for (final e in m.entries)
         if (_scalar(e.value)) e
@@ -118,13 +119,13 @@ class _Section {
       if (short.isNotEmpty && depth == 0)
         StatGrid(tiles: [
           for (final e in short.take(8))
-            StatTile(label: humanize(e.key), value: _t(e.value)),
+            StatTile(label: keyLabel(e.key, signs: signs), value: _t(e.value)),
         ]),
       if ((depth == 0 ? short.skip(8).toList() : short).isNotEmpty ||
           long.isNotEmpty)
         KeyValueTable(rows: [
           for (final e in [...(depth == 0 ? short.skip(8) : short), ...long])
-            (humanize(e.key), _t(e.value)),
+            (keyLabel(e.key, signs: signs), _t(e.value)),
         ]),
       for (final e in textLists)
         InfoCard(
@@ -158,7 +159,8 @@ class _Section {
         }
       }
     }
-    final shown = cols.take(6).toList();
+    final signs = signKeyed(cols);
+    final shown = cols.take(signs ? 13 : 6).toList();
     final numCol = cols.firstWhere(
         (c) =>
             recs.every((r) => r.$2[c] is num) &&
@@ -181,18 +183,22 @@ class _Section {
                 (r.$2[numCol]! as num).toDouble()),
         ], referenceLabel: humanize(numCol)),
       DataTableCard(
-        columns: [if (named) '', for (final c in shown) humanize(c)],
+        columns: [
+          if (named) '',
+          for (final c in shown) keyLabel(c, signs: signs)
+        ],
         rows: [
           for (final r in recs)
             [if (named) r.$1, for (final c in shown) _t(r.$2[c])],
         ],
       ),
-      if (cols.length > 6 || nestedKeys.isNotEmpty)
+      if (cols.length > shown.length || nestedKeys.isNotEmpty)
         SectionAccordion(title: 'Details', children: [
           for (final r in recs)
             SectionAccordion(title: named ? r.$1 : 'Row ${r.$1}', children: [
               KeyValueTable(rows: [
-                for (final c in cols.skip(6)) (humanize(c), _t(r.$2[c])),
+                for (final c in cols.skip(shown.length))
+                  (keyLabel(c, signs: signs), _t(r.$2[c])),
               ]),
               for (final k in nestedKeys)
                 if (r.$2[k] != null)
