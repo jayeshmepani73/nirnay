@@ -184,9 +184,28 @@ class _ArudhaPadasViewState extends State<ArudhaPadasView> {
       _head(theme, ['Pada', 'Sign', 'Degree in sign', 'House']),
       for (final p in widget.padas) _row(theme, p),
     ];
+    final key = [
+      for (final k in ['AL', 'UL'])
+        ...widget.padas.where((p) => p.key == k).take(1),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (key.isNotEmpty)
+          StatGrid(tiles: [
+            for (final p in key)
+              StatTile(
+                label: arudhaNames[p.key]?.$2 ?? p.key,
+                value: signNames[p.sign],
+                caption: [
+                  if (asc != null) '${(p.sign - asc) % 12 + 1} from lagna',
+                  arudhaNames[p.key]?.$4 ?? '',
+                ].where((e) => e.isNotEmpty).join(' · '),
+                icon: p.key == 'AL'
+                    ? Icons.person_pin_circle_outlined
+                    : Icons.favorite_border,
+              ),
+          ]),
         InfoCard(
           title: 'Arudha padas in the birth chart',
           subtitle: 'Tap a house to see which padas fall there',
