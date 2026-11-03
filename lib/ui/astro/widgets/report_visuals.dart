@@ -5,7 +5,9 @@ import 'arudha_visuals.dart';
 import 'cards.dart';
 import 'humanize.dart';
 import 'plots.dart';
+import 'report_scope.dart';
 import 'timeline.dart';
+import 'transit_chart.dart';
 
 /// Dedicated visuals for the panchanga, muhurta, svara, prashna, transit
 /// and marriage report files. Each builder returns cards shown above the
@@ -422,12 +424,16 @@ List<Widget> bioRhythmVisuals(BuildContext context, Object? data) {
 
 /// Dynamic_Anchors/Individual_Transit_Report.
 List<Widget> individualTransitVisuals(BuildContext context, Object? data) {
+  final overlay = [
+    if (ReportScope.of(context) != null) const LiveTransitOverlay()
+  ];
   final d = _m(data);
   final tb = _m(d['Tarabala']);
   final cb = _m(d['Chandrabala']);
   final kota = _m(d['Kota_Chakra_Analysis']);
   final bnn = _m(d['Bhrigu_Nandi_Nadi_Transits']);
   return [
+    ...overlay,
     StatGrid(tiles: [
       StatTile(
           label: 'Tarabala',
@@ -461,20 +467,24 @@ List<Widget> individualTransitVisuals(BuildContext context, Object? data) {
     InfoCard(
       title: 'Bhrigu Nandi Nadi links',
       icon: Icons.hub_outlined,
-      child: Column(children: [
-        for (final e in bnn.entries)
-          SectionAccordion(
-            title: '${e.key} in ${_t(_m(e.value)['transit_sign'])}',
-            subtitle:
-                '${_l(_m(e.value)['links']).length} links · ${_t(_m(e.value)['transit_type'])}',
-            children: [
-              BulletList(items: [
+      subtitle: 'Natal planets each transiting planet meets',
+      child: DataTableCard(
+        columns: const ['Transit', 'In sign', 'Natal links'],
+        rows: [
+          for (final e in bnn.entries)
+            [
+              '${e.key} (${_t(_m(e.value)['transit_type'])})',
+              _t(_m(e.value)['transit_sign']),
+              [
                 for (final x in _l(_m(e.value)['links']))
-                  '${_t(_m(x)['type'])}: ${_t(_m(x)['natal_planet'])} in ${_t(_m(x)['sign'])}',
-              ]),
+                  [
+                    _t(_m(x)['type']).replaceAll(RegExp(r' \(.*\)'), ''),
+                    _t(_m(x)['natal_planet']),
+                  ].join(' '),
+              ].join(' · '),
             ],
-          ),
-      ]),
+        ],
+      ),
     ),
   ];
 }

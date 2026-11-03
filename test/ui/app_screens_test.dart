@@ -19,7 +19,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:nirnay_flutter/ui/astro/kundli_controller.dart';
 import 'package:nirnay_flutter/ui/astro/screens/match_screen.dart';
 import 'package:nirnay_flutter/ui/astro/widgets/arudha_visuals.dart';
+import 'package:nirnay_flutter/ui/astro/widgets/kundli_chart.dart';
 import 'package:nirnay_flutter/ui/astro/widgets/muhurta_planner.dart';
+import 'package:nirnay_flutter/ui/astro/transit_positions.dart';
+import 'package:nirnay_flutter/ui/astro/widgets/transit_chart.dart';
 import 'package:nirnay_flutter/ui/astro/widgets/vastu_visuals.dart';
 import 'package:nirnay_flutter/ui/screens/home_screen.dart';
 import 'package:nirnay_flutter/ui/theme/app_theme.dart';
@@ -95,7 +98,31 @@ Map<String, Widget Function()> screens() => {
                 padas: parseArudhas(treeJson('Jaimini/Arudha_Padas')),
                 lagna: lagnaSign(treeJson('Divisional_Charts/D1'))),
           ]),
+      'transits': () => page((context) => [
+            TransitOverlay(
+              natal: (treeJson('Divisional_Charts/D1')! as Map)
+                  .cast<String, Object?>(),
+              natalD9: (treeJson('Divisional_Charts/D9')! as Map)
+                  .cast<String, Object?>(),
+              transits: sampleTransits,
+              time: DateTime.utc(2026, 11, 3, 6),
+            ),
+          ]),
     };
+
+/// Positions at 2026-11-03 06:00 UTC from the engine, rounded; the Moon
+/// entered Leo within the day.
+const sampleTransits = [
+  TransitBody('Sun', 196.61, 1.001, 6),
+  TransitBody('Moon', 124.39, 13.559, 3),
+  TransitBody('Mars', 115.53, 0.496, 3),
+  TransitBody('Mercury', 199.72, -1.286, 6),
+  TransitBody('Jupiter', 120.37, 0.116, 4),
+  TransitBody('Venus', 180.99, -0.425, 6),
+  TransitBody('Saturn', 344.93, -0.060, 11),
+  TransitBody('Rahu', 301.74, -0.053, 10),
+  TransitBody('Ketu', 121.74, -0.053, 4),
+];
 
 Widget host(Widget child, {double scale = 1, bool dark = true}) => MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -210,6 +237,29 @@ void main() {
     expect(find.textContaining('North-east'), findsOneWidget);
     expect(find.text('Puja Room / Temple'), findsOneWidget);
     expect(find.text('Isha / Parjanya'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('transits: overlay toggles D9 and opens house details',
+      (tester) async {
+    tester.view.physicalSize = const Size(412 * 3, 2400 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(host(screens()['transits']!()));
+    expect(find.text('Where the planets are'), findsOneWidget);
+    expect(find.text('Leo 4° 23′'), findsOneWidget);
+    expect(find.textContaining('new sign'), findsOneWidget);
+    await tester.tap(find.text('D9 Navamsha'));
+    await tester.pump();
+    expect(find.text('Leo 4° 23′'), findsNothing);
+    await tester.tap(find.text('South'));
+    await tester.pump();
+    final box = tester.getRect(find.byType(KundliChart));
+    await tester
+        .tapAt(box.topLeft + Offset(box.width * 0.375, box.height * 0.125));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('House '), findsWidgets);
+    expect(find.text('Transiting now'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

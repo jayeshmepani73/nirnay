@@ -8,6 +8,7 @@ import 'package:nirnay_flutter/src/services/engine_worker.dart';
 import 'package:nirnay_flutter/src/services/panchang_service.dart';
 import 'package:nirnay_flutter/ui/astro/kundli_controller.dart';
 import 'package:nirnay_flutter/ui/astro/match_engine.dart';
+import 'package:nirnay_flutter/ui/astro/transit_positions.dart';
 
 import 'astrology/parity_support.dart';
 
@@ -118,4 +119,16 @@ void main() {
 
     expect(await today(), before);
   }, skip: skip, timeout: const Timeout(Duration(minutes: 10)));
+
+  test('transit positions: nine grahas, nodes opposite and retrograde',
+      () async {
+    final t = await transitPositions(kernel!, DateTime.utc(2026, 11, 3, 6));
+    expect(t.map((b) => b.name), transitOrder);
+    final rahu = t.firstWhere((b) => b.name == 'Rahu');
+    final ketu = t.firstWhere((b) => b.name == 'Ketu');
+    expect((ketu.longitude - rahu.longitude) % 360, closeTo(180, 1e-6));
+    expect(rahu.retrograde, isTrue);
+    final moon = t.firstWhere((b) => b.name == 'Moon');
+    expect(moon.speed, greaterThan(11));
+  }, skip: skip);
 }
