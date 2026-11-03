@@ -181,7 +181,7 @@ class _ArudhaPadasViewState extends State<ArudhaPadasView> {
               : null));
     }
     final rows = <TableRow>[
-      _head(theme, ['Pada', 'Sign', 'Position in sign', 'House from lagna']),
+      _head(theme, ['Pada', 'Sign', 'Degree in sign', 'House']),
       for (final p in widget.padas) _row(theme, p),
     ];
     return Column(
@@ -219,18 +219,15 @@ class _ArudhaPadasViewState extends State<ArudhaPadasView> {
           title: 'Bhava padas',
           subtitle: 'Each house projected by its lord (Jaimini arudha)',
           icon: Icons.table_rows_outlined,
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                  minWidth: MediaQuery.sizeOf(context).width - 56),
-              child: Table(
-                defaultColumnWidth: const IntrinsicColumnWidth(),
-                columnWidths: const {0: FixedColumnWidth(190)},
-                defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-                children: rows,
-              ),
-            ),
+          child: Table(
+            columnWidths: const {
+              0: FlexColumnWidth(2.3),
+              1: FlexColumnWidth(1.6),
+              2: FlexColumnWidth(1.3),
+              3: FlexColumnWidth(0.9),
+            },
+            defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+            children: rows,
           ),
         ),
       ],
@@ -240,7 +237,7 @@ class _ArudhaPadasViewState extends State<ArudhaPadasView> {
   TableRow _head(ThemeData theme, List<String> cols) => TableRow(children: [
         for (final c in cols)
           Padding(
-            padding: const EdgeInsets.fromLTRB(4, 4, 12, 6),
+            padding: const EdgeInsets.fromLTRB(2, 4, 6, 6),
             child: Text(c,
                 style: theme.textTheme.labelMedium
                     ?.copyWith(fontWeight: FontWeight.w700)),
@@ -251,7 +248,7 @@ class _ArudhaPadasViewState extends State<ArudhaPadasView> {
     final n = arudhaNames[p.key];
     final h = _house(p);
     Widget cell(Widget w) =>
-        Padding(padding: const EdgeInsets.fromLTRB(4, 6, 12, 6), child: w);
+        Padding(padding: const EdgeInsets.fromLTRB(2, 6, 6, 6), child: w);
     return TableRow(
       decoration: BoxDecoration(
           border: Border(
@@ -268,7 +265,7 @@ class _ArudhaPadasViewState extends State<ArudhaPadasView> {
         ])),
         cell(Text(signNames[p.sign])),
         cell(Text(p.dms == null ? '—' : _dmsInSign(p))),
-        cell(Text(h == null ? '—' : 'House $h')),
+        cell(Text(h == null ? '—' : '$h from lagna')),
       ],
     );
   }

@@ -18,7 +18,9 @@ import 'package:nirnay_flutter/ui/screens/settings_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:nirnay_flutter/ui/astro/kundli_controller.dart';
 import 'package:nirnay_flutter/ui/astro/screens/match_screen.dart';
+import 'package:nirnay_flutter/ui/astro/widgets/arudha_visuals.dart';
 import 'package:nirnay_flutter/ui/astro/widgets/muhurta_planner.dart';
+import 'package:nirnay_flutter/ui/astro/widgets/vastu_visuals.dart';
 import 'package:nirnay_flutter/ui/screens/home_screen.dart';
 import 'package:nirnay_flutter/ui/theme/app_theme.dart';
 
@@ -52,6 +54,15 @@ Map<String, dynamic> todayFixture() =>
 
 late AppSettingsController settingsController;
 
+const fixtureTree = 'test/fixtures/astro_report/tree';
+
+Object? treeJson(String rel) =>
+    jsonDecode(File('$fixtureTree/$rel.json').readAsStringSync());
+
+/// A list of report visuals as a scrolling page.
+Widget page(List<Widget> Function(BuildContext) b) =>
+    Builder(builder: (context) => ListView(children: b(context)));
+
 /// Screens rendered by this test, by name. Each later screen adds itself.
 Map<String, Widget Function()> screens() => {
       'today': () => SingleChildScrollView(
@@ -75,6 +86,15 @@ Map<String, Widget Function()> screens() => {
             settingsController: settingsController,
           ),
       'settings': () => SettingsScreen(controller: settingsController),
+      'vastu': () => page((context) => vastuVisuals(
+          context,
+          treeJson('Panchanga_Muhurta/Vastu_Ayadi_Report'),
+          treeJson('Classical_Texts/Vastu_Ayadi_Shadvarga_Report'))),
+      'arudha': () => page((context) => [
+            ArudhaPadasView(
+                padas: parseArudhas(treeJson('Jaimini/Arudha_Padas')),
+                lagna: lagnaSign(treeJson('Divisional_Charts/D1'))),
+          ]),
     };
 
 Widget host(Widget child, {double scale = 1, bool dark = true}) => MaterialApp(
@@ -175,10 +195,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('vastu: mandala zones open a detail sheet', (tester) async {
+    tester.view.physicalSize = const Size(412 * 3, 3000 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(host(screens()['vastu']!()));
+    expect(find.byType(VastuMandala), findsOneWidget);
+    expect(find.text('Zones at a glance'), findsOneWidget);
+    expect(find.text('AYADI SHADVARGA'), findsOneWidget);
+    final box = tester.getRect(find.byType(VastuMandala));
+    // North-east zone: top-right third.
+    await tester.tapAt(box.topLeft + Offset(box.width * 0.8, box.height * 0.2));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('North-east'), findsOneWidget);
+    expect(find.text('Puja Room / Temple'), findsOneWidget);
+    expect(find.text('Isha / Parjanya'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
   final outDir = Platform.environment['SCREENSHOT_DIR'];
   testWidgets('screenshots', (tester) async {
     await tester.runAsync(loadRealFonts);
-    tester.view.physicalSize = const Size(412 * 2.5, 1800 * 2.5);
+    tester.view.physicalSize = const Size(412 * 2.5, 2400 * 2.5);
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
     Directory(outDir!).createSync(recursive: true);

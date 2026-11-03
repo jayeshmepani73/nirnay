@@ -7,6 +7,7 @@ import '../widgets/muhurta_planner.dart';
 import '../widgets/report_visuals.dart';
 import '../widgets/section_visuals.dart';
 import '../widgets/time_stepper.dart';
+import '../widgets/vastu_visuals.dart';
 
 /// Electional astrology: what a moment and place hold, with no birth data
 /// (muhurta windows, svara, prashna, sankranti, mundane samhita, Surya
@@ -111,17 +112,9 @@ class _SectionList extends StatelessWidget {
     final builder = rel == 'Panchanga_Muhurta/Muhurta_Report'
         ? electionalMuhurtaVisuals
         : reportVisuals[rel] ?? sectionVisuals;
-    final children = [
-      ...builder(context, data),
-      if (extra != null) ...[
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8, 16, 8, 4),
-          child: Text('Ayadi shadvarga (hasta measures)',
-              style: Theme.of(context).textTheme.titleMedium),
-        ),
-        ...sectionVisuals(context, extra),
-      ],
-    ];
+    final children = rel == 'Panchanga_Muhurta/Vastu_Ayadi_Report'
+        ? vastuVisuals(context, data, extra)
+        : builder(context, data);
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),
       itemCount: children.length,

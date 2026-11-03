@@ -209,7 +209,7 @@ void main() {
     expect(find.text('A10 · Rajya Pada'), findsOneWidget);
     expect(find.text('Karma Pada · Swarga Pada'), findsOneWidget);
     expect(find.text('29° 00′ 12.8″'), findsWidgets);
-    expect(find.text('House 11'), findsWidgets);
+    expect(find.text('11 from lagna'), findsWidgets);
     expect(find.text('359'), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.tapAt(tester.getCenter(find.byType(KundliChart)) -
