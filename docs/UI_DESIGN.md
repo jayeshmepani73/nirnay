@@ -53,3 +53,23 @@ Jagannatha Hora style UIs; applied to Nirnay charts and report screens.
 ### Divisional charts
 - One chart surface + **division stepper** (D1…D60), not a raw JSON dump per
   file; planet DMS and house tables under the figure (Chart screen pattern).
+
+
+### Concrete takeaways applied in test8
+- **Drik / Astro-Seek chart tables**: body short name, sign, full DMS, R/C (and
+  dignity) under the figure — Nirnay `ChartDmsList` + in-house degree text.
+- **AstroSage**: North/South styles, double-tap degrees, house-as-ascendant
+  rotation → Lagna/Moon origin toggle; Shodashvarga via `VargaStepper` on Chart
+  and on designed divisional report views when a report scope is present.
+- **AstroSage / Drik calendar**: day’s five limbs first, then sunrise/sunset;
+  festivals and vrats as dated tables (not nested JSON dumps).
+- **Hora Prakash / Jagannatha-style**: dual natal+transit overlay with status
+  glyphs; keep transit painter sharing the same markers and DMS list.
+- **Match / dasha / strength**: score heroes and bindu/bala bars stay preferred
+  over matrices; no change to yoga engines or electional_engine.
+
+### Status markers (export flags only)
+Supported when present on a planet map: `is_retrograde`, `is_combust`,
+`is_vargottama`, `is_exalted`, `is_debilitated`. Legend and glyphs never invent
+states (e.g. moolatrikona / own-sign are not drawn as chart markers unless a
+dedicated glyph is added later from the same flags).

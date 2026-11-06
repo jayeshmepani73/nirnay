@@ -25,16 +25,22 @@ List<File> reportFiles() {
     for (final f in root.listSync(recursive: true))
       if (f is File && f.path.endsWith('.json')) f,
   ]..sort((a, b) => a.path.compareTo(b.path));
-  // Divisional chart dumps are huge; skip them in the golden sweep unless
-  // BARE_ALL=1. Fixture-tree runs still cover D1/D9.
-  final includeCharts = Platform.environment['BARE_ALL'] == '1' ||
-      golden == null ||
-      !Directory(golden).existsSync();
+  // Heavy dumps (divisional + almanac) OOM a single process. Skip them unless
+  // BARE_ALL=1 (pair with BARE_BATCH=1 / BARE_OFFSET via scripts/bare_all_batched.sh).
+  // Fixture-tree runs still cover D1 and D9 without needing BARE_ALL.
+  final bareAll = Platform.environment['BARE_ALL'] == '1';
+  bool keep(File f) {
+    final heavy = f.path.contains('/Divisional_Charts/') ||
+        f.path.contains('/panchanga/');
+    if (!heavy) return true;
+    if (bareAll) return true;
+    final name = f.uri.pathSegments.last;
+    return name == 'D1.json' || name == 'D9.json';
+  }
+
   final filtered = [
     for (final f in all)
-      if ((includeCharts || !f.path.contains('/Divisional_Charts/')) &&
-          !f.path.contains('/panchanga/'))
-        f,
+      if (keep(f)) f
   ];
   final batch = int.tryParse(Platform.environment['BARE_BATCH'] ?? '') ?? 0;
   final offset = int.tryParse(Platform.environment['BARE_OFFSET'] ?? '') ?? 0;

@@ -46,7 +46,11 @@ void main() {
   test('controller lists folders and files in natural order', () {
     final c = _controller();
     expect(c.hasReport, isTrue);
-    expect(c.files('Divisional_Charts'), ['D1', 'D9']);
+    final vargas = c.files('Divisional_Charts');
+    expect(vargas, containsAll(['D1', 'D9']));
+    expect(vargas.first, 'D1');
+    // Natural order: D1, D2, … D9, D10, … (not lexicographic D1, D10, D9).
+    expect(vargas.indexOf('D9'), lessThan(vargas.indexOf('D10')));
     expect(c.folders(), contains('Dashas'));
     expect((c.read('Divisional_Charts/D1')! as Map)['chart'], 'D1');
     expect(c.read('Nope/Missing'), isNull);

@@ -7,6 +7,8 @@ import '../auto_view.dart';
 import 'cards.dart';
 import 'humanize.dart';
 import 'kundli_chart.dart';
+import 'report_scope.dart';
+import 'varga_stepper.dart';
 import 'match_visuals.dart';
 import 'plots.dart';
 import 'timeline.dart';
@@ -2352,6 +2354,300 @@ List<Widget> dashaTimelineVisuals(BuildContext context, Object? data) {
   ];
 }
 
+List<Widget> divisionalChartVisuals(BuildContext context, Object? data) {
+  if (data is! Map) {
+    return [_empty('No chart data.')];
+  }
+  final chart = data.cast<String, Object?>();
+  return [
+    _DivisionalChartView(chart: chart),
+  ];
+}
+
+class _DivisionalChartView extends StatefulWidget {
+  const _DivisionalChartView({required this.chart});
+  final Map<String, Object?> chart;
+  @override
+  State<_DivisionalChartView> createState() => _DivisionalChartViewState();
+}
+
+class _DivisionalChartViewState extends State<_DivisionalChartView> {
+  ChartStyle _style = ChartStyle.north;
+  ChartOrigin _origin = ChartOrigin.lagna;
+  Map<String, Object?>? _override;
+
+  String _labelOf(Map<String, Object?> chart) {
+    final c = chart['chart'] ?? chart['name'];
+    return c == null ? 'Chart' : '$c';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final chart = _override ?? widget.chart;
+    final moon = moonSignOf(chart);
+    final c = ReportScope.of(context);
+    final vargas = c?.files('Divisional_Charts') ?? const <String>[];
+    final selected = _labelOf(chart);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (vargas.length > 1)
+          VargaStepper(
+            vargas: vargas,
+            selected: vargas.contains(selected) ? selected : vargas.first,
+            onSelected: (v) async {
+              final data = await c!.load('Divisional_Charts/$v');
+              if (!mounted || data is! Map) return;
+              setState(() => _override = data.cast<String, Object?>());
+            },
+          ),
+        _card(
+          _labelOf(chart),
+          Icons.grid_view_rounded,
+          [
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SegmentedButton<ChartStyle>(
+                segments: const [
+                  ButtonSegment(value: ChartStyle.north, label: Text('North')),
+                  ButtonSegment(value: ChartStyle.south, label: Text('South')),
+                ],
+                selected: {_style},
+                onSelectionChanged: (v) => setState(() => _style = v.first),
+              ),
+            ),
+            const SizedBox(height: 8),
+            ChartOriginToggle(
+              value: _origin,
+              moonOk: moon != null,
+              onChanged: (o) => setState(() => _origin = o),
+            ),
+            const SizedBox(height: 8),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: KundliChart(
+                  data: reorientChart(
+                      KundliChartData.fromExport(chart), _origin,
+                      moonSign: moon),
+                  style: _style,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            const KundliChartLegend(),
+          ],
+          subtitle: [
+            if (chart['system'] != null) '${chart['system']}',
+            if (chart['ayanamsa'] != null) '${chart['ayanamsa']}',
+          ].where((e) => e.isNotEmpty).join(' · '),
+        ),
+        _card(
+            'Positions (DMS)', Icons.straighten, [ChartDmsList(chart: chart)]),
+      ],
+    );
+  }
+}
+
+List<Widget> panchangaAlmanacVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  // Festival / vrat list payloads.
+  if (data is List) {
+    final rows = data.map(_m).toList();
+    if (rows.isEmpty) {
+      return [_empty('No almanac entries.')];
+    }
+    final cols = rows.first.keys.take(6).toList();
+    return [
+      _card('Almanac', Icons.calendar_month, [
+        DataTableCard(columns: [
+          for (final c in cols) humanize(c)
+        ], rows: [
+          for (final r in rows.take(80)) [for (final c in cols) _s(r[c])],
+        ]),
+      ]),
+    ];
+  }
+
+  final today = _m(d['today']);
+  final details =
+      _m(today['details']).isNotEmpty ? _m(today['details']) : _m(d['details']);
+  if (details.isNotEmpty) {
+    String limb(String key, List<String> prefer) {
+      final m = _m(details[key]);
+      for (final k in prefer) {
+        if (m[k] != null) return _s(m[k]);
+      }
+      return _s(details[key]);
+    }
+
+    final tiles = <StatTile>[
+      StatTile(label: 'Tithi', value: limb('Tithi', ['name', 'paksha_name'])),
+      StatTile(
+          label: 'Nakshatra',
+          value: [
+            limb('Nakshatra', ['name']),
+            if (_m(details['Nakshatra'])['pada'] != null)
+              'pada ${_s(_m(details['Nakshatra'])['pada'])}',
+          ].where((e) => e.isNotEmpty).join(' · ')),
+      StatTile(label: 'Yoga', value: limb('Yoga', ['name'])),
+      StatTile(label: 'Karana', value: limb('Karana', ['name'])),
+      StatTile(label: 'Vara', value: limb('Vara', ['name'])),
+      if (details['Sunrise'] != null)
+        StatTile(label: 'Sunrise', value: _s(details['Sunrise'])),
+      if (details['Sunset'] != null)
+        StatTile(label: 'Sunset', value: _s(details['Sunset'])),
+      if (today['date'] != null || d['date'] != null)
+        StatTile(label: 'Date', value: _s(today['date'] ?? d['date'])),
+    ];
+    final out = <Widget>[
+      _card("Today's panchanga", Icons.wb_sunny_outlined, [
+        StatGrid(tiles: tiles),
+      ]),
+    ];
+    final muhurta = _m(d['muhurta_evaluation']);
+    if (muhurta.isNotEmpty) {
+      out.add(_card('Muhurta windows', Icons.schedule, [
+        KeyValueTable(rows: [
+          for (final e in muhurta.entries)
+            if (_scalarish(e.value)) (humanize(e.key), _s(e.value)),
+        ]),
+        for (final e in muhurta.entries)
+          if (e.value is List && _l(e.value).every((x) => x is Map))
+            DataTableCard(columns: [
+              for (final c in _m(_l(e.value).first).keys.take(5)) humanize(c)
+            ], rows: [
+              for (final r in _l(e.value).map(_m).take(24))
+                [for (final c in _m(_l(e.value).first).keys.take(5)) _s(r[c])],
+            ]),
+      ]));
+    }
+    // Remaining nested sections (skip the five limbs already shown).
+    const shown = {
+      'Tithi',
+      'Nakshatra',
+      'Yoga',
+      'Karana',
+      'Vara',
+      'Sunrise',
+      'Sunset',
+      'Display_Settings',
+      'Units',
+    };
+    for (final e in details.entries) {
+      if (shown.contains(e.key) || _scalarish(e.value)) continue;
+      if (e.value is Map) {
+        final rows = [
+          for (final x in _m(e.value).entries)
+            if (_scalarish(x.value)) (humanize(x.key), _s(x.value)),
+        ];
+        if (rows.isNotEmpty) {
+          out.add(_card(humanize(e.key), Icons.event_note, [
+            KeyValueTable(rows: rows),
+          ]));
+        }
+      } else if (e.value is List && _l(e.value).every((x) => x is Map)) {
+        final cols = _m(_l(e.value).first).keys.take(5).toList();
+        out.add(_card(humanize(e.key), Icons.event_note, [
+          DataTableCard(columns: [
+            for (final c in cols) humanize(c)
+          ], rows: [
+            for (final r in _l(e.value).map(_m).take(40))
+              [for (final c in cols) _s(r[c])],
+          ]),
+        ]));
+      }
+    }
+    return out;
+  }
+
+  // Month calendar.
+  final calendar = _l(d['calendar']);
+  if (calendar.isNotEmpty && calendar.every((x) => x is Map)) {
+    final cols = _m(calendar.first).keys.take(6).toList();
+    return [
+      if (_m(d['meta']).isNotEmpty)
+        StatGrid(tiles: [
+          for (final e in _m(d['meta']).entries.take(6))
+            if (_scalarish(e.value))
+              StatTile(label: humanize(e.key), value: _s(e.value)),
+        ]),
+      _card('Month calendar', Icons.calendar_month, [
+        DataTableCard(columns: [
+          for (final c in cols) humanize(c)
+        ], rows: [
+          for (final r in calendar.map(_m).take(40))
+            [for (final c in cols) _s(r[c])],
+        ]),
+      ]),
+    ];
+  }
+
+  // Eclipses list.
+  final eclipses = _l(d['eclipses']);
+  if (eclipses.isNotEmpty && eclipses.every((x) => x is Map)) {
+    final cols = _m(eclipses.first).keys.take(6).toList();
+    return [
+      _card('Eclipses', Icons.brightness_2, [
+        DataTableCard(columns: [
+          for (final c in cols) humanize(c)
+        ], rows: [
+          for (final r in eclipses.map(_m).take(60))
+            [for (final c in cols) _s(r[c])],
+        ]),
+      ]),
+    ];
+  }
+
+  // Festivals / vrats keyed lists.
+  for (final key in ['festivals', 'vrats', 'events', 'observances']) {
+    final list = _l(d[key]);
+    if (list.isNotEmpty && list.every((x) => x is Map)) {
+      final cols = _m(list.first).keys.take(6).toList();
+      return [
+        _card(humanize(key), Icons.celebration, [
+          DataTableCard(columns: [
+            for (final c in cols) humanize(c)
+          ], rows: [
+            for (final r in list.map(_m).take(80))
+              [for (final c in cols) _s(r[c])],
+          ]),
+        ]),
+      ];
+    }
+  }
+
+  // Generic fallback for remaining almanac shapes.
+  return [
+    if (d.isNotEmpty)
+      StatGrid(tiles: [
+        for (final e in d.entries.take(8))
+          if (_scalarish(e.value))
+            StatTile(label: humanize(e.key), value: _s(e.value)),
+      ]),
+    for (final e in d.entries)
+      if (!_scalarish(e.value))
+        _card(humanize(e.key), Icons.event_note, [
+          if (e.value is Map)
+            KeyValueTable(rows: [
+              for (final x in _m(e.value).entries)
+                if (_scalarish(x.value)) (humanize(x.key), _s(x.value)),
+            ])
+          else if (e.value is List && _l(e.value).every((x) => x is Map))
+            DataTableCard(columns: [
+              for (final c in _m(_l(e.value).first).keys.take(5)) humanize(c)
+            ], rows: [
+              for (final r in _l(e.value).map(_m).take(40))
+                [for (final c in _m(_l(e.value).first).keys.take(5)) _s(r[c])],
+            ])
+          else if (e.value is List)
+            BulletList(items: _l(e.value).take(40).map(_s).toList())
+          else
+            Text(_s(e.value), softWrap: true),
+        ]),
+  ];
+}
+
 const Map<String, List<Widget> Function(BuildContext, Object?)>
     designedReports = {
   'Jaimini/Chara_Karakas': charaKarakaVisuals,
@@ -2466,4 +2762,38 @@ const Map<String, List<Widget> Function(BuildContext, Object?)>
   'Dashas/Tajika_Mudda_Dasha': dashaTimelineVisuals,
   'Dashas/Vimsottari_Dasha_Timeline': dashaTimelineVisuals,
   'Dashas/Yogini_Dasha_Timeline': dashaTimelineVisuals,
+  'Divisional_Charts/D1': divisionalChartVisuals,
+  'Divisional_Charts/D10': divisionalChartVisuals,
+  'Divisional_Charts/D108': divisionalChartVisuals,
+  'Divisional_Charts/D11': divisionalChartVisuals,
+  'Divisional_Charts/D12': divisionalChartVisuals,
+  'Divisional_Charts/D144': divisionalChartVisuals,
+  'Divisional_Charts/D150': divisionalChartVisuals,
+  'Divisional_Charts/D16': divisionalChartVisuals,
+  'Divisional_Charts/D2': divisionalChartVisuals,
+  'Divisional_Charts/D20': divisionalChartVisuals,
+  'Divisional_Charts/D24': divisionalChartVisuals,
+  'Divisional_Charts/D27': divisionalChartVisuals,
+  'Divisional_Charts/D3': divisionalChartVisuals,
+  'Divisional_Charts/D30': divisionalChartVisuals,
+  'Divisional_Charts/D300': divisionalChartVisuals,
+  'Divisional_Charts/D4': divisionalChartVisuals,
+  'Divisional_Charts/D40': divisionalChartVisuals,
+  'Divisional_Charts/D45': divisionalChartVisuals,
+  'Divisional_Charts/D5': divisionalChartVisuals,
+  'Divisional_Charts/D6': divisionalChartVisuals,
+  'Divisional_Charts/D60': divisionalChartVisuals,
+  'Divisional_Charts/D7': divisionalChartVisuals,
+  'Divisional_Charts/D72': divisionalChartVisuals,
+  'Divisional_Charts/D8': divisionalChartVisuals,
+  'Divisional_Charts/D81': divisionalChartVisuals,
+  'Divisional_Charts/D9': divisionalChartVisuals,
+  'Divisional_Charts/Moon_Chart': divisionalChartVisuals,
+  'Divisional_Charts/Sun_Chart': divisionalChartVisuals,
+  'panchanga/eclipses_2026_2032': panchangaAlmanacVisuals,
+  'panchanga/festivals_2026': panchangaAlmanacVisuals,
+  'panchanga/festivals_only_2026': panchangaAlmanacVisuals,
+  'panchanga/month_2026_06': panchangaAlmanacVisuals,
+  'panchanga/today': panchangaAlmanacVisuals,
+  'panchanga/vrats_2026': panchangaAlmanacVisuals,
 };

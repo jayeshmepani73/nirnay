@@ -172,7 +172,9 @@ class ChartBody {
         height: 1.05,
         fontFamily: _family,
         fontFamilyFallback: _symbolFallback);
-    final deg = degreeText;
+    // Degrees need room; drop them from the glyph under ~9px so large
+    // text scale still fits collision-free labels (DMS table keeps precision).
+    final deg = size >= 9 ? degreeText : '';
     final mark = size * 0.78;
     return TextSpan(style: base, text: abbr, children: [
       if (deg.isNotEmpty)
@@ -878,26 +880,30 @@ class KundliChartLegend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final st = Theme.of(context).textTheme.bodySmall;
-    Widget item(String glyph, Color c, String label) => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: c.withValues(alpha: 0.10),
-                border: Border.all(color: c.withValues(alpha: 0.36)),
-                borderRadius: BorderRadius.circular(4),
+    Widget item(String glyph, Color c, String label) => ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 160),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: c.withValues(alpha: 0.10),
+                  border: Border.all(color: c.withValues(alpha: 0.36)),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(glyph,
+                    style: TextStyle(
+                        color: c,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 11,
+                        fontFamilyFallback: _symbolFallback)),
               ),
-              child: Text(glyph,
-                  style: TextStyle(
-                      color: c,
-                      fontWeight: FontWeight.w800,
-                      fontFamilyFallback: _symbolFallback)),
-            ),
-            const SizedBox(width: 6),
-            Text(label, style: st),
-          ],
+              const SizedBox(width: 4),
+              Expanded(child: Text(label, style: st, softWrap: true)),
+            ],
+          ),
         );
     return Wrap(spacing: 14, runSpacing: 8, children: [
       item('As', ChartColors.ascendant, 'Ascendant'),
@@ -1012,16 +1018,18 @@ class ChartOriginToggle extends StatelessWidget {
   final bool moonOk;
 
   @override
-  Widget build(BuildContext context) => SegmentedButton<ChartOrigin>(
-        segments: [
-          const ButtonSegment(
-              value: ChartOrigin.lagna, label: Text('Lagna chart')),
-          ButtonSegment(
-              value: ChartOrigin.moon,
-              label: const Text('Moon chart'),
-              enabled: moonOk),
-        ],
-        selected: {value},
-        onSelectionChanged: (s) => onChanged(s.first),
+  Widget build(BuildContext context) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: SegmentedButton<ChartOrigin>(
+          segments: [
+            const ButtonSegment(value: ChartOrigin.lagna, label: Text('Lagna')),
+            ButtonSegment(
+                value: ChartOrigin.moon,
+                label: const Text('Moon'),
+                enabled: moonOk),
+          ],
+          selected: {value},
+          onSelectionChanged: (s) => onChanged(s.first),
+        ),
       );
 }

@@ -45,15 +45,21 @@ class _ChartScreenState extends State<ChartScreen> {
               children: [
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: SegmentedButton<ChartStyle>(
-                    segments: const [
-                      ButtonSegment(
-                          value: ChartStyle.north, label: Text('North Indian')),
-                      ButtonSegment(
-                          value: ChartStyle.south, label: Text('South Indian')),
-                    ],
-                    selected: {_style},
-                    onSelectionChanged: (s) => setState(() => _style = s.first),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: SegmentedButton<ChartStyle>(
+                      segments: const [
+                        ButtonSegment(
+                            value: ChartStyle.north,
+                            label: Text('North Indian')),
+                        ButtonSegment(
+                            value: ChartStyle.south,
+                            label: Text('South Indian')),
+                      ],
+                      selected: {_style},
+                      onSelectionChanged: (s) =>
+                          setState(() => _style = s.first),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
