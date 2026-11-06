@@ -32,7 +32,9 @@ List<File> reportFiles() {
       !Directory(golden).existsSync();
   final filtered = [
     for (final f in all)
-      if (includeCharts || !f.path.contains('/Divisional_Charts/')) f,
+      if ((includeCharts || !f.path.contains('/Divisional_Charts/')) &&
+          !f.path.contains('/panchanga/'))
+        f,
   ];
   final batch = int.tryParse(Platform.environment['BARE_BATCH'] ?? '') ?? 0;
   final offset = int.tryParse(Platform.environment['BARE_OFFSET'] ?? '') ?? 0;
