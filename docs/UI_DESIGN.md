@@ -14,3 +14,42 @@ on the build box). Mock-ups below are proposals, not the current app.
 | Today | Muhurta | Kundli | Chart | Dasha | Match |
 |---|---|---|---|---|---|
 | ![](mockups/01_today.png) | ![](mockups/02_muhurta.png) | ![](mockups/03_kundli_hub.png) | ![](mockups/04_chart.png) | ![](mockups/05_dasha.png) | ![](mockups/06_match.png) |
+
+
+## Peer-app chart and report patterns (2026-11-06)
+
+Research across Drik Panchang, AstroSage, AstroTalk, Astro-Seek, Prokerala and
+Jagannatha Hora style UIs; applied to Nirnay charts and report screens.
+
+### Charts (Rasi / varga / transit)
+- North Indian diamond with thin gold lines on a dark surface; small **sign
+  numbers** in house corners; planet **short names + in-sign degree** in the
+  house; status markers with a legend: `*` retrograde, `^` combust,
+  `¤` vargottama, `↑` exalted, `↓` debilitated (only when the export JSON
+  carries those flags — never invent).
+- A **DMS table** under the chart (body, sign, degree″, flags).
+- **Lagna chart / Moon chart** toggle reorients house 1 (Chandra Lagna view),
+  used on Chart and Transit overlays alongside North/South and D1/D9.
+
+### Panchang and festivals
+- Lead with “today’s five” (tithi, nakshatra, yoga, karana, vara) and end times,
+  then sunrise/sunset; festivals/vrats as a dated list with location-aware
+  names (Drik). Keep muhurta windows on Today/Muhurta, not buried in dumps.
+
+### Dashas
+- Running mahadasha › antardasha hero (“now”), then a scrollable timeline;
+  system chips (Vimshottari, Yogini, Chara, …). Match our Dasha screen +
+  per-file timeline builders.
+
+### Ashtakavarga / Shadbala
+- SAV bindu bars by sign, BAV per planet, shodhya pindas; Shadbala as total
+  bars plus six-fold breakdown (already in designed reports). Prefer charts
+  over raw matrices.
+
+### Match
+- Score out of 36 with pass band, then the eight (or ten) koota rows — our
+  Ashtakoota/Dashakoota heroes already follow this.
+
+### Divisional charts
+- One chart surface + **division stepper** (D1…D60), not a raw JSON dump per
+  file; planet DMS and house tables under the figure (Chart screen pattern).

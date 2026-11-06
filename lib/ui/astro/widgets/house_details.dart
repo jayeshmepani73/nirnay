@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'json_view.dart';
+import 'kundli_chart.dart';
 
 /// Classical (Parashari) lord of each sign, Aries first.
 const signLords = [
@@ -108,7 +109,7 @@ Future<void> showHouseDetails(
                 contentPadding: EdgeInsets.zero,
                 title: Text([
                   '${p['planet']}',
-                  if (p['is_retrograde'] == true) '℞',
+                  if (p['is_retrograde'] == true) retroGlyph,
                   if (p['is_combust'] == true) 'combust',
                 ].join(' ')),
                 subtitle: Text([

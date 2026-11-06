@@ -25,6 +25,7 @@ class ChartScreen extends StatefulWidget {
 class _ChartScreenState extends State<ChartScreen> {
   late ChartStyle _style = widget.initialStyle;
   String _varga = 'D1';
+  ChartOrigin _origin = ChartOrigin.lagna;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -80,8 +81,16 @@ class _ChartScreenState extends State<ChartScreen> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
+                            ChartOriginToggle(
+                              value: _origin,
+                              moonOk: moonSignOf(chart) != null,
+                              onChanged: (o) => setState(() => _origin = o),
+                            ),
+                            const SizedBox(height: 8),
                             KundliChart(
-                              data: KundliChartData.fromExport(chart),
+                              data: reorientChart(
+                                  KundliChartData.fromExport(chart), _origin,
+                                  moonSign: moonSignOf(chart)),
                               style: _style,
                               onHouseTap: (h) =>
                                   showHouseDetails(context, chart, h),
@@ -92,6 +101,11 @@ class _ChartScreenState extends State<ChartScreen> {
                         ),
                       ),
                     ),
+                  ),
+                  InfoCard(
+                    title: 'Positions (DMS)',
+                    icon: Icons.straighten,
+                    child: ChartDmsList(chart: chart),
                   ),
                   _stats(context, chart),
                   InfoCard(

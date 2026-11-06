@@ -84,11 +84,16 @@ const _retrogradable = {
   'Ketu',
 };
 
-/// Glyphs shared by the chart and its legend.
-const String retroGlyph = '℞';
-const String combustGlyph = '✹';
+/// Glyphs shared by the chart and its legend (aligned with common
+/// Hindu-astrology chart apps: * retro, ^ combust, ¤ vargottama).
+const String retroGlyph = '*';
+const String combustGlyph = '^';
+const String vargottamaGlyph = '¤';
 const String exaltedGlyph = '↑';
 const String debilitatedGlyph = '↓';
+
+/// Older ℞ form still accepted when matching text in tests or legacy UI.
+const String retroGlyphLegacy = '℞';
 
 /// Chart palette (light theme variant of the web UI colours).
 class ChartColors {
@@ -97,6 +102,7 @@ class ChartColors {
   static const ascendant = Color(0xFF2E7D32);
   static const retro = Color(0xFF0277BD);
   static const combust = Color(0xFFE65100);
+  static const vargottama = Color(0xFF6A1B9A);
   static const exalted = Color(0xFF2E7D32);
   static const debilitated = Color(0xFFC62828);
 }
@@ -112,7 +118,9 @@ class ChartBody {
   const ChartBody(this.name,
       {this.retrograde = false,
       this.combust = false,
+      this.vargottama = false,
       this.dignity = 0,
+      this.degree,
       this.color,
       this.label});
 
@@ -125,6 +133,10 @@ class ChartBody {
   final String? label;
   final bool retrograde;
   final bool combust;
+  final bool vargottama;
+
+  /// Degrees within the sign (0..30), when known.
+  final double? degree;
 
   /// +1 exalted, -1 debilitated, 0 neither.
   final int dignity;
@@ -132,39 +144,72 @@ class ChartBody {
   String get abbr => label ?? bodyShort[name] ?? humanize(name);
   bool get isAscendant => name == 'Asc' || name == 'Ascendant';
 
-  /// Plain text of the token (abbreviation and markers).
-  String get token =>
-      '$abbr${dignity > 0 ? exaltedGlyph : dignity < 0 ? debilitatedGlyph : ''}'
-      '${retrograde ? retroGlyph : ''}${combust ? combustGlyph : ''}';
+  /// Compact in-sign degree, e.g. `18°47′`, empty when unknown.
+  String get degreeText {
+    final d = degree;
+    if (d == null || d.isNaN) {
+      return '';
+    }
+    final deg = d.floor().clamp(0, 29);
+    final min = ((d - deg) * 60).floor().clamp(0, 59);
+    return '$deg°${min.toString().padLeft(2, '0')}′';
+  }
+
+  /// Plain text of the token (abbreviation, degree and markers).
+  String get token {
+    final deg = degreeText;
+    return '$abbr${deg.isEmpty ? '' : ' $deg'}'
+        '${dignity > 0 ? exaltedGlyph : dignity < 0 ? debilitatedGlyph : ''}'
+        '${vargottama ? vargottamaGlyph : ''}'
+        '${retrograde ? retroGlyph : ''}${combust ? combustGlyph : ''}';
+  }
 
   TextSpan span(double size, Color text) {
     final base = TextStyle(
         fontSize: size,
         fontWeight: isAscendant ? FontWeight.w800 : FontWeight.w600,
         color: isAscendant ? ChartColors.ascendant : (color ?? text),
-        height: 1.1,
+        height: 1.05,
         fontFamily: _family,
         fontFamilyFallback: _symbolFallback);
+    final deg = degreeText;
+    final mark = size * 0.78;
     return TextSpan(style: base, text: abbr, children: [
+      if (deg.isNotEmpty)
+        TextSpan(
+            text: ' $deg',
+            style: TextStyle(
+                fontSize: size * 0.72,
+                fontWeight: FontWeight.w500,
+                color: (color ?? text).withValues(alpha: 0.92))),
       if (dignity != 0)
         TextSpan(
             text: dignity > 0 ? exaltedGlyph : debilitatedGlyph,
             style: TextStyle(
-                fontSize: size * 0.78,
+                fontSize: mark,
                 fontWeight: FontWeight.w900,
                 color: dignity > 0
                     ? ChartColors.exalted
                     : ChartColors.debilitated)),
+      if (vargottama)
+        TextSpan(
+            text: vargottamaGlyph,
+            style: TextStyle(
+                fontSize: mark,
+                fontWeight: FontWeight.w900,
+                color: ChartColors.vargottama)),
       if (retrograde)
-        const TextSpan(
+        TextSpan(
             text: retroGlyph,
             style: TextStyle(
-                fontWeight: FontWeight.w900, color: ChartColors.retro)),
+                fontSize: mark,
+                fontWeight: FontWeight.w900,
+                color: ChartColors.retro)),
       if (combust)
         TextSpan(
             text: combustGlyph,
             style: TextStyle(
-                fontSize: size * 1.1,
+                fontSize: mark,
                 fontWeight: FontWeight.w900,
                 color: ChartColors.combust)),
     ]);
@@ -195,11 +240,13 @@ class KundliChartData {
           name,
           retrograde: retro && _retrogradable.contains(name),
           combust: p['is_combust'] == true && _combustible.contains(name),
+          vargottama: p['is_vargottama'] == true,
           dignity: p['is_exalted'] == true
               ? 1
               : p['is_debilitated'] == true
                   ? -1
                   : 0,
+          degree: degreeInSignOf(p),
         ));
       }
     }
@@ -208,6 +255,80 @@ class KundliChartData {
 
   final int ascSign;
   final Map<int, List<ChartBody>> bodies;
+}
+
+/// Degrees within the sign from an exported planet map (`degree` DMS list
+/// or absolute `longitude`).
+double? degreeInSignOf(Map<String, Object?> p) {
+  final deg = p['degree'];
+  if (deg is List && deg.isNotEmpty && deg.first is num) {
+    final d = (deg[0] as num).toDouble();
+    final m = deg.length > 1 && deg[1] is num ? (deg[1] as num).toDouble() : 0;
+    final sec =
+        deg.length > 2 && deg[2] is num ? (deg[2] as num).toDouble() : 0;
+    return d + m / 60 + sec / 3600;
+  }
+  final lon = p['longitude'];
+  if (lon is num) {
+    return lon.toDouble() % 30;
+  }
+  if (lon is List && lon.isNotEmpty && lon.first is num) {
+    final abs = (lon[0] as num).toDouble() +
+        (lon.length > 1 && lon[1] is num
+            ? (lon[1] as num).toDouble() / 60
+            : 0) +
+        (lon.length > 2 && lon[2] is num
+            ? (lon[2] as num).toDouble() / 3600
+            : 0);
+    return abs % 30;
+  }
+  return null;
+}
+
+/// Full DMS string for an exported planet (`29° 00′ 12.8″`).
+String formatPlanetDms(Map<String, Object?> p) {
+  final deg = p['degree'] ?? p['longitude'];
+  if (deg is List && deg.isNotEmpty && deg.first is num) {
+    final d = (deg[0] as num).toInt();
+    final m = deg.length > 1 && deg[1] is num ? (deg[1] as num).toInt() : 0;
+    final sec =
+        deg.length > 2 && deg[2] is num ? (deg[2] as num).toDouble() : 0.0;
+    final secText =
+        sec == sec.roundToDouble() ? '${sec.toInt()}' : sec.toStringAsFixed(1);
+    return "$d° ${m.toString().padLeft(2, '0')}′ $secText″";
+  }
+  final d = degreeInSignOf(p);
+  if (d == null) {
+    return '—';
+  }
+  final degI = d.floor();
+  final min = ((d - degI) * 60).floor();
+  final sec = ((d - degI) * 60 - min) * 60;
+  return "$degI° ${min.toString().padLeft(2, '0')}′ ${sec.toStringAsFixed(1)}″";
+}
+
+/// Chart oriented from the Lagna or from the Moon (Chandra Lagna).
+enum ChartOrigin { lagna, moon }
+
+/// Rebuild [data] so house 1 is the Moon's sign when [origin] is moon.
+KundliChartData reorientChart(KundliChartData data, ChartOrigin origin,
+    {int? moonSign}) {
+  if (origin == ChartOrigin.lagna || moonSign == null) {
+    return data;
+  }
+  return KundliChartData(ascSign: moonSign, bodies: data.bodies);
+}
+
+int? moonSignOf(Map<String, Object?> chart) {
+  for (final h in (chart['houses'] as List?) ?? const []) {
+    for (final p in ((h as Map)['planetary_positions'] as List?) ?? const []) {
+      if ((p as Map)['planet'] == 'Moon') {
+        final i = signNames.indexOf('${h['rashi']}');
+        return i >= 0 ? i : null;
+      }
+    }
+  }
+  return null;
 }
 
 enum ChartLabelKind { rashiNumber, houseLabel, body, overflow, title }
@@ -781,7 +902,8 @@ class KundliChartLegend extends StatelessWidget {
     return Wrap(spacing: 14, runSpacing: 8, children: [
       item('As', ChartColors.ascendant, 'Ascendant'),
       item(retroGlyph, ChartColors.retro, 'Retrograde'),
-      item(combustGlyph, ChartColors.combust, 'Combust planet'),
+      item(combustGlyph, ChartColors.combust, 'Combust'),
+      item(vargottamaGlyph, ChartColors.vargottama, 'Vargottama'),
       item(exaltedGlyph, ChartColors.exalted, 'Exalted'),
       item(debilitatedGlyph, ChartColors.debilitated, 'Debilitated'),
       item('1', ChartColors.gold, 'Sign number'),
@@ -809,4 +931,97 @@ bool _inside(List<Offset> poly, Offset p) {
     }
   }
   return inside;
+}
+
+/// Precise longitude list under a chart (name, sign, DMS, flags).
+class ChartDmsList extends StatelessWidget {
+  const ChartDmsList({required this.chart, super.key, this.include});
+
+  final Map<String, Object?> chart;
+  final Set<String>? include;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final rows = <TableRow>[
+      TableRow(children: [
+        for (final h in ['Body', 'Sign', 'Degree (DMS)', 'Flags'])
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+            child: Text(h,
+                style: theme.textTheme.labelMedium
+                    ?.copyWith(fontWeight: FontWeight.w700)),
+          ),
+      ]),
+    ];
+    for (final h in (chart['houses'] as List?)?.cast<Map<String, Object?>>() ??
+        const <Map<String, Object?>>[]) {
+      for (final p in (h['planetary_positions'] as List?)
+              ?.cast<Map<String, Object?>>() ??
+          const <Map<String, Object?>>[]) {
+        final name = '${p['planet']}';
+        if (include != null && !include!.contains(name)) {
+          continue;
+        }
+        final flags = [
+          if (p['is_retrograde'] == true) retroGlyph,
+          if (p['is_combust'] == true) combustGlyph,
+          if (p['is_vargottama'] == true) vargottamaGlyph,
+          if (p['is_exalted'] == true) exaltedGlyph,
+          if (p['is_debilitated'] == true) debilitatedGlyph,
+        ].join('');
+        final flagText = flags.isEmpty ? '—' : flags;
+        rows.add(TableRow(children: [
+          for (final cell in [
+            bodyShort[name] ?? humanize(name),
+            '${h['rashi']}',
+            formatPlanetDms(p),
+            flagText,
+          ])
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
+              child: Text(cell, style: theme.textTheme.bodyMedium),
+            ),
+        ]));
+      }
+    }
+    if (rows.length <= 1) {
+      return const SizedBox.shrink();
+    }
+    return Table(
+      columnWidths: const {
+        0: FlexColumnWidth(0.9),
+        1: FlexColumnWidth(1.2),
+        2: FlexColumnWidth(1.6),
+        3: FlexColumnWidth(0.8),
+      },
+      children: rows,
+    );
+  }
+}
+
+class ChartOriginToggle extends StatelessWidget {
+  const ChartOriginToggle(
+      {required this.value,
+      required this.onChanged,
+      super.key,
+      this.moonOk = true});
+
+  final ChartOrigin value;
+  final ValueChanged<ChartOrigin> onChanged;
+  final bool moonOk;
+
+  @override
+  Widget build(BuildContext context) => SegmentedButton<ChartOrigin>(
+        segments: [
+          const ButtonSegment(
+              value: ChartOrigin.lagna, label: Text('Lagna chart')),
+          ButtonSegment(
+              value: ChartOrigin.moon,
+              label: const Text('Moon chart'),
+              enabled: moonOk),
+        ],
+        selected: {value},
+        onSelectionChanged: (s) => onChanged(s.first),
+      );
 }

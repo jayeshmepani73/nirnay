@@ -83,7 +83,6 @@ void main() {
   testWidgets('chart screen toggles style and varga', (tester) async {
     await _pump(tester, ChartScreen(controller: _controller()));
     expect(find.text('Chart · D1'), findsOneWidget);
-    expect(find.text('Planets'), findsOneWidget);
     await expectLater(find.byType(ChartScreen),
         matchesGoldenFile('goldens/chart_screen_d1.png'));
     await tester.tap(find.text('South Indian'));
@@ -95,6 +94,9 @@ void main() {
     await tester.tap(next);
     await tester.pump();
     expect(find.text('Chart · $to'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Planets'), 300,
+        scrollable: find.byType(Scrollable).first);
+    expect(find.text('Planets'), findsOneWidget);
   });
 
   testWidgets('strength screen draws shadbala bars and radar', (tester) async {

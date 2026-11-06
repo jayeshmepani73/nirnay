@@ -40,6 +40,7 @@ class TransitOverlay extends StatefulWidget {
 class _TransitOverlayState extends State<TransitOverlay> {
   ChartStyle _style = ChartStyle.north;
   bool _d9 = false;
+  ChartOrigin _origin = ChartOrigin.lagna;
 
   Map<String, Object?> get _chart =>
       _d9 && widget.natalD9 != null ? widget.natalD9! : widget.natal;
@@ -57,9 +58,14 @@ class _TransitOverlayState extends State<TransitOverlay> {
         label: '${bodyShort[t.name] ?? t.name}${t.ingress ? '→' : ''}',
         color: transitColor,
         retrograde: t.retrograde && t.name != 'Rahu' && t.name != 'Ketu',
+        degree: _d9 ? null : t.degreeInSign,
       ));
     }
-    return KundliChartData(ascSign: base.ascSign, bodies: bodies);
+    return reorientChart(
+      KundliChartData(ascSign: base.ascSign, bodies: bodies),
+      _origin,
+      moonSign: _natalMoonSign(),
+    );
   }
 
   int? _natalMoonSign() {
@@ -148,6 +154,11 @@ class _TransitOverlayState extends State<TransitOverlay> {
                   selected: {_style},
                   onSelectionChanged: (v) => setState(() => _style = v.first),
                 ),
+                ChartOriginToggle(
+                  value: _origin,
+                  moonOk: moon != null,
+                  onChanged: (o) => setState(() => _origin = o),
+                ),
                 if (widget.natalD9 != null)
                   SegmentedButton<bool>(
                     segments: const [
@@ -173,9 +184,16 @@ class _TransitOverlayState extends State<TransitOverlay> {
               _key(theme, theme.colorScheme.onSurface, 'Natal'),
               _key(theme, transitColor, 'Transit'),
               Text('$retroGlyph retrograde', style: theme.textTheme.bodySmall),
+              Text('$combustGlyph combust', style: theme.textTheme.bodySmall),
+              Text('$vargottamaGlyph vargottama',
+                  style: theme.textTheme.bodySmall),
+              Text('$exaltedGlyph exalted · $debilitatedGlyph debilitated',
+                  style: theme.textTheme.bodySmall),
               Text('→ entered the sign in the last day',
                   style: theme.textTheme.bodySmall),
             ]),
+            const SizedBox(height: 8),
+            ChartDmsList(chart: _chart),
             if (tr == null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
@@ -208,7 +226,11 @@ class _TransitOverlayState extends State<TransitOverlay> {
                       'Motion (per day)'
                     ],
                     head: true),
-                for (final t in tr) _row(theme, _cells(t, data.ascSign, moon)),
+                for (final t in tr)
+                  _row(
+                      theme,
+                      _cells(
+                          t, KundliChartData.fromExport(_chart).ascSign, moon)),
               ],
             ),
           ),
