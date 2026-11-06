@@ -70,6 +70,6 @@ Jagannatha Hora style UIs; applied to Nirnay charts and report screens.
 
 ### Status markers (export flags only)
 Supported when present on a planet map: `is_retrograde`, `is_combust`,
-`is_vargottama`, `is_exalted`, `is_debilitated`. Legend and glyphs never invent
-states (e.g. moolatrikona / own-sign are not drawn as chart markers unless a
-dedicated glyph is added later from the same flags).
+`is_vargottama`, `is_exalted`, `is_debilitated`, `is_own_sign`,
+`is_moolatrikona`. Legend glyphs: `*` `^` `¤` `↑` `↓` `□` `△`. Never invent
+states not present in the export JSON.

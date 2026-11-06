@@ -91,6 +91,8 @@ const String combustGlyph = '^';
 const String vargottamaGlyph = '¤';
 const String exaltedGlyph = '↑';
 const String debilitatedGlyph = '↓';
+const String ownSignGlyph = '□';
+const String moolatrikonaGlyph = '△';
 
 /// Older ℞ form still accepted when matching text in tests or legacy UI.
 const String retroGlyphLegacy = '℞';
@@ -105,6 +107,8 @@ class ChartColors {
   static const vargottama = Color(0xFF6A1B9A);
   static const exalted = Color(0xFF2E7D32);
   static const debilitated = Color(0xFFC62828);
+  static const ownSign = Color(0xFF455A64);
+  static const moolatrikona = Color(0xFFEF6C00);
 }
 
 const _symbolFallback = [
@@ -119,6 +123,8 @@ class ChartBody {
       {this.retrograde = false,
       this.combust = false,
       this.vargottama = false,
+      this.ownSign = false,
+      this.moolatrikona = false,
       this.dignity = 0,
       this.degree,
       this.color,
@@ -134,6 +140,8 @@ class ChartBody {
   final bool retrograde;
   final bool combust;
   final bool vargottama;
+  final bool ownSign;
+  final bool moolatrikona;
 
   /// Degrees within the sign (0..30), when known.
   final double? degree;
@@ -160,6 +168,8 @@ class ChartBody {
     final deg = degreeText;
     return '$abbr${deg.isEmpty ? '' : ' $deg'}'
         '${dignity > 0 ? exaltedGlyph : dignity < 0 ? debilitatedGlyph : ''}'
+        '${ownSign ? ownSignGlyph : ''}'
+        '${moolatrikona ? moolatrikonaGlyph : ''}'
         '${vargottama ? vargottamaGlyph : ''}'
         '${retrograde ? retroGlyph : ''}${combust ? combustGlyph : ''}';
   }
@@ -193,6 +203,20 @@ class ChartBody {
                 color: dignity > 0
                     ? ChartColors.exalted
                     : ChartColors.debilitated)),
+      if (ownSign)
+        TextSpan(
+            text: ownSignGlyph,
+            style: TextStyle(
+                fontSize: mark,
+                fontWeight: FontWeight.w900,
+                color: ChartColors.ownSign)),
+      if (moolatrikona)
+        TextSpan(
+            text: moolatrikonaGlyph,
+            style: TextStyle(
+                fontSize: mark,
+                fontWeight: FontWeight.w900,
+                color: ChartColors.moolatrikona)),
       if (vargottama)
         TextSpan(
             text: vargottamaGlyph,
@@ -243,6 +267,8 @@ class KundliChartData {
           retrograde: retro && _retrogradable.contains(name),
           combust: p['is_combust'] == true && _combustible.contains(name),
           vargottama: p['is_vargottama'] == true,
+          ownSign: p['is_own_sign'] == true,
+          moolatrikona: p['is_moolatrikona'] == true,
           dignity: p['is_exalted'] == true
               ? 1
               : p['is_debilitated'] == true
@@ -912,6 +938,8 @@ class KundliChartLegend extends StatelessWidget {
       item(vargottamaGlyph, ChartColors.vargottama, 'Vargottama'),
       item(exaltedGlyph, ChartColors.exalted, 'Exalted'),
       item(debilitatedGlyph, ChartColors.debilitated, 'Debilitated'),
+      item(ownSignGlyph, ChartColors.ownSign, 'Own sign'),
+      item(moolatrikonaGlyph, ChartColors.moolatrikona, 'Moolatrikona'),
       item('1', ChartColors.gold, 'Sign number'),
       item('H1', Theme.of(context).colorScheme.outline, 'House'),
     ]);
@@ -975,6 +1003,8 @@ class ChartDmsList extends StatelessWidget {
           if (p['is_vargottama'] == true) vargottamaGlyph,
           if (p['is_exalted'] == true) exaltedGlyph,
           if (p['is_debilitated'] == true) debilitatedGlyph,
+          if (p['is_own_sign'] == true) ownSignGlyph,
+          if (p['is_moolatrikona'] == true) moolatrikonaGlyph,
         ].join('');
         final flagText = flags.isEmpty ? '—' : flags;
         rows.add(TableRow(children: [

@@ -2655,12 +2655,12 @@ List<Widget> panchangaAlmanacVisuals(BuildContext context, Object? data) {
           for (final r in rows.take(120))
             [
               for (final c in cols)
-                if (c == 'fasting')
-                  (r[c] == true
-                      ? 'Yes'
-                      : r[c] == false
-                          ? 'No'
-                          : _s(r[c]))
+                if (c == 'fasting' && r[c] == true)
+                  'Yes'
+                else if (c == 'fasting' && r[c] == false)
+                  'No'
+                else if (c == 'fasting')
+                  _s(r[c])
                 else
                   _s(r[c]),
             ],
