@@ -2073,7 +2073,7 @@ List<Widget> planetKeyedTableVisuals(BuildContext context, Object? data) {
   final use = cols.take(6).toList();
   String cellOf(Map<String, Object?> row, String path) {
     final parts = path.split('.');
-    Object? v = row[parts.first];
+    var v = row[parts.first];
     for (final part in parts.skip(1)) {
       v = _m(v)[part];
     }
