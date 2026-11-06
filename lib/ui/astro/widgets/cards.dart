@@ -365,6 +365,9 @@ class KeyValueTable extends StatelessWidget {
 }
 
 /// Scrollable data table with a header row; optional per-cell colouring.
+///
+/// Row height grows with wrapped / multi-line cell content (no fixed dataRowMaxHeight clip). On narrow screens with many columns the table
+/// collapses to stacked key-value cards so text never overlaps.
 class DataTableCard extends StatelessWidget {
   const DataTableCard({
     required this.columns,
@@ -377,20 +380,51 @@ class DataTableCard extends StatelessWidget {
   final List<List<String>> rows;
   final Color? Function(int row, int col, String value)? cellColor;
 
+  /// Prefer stacked cards when the table would be too wide for the phone.
+  static bool _preferStacked(BuildContext context, int colCount) {
+    final w = MediaQuery.sizeOf(context).width;
+    if (colCount >= 5) return true;
+    // ~100 dp per column + padding; stack when it won't fit without tiny cells.
+    return colCount >= 4 && w < 420;
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (columns.isEmpty) return const SizedBox.shrink();
+    if (_preferStacked(context, columns.length)) {
+      return _StackedDataCards(
+        columns: columns,
+        rows: rows,
+        cellColor: cellColor,
+      );
+    }
     final theme = Theme.of(context);
+    final style = theme.textTheme.bodySmall;
+    final maxW = columns.length <= 2
+        ? 220.0
+        : columns.length == 3
+            ? 160.0
+            : 140.0;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: DataTable(
-        headingRowHeight: 36,
-        dataRowMinHeight: 30,
-        dataRowMaxHeight: 96,
-        columnSpacing: 16,
+        headingRowHeight: 40,
+        dataRowMinHeight: 36,
+        // Unbounded max so wrapped / multi-line cells expand the row instead
+        // of painting over the next row (the test11 phone overlap bug).
+        dataRowMaxHeight: double.infinity,
+        columnSpacing: 12,
+        horizontalMargin: 8,
         headingTextStyle:
             theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
         columns: [
-          for (final c in columns) DataColumn(label: Text(displayText(c)))
+          for (final c in columns)
+            DataColumn(
+              label: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxW),
+                child: Text(displayText(c), softWrap: true),
+              ),
+            ),
         ],
         rows: [
           for (var r = 0; r < rows.length; r++)
@@ -400,15 +434,14 @@ class DataTableCard extends StatelessWidget {
                   DataCell(
                     Container(
                       color: cellColor?.call(r, c, _at(rows[r], c)),
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      alignment: Alignment.centerLeft,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 4, vertical: 6),
+                      alignment: Alignment.topLeft,
                       constraints:
-                          const BoxConstraints(maxWidth: 160, minHeight: 30),
-                      child: Text(
-                        displayText(_at(rows[r], c)),
-                        softWrap: true,
-                        overflow: TextOverflow.visible,
-                        style: theme.textTheme.bodySmall,
+                          BoxConstraints(maxWidth: maxW, minHeight: 28),
+                      child: _MultiLineCell(
+                        text: displayText(_at(rows[r], c)),
+                        style: style,
                       ),
                     ),
                   ),
@@ -420,6 +453,98 @@ class DataTableCard extends StatelessWidget {
   }
 
   static String _at(List<String> row, int c) => c < row.length ? row[c] : '';
+}
+
+/// Renders newline-separated cell text as a column (not a single overlapping
+/// Text paint), and wraps long lines within the cell width.
+class _MultiLineCell extends StatelessWidget {
+  const _MultiLineCell({required this.text, this.style});
+
+  final String text;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final lines = text.split('\n').map((l) => l.trimRight()).toList();
+    while (lines.isNotEmpty && lines.last.isEmpty) {
+      lines.removeLast();
+    }
+    if (lines.isEmpty) {
+      return Text('—', style: style);
+    }
+    if (lines.length == 1) {
+      return Text(lines.first, softWrap: true, style: style);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < lines.length; i++)
+          Padding(
+            padding: EdgeInsets.only(bottom: i == lines.length - 1 ? 0 : 4),
+            child: Text(lines[i], softWrap: true, style: style),
+          ),
+      ],
+    );
+  }
+}
+
+/// One card per data row: label/value pairs. Used when a wide table would
+/// crush columns on a phone.
+class _StackedDataCards extends StatelessWidget {
+  const _StackedDataCards({
+    required this.columns,
+    required this.rows,
+    this.cellColor,
+  });
+
+  final List<String> columns;
+  final List<List<String>> rows;
+  final Color? Function(int row, int col, String value)? cellColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final labelStyle = theme.textTheme.labelMedium;
+    final valueStyle = theme.textTheme.bodySmall;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var r = 0; r < rows.length; r++)
+          Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerHighest
+                  .withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                  color:
+                      theme.colorScheme.outlineVariant.withValues(alpha: 0.5)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var c = 0; c < columns.length; c++) ...[
+                  if (c > 0) const SizedBox(height: 6),
+                  Text(displayText(columns[c]), style: labelStyle),
+                  const SizedBox(height: 2),
+                  ColoredBox(
+                    color:
+                        cellColor?.call(r, c, DataTableCard._at(rows[r], c)) ??
+                            Colors.transparent,
+                    child: _MultiLineCell(
+                      text: displayText(DataTableCard._at(rows[r], c)),
+                      style: valueStyle,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 /// Wrap of chips.

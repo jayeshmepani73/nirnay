@@ -1761,19 +1761,56 @@ List<Widget> shadbalaVisuals(BuildContext context, Object? data) {
 List<Widget> vimshopakaVisuals(BuildContext context, Object? data) {
   final d = _m(data);
   return [
-    for (final e in d.entries)
+    for (final e in d.entries) ...[
       _card(humanize(e.key), Icons.stars_outlined, [
         BarChartView(data: [
           for (final p in _m(e.value).entries)
-            if (p.value is num) Datum(p.key, (p.value! as num).toDouble()),
+            if (_m(p.value)['total_vimsopaka'] is num)
+              Datum(p.key, (_m(p.value)['total_vimsopaka']! as num).toDouble())
+            else if (p.value is num)
+              Datum(p.key, (p.value! as num).toDouble()),
         ]),
+        // Summary: planet → total only (no nested dump that overflows cells).
         DataTableCard(columns: const [
           'Planet',
-          'Bala'
+          'Total Bala'
         ], rows: [
-          for (final p in _m(e.value).entries) [p.key, _s(p.value)],
+          for (final p in _m(e.value).entries)
+            [
+              p.key,
+              if (_m(p.value)['total_vimsopaka'] != null)
+                _s(_m(p.value)['total_vimsopaka'])
+              else if (p.value is num)
+                _s(p.value)
+              else
+                '—',
+            ],
         ]),
       ]),
+      // Per-planet varga breakdown as its own compact table (column layout).
+      for (final p in _m(e.value).entries)
+        if (_m(_m(p.value)['vargas']).isNotEmpty)
+          _card('${p.key} · vargas', Icons.view_column_outlined, [
+            DataTableCard(columns: const [
+              'Varga',
+              'Lord',
+              'Dignity',
+              'Points',
+              'Weight',
+              'Contribution'
+            ], rows: [
+              for (final v in _m(_m(p.value)['vargas']).entries)
+                [
+                  v.key,
+                  _s(_m(v.value)['sign_lord']),
+                  _s(_m(v.value)['relationship']),
+                  _s(_m(v.value)['dignity_points']),
+                  _s(_m(v.value)['weight']),
+                  _s(_m(v.value)['weighted_contribution']),
+                ],
+            ]),
+          ]),
+    ],
   ];
 }
 
