@@ -17,6 +17,7 @@ import 'dasha_screen.dart';
 import 'dosha_screen.dart';
 import 'explorer_screen.dart';
 import 'strength_screen.dart';
+import 'transit_screen.dart';
 import 'yogas_screen.dart';
 
 /// One hub tile: its icon, the report folders it reads, and its screen.
@@ -74,23 +75,13 @@ final List<KundliArea> kundliAreas = [
   KundliArea(
       'Dashas', Icons.timeline, ['Dashas'], (c) => DashaScreen(controller: c),
       caption: 'All systems'),
-  KundliArea(
-      'Transits',
-      Icons.explore_outlined,
-      ['Dynamic_Anchors'],
-      (c) => AreaScreen(
-              controller: c,
-              title: 'Transits',
-              timeBased: true,
-              sections: const [
-                'Dynamic_Anchors/Individual_Transit_Report',
-                'Dynamic_Anchors/Dual_Reference_Transits',
-                'Dynamic_Anchors/Transit_Vedha_Full_Report',
-                'Dynamic_Anchors/Prasna_Gochara_Transits',
-                'Dynamic_Anchors/Saptashalaka_Chakra',
-              ]),
-      caption: 'Gochara, vedha, tarabala at any time',
-      timeBased: true),
+  KundliArea('Transits', Icons.explore_outlined, ['Dynamic_Anchors'],
+      (c) => TransitScreen(controller: c),
+      caption: 'Gochara chart (N/S · D1/D9), vedha, tarabala',
+      timeBased: true,
+      prefetch: const [
+        'Dynamic_Anchors/Individual_Transit_Report',
+      ]),
   KundliArea(
       'Rhythms',
       Icons.air,
