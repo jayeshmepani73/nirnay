@@ -265,6 +265,22 @@ void main() {
 
   final outDir = Platform.environment['SCREENSHOT_DIR'];
   testWidgets('screenshots', (tester) async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (call) async {
+        if (call.method == 'getApplicationCacheDirectory' ||
+            call.method == 'getTemporaryDirectory' ||
+            call.method == 'getApplicationDocumentsDirectory') {
+          final d = Directory.systemTemp.createTempSync('nirnay_shot_');
+          addTearDown(() {
+            if (d.existsSync()) d.deleteSync(recursive: true);
+          });
+          return d.path;
+        }
+        return null;
+      },
+    );
     await tester.runAsync(loadRealFonts);
     tester.view.physicalSize = const Size(412 * 2.5, 2400 * 2.5);
     tester.view.devicePixelRatio = 2.5;
@@ -272,7 +288,23 @@ void main() {
     Directory(outDir!).createSync(recursive: true);
     for (final MapEntry(key: name, value: build) in screens().entries) {
       final key = GlobalKey();
-      await tester.pumpWidget(RepaintBoundary(key: key, child: host(build())));
+      // Plain Material theme (Roboto) so screenshots do not fetch Google Fonts.
+      await tester.pumpWidget(RepaintBoundary(
+          key: key,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: ThemeData(
+              useMaterial3: true,
+              colorSchemeSeed: const Color(0xFFC96A1B),
+              brightness: Brightness.dark,
+              fontFamily: 'Roboto',
+            ),
+            home: MediaQuery(
+              data: const MediaQueryData(
+                  size: Size(412, 2400), textScaler: TextScaler.linear(1)),
+              child: Scaffold(body: build()),
+            ),
+          )));
       await tester.pump(const Duration(milliseconds: 300));
       final boundary =
           key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
