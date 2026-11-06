@@ -1,0 +1,151 @@
+{
+  "Pindayu": {
+    "Total_Years": 80.08060799039595,
+    "Contributions": {
+      "Sun": 11.619628427212401,
+      "Moon": 9.83870717949926,
+      "Mars": 8.319927200664209,
+      "Mercury": 11.861191598222636,
+      "Jupiter": 14.553272661519078,
+      "Venus": 11.407285848413393,
+      "Saturn": 12.480595074864969
+    }
+  },
+  "Amsayu": {
+    "Total_Years": 93.57326194676412,
+    "Contributions": {
+      "Sun": 17.903171564322164,
+      "Moon": 6.27821501543681,
+      "Mars": 5.303475844782305,
+      "Mercury": 8.247826847988826,
+      "Jupiter": 23.149310511187956,
+      "Venus": 9.766041506126022,
+      "Saturn": 7.395213404270837,
+      "Rahu": 2.6339673091697,
+      "Ketu": 7.1949727576414215,
+      "Ascendant": 5.701067185838081
+    }
+  },
+  "Nisargayu": {
+    "Total_Years": 81.6047882587219,
+    "Contributions": {
+      "Sun": 12.231187818118318,
+      "Moon": 0.3935482871799705,
+      "Mars": 0.554661813377614,
+      "Mercury": 8.895893698666978,
+      "Jupiter": 17.46392719382289,
+      "Venus": 10.864081760393708,
+      "Saturn": 31.201487687162423
+    },
+    "Harana_Details": {
+      "Sun": {
+        "initial": 12.231187818118318,
+        "reductions": [],
+        "final": 12.231187818118318
+      },
+      "Moon": {
+        "initial": 0.674654206594235,
+        "reductions": [
+          {
+            "type": "Shatrukshetra",
+            "dignity": "Enemy",
+            "reduction": 0.22488473553141167
+          },
+          {
+            "type": "Chakrapata",
+            "house": 9,
+            "loss_fraction": 0.125,
+            "reduction": 0.056221183882852924
+          }
+        ],
+        "final": 0.3935482871799705
+      },
+      "Mars": {
+        "initial": 1.109323626755228,
+        "reductions": [
+          {
+            "type": "Astangata",
+            "orb": 12.160366457929257,
+            "reduction": 0.554661813377614
+          }
+        ],
+        "final": 0.554661813377614
+      },
+      "Mercury": {
+        "initial": 8.895893698666978,
+        "reductions": [],
+        "final": 8.895893698666978
+      },
+      "Jupiter": {
+        "initial": 17.46392719382289,
+        "reductions": [],
+        "final": 17.46392719382289
+      },
+      "Venus": {
+        "initial": 10.864081760393708,
+        "reductions": [],
+        "final": 10.864081760393708
+      },
+      "Saturn": {
+        "initial": 31.201487687162423,
+        "reductions": [],
+        "final": 31.201487687162423
+      }
+    }
+  },
+  "BPHS_Selection": {
+    "Pindayu_Years": 80.08060799039595,
+    "Amsayu_Years": 93.57326194676412,
+    "Nisargayu_Years": 81.6047882587219,
+    "Strength_Source": "Sun and Moon are shadbala virupas. Lagna is 1st-house bhava bala in virupas, not the lagna lord's shadbala.",
+    "Method_Selected": "Amsayu",
+    "Selected_Years": 93.57326194676412,
+    "Tied_Methods": [
+      "Amsayu"
+    ],
+    "Strengths_Virupas": {
+      "Lagna": 533.6574809801366,
+      "Sun": 402.35750076979764,
+      "Moon": 497.17747251420246
+    },
+    "Reason": "Lagna 533.66, Sun 402.36, Moon 497.18 virupas. The Lagna is strongest, so Amsayu. Unequal methods are not averaged.",
+    "Result": {
+      "Total_Years": 93.57326194676412,
+      "Contributions": {
+        "Sun": 17.903171564322164,
+        "Moon": 6.27821501543681,
+        "Mars": 5.303475844782305,
+        "Mercury": 8.247826847988826,
+        "Jupiter": 23.149310511187956,
+        "Venus": 9.766041506126022,
+        "Saturn": 7.395213404270837,
+        "Rahu": 2.6339673091697,
+        "Ketu": 7.1949727576414215,
+        "Ascendant": 5.701067185838081
+      }
+    }
+  },
+  "Shadbala_Virupas": {
+    "Sun": 402.35750076979764,
+    "Moon": 497.17747251420246,
+    "Mars": 381.1129262821797,
+    "Mercury": 461.61695969579785,
+    "Jupiter": 469.3029868394842,
+    "Venus": 487.57616643221974,
+    "Saturn": 288.0757711346681
+  },
+  "Jaimini_Lung_Factors": {
+    "Brahma": {
+      "planet": "Mars",
+      "reasoning": "Mars won the Brahma calculation: The strongest eligible lord of the 6th/8th/12th house evaluated from the stronger of either the Ascendant or the 7th house."
+    },
+    "Rudra": {
+      "planet": "Mercury",
+      "reasoning": "Mercury is the lord of the 2nd house and is mathematically stronger than the 8th lord Jupiter by structural sign strength rules. Thus it functions as Prani Rudra (Stronger Destroyer)."
+    },
+    "Maheshwara": {
+      "planet": "Jupiter",
+      "reasoning": "Jupiter is Maheshwara because it is the lord of the 8th house from the Atmakaraka (Sun)."
+    }
+  }
+}

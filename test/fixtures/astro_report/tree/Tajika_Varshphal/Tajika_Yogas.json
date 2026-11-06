@@ -1,0 +1,54 @@
+[
+  {
+    "type": "Ithashala",
+    "subtype": "Ithashala",
+    "planets": [
+      "Moon",
+      "Venus"
+    ],
+    "desc": "Moon applying to Venus"
+  },
+  {
+    "type": "Ithashala",
+    "subtype": "Ithashala",
+    "planets": [
+      "Moon",
+      "Jupiter"
+    ],
+    "desc": "Moon applying to Jupiter"
+  },
+  {
+    "type": "Easarpha",
+    "planets": [
+      "Mercury",
+      "Jupiter"
+    ],
+    "desc": "Mercury separating from Jupiter"
+  },
+  {
+    "type": "Ithashala",
+    "subtype": "Ithashala",
+    "planets": [
+      "Venus",
+      "Mars"
+    ],
+    "desc": "Venus applying to Mars"
+  },
+  {
+    "type": "Ithashala",
+    "subtype": "Ithashala",
+    "planets": [
+      "Venus",
+      "Jupiter"
+    ],
+    "desc": "Venus applying to Jupiter"
+  },
+  {
+    "type": "Easarpha",
+    "planets": [
+      "Venus",
+      "Saturn"
+    ],
+    "desc": "Venus separating from Saturn"
+  }
+]

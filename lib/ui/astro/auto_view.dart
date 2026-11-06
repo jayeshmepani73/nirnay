@@ -207,12 +207,15 @@ class AutoView extends StatelessWidget {
     // Numeric map -> bar chart.
     if (d.length >= 2 && d.values.every((v) => v is num)) {
       final signs = signKeyed(d.keys);
+      final houses = !signs && houseKeyed(d.keys);
       final data = [
         for (final MapEntry(:key, :value) in d.entries)
           Datum(
               signs
                   ? keyLabel(key, signs: true).substring(0, 3)
-                  : _shortLabel(key),
+                  : houses
+                      ? keyLabel(key, houses: true)
+                      : _shortLabel(key),
               (value! as num).toDouble()),
       ];
       return Column(
@@ -224,7 +227,10 @@ class AutoView extends StatelessWidget {
             HBarChartView(data: data),
           KeyValueTable(rows: [
             for (final MapEntry(:key, :value) in d.entries)
-              (keyLabel(key, signs: signs), formatValue(value, key: '$key')),
+              (
+                keyLabel(key, signs: signs, houses: houses),
+                formatValue(value, key: '$key')
+              ),
           ]),
         ],
       );
@@ -233,13 +239,18 @@ class AutoView extends StatelessWidget {
     if (d.length >= 2 && d.values.every(_flatRecord)) {
       return _matrix(context, d);
     }
+    final signs = signKeyed(d.keys);
+    final houses = !signs && houseKeyed(d.keys);
     final scalars = [
       for (final MapEntry(:key, :value) in d.entries)
         if (_scalar(value) ||
             (value is List &&
                 value.length <= 3 &&
                 value.every((e) => e is num)))
-          (prettyKey(key), formatValue(value, key: '$key')),
+          (
+            keyLabel(key, signs: signs, houses: houses),
+            formatValue(value, key: '$key')
+          ),
     ];
     if (scalars.isNotEmpty) {
       children.add(Padding(
@@ -276,10 +287,12 @@ class AutoView extends StatelessWidget {
         }
       }
     }
+    final rowSigns = signKeyed(d.keys);
+    final rowHouses = !rowSigns && houseKeyed(d.keys);
     final rows = [
       for (final MapEntry(:key, :value) in d.entries)
         [
-          prettyKey(key),
+          keyLabel(key, signs: rowSigns, houses: rowHouses),
           for (final c in cols) formatValue((value! as Map)[c], key: c),
         ],
     ];
@@ -317,7 +330,8 @@ class AutoView extends StatelessWidget {
         DataTableCard(
           columns: [
             '',
-            for (final c in cols) keyLabel(c, signs: signKeyed(cols)),
+            for (final c in cols)
+              keyLabel(c, signs: signKeyed(cols), houses: houseKeyed(cols)),
           ],
           rows: rows,
           cellColor: (r, c, v) => switch (v) {

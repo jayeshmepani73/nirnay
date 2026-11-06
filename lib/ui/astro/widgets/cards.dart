@@ -53,7 +53,8 @@ class InfoCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            child,
+            // Nothing collapses inside a card: sections show inline.
+            AccordionLevel(level: AccordionLevel.max, child: child),
           ],
         ),
       ),
@@ -110,12 +111,14 @@ class StatTile extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             displayText(value),
+            softWrap: true,
             style: theme.textTheme.titleMedium
                 ?.copyWith(color: c, fontWeight: FontWeight.w700),
           ),
           if (caption != null)
             Text(
               displayText(caption!),
+              softWrap: true,
               style: theme.textTheme.bodySmall,
             ),
         ],
@@ -331,8 +334,8 @@ class KeyValueTable extends StatelessWidget {
     final theme = Theme.of(context);
     return Table(
       columnWidths: const {
-        0: IntrinsicColumnWidth(flex: 1),
-        1: FlexColumnWidth(2)
+        0: FlexColumnWidth(1.1),
+        1: FlexColumnWidth(1.9),
       },
       defaultVerticalAlignment: TableCellVerticalAlignment.top,
       children: [

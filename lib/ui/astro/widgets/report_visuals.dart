@@ -546,7 +546,7 @@ List<Widget> prashnaVisuals(BuildContext context, Object? data) {
           'Signifies'
         ], rows: [
           for (final e in _m(d['reference_house_meanings']).entries)
-            [e.key, _t(e.value)],
+            [keyLabel(e.key, houses: true), _t(e.value)],
         ]),
       ],
     ),
@@ -843,4 +843,12 @@ const Map<String, ReportBuilder> reportVisuals = {
 const completeVisuals = {
   'Jaimini/Arudha_Padas',
   'Jaimini/Jaimini_Arudha_Padas',
+  'Dynamic_Anchors/Prashna_Horary_Report',
+  'Dynamic_Anchors/Individual_Transit_Report',
+  'Dynamic_Anchors/Biological_Rhythm_Report',
+  'Dynamic_Anchors/Svara_Shastra_Report',
+  'Core_Horoscope/Natal_Horoscope_Analysis',
+  'Relationship/Master_Marriage_Analysis',
+  'KP/KP_System',
+  'KP/KP_Cusps_Detailed',
 };

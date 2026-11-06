@@ -1,0 +1,31 @@
+{
+  "Chart_Houses": {
+    "Sun": 4,
+    "Moon": 9,
+    "Mars": 4,
+    "Mercury": 5,
+    "Jupiter": 3,
+    "Venus": 6,
+    "Saturn": 2,
+    "Rahu": 1,
+    "Ketu": 7
+  },
+  "Blind_Horoscope": {
+    "is_blind": false,
+    "is_half_blind": false,
+    "description": []
+  },
+  "Dharmi_Teva": {
+    "is_dharmi": false,
+    "reasons": []
+  },
+  "Artificial_Planets": [],
+  "Sleeping_Condition": {
+    "Soya_Type": "None",
+    "Sleeping_Planets": [
+      "Saturn"
+    ],
+    "Sleeping_Houses": [],
+    "Description": "Sleeping Planets give no results until awakened. Sleeping Houses contain no destiny until activated."
+  }
+}

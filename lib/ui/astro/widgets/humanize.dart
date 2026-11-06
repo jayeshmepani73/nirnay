@@ -252,9 +252,23 @@ bool signKeyed(Iterable<Object?> keys) {
   return List.generate(12, (i) => '$i').every(s.contains);
 }
 
-/// Label for [key]: the sign name when [signs] and the key is a sign index,
-/// else the humanized key.
-String keyLabel(Object? key, {required bool signs}) {
+/// True when [keys] hold every house number `1`..`12`.
+bool houseKeyed(Iterable<Object?> keys) {
+  final s = {for (final k in keys) '$k'};
+  return List.generate(12, (i) => '${i + 1}').every(s.contains);
+}
+
+/// Label for [key]: a sign name, an "Nth house" label, or the humanized key.
+String keyLabel(Object? key, {bool signs = false, bool houses = false}) {
   final i = int.tryParse('$key');
-  return signs && i != null && i >= 0 && i < 12 ? _zodiac[i] : humanize(key);
+  if (signs && i != null && i >= 0 && i < 12) {
+    return _zodiac[i];
+  }
+  if (houses && i != null && i >= 1 && i <= 12) {
+    final suffix = (i % 100 >= 11 && i % 100 <= 13)
+        ? 'th'
+        : switch (i % 10) { 1 => 'st', 2 => 'nd', 3 => 'rd', _ => 'th' };
+    return '$i$suffix house';
+  }
+  return humanize(key);
 }

@@ -1,0 +1,157 @@
+{
+  "constitutional_dosha": {
+    "lagna_lord": "Venus",
+    "moon_lord": "Saturn",
+    "strongest_planet": "Moon",
+    "primary_dosha_makeup": "Primary: Kapha (Water/Phlegm) (Strongest Planet), Secondary: Kapha (Water/Phlegm) (Lagna Lord)",
+    "dosha_breakdown_by_planet": {
+      "Sun": "Pitta (Fire/Bile)",
+      "Moon": "Kapha (Water/Phlegm)",
+      "Mars": "Pitta (Fire/Bile)",
+      "Mercury": "Tridosha (Mixed)",
+      "Jupiter": "Kapha (Phlegm/Ether)",
+      "Venus": "Kapha (Water/Phlegm)",
+      "Saturn": "Vata (Air/Wind)",
+      "Rahu": "Vata (Air/Wind)",
+      "Ketu": "Vata (Air/Wind)"
+    }
+  },
+  "vitality_and_immunity": {
+    "status": "Compromised immunity detected.",
+    "lagna_lord_afflictions": [
+      "Placed in Dusthana (6th house)"
+    ],
+    "moon_afflictions": [
+      "None"
+    ]
+  },
+  "bphs_critical_health_points": {
+    "khara_drekkana_22nd": {
+      "kharesh_lord": "Sun",
+      "highly_susceptible_body_part": "Left Calf",
+      "description": "The 22nd Drekkana from Lagna. Its lord (Kharesh) and the body part it signifies are highly vulnerable to disease, surgery, or crisis during its periods."
+    },
+    "64th_navamsa_from_moon": {
+      "lord": "Venus",
+      "description": "The 64th Navamsa lord indicates sudden health crises, psychological trauma, or severe illness when activated by malefic transits or dashas."
+    }
+  },
+  "kala_purusha_anatomy": {
+    "description": "Planets placed in Dusthana houses (6th, 8th, 12th) activate disease in the body region ruled by their sign in the Kala Purusha (Cosmic Man) framework.",
+    "vulnerable_regions": [
+      {
+        "planet": "Venus",
+        "sign_placement": "Libra",
+        "house": 6,
+        "vulnerable_body_region": "Kidneys, Lumbar Region, Lower Back, Bladder",
+        "interpretation": "Venus in Libra (6th house) creates vulnerability in the Kidneys, Lumbar Region, Lower Back, Bladder region."
+      }
+    ]
+  },
+  "sapta_dhatu_tissue_analysis": {
+    "description": "Each planet governs a specific bodily tissue (Dhatu). When a planet is severely afflicted (Dusthana, Debilitation, Combustion, or heavy malefic aspects), its corresponding tissue weakens.",
+    "weakened_tissues": [
+      {
+        "planet": "Mars",
+        "dhatu": "Majja (Bone Marrow/Nerve)",
+        "tissue_function": "Immunity, neural function, reflexive energy, marrow production",
+        "affliction_reasons": [
+          "combust"
+        ],
+        "interpretation": "Mars is afflicted (combust), weakening the Majja (Bone Marrow/Nerve) tissue. This may cause issues related to: Immunity, neural function, reflexive energy, marrow production."
+      },
+      {
+        "planet": "Venus",
+        "dhatu": "Shukra (Reproductive/Semen)",
+        "tissue_function": "Fertility, sexual vitality, hormonal balance, creative energy",
+        "affliction_reasons": [
+          "placed in Dusthana (6th house)"
+        ],
+        "interpretation": "Venus is afflicted (placed in Dusthana (6th house)), weakening the Shukra (Reproductive/Semen) tissue. This may cause issues related to: Fertility, sexual vitality, hormonal balance, creative energy."
+      }
+    ]
+  },
+  "pathological_susceptibilities": {
+    "description": "Based on classical texts (BPHS, Phaladeepika, Saravali), planets placed in Dusthana houses or suffering from debilitation/combustion indicate susceptibility to specific diseases.",
+    "active_pathologies": [
+      {
+        "planet": "Mars",
+        "placement": "Leo (4th house)",
+        "dignity": "Friend",
+        "is_combust": true,
+        "body_rulership": "Rakta (Blood), Mamsa (Muscles), Majja (Marrow), Shira (Head), Upastha (Genitals), Guda (Rectum)",
+        "susceptible_diseases": [
+          "Aghataja Vrana (accidents, burns, cuts & surgical wounds)",
+          "Rakta Pitta & Raktaja Vikara (blood disorders, hemorrhage, Raktachapa/blood pressure)",
+          "Mamsa Shula & Shotha (muscular pain & inflammation)",
+          "Pidika, Visarpa & Pittaja Kushtha (boils, erysipelas & Pitta skin rashes)",
+          "Vishama Jwara (acute inflammatory fevers)",
+          "Arsha, Bhagandara & Gudaja Roga (piles, fistula & rectal diseases)",
+          "Shiro Abhighata (head injuries & concussions)",
+          "Upadamsha & Mutrakricchra (genital infections & urinary disorders)",
+          "Yakrit Vikara & Pittaja Roga (liver inflammation & bile excess)"
+        ],
+        "malefic_aspects": [
+          "Saturn"
+        ]
+      },
+      {
+        "planet": "Venus",
+        "placement": "Libra (6th house)",
+        "dignity": "Moolatrikona",
+        "is_combust": false,
+        "body_rulership": "Vrikka (Kidneys), Shukrashaya (Reproductive Organs), Mukha (Face), Kantha (Throat), Netra (Eyes)",
+        "susceptible_diseases": [
+          "Vandhyatva & Artava Kshaya (infertility & reproductive disorders)",
+          "Upadamsha & Phiranga (venereal diseases)",
+          "Ashmari & Vrikka Roga (kidney stones & renal disorders)",
+          "Prameha & Ikshurasa Meha (sugar-related urinary disorders, Kapha excess)",
+          "Mutrakricchra (painful/difficult urination)",
+          "Dhatukshaya & Shukra Vikara (tissue depletion & reproductive fluid disorders)",
+          "Kantha Roga & Tundikeri (throat diseases & tonsillar swelling)",
+          "Mukha Roga & Vyanga (facial diseases & blemishes)",
+          "Netra Roga \u2014 Vama Netra (eye disorders, left eye weakness)"
+        ],
+        "malefic_aspects": [
+          "None"
+        ]
+      }
+    ]
+  },
+  "dusthana_house_health_analysis": {
+    "description": "Detailed analysis of the 6th (Disease), 8th (Chronic/Death), and 12th (Hospitalization) houses \u2014 their lords, occupants, and health implications.",
+    "houses": {
+      "6th_house": {
+        "sign": "Libra",
+        "signification": "Diseases, immunity, intestines, digestive disorders, enemies of health, wounds, debts",
+        "lord": "Venus",
+        "lord_placement": "Libra (6th house)",
+        "lord_dignity": "Moolatrikona",
+        "occupying_planets": [
+          "Venus"
+        ]
+      },
+      "8th_house": {
+        "sign": "Sagittarius",
+        "signification": "Chronic diseases, death, longevity crisis, genitals, rectum, pelvic region, hidden illnesses",
+        "lord": "Jupiter",
+        "lord_placement": "Cancer (3th house)",
+        "lord_dignity": "Exalted",
+        "occupying_planets": [
+          "Empty"
+        ]
+      },
+      "12th_house": {
+        "sign": "Aries",
+        "signification": "Feet, left eye, hospitalization, confinement, sleep disorders, spiritual problems, bed pleasures",
+        "lord": "Mars",
+        "lord_placement": "Leo (4th house)",
+        "lord_dignity": "Friend",
+        "occupying_planets": [
+          "Empty"
+        ]
+      }
+    }
+  },
+  "ayurvedic_advice": "Focus on pacifying the dominant Dosha through diet and lifestyle. Extra caution is advised during the planetary periods of the Kharesh, 64th Navamsa Lord, and any planet triggering active pathologies. Consult an Ayurvedic practitioner for personalized Dosha management."
+}

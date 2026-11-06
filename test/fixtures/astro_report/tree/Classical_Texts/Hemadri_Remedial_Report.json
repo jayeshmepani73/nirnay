@@ -1,0 +1,180 @@
+{
+  "planetary_remedies": [
+    {
+      "planet": "Sun",
+      "shadbala_value": 402.35750076979764,
+      "shadbala_threshold": 390.0,
+      "house_placement": 4,
+      "severity": "NONE",
+      "recommendation": "No remedy needed. Planet is strong and well-placed.",
+      "prescribed_dana": {
+        "primary_dana": "Wheat (Godhuma)",
+        "metal": "Gold (Suvarna)",
+        "cloth": "Red/Copper cloth",
+        "animal": "Red/Brown cow",
+        "gem": "Ruby (Manikya)",
+        "food": "Ghee and Jaggery",
+        "deity": "Lord Surya",
+        "day": "Sunday",
+        "mantra_count": 7000
+      },
+      "logic_trace": [
+        "Shadbala(402.35750076979764) < Threshold(390.0) = False",
+        "House(4) in Dusthana{8, 12, 6} = False",
+        "DECISION: Strong AND good house -> No remedy needed"
+      ]
+    },
+    {
+      "planet": "Moon",
+      "shadbala_value": 497.17747251420246,
+      "shadbala_threshold": 360.0,
+      "house_placement": 9,
+      "severity": "NONE",
+      "recommendation": "No remedy needed. Planet is strong and well-placed.",
+      "prescribed_dana": {
+        "primary_dana": "Rice (Chawal)",
+        "metal": "Silver (Rajata)",
+        "cloth": "White cloth",
+        "animal": "White cow",
+        "gem": "Pearl (Moti)",
+        "food": "Milk and Rice Kheer",
+        "deity": "Lord Shiva / Parvati",
+        "day": "Monday",
+        "mantra_count": 11000
+      },
+      "logic_trace": [
+        "Shadbala(497.17747251420246) < Threshold(360.0) = False",
+        "House(9) in Dusthana{8, 12, 6} = False",
+        "DECISION: Strong AND good house -> No remedy needed"
+      ]
+    },
+    {
+      "planet": "Mars",
+      "shadbala_value": 381.1129262821797,
+      "shadbala_threshold": 300.0,
+      "house_placement": 4,
+      "severity": "NONE",
+      "recommendation": "No remedy needed. Planet is strong and well-placed.",
+      "prescribed_dana": {
+        "primary_dana": "Red Lentils (Masoor Dal)",
+        "metal": "Copper (Tamra)",
+        "cloth": "Red cloth",
+        "animal": "Red bull",
+        "gem": "Red Coral (Moonga)",
+        "food": "Jaggery sweets",
+        "deity": "Lord Hanuman / Kartikeya",
+        "day": "Tuesday",
+        "mantra_count": 10000
+      },
+      "logic_trace": [
+        "Shadbala(381.1129262821797) < Threshold(300.0) = False",
+        "House(4) in Dusthana{8, 12, 6} = False",
+        "DECISION: Strong AND good house -> No remedy needed"
+      ]
+    },
+    {
+      "planet": "Mercury",
+      "shadbala_value": 461.61695969579785,
+      "shadbala_threshold": 420.0,
+      "house_placement": 5,
+      "severity": "NONE",
+      "recommendation": "No remedy needed. Planet is strong and well-placed.",
+      "prescribed_dana": {
+        "primary_dana": "Moong Dal (Green Gram)",
+        "metal": "Bronze (Kansya)",
+        "cloth": "Green cloth",
+        "animal": "Green parrot (symbolic)",
+        "gem": "Emerald (Panna)",
+        "food": "Green vegetables",
+        "deity": "Lord Vishnu",
+        "day": "Wednesday",
+        "mantra_count": 9000
+      },
+      "logic_trace": [
+        "Shadbala(461.61695969579785) < Threshold(420.0) = False",
+        "House(5) in Dusthana{8, 12, 6} = False",
+        "DECISION: Strong AND good house -> No remedy needed"
+      ]
+    },
+    {
+      "planet": "Jupiter",
+      "shadbala_value": 469.3029868394842,
+      "shadbala_threshold": 390.0,
+      "house_placement": 3,
+      "severity": "NONE",
+      "recommendation": "No remedy needed. Planet is strong and well-placed.",
+      "prescribed_dana": {
+        "primary_dana": "Turmeric (Haldi) and Chana Dal",
+        "metal": "Gold (Suvarna)",
+        "cloth": "Yellow cloth",
+        "animal": "Yellow/Tawny cow",
+        "gem": "Yellow Sapphire (Pukhraj)",
+        "food": "Banana and Yellow sweets",
+        "deity": "Lord Brihaspati / Dakshinamurti",
+        "day": "Thursday",
+        "mantra_count": 19000
+      },
+      "logic_trace": [
+        "Shadbala(469.3029868394842) < Threshold(390.0) = False",
+        "House(3) in Dusthana{8, 12, 6} = False",
+        "DECISION: Strong AND good house -> No remedy needed"
+      ]
+    },
+    {
+      "planet": "Venus",
+      "shadbala_value": 487.57616643221974,
+      "shadbala_threshold": 330.0,
+      "house_placement": 6,
+      "severity": "MILD",
+      "recommendation": "Preventive Dana on prescribed day",
+      "prescribed_dana": {
+        "primary_dana": "White Rice and Ghee",
+        "metal": "Silver (Rajata)",
+        "cloth": "White/Cream silk",
+        "animal": "White horse (symbolic)",
+        "gem": "Diamond (Heera)",
+        "food": "Sweet curd and Sugar",
+        "deity": "Goddess Lakshmi / Mahalakshmi",
+        "day": "Friday",
+        "mantra_count": 16000
+      },
+      "logic_trace": [
+        "Shadbala(487.57616643221974) < Threshold(330.0) = False",
+        "House(6) in Dusthana{8, 12, 6} = True",
+        "DECISION: Strong but Dusthana -> MILD -> Preventive Dana"
+      ]
+    },
+    {
+      "planet": "Saturn",
+      "shadbala_value": 288.0757711346681,
+      "shadbala_threshold": 300.0,
+      "house_placement": 2,
+      "severity": "MODERATE",
+      "recommendation": "Dana + Mantra Japa (Gemstone optional)",
+      "prescribed_dana": {
+        "primary_dana": "Black Urad Dal / Sesame (Til)",
+        "metal": "Iron (Loha)",
+        "cloth": "Black/Dark blue cloth",
+        "animal": "Black cow with iron horns",
+        "gem": "Blue Sapphire (Neelam)",
+        "food": "Sesame oil and Black sesame",
+        "deity": "Lord Shani / Bhairava",
+        "day": "Saturday",
+        "mantra_count": 23000
+      },
+      "logic_trace": [
+        "Shadbala(288.0757711346681) < Threshold(300.0) = True",
+        "House(2) in Dusthana{8, 12, 6} = False",
+        "DECISION: Weak but NOT Dusthana -> MODERATE -> Dana + Mantra"
+      ]
+    }
+  ],
+  "tithi_vrata": {
+    "tithi": 1,
+    "has_specific_vrata": true,
+    "vrata_name": "Prathama Vrata",
+    "presiding_deity": "Agni",
+    "spiritual_benefit": "Fire element harmony"
+  },
+  "source_text": "Hemadri Chaturvarga Chintamani (Vrata Khanda & Dana Khanda)"
+}

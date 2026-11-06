@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nirnay_flutter/ui/astro/auto_view.dart';
 import 'package:nirnay_flutter/ui/astro/widgets/cards.dart';
+import 'package:nirnay_flutter/ui/astro/widgets/designed_reports.dart';
 import 'package:nirnay_flutter/ui/astro/widgets/report_visuals.dart';
 import 'package:nirnay_flutter/ui/astro/widgets/section_visuals.dart';
 
@@ -20,10 +21,25 @@ List<File> reportFiles() {
   final root = Directory(golden != null && Directory(golden).existsSync()
       ? golden
       : 'test/fixtures/astro_report/tree');
-  return [
+  final all = [
     for (final f in root.listSync(recursive: true))
       if (f is File && f.path.endsWith('.json')) f,
   ]..sort((a, b) => a.path.compareTo(b.path));
+  // Divisional chart dumps are huge; skip them in the golden sweep unless
+  // BARE_ALL=1. Fixture-tree runs still cover D1/D9.
+  final includeCharts = Platform.environment['BARE_ALL'] == '1' ||
+      golden == null ||
+      !Directory(golden).existsSync();
+  final filtered = [
+    for (final f in all)
+      if (includeCharts || !f.path.contains('/Divisional_Charts/')) f,
+  ];
+  final batch = int.tryParse(Platform.environment['BARE_BATCH'] ?? '') ?? 0;
+  final offset = int.tryParse(Platform.environment['BARE_OFFSET'] ?? '') ?? 0;
+  if (batch <= 0) {
+    return filtered;
+  }
+  return filtered.skip(offset).take(batch).toList();
 }
 
 String _text(Widget w) => switch (w) {
@@ -117,8 +133,11 @@ void main() {
       await tester.pumpWidget(host(Builder(
           builder: (context) => SingleChildScrollView(
                 child: Column(children: [
-                  ...(reportVisuals[rel] ?? sectionVisuals)(context, data),
-                  if (!completeVisuals.contains(rel))
+                  ...(reportVisuals[rel] ??
+                      designedReports[rel] ??
+                      sectionVisuals)(context, data),
+                  if (!completeVisuals.contains(rel) &&
+                      !designedReports.containsKey(rel))
                     InfoCard(title: rel, child: AutoView(data: data)),
                 ]),
               ))));

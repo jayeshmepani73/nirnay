@@ -1,0 +1,205 @@
+{
+  "ascendant_sign": "Taurus",
+  "1_life_stone": {
+    "Venus": {
+      "gemstone": "Diamond (Heera) or White Sapphire",
+      "uparatnas_substitutes": [
+        "White Zircon",
+        "White Topaz",
+        "Opal",
+        "White Quartz"
+      ],
+      "functional_nature": "Malefic",
+      "overall_suitability": "Conditional (Lagna Lord but Afflicted)",
+      "wearing_rituals": {
+        "Day": "Friday",
+        "Metal": "Silver or Platinum",
+        "Finger": "Middle or Little Finger",
+        "Mantra": "Om Shum Shukraya Namah"
+      },
+      "astrological_analysis": [
+        "Lord acts as a Malefic, but as the Lagna Lord (Life Stone), its gemstone is fundamentally protective for physical vitality.",
+        "Lord is placed in a Dusthana (6th house). Wearing this gem will amplify suffering and obstacles."
+      ]
+    }
+  },
+  "2_auspicious_benefic_stones": {
+    "Mercury": {
+      "gemstone": "Emerald (Panna)",
+      "uparatnas_substitutes": [
+        "Peridot",
+        "Green Tourmaline",
+        "Tsavorite",
+        "Green Jade"
+      ],
+      "functional_nature": "Benefic",
+      "overall_suitability": "Auspicious",
+      "wearing_rituals": {
+        "Day": "Wednesday",
+        "Metal": "Gold or Silver",
+        "Finger": "Little Finger",
+        "Mantra": "Om Bum Budhaya Namah"
+      },
+      "astrological_analysis": [
+        "Lord is well-placed as a Benefic. The gemstone will naturally enhance positive significations."
+      ]
+    },
+    "Saturn": {
+      "gemstone": "Blue Sapphire (Neelam)",
+      "uparatnas_substitutes": [
+        "Amethyst",
+        "Iolite",
+        "Blue Tourmaline",
+        "Lapis Lazuli"
+      ],
+      "functional_nature": "Yogakaraka (Benefic)",
+      "overall_suitability": "Auspicious",
+      "wearing_rituals": {
+        "Day": "Saturday",
+        "Metal": "Silver, Iron, or Panchdhatu",
+        "Finger": "Middle Finger",
+        "Mantra": "Om Sham Shanaischaraya Namah"
+      },
+      "astrological_analysis": [
+        "Lord is well-placed as a Yogakaraka (Benefic). The gemstone will naturally enhance positive significations."
+      ]
+    }
+  },
+  "3_neutral_conditional_stones": {
+    "Sun": {
+      "gemstone": "Ruby (Manikya)",
+      "uparatnas_substitutes": [
+        "Red Spinel",
+        "Red Garnet",
+        "Rubellite"
+      ],
+      "functional_nature": "Neutral",
+      "overall_suitability": "Neutral/Conditional",
+      "wearing_rituals": {
+        "Day": "Sunday",
+        "Metal": "Gold or Copper",
+        "Finger": "Ring Finger",
+        "Mantra": "Om Ghrini Suryaya Namah"
+      },
+      "astrological_analysis": [
+        "Aspected by malefics (Saturn). The gem may bring mixed results or provoke the aspecting malefic energies."
+      ]
+    },
+    "Mars": {
+      "gemstone": "Red Coral (Moonga)",
+      "uparatnas_substitutes": [
+        "Red Agate",
+        "Carnelian",
+        "Bloodstone"
+      ],
+      "functional_nature": "Neutral",
+      "overall_suitability": "Neutral/Conditional",
+      "wearing_rituals": {
+        "Day": "Tuesday",
+        "Metal": "Gold or Copper",
+        "Finger": "Ring Finger",
+        "Mantra": "Om Ang Angarakaya Namah"
+      },
+      "astrological_analysis": [
+        "Lord is Combust (Astangata). Wearing this gem is highly recommended to restore the vitality burned away by the Sun.",
+        "Aspected by malefics (Saturn). The gem may bring mixed results or provoke the aspecting malefic energies."
+      ]
+    }
+  },
+  "4_destructive_malefic_stones": {
+    "Moon": {
+      "gemstone": "Natural Pearl (Moti)",
+      "uparatnas_substitutes": [
+        "Moonstone",
+        "Cultured Pearl",
+        "White Coral"
+      ],
+      "functional_nature": "Malefic",
+      "overall_suitability": "Destructive (DO NOT WEAR)",
+      "wearing_rituals": {
+        "Day": "Monday",
+        "Metal": "Silver",
+        "Finger": "Little or Ring Finger",
+        "Mantra": "Om Som Somaya Namah"
+      },
+      "astrological_analysis": [
+        "Lord acts as a Malefic for this Ascendant. Strengthening a functional malefic causes adversity."
+      ]
+    },
+    "Jupiter": {
+      "gemstone": "Yellow Sapphire (Pukhraj)",
+      "uparatnas_substitutes": [
+        "Citrine",
+        "Yellow Topaz",
+        "Golden Beryl"
+      ],
+      "functional_nature": "Malefic",
+      "overall_suitability": "Destructive (DO NOT WEAR)",
+      "wearing_rituals": {
+        "Day": "Thursday",
+        "Metal": "Gold",
+        "Finger": "Index Finger",
+        "Mantra": "Om Brim Brihaspataye Namah"
+      },
+      "astrological_analysis": [
+        "Lord acts as a Malefic for this Ascendant. Strengthening a functional malefic causes adversity."
+      ]
+    },
+    "Rahu": {
+      "gemstone": "Hessonite (Gomed)",
+      "uparatnas_substitutes": [
+        "Orange Zircon",
+        "Spessartite",
+        "Brown Tourmaline"
+      ],
+      "functional_nature": "Neutral",
+      "overall_suitability": "Destructive (DO NOT WEAR)",
+      "wearing_rituals": {
+        "Day": "Saturday or Wednesday",
+        "Metal": "Ashtadhatu or Silver",
+        "Finger": "Middle Finger",
+        "Mantra": "Om Ram Rahave Namah"
+      },
+      "astrological_analysis": [
+        "Rahu is a shadowy node without strong inherent dignity here. Wearing its stone can trigger sudden karmic upheavals."
+      ]
+    },
+    "Ketu": {
+      "gemstone": "Cat's Eye (Lehsuniya)",
+      "uparatnas_substitutes": [
+        "Tiger's Eye",
+        "Turquoise",
+        "Chrysoberyl"
+      ],
+      "functional_nature": "Neutral",
+      "overall_suitability": "Destructive (DO NOT WEAR)",
+      "wearing_rituals": {
+        "Day": "Tuesday",
+        "Metal": "Panchdhatu or Silver",
+        "Finger": "Middle or Ring Finger",
+        "Mantra": "Om Kem Ketave Namah"
+      },
+      "astrological_analysis": [
+        "Aspected by malefics (Mars). The gem may bring mixed results or provoke the aspecting malefic energies.",
+        "Ketu is a shadowy node without strong inherent dignity here. Wearing its stone can trigger sudden karmic upheavals."
+      ]
+    }
+  },
+  "antagonistic_warnings": [
+    "CRITICAL WARNING: The gems Ruby (Manikya) (for Sun) and Blue Sapphire (Neelam) (for Saturn) are astrologically hostile. NEVER wear them simultaneously!",
+    "CRITICAL WARNING: The gems Red Coral (Moonga) (for Mars) and Emerald (Panna) (for Mercury) are astrologically hostile. NEVER wear them simultaneously!",
+    "CRITICAL WARNING: The gems Red Coral (Moonga) (for Mars) and Blue Sapphire (Neelam) (for Saturn) are astrologically hostile. NEVER wear them simultaneously!",
+    "CRITICAL WARNING: The gems Emerald (Panna) (for Mercury) and Red Coral (Moonga) (for Mars) are astrologically hostile. NEVER wear them simultaneously!",
+    "CRITICAL WARNING: The gems Blue Sapphire (Neelam) (for Saturn) and Ruby (Manikya) (for Sun) are astrologically hostile. NEVER wear them simultaneously!",
+    "CRITICAL WARNING: The gems Blue Sapphire (Neelam) (for Saturn) and Red Coral (Moonga) (for Mars) are astrologically hostile. NEVER wear them simultaneously!"
+  ],
+  "classical_rules_applied": [
+    "Complete 9-Planet Profiling: Analyzed Life Stone, Benefics, Neutrals, and Malefics in depth.",
+    "Uparatna Selection: Provided deeply researched substitute stones for financial accessibility.",
+    "Consecration Rituals: Hardcoded exact BPHS wearing rites (Finger, Metal, Day, Mantra).",
+    "Kendradhipati Dosha Rule: Natural benefics ruling Kendras become functional malefics and their stones are rejected.",
+    "Dusthana Placement Rule: Gems belonging to planets placed in 6th, 8th, or 12th houses are rejected.",
+    "Debilitation Rule: Gems belonging to debilitated planets are rejected.",
+    "Combustion Exception: Gems belonging to safe, combust lords are promoted to restore vitality."
+  ]
+}

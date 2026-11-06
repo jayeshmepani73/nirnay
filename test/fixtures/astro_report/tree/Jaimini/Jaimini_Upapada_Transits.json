@@ -1,0 +1,13 @@
+{
+  "Upapada_Lagna_Sign": "Sagittarius",
+  "Darakaraka": "Saturn",
+  "Transits": {
+    "Jupiter": {
+      "House_From_UL": 9,
+      "Effects": [
+        "Jupiter's Blessing (Transit in 9H from UL): Highly auspicious for marriage timing or stabilizing the union."
+      ],
+      "Is_Marriage_Trigger": true
+    }
+  }
+}

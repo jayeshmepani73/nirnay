@@ -1,0 +1,1575 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import 'cards.dart';
+import 'humanize.dart';
+import 'kundli_chart.dart';
+import 'match_visuals.dart';
+import 'plots.dart';
+import 'timeline.dart';
+
+// Purpose-built layouts for the reports that used to fall back to the
+// generic view. Every value carries a label and, where it has one, a unit.
+
+Map<String, Object?> _m(Object? v) =>
+    v is Map ? v.map((k, x) => MapEntry('$k', x)) : const {};
+
+List<Object?> _l(Object? v) => v is List ? v : const [];
+
+/// Plain text for a value.
+String _s(Object? v) => switch (v) {
+      null => '—',
+      true => 'Yes',
+      false => 'No',
+      final double d => d.toStringAsFixed(2),
+      final List<Object?> l => l.isEmpty ? 'None' : l.map(_s).join(', '),
+      _ => displayText('$v'),
+    };
+
+String _num(Object? v, String unit, {int digits = 1}) =>
+    v is num ? '${v.toStringAsFixed(v is int ? 0 : digits)} $unit' : _s(v);
+
+/// `Leo 12° 34′` for an absolute sidereal longitude.
+String lonText(num lon) {
+  final l = lon % 360;
+  final sign = l ~/ 30;
+  final inSign = l - sign * 30;
+  final d = inSign.floor();
+  final m = ((inSign - d) * 60).floor();
+  return '${signNames[sign]} $d° ${m.toString().padLeft(2, '0')}′';
+}
+
+/// Sign and degree for a longitude, else plain text.
+String _lon(Object? v, [Object? fallback]) =>
+    v is num ? lonText(v) : _s(fallback ?? v);
+
+String _yes(Object? flag, Object? aspect) => flag != true
+    ? 'No'
+    : aspect == null
+        ? 'Yes'
+        : 'Yes (${_s(aspect)})';
+
+String _or(String s, String empty) => s.isEmpty ? empty : s;
+
+String _good(Object? v) => v == true ? 'Good' : 'Weak';
+
+String _unitCol(String c) => c == 'Class' ? c : '$c (units)';
+
+String _argalaLine(String house, Map<String, Object?> v) =>
+    '${_ordinal(house)}: ${_s(v['planets'])} (strength ${_s(v['strength'])})';
+
+String _linkLine(Map<String, Object?> l) =>
+    '${_s(l['natal_planet'])} in ${_s(l['sign'])} (${_s(l['type'])})';
+
+String _ordinal(Object? n) {
+  final i = n is num ? n.toInt() : int.tryParse('$n');
+  if (i == null) {
+    return _s(n);
+  }
+  final suffix = (i % 100 >= 11 && i % 100 <= 13)
+      ? 'th'
+      : switch (i % 10) { 1 => 'st', 2 => 'nd', 3 => 'rd', _ => 'th' };
+  return '$i$suffix';
+}
+
+String _house(Object? n) => n == null ? '—' : '${_ordinal(n)} house';
+
+/// A card with a short explanation line above its content.
+Widget _card(String title, IconData icon, List<Widget> body,
+        {String? subtitle}) =>
+    InfoCard(
+      title: title,
+      subtitle: subtitle,
+      icon: icon,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, w) in body.indexed) ...[
+            if (i > 0) const SizedBox(height: 10),
+            w,
+          ],
+        ],
+      ),
+    );
+
+/// A small heading inside a card.
+class _Sub extends StatelessWidget {
+  const _Sub(this.text);
+  final String text;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Text(text, style: Theme.of(context).textTheme.titleSmall),
+      );
+}
+
+Widget _empty(String what) => EmptyState(message: what);
+
+// ---------------------------------------------------------------- Jaimini
+
+const _charaMeaning = {
+  'Atmakaraka': 'Soul, the self',
+  'Amatyakaraka': 'Career, advisers',
+  'Bhratrikaraka': 'Siblings, courage',
+  'Matrikaraka': 'Mother, home',
+  'Putrakaraka': 'Children, intellect',
+  'Gnatikaraka': 'Rivals, illness',
+  'Darakaraka': 'Spouse, partners',
+};
+
+List<Widget> charaKarakaVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    _card(
+        'Chara karakas',
+        Icons.diversity_3_outlined,
+        [
+          StatGrid(tiles: [
+            for (final e in d.entries)
+              StatTile(
+                  label: humanize(e.key),
+                  value: _s(e.value),
+                  caption: _charaMeaning[e.key]),
+          ]),
+        ],
+        subtitle: 'Planets ranked by degree; each signifies one area of life'),
+  ];
+}
+
+List<Widget> sthiraKarakaVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    _card('Sthira (fixed) karakas', Icons.family_restroom_outlined, [
+      DataTableCard(columns: const [
+        'Relation',
+        'Karaka planet'
+      ], rows: [
+        for (final e in d.entries) [humanize(e.key), _s(e.value)],
+      ]),
+    ]),
+  ];
+}
+
+List<Widget> jaiminiAdvancedVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  final trinity = ['Brahma', 'Rudra', 'Maheshwara'];
+  final lon = _m(d['Longevity_3Pairs']);
+  final kk = _m(d['Karakamsha_Info']);
+  final yogada = _l(d['Yogada']).map(_m).toList();
+  return [
+    _card('Trinity of longevity', Icons.change_history_outlined, [
+      StatGrid(tiles: [
+        for (final t in trinity)
+          if (d[t] != null) StatTile(label: t, value: _s(_m(d[t])['planet'])),
+      ]),
+      for (final t in trinity)
+        if (_m(d[t])['reasoning'] != null)
+          Text('$t: ${_s(_m(d[t])['reasoning'])}',
+              style: Theme.of(context).textTheme.bodySmall),
+    ]),
+    if (lon.isNotEmpty)
+      ScoreHero(
+        title: 'Longevity by three pairs',
+        score: _s(lon['final_longevity']),
+        outOf: '',
+        verdict: _s(lon['final_longevity']),
+        pass: lon['final_longevity'] == 'Long',
+        lines: [
+          for (final e in _m(lon['indications']).entries)
+            '${_pairName(e.key)}: ${_s(e.value)}',
+        ],
+      ),
+    if (kk.isNotEmpty)
+      _card('Karakamsha', Icons.my_location_outlined, [
+        StatGrid(tiles: [
+          StatTile(label: 'Atmakaraka', value: _s(kk['Atmakaraka'])),
+          StatTile(label: 'Karakamsha sign', value: _s(kk['Karakamsha_Sign'])),
+          StatTile(
+              label: 'Swamsha sign',
+              value: _s(kk['Swamsha_Sign']),
+              caption: kk['Swamsha_Sign_ID'] is num
+                  ? 'Sign number ${kk['Swamsha_Sign_ID']} of 12'
+                  : null),
+        ]),
+      ]),
+    if (yogada.isNotEmpty)
+      _card('Yogada planets', Icons.auto_awesome_outlined, [
+        DataTableCard(columns: [
+          'Planet',
+          for (final k in yogada.first.keys)
+            if (k != 'planet') humanize(k),
+        ], rows: [
+          for (final y in yogada)
+            [
+              _s(y['planet']),
+              for (final k in yogada.first.keys)
+                if (k != 'planet') _s(y[k]),
+            ],
+        ]),
+      ]),
+  ];
+}
+
+String _pairName(String k) => switch (k) {
+      'LL_8L' => 'Lagna lord and 8th lord',
+      'Moon_Saturn' => 'Moon and Saturn',
+      'Lagna_HL' => 'Lagna and Hora lagna',
+      _ => humanize(k),
+    };
+
+/// AL, Amsha lagna, Karakamsha, Upapada and Trinity transit reports.
+List<Widget> jaiminiTransitVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  final transits = d['Transits'];
+  final anchors = {
+    for (final e in d.entries)
+      if (e.key != 'Transits') e.key: e.value,
+  };
+  final rows = <List<String>>[];
+  final effects = <String>[];
+  var houseKey = '';
+  if (transits is Map) {
+    for (final e in _m(transits).entries) {
+      final t = e.value;
+      if (t is List) {
+        rows.add([e.key, '—', _s(t)]);
+        continue;
+      }
+      final r = _m(t);
+      houseKey = r.keys.firstWhere((k) => k.startsWith('House_From'),
+          orElse: () => houseKey);
+      final flag = r.entries
+          .where((x) => x.value is bool)
+          .map((x) => '${humanize(x.key)}: ${_s(x.value)}')
+          .join(' · ');
+      rows.add([e.key, _house(r[houseKey]), _or(flag, '—')]);
+      effects.addAll(_l(r['Effects']).map(_s));
+    }
+  }
+  final ref = houseKey.isEmpty
+      ? 'House'
+      : 'House from ${houseKey.replaceFirst('House_From_', '')}';
+  return [
+    _card('Reference points', Icons.place_outlined, [
+      StatGrid(tiles: [
+        for (final e in anchors.entries)
+          StatTile(label: humanize(e.key), value: _s(e.value)),
+      ]),
+    ]),
+    _card('Transits over these points', Icons.public_outlined, [
+      if (rows.isEmpty)
+        _empty('No slow planet activates these points right now.')
+      else
+        DataTableCard(columns: ['Planet', ref, 'Status'], rows: rows),
+      if (effects.isNotEmpty) BulletList(items: effects),
+    ]),
+  ];
+}
+
+List<Widget> argalaVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  String side(Object? v) {
+    final parts = [
+      for (final e in _m(v).entries) _argalaLine(e.key, _m(e.value)),
+    ];
+    return parts.isEmpty ? 'None' : parts.join('\n');
+  }
+
+  return [
+    _card('Argala (planetary intervention) by sign', Icons.swap_horiz, [
+      Text(
+          'Argala comes from planets in the 2nd, 4th, 11th and 5th from a '
+          'sign; virodhargala from the 12th, 10th, 3rd and 9th obstructs it.',
+          style: Theme.of(context).textTheme.bodySmall),
+      DataTableCard(columns: const [
+        'Sign',
+        'Argala (house from sign: planets)',
+        'Obstructed by',
+        'Net argala'
+      ], rows: [
+        for (final e in d.entries)
+          [
+            e.key,
+            side(_m(e.value)['Argala']),
+            side(_m(e.value)['Virodhargala']),
+            _s(_m(e.value)['Net_Argala']),
+          ],
+      ]),
+    ]),
+  ];
+}
+
+List<Widget> shoolaDashaVisuals(BuildContext context, Object? data) {
+  final rows = _l(data).map(_m).toList();
+  return [
+    _card(
+        'Shoola dasha',
+        Icons.timeline,
+        [
+          TimelineStrip(periods: [
+            for (final r in rows)
+              Period(
+                  label: _s(r['sign']),
+                  start: (r['start_age'] as num?)?.toDouble() ?? 0,
+                  end: (r['end_age'] as num?)?.toDouble() ?? 0,
+                  startText: _num(r['start_age'], 'yrs'),
+                  endText: _num(r['end_age'], 'yrs')),
+          ]),
+          DataTableCard(columns: const [
+            'Sign',
+            'From age (years)',
+            'To age (years)',
+            'Length (years)'
+          ], rows: [
+            for (final r in rows)
+              [
+                _s(r['sign']),
+                _num(r['start_age'], 'yrs'),
+                _num(r['end_age'], 'yrs'),
+                _num(r['duration'], 'yrs'),
+              ],
+          ]),
+        ],
+        subtitle: 'Sign periods, by age'),
+  ];
+}
+
+List<Widget> vargaDeityVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  final cols = <String>[];
+  for (final r in d.values) {
+    for (final k in _m(r).keys) {
+      if (!cols.contains(k)) {
+        cols.add(k);
+      }
+    }
+  }
+  return [
+    _card('Deities of each divisional chart', Icons.temple_hindu_outlined, [
+      DataTableCard(columns: [
+        'Planet',
+        for (final c in cols) '$c deity',
+      ], rows: [
+        for (final e in d.entries)
+          [e.key, for (final c in cols) _s(_m(e.value)[c])],
+      ]),
+    ]),
+  ];
+}
+
+// --------------------------------------------------------------------- KP
+
+List<Widget> kpHoraryVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  final ay = _m(d['ayanamsa']);
+  return [
+    _card('KP horary chart', Icons.casino_outlined, [
+      StatGrid(tiles: [
+        StatTile(
+            label: 'Horary number',
+            value: _s(d['seed']),
+            caption: 'Chosen from 1 to 249'),
+        if (d['asc'] is num)
+          StatTile(label: 'Ascendant', value: lonText(d['asc']! as num)),
+        StatTile(
+            label: 'Ayanamsa',
+            value: ay['degree'] is num
+                ? '${(ay['degree']! as num).toStringAsFixed(4)}°'
+                : '—',
+            caption: _s(ay['name'])),
+      ]),
+      DataTableCard(columns: const [
+        'Planet',
+        'Sign and degree'
+      ], rows: [
+        for (final e in _m(d['planets']).entries)
+          [e.key, _lon(e.value, e.value)],
+      ]),
+    ]),
+  ];
+}
+
+// -------------------------------------------------------------- Nadi/Bhrigu
+
+List<Widget> bhriguNandiVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    _card('Bhrigu Nandi Nadi transit links', Icons.link, [
+      DataTableCard(columns: const [
+        'Transit planet',
+        'In sign',
+        'Speed',
+        'Links to natal planets'
+      ], rows: [
+        for (final e in d.entries)
+          [
+            e.key,
+            _s(_m(e.value)['transit_sign']),
+            _s(_m(e.value)['transit_type']),
+            [
+              for (final l in _l(_m(e.value)['links']).map(_m)) _linkLine(l),
+            ].join('\n'),
+          ],
+      ]),
+    ]),
+  ];
+}
+
+List<Widget> bhriguProgressionVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    for (final e in d.entries)
+      _card('Age ${_s(_m(e.value)['Progression_Age'])} years',
+          Icons.cake_outlined, [
+        DataTableCard(columns: const [
+          'Planet',
+          'Natal sign',
+          'Progressed sign',
+          'Effect'
+        ], rows: [
+          for (final p in _m(_m(e.value)['Progressed_Positions']).entries)
+            [
+              p.key,
+              _s(_m(p.value)['Natal_Sign']),
+              _s(_m(p.value)['Progressed_Sign']),
+              _l(_m(p.value)['Effects']).map(_s).join('\n'),
+            ],
+        ]),
+      ]),
+  ];
+}
+
+List<Widget> nadiAmshaProgressionVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    _card('Nadi amsha (1/600 of a sign) positions', Icons.grain, [
+      DataTableCard(columns: const [
+        'Planet',
+        'Sign and degree',
+        'Nadi amsha (of 600)'
+      ], rows: [
+        for (final e in d.entries)
+          [
+            e.key,
+            _lon(_m(e.value)['longitude'], _m(e.value)['sign']),
+            '${_s(_m(e.value)['nadiamsa_600_index'])} of 600',
+          ],
+      ]),
+    ]),
+  ];
+}
+
+List<Widget> nadiAmsaProjectionVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  final a = _m(d['Nadi_Amsa_D150_Chart_Projection']);
+  final b = _m(d['Ardha_Nadi_Amsa_D300_Chart_Projection']);
+  return [
+    _card('Nadi amsa of the ascendant', Icons.blur_circular, [
+      StatGrid(tiles: [
+        StatTile(
+            label: 'Nadi (D150)',
+            value: _s(a['nadi_name']),
+            caption: 'Number ${_s(a['nadi_index'])} of 150'),
+        StatTile(
+            label: 'D150 sign',
+            value: _s(a['d150_varga_sign']),
+            caption: _num(a['d150_varga_degree'], '° in sign', digits: 2)),
+        StatTile(
+            label: 'D300 sign',
+            value: _s(b['d300_varga_sign']),
+            caption: _num(b['d300_varga_degree'], '° in sign', digits: 2)),
+      ]),
+    ]),
+  ];
+}
+
+List<Widget> nadiConnectionVisuals(BuildContext context, Object? data) => [
+      for (final e in _m(data).entries)
+        _card(
+            switch (e.key) {
+              'Trine_Connections_1_5_9' => 'Trine links (1st, 5th, 9th)',
+              'Opposition_Pairs_1_7' => 'Opposition pairs (1st, 7th)',
+              _ => humanize(e.key),
+            },
+            Icons.hub_outlined,
+            [
+              if (_l(e.value).isEmpty)
+                _empty('None in this chart.')
+              else
+                ChipWrap(labels: _l(e.value).map(_s).toList()),
+            ]),
+    ];
+
+/// Directional and navamsa-tulya transit reports.
+List<Widget> nadiTransitVisuals(BuildContext context, Object? data) {
+  final t = _m(_m(data)['Transits']);
+  if (t.isEmpty) {
+    return [
+      _card('Transits', Icons.public_outlined,
+          [_empty('No planet triggers this method right now.')]),
+    ];
+  }
+  final keys = <String>{
+    for (final v in t.values)
+      for (final k in _m(v).keys)
+        if (k != 'Effects') k,
+  }.toList();
+  return [
+    _card('Transits now', Icons.explore_outlined, [
+      DataTableCard(columns: [
+        'Planet',
+        for (final k in keys) humanize(k),
+      ], rows: [
+        for (final e in t.entries)
+          [e.key, for (final k in keys) _s(_m(e.value)[k])],
+      ]),
+    ]),
+    for (final e in t.entries)
+      if (_l(_m(e.value)['Effects']).isNotEmpty)
+        _card('${e.key}: effects', Icons.notes, [
+          BulletList(items: _l(_m(e.value)['Effects']).map(_s).toList()),
+        ]),
+  ];
+}
+
+List<Widget> nadiTimingVisuals(BuildContext context, Object? data) => [
+      for (final e in _m(data).entries)
+        _card(humanize(e.key), Icons.event_outlined, [
+          if (_l(e.value).isEmpty)
+            _empty('No dates in range.')
+          else
+            DataTableCard(columns: const [
+              'Date',
+              'Aspect',
+              'Natal point',
+              'Transit position'
+            ], rows: [
+              for (final r in _l(e.value).map(_m))
+                [
+                  _s(r['date']),
+                  _s(r['aspect']),
+                  _lon(r['natal_degree'], '—'),
+                  _lon(r['current_degree'], '—'),
+                ],
+            ]),
+        ]),
+    ];
+
+List<Widget> microTransitVisuals(BuildContext context, Object? data) {
+  final t = _m(_m(data)['Transits']);
+  return [
+    _card('Nadi amsha micro transits', Icons.grain, [
+      if (t.isEmpty)
+        _empty('No transit crosses a natal nadi amsha right now.')
+      else
+        KeyValueTable(rows: [
+          for (final e in t.entries) (e.key, _s(e.value)),
+        ]),
+    ]),
+  ];
+}
+
+// ------------------------------------------------------------------ Tajika
+
+List<Widget> tajikaYoginiVisuals(BuildContext context, Object? data) {
+  final rows = _l(data).map(_m).toList();
+  return [
+    _card(
+        'Annual Yogini dasha',
+        Icons.timeline,
+        [
+          TimelineStrip(periods: [
+            for (final r in rows)
+              Period(
+                  label: _s(r['yogini']),
+                  start: (r['start_day'] as num?)?.toDouble() ?? 0,
+                  end: (r['end_day'] as num?)?.toDouble() ?? 0,
+                  startText:
+                      'Day ${_num(r['start_day'], '', digits: 0).trim()}',
+                  endText: 'Day ${_num(r['end_day'], '', digits: 0).trim()}'),
+          ]),
+          DataTableCard(columns: const [
+            'Yogini',
+            'From (day of year)',
+            'To (day of year)',
+            'Length (days)'
+          ], rows: [
+            for (final r in rows)
+              [
+                _s(r['yogini']),
+                _num(r['start_day'], 'd'),
+                _num(r['end_day'], 'd'),
+                _num(r['duration_days'], 'days'),
+              ],
+          ]),
+        ],
+        subtitle: 'Periods counted from the solar return'),
+  ];
+}
+
+List<Widget> tajikaPatyayiniVisuals(BuildContext context, Object? data) {
+  final rows = _l(data).map(_m).toList();
+  return [
+    _card('Patyayini dasha', Icons.timeline, [
+      BarChartView(data: [
+        for (final r in rows)
+          Datum(_s(r['lord']), (r['duration_days'] as num?)?.toDouble() ?? 0),
+      ], referenceLabel: 'Days'),
+      DataTableCard(columns: const [
+        'Lord',
+        'Krishnamsha (degrees)',
+        'Length (days)'
+      ], rows: [
+        for (final r in rows)
+          [
+            _s(r['lord']),
+            _num(r['krishnamsha_deg'], '°', digits: 2),
+            _num(r['duration_days'], 'days'),
+          ],
+      ]),
+    ]),
+  ];
+}
+
+List<Widget> tajikaAspectVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    _card('Tajika aspects between planets', Icons.compare_arrows, [
+      DataTableCard(columns: const [
+        'Pair',
+        'Aspect',
+        'Ithasala (applying)',
+        'Eshapha (separating)'
+      ], rows: [
+        for (final e in d.entries)
+          [
+            e.key.replaceAll('-', ' – '),
+            _s(_m(e.value)['aspect_type']),
+            _yes(_m(e.value)['ithasala'], _m(e.value)['ithasala_aspect']),
+            _yes(_m(e.value)['eshapha'], _m(e.value)['eshapha_aspect']),
+          ],
+      ]),
+    ]),
+  ];
+}
+
+List<Widget> tajikaElementVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  final pv = _m(d['Pancha_Vergiya_Bala']);
+  final cols = pv.isEmpty ? <String>[] : _m(pv.values.first).keys.toList();
+  final hb = _m(d['Harsha_Bala']);
+  return [
+    _card(
+        'Pancha vargiya bala',
+        Icons.bar_chart,
+        [
+          BarChartView(data: [
+            for (final e in pv.entries)
+              Datum(e.key, (_m(e.value)['Total'] as num?)?.toDouble() ?? 0),
+          ], referenceLabel: 'Total (units)'),
+          DataTableCard(columns: [
+            'Planet',
+            for (final c in cols) _unitCol(c),
+          ], rows: [
+            for (final e in pv.entries)
+              [e.key, for (final c in cols) _s(_m(e.value)[c])],
+          ]),
+        ],
+        subtitle: 'Five-fold strength used in the annual chart'),
+    _card('Harsha bala', Icons.sentiment_satisfied_alt_outlined, [
+      DataTableCard(columns: const [
+        'Planet',
+        'Score (of 4)',
+        'Sources'
+      ], rows: [
+        for (final e in hb.entries)
+          [
+            e.key,
+            '${_s(_m(e.value)['score'])} of 4',
+            [
+              for (final x in _m(_m(e.value)['details']).entries)
+                if (x.value == true) humanize(x.key),
+            ].join(', '),
+          ],
+      ]),
+    ]),
+    if (d['Muntha_Natal_Age_0'] != null)
+      StatGrid(tiles: [
+        StatTile(
+            label: 'Muntha at birth',
+            value: _house(d['Muntha_Natal_Age_0']),
+            caption: 'Moves one sign each year'),
+      ]),
+  ];
+}
+
+List<Widget> tajikaNatalYogaVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    _card('Tajika yogas at birth', Icons.auto_awesome_outlined, [
+      StatGrid(tiles: [
+        StatTile(label: 'Planet pair', value: _s(d['Pair'])),
+      ]),
+      ChipWrap(labels: _l(d['Yogas']).map(_s).toList()),
+    ]),
+  ];
+}
+
+List<Widget> tajikaSahamVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    _card('Sahams (sensitive points)', Icons.adjust, [
+      DataTableCard(columns: const [
+        'Saham',
+        'Sign and degree'
+      ], rows: [
+        for (final e in d.entries)
+          [
+            humanize(e.key),
+            _lon(e.value, e.value),
+          ],
+      ]),
+    ]),
+  ];
+}
+
+List<Widget> tajikaYogaVisuals(BuildContext context, Object? data) {
+  final rows = _l(data).map(_m).toList();
+  return [
+    _card('Tajika yogas this year', Icons.auto_awesome_outlined, [
+      DataTableCard(columns: const [
+        'Yoga',
+        'Kind',
+        'Planets',
+        'Meaning'
+      ], rows: [
+        for (final r in rows)
+          [_s(r['type']), _s(r['subtype']), _s(r['planets']), _s(r['desc'])],
+      ]),
+    ]),
+  ];
+}
+
+List<Widget> yearLordVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  final y = _m(d['Year_Lord_Data']);
+  final start = DateTime.tryParse('${d['Varsha_Pravesh']}');
+  return [
+    _card('Year ${_s(d['Year'])}', Icons.wb_sunny_outlined, [
+      StatGrid(tiles: [
+        StatTile(label: 'Year lord', value: _s(y['year_lord'])),
+        StatTile(
+            label: 'Solar return',
+            value: start == null
+                ? _s(d['Varsha_Pravesh'])
+                : '${start.year}-${start.month.toString().padLeft(2, '0')}-'
+                    '${start.day.toString().padLeft(2, '0')}',
+            caption: start == null
+                ? null
+                : 'at ${_s(d['Varsha_Pravesh']).substring(11, 16)} local'),
+        StatTile(label: 'Muntha', value: _house(d['Muntha'])),
+      ]),
+      const _Sub('Candidates'),
+      KeyValueTable(rows: [
+        for (final e in _m(y['candidates']).entries)
+          (humanize(e.key), _s(e.value)),
+      ]),
+      const _Sub('Qualifying candidates'),
+      DataTableCard(columns: const [
+        'Planet',
+        'Role',
+        'Strength (units)'
+      ], rows: [
+        for (final v in _l(y['valid']).map(_m))
+          [_s(v['planet']), humanize(v['role']), _s(v['strength'])],
+      ]),
+    ]),
+  ];
+}
+
+// --------------------------------------------------------------- Lal Kitab
+
+List<Widget> lalKitabReportVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  final houses = _m(d['Chart_Houses']);
+  final bodies = <int, List<ChartBody>>{};
+  for (final e in houses.entries) {
+    final h = e.value is num ? (e.value! as num).toInt() : null;
+    if (h != null && h >= 1 && h <= 12) {
+      (bodies[h - 1] ??= []).add(ChartBody(e.key));
+    }
+  }
+  final blind = _m(d['Blind_Horoscope']);
+  final dharmi = _m(d['Dharmi_Teva']);
+  final sleep = _m(d['Sleeping_Condition']);
+  return [
+    _card('Lal Kitab chart', Icons.menu_book_outlined, [
+      KundliChart(data: KundliChartData(ascSign: 0, bodies: bodies)),
+      Text(
+          'Lal Kitab fixes Aries in the 1st house; houses follow the birth '
+          'chart.',
+          style: Theme.of(context).textTheme.bodySmall),
+      DataTableCard(columns: const [
+        'Planet',
+        'House'
+      ], rows: [
+        for (final e in houses.entries) [e.key, _house(e.value)],
+      ]),
+    ]),
+    _card('Chart conditions', Icons.fact_check_outlined, [
+      VerdictTable(header: const (
+        'Condition',
+        'Applies',
+        'Detail'
+      ), rows: [
+        (
+          'Blind horoscope',
+          _s(blind['is_blind']),
+          _l(blind['description']).isEmpty ? '—' : _s(blind['description'])
+        ),
+        ('Half-blind horoscope', _s(blind['is_half_blind']), '—'),
+        (
+          'Dharmi teva (pious chart)',
+          _s(dharmi['is_dharmi']),
+          _l(dharmi['reasons']).isEmpty ? '—' : _s(dharmi['reasons'])
+        ),
+        (
+          'Sleeping condition',
+          _s(sleep['Soya_Type']),
+          _s(sleep['Description'])
+        ),
+      ]),
+      KeyValueTable(rows: [
+        ('Sleeping planets', _s(sleep['Sleeping_Planets'])),
+        ('Sleeping houses', _s(sleep['Sleeping_Houses'])),
+        ('Artificial planets', _s(d['Artificial_Planets'])),
+      ]),
+    ]),
+  ];
+}
+
+List<Widget> lalKitabDashaVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    _card(
+        '35-year cycle',
+        Icons.hourglass_bottom,
+        [
+          StatGrid(tiles: [
+            StatTile(label: 'Running period', value: _s(d['maha_dasha'])),
+            StatTile(
+                label: 'Cycle',
+                value: _s(d['cycle_number']),
+                caption: 'of the 35-year rotation'),
+            StatTile(label: 'Length', value: _num(d['duration'], 'years')),
+            StatTile(
+                label: 'Ages',
+                value:
+                    '${_num(d['start_age'], '')}– ${_num(d['end_age'], 'yrs')}'
+                        .replaceAll(' –', '–')),
+            StatTile(
+                label: 'Remaining',
+                value: _num(d['balance_remaining'], 'years')),
+          ]),
+        ],
+        subtitle: _s(d['system'])),
+  ];
+}
+
+List<Widget> lalKitabDebtVisuals(BuildContext context, Object? data) {
+  final rows = _l(data).map(_m).toList();
+  return [
+    if (rows.isEmpty)
+      _card(
+          'Ancestral debts (rin)', Icons.balance, [_empty('No debts found.')]),
+    for (final r in rows)
+      _card(_s(r['debt']), Icons.balance, [
+        Text(_s(r['description'])),
+        const _Sub('Remedy'),
+        Text(_s(r['remedy'])),
+      ]),
+  ];
+}
+
+// ------------------------------------------------------------ Health/Gems
+
+List<Widget> longevityVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  final sel = d.containsKey('BPHS_Selection') ? _m(d['BPHS_Selection']) : d;
+  final methods = {
+    'Pindayu': sel['Pindayu_Years'] ?? _m(d['Pindayu'])['Total_Years'],
+    'Amsayu': sel['Amsayu_Years'] ?? _m(d['Amsayu'])['Total_Years'],
+    'Nisargayu': sel['Nisargayu_Years'] ?? _m(d['Nisargayu'])['Total_Years'],
+  };
+  final strengths = _m(sel['Strengths_Virupas']);
+  final shad = _m(d['Shadbala_Virupas']);
+  return [
+    ScoreHero(
+      title: 'Longevity (ayurdaya)',
+      score: _num(sel['Selected_Years'], ''),
+      outOf: 'years',
+      verdict: _s(sel['Method_Selected']),
+      pass: true,
+      lines: [
+        'Chosen by: ${_s(sel['Strength_Source'])}',
+        if (_l(sel['Tied_Methods']).isNotEmpty)
+          'Tied with: ${_s(sel['Tied_Methods'])}',
+      ],
+    ),
+    _card('Three classical methods', Icons.stacked_bar_chart, [
+      BarChartView(data: [
+        for (final e in methods.entries)
+          if (e.value is num) Datum(e.key, (e.value! as num).toDouble()),
+      ], referenceLabel: 'Years'),
+      KeyValueTable(rows: [
+        for (final e in methods.entries)
+          (e.key, _num(e.value, 'years', digits: 2)),
+      ]),
+    ]),
+    if (strengths.isNotEmpty)
+      _card('Strength deciding the method', Icons.fitness_center, [
+        KeyValueTable(rows: [
+          for (final e in strengths.entries)
+            (e.key, _num(e.value, 'virupas', digits: 1)),
+        ]),
+      ]),
+    for (final m in ['Pindayu', 'Amsayu', 'Nisargayu'])
+      if (_m(_m(d[m])['Contributions']).isNotEmpty)
+        _card('$m: years from each planet', Icons.person_outline, [
+          DataTableCard(columns: const [
+            'Planet',
+            'Years'
+          ], rows: [
+            for (final e in _m(_m(d[m])['Contributions']).entries)
+              [e.key, _num(e.value, 'yrs', digits: 2)],
+          ]),
+        ]),
+    if (shad.isNotEmpty)
+      _card('Shadbala', Icons.bar_chart, [
+        BarChartView(data: [
+          for (final e in shad.entries)
+            Datum(e.key, (e.value as num?)?.toDouble() ?? 0),
+        ], referenceLabel: 'Virupas'),
+      ]),
+  ];
+}
+
+const _gemGroups = {
+  '1_life_stone': ('Life stone', 'Lagna lord'),
+  '2_auspicious_benefic_stones': ('Favourable stones', 'Benefic lords'),
+  '3_neutral_conditional_stones': ('Conditional stones', 'Wear with care'),
+  '4_destructive_malefic_stones': ('Stones to avoid', 'Malefic lords'),
+};
+
+List<Widget> gemologyVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    StatGrid(tiles: [
+      StatTile(label: 'Ascendant', value: _s(d['ascendant_sign'])),
+      for (final g in _gemGroups.entries)
+        StatTile(
+            label: g.value.$1,
+            value: _m(d[g.key]).keys.isEmpty
+                ? 'None'
+                : _m(d[g.key]).keys.join(', ')),
+    ]),
+    for (final g in _gemGroups.entries)
+      for (final p in _m(d[g.key]).entries)
+        _card('${p.key}: ${_s(_m(p.value)['gemstone'])}',
+            Icons.diamond_outlined, [
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              VerdictPill(g.value.$1),
+              Text(_s(_m(p.value)['overall_suitability']), softWrap: true),
+            ],
+          ),
+          KeyValueTable(rows: [
+            ('Nature for this chart', _s(_m(p.value)['functional_nature'])),
+            ('Substitutes', _s(_m(p.value)['uparatnas_substitutes'])),
+            for (final w in _m(_m(p.value)['wearing_rituals']).entries)
+              (humanize(w.key), _s(w.value)),
+          ]),
+          BulletList(
+              items: _l(_m(p.value)['astrological_analysis']).map(_s).toList()),
+        ]),
+    if (_l(d['antagonistic_warnings']).isNotEmpty)
+      _card('Do not combine', Icons.warning_amber_outlined, [
+        BulletList(items: _l(d['antagonistic_warnings']).map(_s).toList()),
+      ]),
+    if (_l(d['classical_rules_applied']).isNotEmpty)
+      _card('Rules applied', Icons.rule, [
+        BulletList(items: _l(d['classical_rules_applied']).map(_s).toList()),
+      ]),
+  ];
+}
+
+List<Widget> medicalVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  final dosha = _m(d['constitutional_dosha']);
+  final vit = _m(d['vitality_and_immunity']);
+  final crit = _m(d['bphs_critical_health_points']);
+  List<Widget> recordCards(Object? v) {
+    final rows = _l(v).map(_m).toList();
+    if (rows.isEmpty) {
+      return [_empty('None found.')];
+    }
+    return [
+      for (final r in rows) ...[
+        _Sub(_s(r['planet'] ?? r['dhatu'] ?? r['name'] ?? 'Entry')),
+        KeyValueTable(rows: [
+          for (final e in r.entries)
+            if (e.key != 'planet') (humanize(e.key), _s(e.value)),
+        ]),
+      ],
+    ];
+  }
+
+  return [
+    _card('Constitution (dosha)', Icons.spa_outlined, [
+      StatGrid(tiles: [
+        StatTile(label: 'Make-up', value: _s(dosha['primary_dosha_makeup'])),
+        StatTile(label: 'Lagna lord', value: _s(dosha['lagna_lord'])),
+        StatTile(label: 'Moon sign lord', value: _s(dosha['moon_lord'])),
+        StatTile(
+            label: 'Strongest planet', value: _s(dosha['strongest_planet'])),
+      ]),
+      if (_m(dosha['dosha_breakdown_by_planet']).isNotEmpty)
+        DataTableCard(columns: const [
+          'Planet',
+          'Dosha'
+        ], rows: [
+          for (final e in _m(dosha['dosha_breakdown_by_planet']).entries)
+            [e.key, _s(e.value)],
+        ]),
+    ]),
+    _card('Vitality and immunity', Icons.favorite_outline, [
+      Align(
+          alignment: Alignment.centerLeft,
+          child: VerdictPill(_s(vit['status']))),
+      KeyValueTable(rows: [
+        ('Lagna lord afflictions', _s(vit['lagna_lord_afflictions'])),
+        ('Moon afflictions', _s(vit['moon_afflictions'])),
+      ]),
+    ]),
+    if (crit.isNotEmpty)
+      _card('Critical points (BPHS)', Icons.priority_high, [
+        for (final e in crit.entries) ...[
+          _Sub(switch (e.key) {
+            'khara_drekkana_22nd' => '22nd drekkana (khara)',
+            '64th_navamsa_from_moon' => '64th navamsa from the Moon',
+            _ => humanize(e.key),
+          }),
+          KeyValueTable(rows: [
+            for (final x in _m(e.value).entries) (humanize(x.key), _s(x.value)),
+          ]),
+        ],
+      ]),
+    for (final (k, title, list, icon) in [
+      (
+        'kala_purusha_anatomy',
+        'Body regions',
+        'vulnerable_regions',
+        Icons.accessibility_new
+      ),
+      (
+        'sapta_dhatu_tissue_analysis',
+        'Tissues (dhatu)',
+        'weakened_tissues',
+        Icons.water_drop_outlined
+      ),
+      (
+        'pathological_susceptibilities',
+        'Susceptibilities',
+        'active_pathologies',
+        Icons.healing_outlined
+      ),
+    ])
+      if (d[k] != null)
+        _card(title, icon, [
+          if (_m(d[k])['description'] != null)
+            Text(_s(_m(d[k])['description']),
+                softWrap: true, style: Theme.of(context).textTheme.bodySmall),
+          ...recordCards(_m(d[k])[list]),
+        ]),
+    if (d['dusthana_house_health_analysis'] != null)
+      _card('6th, 8th and 12th houses', Icons.home_work_outlined, [
+        Text(_s(_m(d['dusthana_house_health_analysis'])['description']),
+            softWrap: true, style: Theme.of(context).textTheme.bodySmall),
+        for (final e in _m(_m(d['dusthana_house_health_analysis'])['houses'])
+            .entries) ...[
+          _Sub(humanize(e.key)),
+          KeyValueTable(rows: [
+            for (final x in _m(e.value).entries) (humanize(x.key), _s(x.value)),
+          ]),
+        ],
+      ]),
+    if (d['ayurvedic_advice'] != null)
+      _card('Ayurvedic advice', Icons.eco_outlined,
+          [Text(_s(d['ayurvedic_advice']), softWrap: true)]),
+  ];
+}
+
+// ---------------------------------------------------------------- Remedies
+
+List<Widget> remedyVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  final rows = _l(d['planetary_remedies']).map(_m).toList();
+  final needed = rows.where((r) => r['severity'] != 'NONE').toList();
+  return [
+    StatGrid(tiles: [
+      StatTile(
+          label: 'Planets needing remedy',
+          value: '${needed.length} of ${rows.length}',
+          icon: Icons.healing_outlined),
+      for (final r in needed.take(3))
+        StatTile(label: _s(r['planet']), value: humanize(r['severity'])),
+    ]),
+    _card('Planet strength against the threshold', Icons.bar_chart, [
+      DataTableCard(columns: const [
+        'Planet',
+        'Shadbala (virupas)',
+        'Needed (virupas)',
+        'House',
+        'Remedy'
+      ], rows: [
+        for (final r in rows)
+          [
+            _s(r['planet']),
+            _num(r['shadbala_value'], '', digits: 1).trim(),
+            _num(r['shadbala_threshold'], '', digits: 0).trim(),
+            _house(r['house_placement']),
+            humanize(r['severity']),
+          ],
+      ]),
+    ]),
+    for (final r in rows)
+      _card('${_s(r['planet'])}: ${_s(r['recommendation'])}',
+          Icons.volunteer_activism_outlined, [
+        KeyValueTable(rows: [
+          for (final e in _m(r['prescribed_dana']).entries)
+            (
+              humanize(e.key),
+              e.key == 'mantra_count'
+                  ? '${_s(e.value)} recitations'
+                  : _s(e.value)
+            ),
+        ]),
+      ]),
+    for (final e in d.entries)
+      if (e.key != 'planetary_remedies' && e.value is List)
+        _card(humanize(e.key), Icons.notes, [
+          BulletList(items: _l(e.value).map(_s).toList()),
+        ]),
+  ];
+}
+
+// ------------------------------------------------------------------ Chakras
+
+/// Three concentric 12-house wheels from Lagna, Moon and Sun.
+class SudarshanaWheel extends StatelessWidget {
+  const SudarshanaWheel({required this.rings, super.key});
+
+  /// Outer to inner: (name, house → planets).
+  final List<(String, Map<int, List<String>>)> rings;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return AspectRatio(
+      aspectRatio: 1,
+      child: CustomPaint(
+        painter: _WheelPainter(
+            rings,
+            theme.colorScheme,
+            theme.textTheme.bodySmall!
+                .copyWith(fontFamily: theme.textTheme.bodyMedium?.fontFamily)),
+      ),
+    );
+  }
+}
+
+class _WheelPainter extends CustomPainter {
+  _WheelPainter(this.rings, this.scheme, this.style);
+  final List<(String, Map<int, List<String>>)> rings;
+  final ColorScheme scheme;
+  final TextStyle style;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.shortestSide / 2 - 4;
+    final n = rings.length;
+    final inner = r * 0.22;
+    final band = (r - inner) / n;
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..color = scheme.outlineVariant;
+    final fills = [
+      scheme.primaryContainer,
+      scheme.secondaryContainer,
+      scheme.tertiaryContainer,
+    ];
+    for (var i = 0; i < n; i++) {
+      final outer = r - i * band;
+      canvas.drawCircle(
+          c, outer, Paint()..color = fills[i % 3].withValues(alpha: 0.45));
+      canvas.drawCircle(c, outer, line);
+    }
+    canvas.drawCircle(c, inner, Paint()..color = scheme.surface);
+    canvas.drawCircle(c, inner, line);
+    // House 1 at the left (east), counting anticlockwise as in charts.
+    double angle(double h) => math.pi + h * math.pi / 6;
+    for (var h = 0; h < 12; h++) {
+      final a = angle(h - 0.5);
+      canvas.drawLine(c + Offset(math.cos(a), -math.sin(a)) * inner,
+          c + Offset(math.cos(a), -math.sin(a)) * r, line);
+    }
+    void text(String s, Offset at, TextStyle st) {
+      final tp = TextPainter(
+          text: TextSpan(text: s, style: st),
+          textAlign: TextAlign.center,
+          textDirection: TextDirection.ltr)
+        ..layout(maxWidth: band * 1.3);
+      tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
+    }
+
+    final small = style.copyWith(fontSize: 9, color: scheme.onSurfaceVariant);
+    final body = style.copyWith(
+        fontSize: 10, fontWeight: FontWeight.w600, color: scheme.onSurface);
+    for (var i = 0; i < n; i++) {
+      final mid = r - (i + 0.5) * band;
+      for (var h = 0; h < 12; h++) {
+        final a = angle(h.toDouble());
+        final p = c + Offset(math.cos(a), -math.sin(a)) * mid;
+        final planets = rings[i].$2[h + 1] ?? const [];
+        if (i == 0) {
+          final edge = c + Offset(math.cos(a), -math.sin(a)) * (r - 7);
+          text('${h + 1}', edge, small);
+        }
+        if (planets.isNotEmpty) {
+          text(planets.map((x) => bodyShort[x] ?? x).join(' '), p, body);
+        }
+      }
+    }
+    text('Lagna\nMoon\nSun', c, small);
+  }
+
+  @override
+  bool shouldRepaint(_WheelPainter old) => old.rings != rings;
+}
+
+List<Widget> sudarshanaVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  Map<int, List<String>> ring(Object? v) => {
+        for (final e in _m(v).entries)
+          if (int.tryParse(e.key) != null)
+            int.parse(e.key): _l(e.value).map((x) => '$x').toList(),
+      };
+  final names = ['Lagna_Wheel', 'Moon_Wheel', 'Sun_Wheel'];
+  return [
+    _card(
+        'Sudarshana chakra',
+        Icons.radio_button_checked,
+        [
+          SudarshanaWheel(rings: [
+            for (final k in names)
+              if (d[k] != null) (k, ring(d[k])),
+          ]),
+          Text(
+              'Outer ring counts houses from the Lagna, middle from the Moon, '
+              'inner from the Sun. House 1 is on the left.',
+              style: Theme.of(context).textTheme.bodySmall),
+          DataTableCard(columns: const [
+            'House',
+            'From Lagna',
+            'From Moon',
+            'From Sun'
+          ], rows: [
+            for (var h = 1; h <= 12; h++)
+              [
+                _house(h),
+                for (final k in names) _s(ring(d[k])[h] ?? const <String>[]),
+              ],
+          ]),
+        ],
+        subtitle: 'The chart read from three anchors at once'),
+  ];
+}
+
+List<Widget> sarvatobhadraVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    _card('Planets on the nakshatra grid', Icons.grid_on, [
+      DataTableCard(columns: const [
+        'Nakshatra',
+        'Planets'
+      ], rows: [
+        for (final e in _m(d['nakshatra_placements']).entries)
+          [e.key, _s(e.value)],
+      ]),
+    ]),
+    _card('Vedha (obstruction) lines', Icons.call_split, [
+      DataTableCard(columns: const [
+        'Planet',
+        'From nakshatra',
+        'Across',
+        'Forward',
+        'Backward'
+      ], rows: [
+        for (final e in _m(d['vedhas']).entries)
+          [
+            e.key,
+            _s(_m(e.value)['source_nakshatra']),
+            _s(_m(e.value)['across_vedha_target']),
+            _s(_m(e.value)['fore_vedha_target']),
+            _s(_m(e.value)['hind_vedha_target']),
+          ],
+      ]),
+    ]),
+  ];
+}
+
+List<Widget> tripatakiVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  final pts = _m(d['Points']);
+  return [
+    _card('TriPataki chakra positions', Icons.flag_outlined, [
+      DataTableCard(columns: const [
+        'Planet',
+        'Point on the chakra (of 28)'
+      ], rows: [
+        for (final e in pts.entries) [e.key, 'Point ${_s(e.value)}'],
+      ]),
+    ]),
+    _card('Vedha on Lagna and Moon', Icons.call_split, [
+      const _Sub('On the Lagna'),
+      ChipWrap(labels: _l(d['Vedha_on_Lagna']).map(_s).toList()),
+      const _Sub('On the Moon'),
+      ChipWrap(labels: _l(d['Vedha_on_Moon']).map(_s).toList()),
+    ]),
+  ];
+}
+
+class MagicSquare extends StatelessWidget {
+  const MagicSquare({required this.grid, super.key});
+  final List<List<Object?>> grid;
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Table(
+      border: TableBorder.all(color: theme.colorScheme.outlineVariant),
+      defaultColumnWidth: const FixedColumnWidth(34),
+      children: [
+        for (final row in grid)
+          TableRow(children: [
+            for (final v in row)
+              Padding(
+                padding: const EdgeInsets.all(6),
+                child: Text(_s(v),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleSmall),
+              ),
+          ]),
+      ],
+    );
+  }
+}
+
+List<Widget> magicSquareVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    _card('Navagraha yantras (3×3 magic squares)', Icons.grid_3x3, [
+      Text('Every row, column and diagonal adds up to the planet’s sum.',
+          style: Theme.of(context).textTheme.bodySmall),
+      Wrap(spacing: 16, runSpacing: 16, children: [
+        for (final e in d.entries)
+          Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(e.key, style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 4),
+            MagicSquare(grid: _l(_m(e.value)['grid']).map(_l).toList()),
+            const SizedBox(height: 4),
+            Text(
+                'Sum ${_s(_m(e.value)['magic_sum'])} · '
+                '${_m(e.value)['is_valid_bhadra_ganita'] == true ? 'valid' : 'not valid'}',
+                style: Theme.of(context).textTheme.bodySmall),
+          ]),
+      ]),
+    ]),
+  ];
+}
+
+// ---------------------------------------------------------------- Transits
+
+List<Widget> dualReferenceVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    _card('Transits from the Moon and the Lagna', Icons.compare, [
+      DataTableCard(
+        columns: const [
+          'Planet',
+          'House from Moon',
+          'From Moon',
+          'House from Lagna',
+          'From Lagna',
+          'Overall'
+        ],
+        rows: [
+          for (final e in d.entries)
+            [
+              e.key,
+              _house(_m(e.value)['house_from_moon']),
+              _good(_m(e.value)['is_moon_auspicious']),
+              _house(_m(e.value)['house_from_lagna']),
+              _good(_m(e.value)['is_lagna_auspicious']),
+              _s(_m(e.value)['synthesis']),
+            ],
+        ],
+        cellColor: (r, c, v) => v == 'Good'
+            ? Colors.green.withValues(alpha: 0.18)
+            : v == 'Weak'
+                ? Colors.orange.withValues(alpha: 0.18)
+                : null,
+      ),
+    ]),
+  ];
+}
+
+List<Widget> vedhaVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  final blocked = d.values.where((v) => _m(v)['has_vedha'] == true).length;
+  return [
+    StatGrid(tiles: [
+      StatTile(
+          label: 'Transits obstructed',
+          value: '$blocked of ${d.length}',
+          icon: Icons.block),
+    ]),
+    _card('Vedha on each transit', Icons.call_split, [
+      DataTableCard(columns: const [
+        'Planet',
+        'Obstructed',
+        'By planet',
+        'From house',
+        'Reversed (vipreet)',
+        'Result'
+      ], rows: [
+        for (final e in d.entries)
+          [
+            e.key,
+            _s(_m(e.value)['has_vedha']),
+            _s(_m(e.value)['vedha_planets']),
+            _or(_l(_m(e.value)['vedha_houses']).map(_house).join(', '), 'None'),
+            _s(_m(e.value)['is_vipreet']),
+            _s(_m(e.value)['result']),
+          ],
+      ]),
+    ]),
+  ];
+}
+
+List<Widget> prasnaGocharaVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    _card('Transits from the query (prashna) lagna', Icons.help_outline, [
+      VerdictTable(header: const (
+        'Planet',
+        'Position',
+        'Effect'
+      ), rows: [
+        for (final e in d.entries)
+          (
+            e.key,
+            _house(_m(e.value)['house_from_prasna_lagna']),
+            _m(e.value)['is_benefic'] == true ? 'Favourable' : 'Adverse'
+          ),
+      ]),
+    ]),
+  ];
+}
+
+List<Widget> saptashalakaVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  final obs = _m(d['obstructions']);
+  return [
+    _card('Saptashalaka chakra', Icons.view_week_outlined, [
+      StatGrid(tiles: [
+        StatTile(
+            label: 'Birth nakshatra',
+            value: d['natal_moon_nak'] is num
+                ? nakshatraNames[(d['natal_moon_nak']! as num).toInt() % 27]
+                : _s(d['natal_moon_nak']),
+            caption:
+                'Number ${_s(d['natal_moon_nak'])} counted from Ashvini (0)'),
+      ]),
+      if (obs.isEmpty)
+        _empty('No transit crosses the birth star line.')
+      else
+        KeyValueTable(rows: [
+          for (final e in obs.entries) (e.key, _s(e.value)),
+        ]),
+    ]),
+  ];
+}
+
+const nakshatraNames = [
+  'Ashvini', 'Bharani', 'Krittika', 'Rohini', 'Mrigashira', 'Ardra', //
+  'Punarvasu', 'Pushya', 'Ashlesha', 'Magha', 'Purva Phalguni',
+  'Uttara Phalguni', 'Hasta', 'Chitra', 'Swati', 'Vishakha', 'Anuradha',
+  'Jyeshtha', 'Mula', 'Purva Ashadha', 'Uttara Ashadha', 'Shravana',
+  'Dhanishta', 'Shatabhisha', 'Purva Bhadrapada', 'Uttara Bhadrapada',
+  'Revati',
+];
+
+/// File → builder for the layouts above.
+const Map<String, List<Widget> Function(BuildContext, Object?)>
+    designedReports = {
+  'Jaimini/Chara_Karakas': charaKarakaVisuals,
+  'Jaimini/Jaimini_Sthira_Karakas': sthiraKarakaVisuals,
+  'Jaimini/Jaimini_Advanced_Report': jaiminiAdvancedVisuals,
+  'Jaimini/Jaimini_AL_Transits': jaiminiTransitVisuals,
+  'Jaimini/Jaimini_Amsha_Lagna_Transits': jaiminiTransitVisuals,
+  'Jaimini/Jaimini_Karakamsha_Transits': jaiminiTransitVisuals,
+  'Jaimini/Jaimini_Upapada_Transits': jaiminiTransitVisuals,
+  'Jaimini/Jaimini_Trinity_Transits': jaiminiTransitVisuals,
+  'Jaimini/Jaimini_Argala': argalaVisuals,
+  'Jaimini/Jaimini_Shoola_Dasha': shoolaDashaVisuals,
+  'Jaimini/Varga_Deities': vargaDeityVisuals,
+  'KP/KP_Horary_Seed_241': kpHoraryVisuals,
+  'Nadi/Bhrigu_Nandi_Nadi': bhriguNandiVisuals,
+  'Nadi/Bhrigu_Annual_Progression': bhriguProgressionVisuals,
+  'Nadi/Nadi_600_Amsha_Progression': nadiAmshaProgressionVisuals,
+  'Nadi/Nadi_600_Amsha_Micro_Transits': microTransitVisuals,
+  'Nadi/Nadi_Amsa_Projections': nadiAmsaProjectionVisuals,
+  'Nadi/Nadi_Connections': nadiConnectionVisuals,
+  'Nadi/Nadi_Directional_Transits': nadiTransitVisuals,
+  'Nadi/Nadi_Navamsa_Tulya_Rasi': nadiTransitVisuals,
+  'Nadi/Nadi_Transit_Timing': nadiTimingVisuals,
+  'Tajika_Varshphal/Tajika_Annual_Yogini_Dasha': tajikaYoginiVisuals,
+  'Tajika_Varshphal/Tajika_Patyayini_Dasha': tajikaPatyayiniVisuals,
+  'Tajika_Varshphal/Tajika_Aspect_Pairs': tajikaAspectVisuals,
+  'Tajika_Varshphal/Tajika_Elements': tajikaElementVisuals,
+  'Tajika_Varshphal/Tajika_Natal_Yogas': tajikaNatalYogaVisuals,
+  'Tajika_Varshphal/Tajika_Sahams': tajikaSahamVisuals,
+  'Tajika_Varshphal/Tajika_Yogas': tajikaYogaVisuals,
+  'Tajika_Varshphal/Year_Lord': yearLordVisuals,
+  'Lal_Kitab/Lal_Kitab_Report': lalKitabReportVisuals,
+  'Lal_Kitab/Lal_Kitab_35Y_Dasha': lalKitabDashaVisuals,
+  'Lal_Kitab/Lal_Kitab_Debts': lalKitabDebtVisuals,
+  'Medical_Gemology/Longevity_Report': longevityVisuals,
+  'Medical_Gemology/Varahamihira_Longevity': longevityVisuals,
+  'Medical_Gemology/Gemology_Ratna_Report': gemologyVisuals,
+  'Medical_Gemology/Medical_Astrology_Report': medicalVisuals,
+  'Classical_Texts/Hemadri_Remedial_Report': remedyVisuals,
+  'Esoteric_Mystic/Sudarshana_Chakra': sudarshanaVisuals,
+  'Esoteric_Mystic/Sarvatobhadra_Chakra': sarvatobhadraVisuals,
+  'Esoteric_Mystic/TriPataki_Chakra': tripatakiVisuals,
+  'Esoteric_Mystic/Navagraha_Magic_Squares': magicSquareVisuals,
+  'Dynamic_Anchors/Dual_Reference_Transits': dualReferenceVisuals,
+  'Dynamic_Anchors/Transit_Vedha_Full_Report': vedhaVisuals,
+  'Dynamic_Anchors/Prasna_Gochara_Transits': prasnaGocharaVisuals,
+  'Dynamic_Anchors/Saptashalaka_Chakra': saptashalakaVisuals,
+};

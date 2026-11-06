@@ -1,0 +1,87 @@
+{
+  "nakshatra_placements": {
+    "Uttara Phalguni": [
+      "Sun"
+    ],
+    "Uttarashadha": [
+      "Moon"
+    ],
+    "Purva Phalguni": [
+      "Mars"
+    ],
+    "Hasta": [
+      "Mercury"
+    ],
+    "Pushya": [
+      "Jupiter"
+    ],
+    "Swati": [
+      "Venus"
+    ],
+    "Mrigashirsha": [
+      "Saturn"
+    ],
+    "Rohini": [
+      "Rahu"
+    ],
+    "Jyeshtha": [
+      "Ketu"
+    ]
+  },
+  "vedhas": {
+    "Sun": {
+      "source_nakshatra": "Uttara Phalguni",
+      "across_vedha_target": "Purva Bhadrapada",
+      "fore_vedha_target": "Mula",
+      "hind_vedha_target": "Mrigashirsha"
+    },
+    "Moon": {
+      "source_nakshatra": "Uttarashadha",
+      "across_vedha_target": "Punarvasu",
+      "fore_vedha_target": "Revati",
+      "hind_vedha_target": "Chitra"
+    },
+    "Mars": {
+      "source_nakshatra": "Purva Phalguni",
+      "across_vedha_target": "Shatabhisha",
+      "fore_vedha_target": "Jyeshtha",
+      "hind_vedha_target": "Rohini"
+    },
+    "Mercury": {
+      "source_nakshatra": "Hasta",
+      "across_vedha_target": "Uttara Bhadrapada",
+      "fore_vedha_target": "Purvashadha",
+      "hind_vedha_target": "Ardra"
+    },
+    "Jupiter": {
+      "source_nakshatra": "Pushya",
+      "across_vedha_target": "Abhijit",
+      "fore_vedha_target": "Swati",
+      "hind_vedha_target": "Ashwini"
+    },
+    "Venus": {
+      "source_nakshatra": "Swati",
+      "across_vedha_target": "Ashwini",
+      "fore_vedha_target": "Abhijit",
+      "hind_vedha_target": "Pushya"
+    },
+    "Saturn": {
+      "source_nakshatra": "Mrigashirsha",
+      "across_vedha_target": "Mula",
+      "fore_vedha_target": "Uttara Phalguni",
+      "hind_vedha_target": "Purva Bhadrapada"
+    },
+    "Rahu": {
+      "source_nakshatra": "Rohini",
+      "across_vedha_target": "Jyeshtha",
+      "fore_vedha_target": "Purva Phalguni",
+      "hind_vedha_target": "Shatabhisha"
+    },
+    "Ketu": {
+      "source_nakshatra": "Jyeshtha",
+      "across_vedha_target": "Rohini",
+      "fore_vedha_target": "Shatabhisha",
+      "hind_vedha_target": "Purva Phalguni"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "yogini": "Sankata",
+    "duration_days": 80.0,
+    "start_day": 0.0,
+    "end_day": 80.0
+  },
+  {
+    "yogini": "Mangala",
+    "duration_days": 10.0,
+    "start_day": 80.0,
+    "end_day": 90.0
+  },
+  {
+    "yogini": "Pingala",
+    "duration_days": 20.0,
+    "start_day": 90.0,
+    "end_day": 110.0
+  },
+  {
+    "yogini": "Dhanya",
+    "duration_days": 30.0,
+    "start_day": 110.0,
+    "end_day": 140.0
+  },
+  {
+    "yogini": "Bhramari",
+    "duration_days": 40.0,
+    "start_day": 140.0,
+    "end_day": 180.0
+  },
+  {
+    "yogini": "Bhadrika",
+    "duration_days": 50.0,
+    "start_day": 180.0,
+    "end_day": 230.0
+  },
+  {
+    "yogini": "Ulka",
+    "duration_days": 60.0,
+    "start_day": 230.0,
+    "end_day": 290.0
+  },
+  {
+    "yogini": "Siddha",
+    "duration_days": 70.0,
+    "start_day": 290.0,
+    "end_day": 360.0
+  }
+]

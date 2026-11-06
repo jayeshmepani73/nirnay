@@ -1,0 +1,19 @@
+{
+  "Arudha_Lagna_Sign": "Pisces",
+  "Transits": {
+    "Jupiter": {
+      "House_From_AL": 6,
+      "Effects": [
+        "Challenging Jupiter (Transit in 6H from AL): Potential loss of reputation or over-extension."
+      ],
+      "Is_Favorable": false
+    },
+    "Saturn": {
+      "House_From_AL": 1,
+      "Effects": [
+        "Kantaka Shani (Transit in 1H from AL): Obstacles, fall in status, or intense pressure."
+      ],
+      "Is_Favorable": false
+    }
+  }
+}

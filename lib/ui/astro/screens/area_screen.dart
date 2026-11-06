@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../auto_view.dart';
 import '../kundli_controller.dart';
 import '../widgets/cards.dart';
+import '../widgets/designed_reports.dart';
 import '../widgets/json_view.dart';
 import '../widgets/report_scope.dart';
 import '../widgets/report_visuals.dart';
@@ -40,8 +41,12 @@ class ReportFileView extends StatelessWidget {
             return const EmptyState(message: 'Not generated for this profile.');
           }
           final children = [
-            ...(builder ?? reportVisuals[rel] ?? sectionVisuals)(context, data),
-            if (!completeVisuals.contains(rel))
+            ...(builder ??
+                reportVisuals[rel] ??
+                designedReports[rel] ??
+                sectionVisuals)(context, data),
+            if (!completeVisuals.contains(rel) &&
+                !(builder == null && designedReports.containsKey(rel)))
               InfoCard(
                 title: prettyKey(rel.split('/').last),
                 icon: Icons.dataset_outlined,
