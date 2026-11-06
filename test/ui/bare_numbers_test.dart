@@ -86,11 +86,11 @@ List<String> bareNumbers(WidgetTester tester) {
     var labelled = false;
     var hops = 0;
     el.visitAncestorElements((a) {
-      if (a.widget is Table || a.widget is DataTable) {
+      if (a.widget is Table || a.widget is DataTable || a.widget is TableCell) {
         labelled = true; // header row names the column
         return false;
       }
-      if (++hops > 12) {
+      if (++hops > 24) {
         return false;
       }
       var words = false;

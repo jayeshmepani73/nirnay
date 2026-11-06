@@ -2088,7 +2088,23 @@ List<Widget> planetKeyedTableVisuals(BuildContext context, Object? data) {
           nested.every((m) => m[keys.first] is bool || m[keys.first] == null)) {
         cols.add(('$c.${keys.first}', humanize(c)));
       } else {
-        for (final k in keys.take(4)) {
+        // Prefer named / quality fields over raw ids so cells stay labelled.
+        bool isIdKey(String k) {
+          final l = k.toLowerCase();
+          return l == 'id' ||
+              l.endsWith('_id') ||
+              l.endsWith('_number') ||
+              l == 'index' ||
+              l == 'calc';
+        }
+
+        final preferredKeys = [
+          for (final k in keys)
+            if (!isIdKey(k)) k
+        ];
+        final useKeys =
+            (preferredKeys.isNotEmpty ? preferredKeys : keys.toList()).take(4);
+        for (final k in useKeys) {
           cols.add(('$c.$k', shortLabel(c, k)));
         }
       }
@@ -2103,6 +2119,9 @@ List<Widget> planetKeyedTableVisuals(BuildContext context, Object? data) {
     var v = row[parts.first];
     for (final part in parts.skip(1)) {
       v = _m(v)[part];
+    }
+    if (v is num) {
+      return '${humanize(parts.last)} ${_s(v)}';
     }
     return _s(v);
   }
