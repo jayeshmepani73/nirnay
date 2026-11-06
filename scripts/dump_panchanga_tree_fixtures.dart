@@ -35,7 +35,7 @@ void main(List<String> args) {
     'timezone': 'Asia/Kolkata',
     'elevation': elev,
   };
-  final generatedAt = '2026-10-31T06:00:00+00:00';
+  const generatedAt = '2026-10-31T06:00:00+00:00';
 
   Map<String, dynamic> wrapFestivals({
     required String type,

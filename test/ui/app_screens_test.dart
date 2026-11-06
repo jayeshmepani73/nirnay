@@ -301,7 +301,7 @@ void main() {
             ),
             home: MediaQuery(
               data: const MediaQueryData(
-                  size: Size(412, 2400), textScaler: TextScaler.linear(1)),
+                  size: Size(412, 2400), textScaler: TextScaler.noScaling),
               child: Scaffold(body: build()),
             ),
           )));
