@@ -17,7 +17,10 @@ import 'package:nirnay_flutter/ui/screens/more_menu_screen.dart';
 import 'package:nirnay_flutter/ui/screens/settings_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:nirnay_flutter/ui/astro/kundli_controller.dart';
+import 'package:nirnay_flutter/ui/astro/screens/birth_form_screen.dart';
+import 'package:nirnay_flutter/ui/astro/screens/explorer_screen.dart';
 import 'package:nirnay_flutter/ui/astro/screens/match_screen.dart';
+import 'package:nirnay_flutter/ui/astro/widgets/designed_reports.dart';
 import 'package:nirnay_flutter/ui/astro/widgets/arudha_visuals.dart';
 import 'package:nirnay_flutter/ui/astro/widgets/kundli_chart.dart';
 import 'package:nirnay_flutter/ui/astro/widgets/muhurta_planner.dart';
@@ -98,6 +101,21 @@ Map<String, Widget Function()> screens() => {
                 padas: parseArudhas(treeJson('Jaimini/Arudha_Padas')),
                 lagna: lagnaSign(treeJson('Divisional_Charts/D1'))),
           ]),
+      'festivals': () => page((context) => panchangaAlmanacVisuals(
+          context, treeJson('panchanga/festivals_only_2026'))),
+      'vrats': () => page((context) =>
+          panchangaAlmanacVisuals(context, treeJson('panchanga/vrats_2026'))),
+      'birth_form': () => BirthFormScreen(
+            controller: KundliController.fromDirectory(fixtureTree,
+                profile: KundliProfile.defaults),
+            profile: KundliProfile.defaults,
+          ),
+      'explorer': () => ExplorerScreen(
+            controller: KundliController.fromDirectory(fixtureTree,
+                profile: KundliProfile.defaults),
+          ),
+      'divisional_d1': () => page((context) =>
+          divisionalChartVisuals(context, treeJson('Divisional_Charts/D1'))),
       'transits': () => page((context) => [
             TransitOverlay(
               natal: (treeJson('Divisional_Charts/D1')! as Map)

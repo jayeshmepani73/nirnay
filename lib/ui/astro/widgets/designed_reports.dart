@@ -28,8 +28,26 @@ String _s(Object? v) => switch (v) {
       false => 'No',
       final double d => d.toStringAsFixed(2),
       final List<Object?> l => l.isEmpty ? 'None' : l.map(_s).join(', '),
+      final Map<dynamic, dynamic> m => _mapText(m),
       _ => displayText('$v'),
     };
+
+/// Nested map values as readable phrases (`Active: No`, not `{Active: false}`).
+String _mapText(Map<dynamic, dynamic> m) {
+  final entries = [
+    for (final e in m.entries)
+      if (_scalarish(e.value) || e.value is Map || e.value is List)
+        (humanize('${e.key}'), _s(e.value)),
+  ];
+  if (entries.isEmpty) return '—';
+  if (entries.length == 1) {
+    final (k, v) = entries.first;
+    // Bool flags often carry the meaning in the key alone.
+    if (v == 'Yes' || v == 'No') return '$k · $v';
+    return '$k $v';
+  }
+  return [for (final (k, v) in entries) '$k: $v'].join(' · ');
+}
 
 String _num(Object? v, String unit, {int digits = 1}) =>
     v is num ? '${v.toStringAsFixed(v is int ? 0 : digits)} $unit' : _s(v);
@@ -2034,7 +2052,9 @@ List<Widget> planetKeyedTableVisuals(BuildContext context, Object? data) {
       ]),
     ];
   }
-  final cols = maps.first.keys.take(6).toList();
+  // Prefer scalar columns; keep nested maps but render via _s.
+  final preferred = maps.first.keys.toList();
+  final cols = preferred.take(6).toList();
   return [
     _card('By planet', Icons.public, [
       DataTableCard(columns: [
@@ -2042,7 +2062,11 @@ List<Widget> planetKeyedTableVisuals(BuildContext context, Object? data) {
         for (final c in cols) humanize(c)
       ], rows: [
         for (final e in d.entries)
-          if (e.value is Map) [e.key, for (final c in cols) _s(_m(e.value)[c])],
+          if (e.value is Map)
+            [
+              humanize(e.key),
+              for (final c in cols) _s(_m(e.value)[c]),
+            ],
       ]),
     ]),
   ];

@@ -5,6 +5,8 @@ import '../widgets/cards.dart';
 import '../widgets/json_view.dart';
 import 'area_screen.dart';
 
+String _fileCount(int n) => n == 1 ? '1 file' : '$n files';
+
 /// Every generated file, folder by folder, so no output field is hidden.
 class ExplorerScreen extends StatelessWidget {
   const ExplorerScreen({required this.controller, super.key});
@@ -24,7 +26,7 @@ class ExplorerScreen extends StatelessWidget {
                 for (final f in folders)
                   SectionAccordion(
                     title: prettyKey(f),
-                    subtitle: '${controller.files(f).length} files',
+                    subtitle: _fileCount(controller.files(f).length),
                     icon: Icons.folder_outlined,
                     children: [
                       for (final n in controller.files(f))

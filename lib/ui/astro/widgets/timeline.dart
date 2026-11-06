@@ -68,7 +68,12 @@ String stripLabel(String label, double width, TextStyle style) {
           : full.length > 2
               ? full.substring(0, 2)
               : full);
-  return w(short) <= width ? short : '';
+  if (w(short) <= width) {
+    return short;
+  }
+  // Prefer a single letter to a blank segment so the strip stays readable.
+  final one = short.isNotEmpty ? short[0] : (full.isNotEmpty ? full[0] : '');
+  return w(one) <= width ? one : '';
 }
 
 /// Proportional strip of periods with a "now" marker.
