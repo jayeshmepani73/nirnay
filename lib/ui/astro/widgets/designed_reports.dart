@@ -2700,8 +2700,58 @@ List<Widget> panchangaAlmanacVisuals(BuildContext context, Object? data) {
   ];
 }
 
+List<Widget> doshaAnalysisVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  if (d.isEmpty) {
+    return [_empty('No dosha analysis in this report.')];
+  }
+  final scheme = Theme.of(context).colorScheme;
+  final entries = [
+    for (final e in d.entries)
+      if (e.value is Map) (e.key, _m(e.value)),
+  ];
+  return [
+    StatGrid(tiles: [
+      for (final (k, v) in entries)
+        StatTile(
+          label: humanize(k),
+          value: v['Has_Dosha'] == true ? 'Present' : 'Absent',
+          caption: _s(v['Status'] ?? v['Type']),
+          color: v['Has_Dosha'] == true ? scheme.error : Colors.green.shade700,
+          icon: v['Has_Dosha'] == true
+              ? Icons.warning_amber_rounded
+              : Icons.check_circle_outline,
+        ),
+    ]),
+    for (final (k, v) in entries)
+      _card(
+          humanize(k),
+          Icons.shield_moon_outlined,
+          [
+            if (v['Description'] != null)
+              Text(_s(v['Description']), softWrap: true),
+            KeyValueTable(rows: [
+              for (final e in v.entries)
+                if (_scalarish(e.value) && e.key != 'Description')
+                  (humanize(e.key), _s(e.value)),
+            ]),
+            for (final e in v.entries)
+              if (e.value is List)
+                BulletList(items: _l(e.value).map(_s).toList()),
+            for (final e in v.entries)
+              if (e.value is Map)
+                KeyValueTable(rows: [
+                  for (final x in _m(e.value).entries)
+                    if (_scalarish(x.value)) (humanize(x.key), _s(x.value)),
+                ]),
+          ],
+          subtitle: _s(v['Status'] ?? v['Type'])),
+  ];
+}
+
 const Map<String, List<Widget> Function(BuildContext, Object?)>
     designedReports = {
+  'Doshas/Dosha_Analysis': doshaAnalysisVisuals,
   'Jaimini/Chara_Karakas': charaKarakaVisuals,
   'Jaimini/Jaimini_Sthira_Karakas': sthiraKarakaVisuals,
   'Jaimini/Jaimini_Advanced_Report': jaiminiAdvancedVisuals,
