@@ -2599,22 +2599,74 @@ List<Widget> panchangaAlmanacVisuals(BuildContext context, Object? data) {
     ];
   }
 
-  // Festivals / vrats keyed lists.
+  // Festivals / vrats: either a flat list or the by_date almanac shape.
   for (final key in ['festivals', 'vrats', 'events', 'observances']) {
-    final list = _l(d[key]);
+    final block = d[key];
+    final list = _l(block);
+    final byDate = _m(_m(block)['by_date']);
+    final rows = <Map<String, Object?>>[];
     if (list.isNotEmpty && list.every((x) => x is Map)) {
-      final cols = _m(list.first).keys.take(6).toList();
-      return [
-        _card(humanize(key), Icons.celebration, [
-          DataTableCard(columns: [
-            for (final c in cols) humanize(c)
-          ], rows: [
-            for (final r in list.map(_m).take(80))
-              [for (final c in cols) _s(r[c])],
-          ]),
-        ]),
-      ];
+      rows.addAll(list.map(_m));
+    } else if (byDate.isNotEmpty) {
+      for (final e in byDate.entries) {
+        for (final item in _l(e.value).map(_m)) {
+          rows.add({'date': e.key, ...item});
+        }
+      }
     }
+    if (rows.isEmpty) continue;
+    final meta = _m(block);
+    final tiles = <StatTile>[
+      if (meta['year'] != null)
+        StatTile(label: 'Year', value: _s(meta['year'])),
+      if (meta['festival_day_count'] != null)
+        StatTile(label: 'Festival days', value: _s(meta['festival_day_count'])),
+      if (meta['festival_entry_count'] != null)
+        StatTile(
+            label: 'Festival entries', value: _s(meta['festival_entry_count'])),
+      if (meta['vrat_day_count'] != null)
+        StatTile(label: 'Vrat days', value: _s(meta['vrat_day_count'])),
+      if (meta['vrat_entry_count'] != null)
+        StatTile(label: 'Vrat entries', value: _s(meta['vrat_entry_count'])),
+      if (meta['total_festivals'] != null)
+        StatTile(
+            label: 'Catalog festivals', value: _s(meta['total_festivals'])),
+      if (meta['total_vrats'] != null)
+        StatTile(label: 'Catalog vrats', value: _s(meta['total_vrats'])),
+    ];
+    const prefer = [
+      'date',
+      'name',
+      'deity',
+      'fasting',
+      'observance_note',
+      'description',
+    ];
+    final cols = [
+      for (final c in prefer)
+        if (rows.any((r) => r[c] != null)) c,
+    ];
+    return [
+      if (tiles.isNotEmpty) StatGrid(tiles: tiles),
+      _card(humanize(key), Icons.celebration, [
+        DataTableCard(columns: [
+          for (final c in cols) humanize(c)
+        ], rows: [
+          for (final r in rows.take(120))
+            [
+              for (final c in cols)
+                if (c == 'fasting')
+                  (r[c] == true
+                      ? 'Yes'
+                      : r[c] == false
+                          ? 'No'
+                          : _s(r[c]))
+                else
+                  _s(r[c]),
+            ],
+        ]),
+      ]),
+    ];
   }
 
   // Generic fallback for remaining almanac shapes.
