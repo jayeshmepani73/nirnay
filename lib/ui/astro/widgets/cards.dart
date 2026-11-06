@@ -385,7 +385,7 @@ class DataTableCard extends StatelessWidget {
       child: DataTable(
         headingRowHeight: 36,
         dataRowMinHeight: 30,
-        dataRowMaxHeight: 52,
+        dataRowMaxHeight: 96,
         columnSpacing: 16,
         headingTextStyle:
             theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),

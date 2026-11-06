@@ -2052,20 +2052,45 @@ List<Widget> planetKeyedTableVisuals(BuildContext context, Object? data) {
       ]),
     ];
   }
-  // Prefer scalar columns; keep nested maps but render via _s.
+  // Flatten one level of nested maps into columns so cells stay short.
   final preferred = maps.first.keys.toList();
-  final cols = preferred.take(6).toList();
+  final cols = <(String path, String label)>[];
+  for (final c in preferred) {
+    final nested = [
+      for (final m in maps)
+        if (m[c] is Map) _m(m[c]),
+    ];
+    if (nested.isNotEmpty) {
+      final keys = <String>{for (final m in nested) ...m.keys};
+      for (final k in keys.take(4)) {
+        cols.add(('$c.$k', '${humanize(c)} · ${humanize(k)}'));
+      }
+    } else {
+      cols.add((c, humanize(c)));
+    }
+    if (cols.length >= 6) break;
+  }
+  final use = cols.take(6).toList();
+  String cellOf(Map<String, Object?> row, String path) {
+    final parts = path.split('.');
+    Object? v = row[parts.first];
+    for (final part in parts.skip(1)) {
+      v = _m(v)[part];
+    }
+    return _s(v);
+  }
+
   return [
     _card('By planet', Icons.public, [
       DataTableCard(columns: [
         'Planet',
-        for (final c in cols) humanize(c)
+        for (final c in use) c.$2
       ], rows: [
         for (final e in d.entries)
           if (e.value is Map)
             [
               humanize(e.key),
-              for (final c in cols) _s(_m(e.value)[c]),
+              for (final c in use) cellOf(_m(e.value), c.$1),
             ],
       ]),
     ]),
