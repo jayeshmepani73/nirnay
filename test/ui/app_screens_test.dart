@@ -83,8 +83,8 @@ List<Map<String, dynamic>> muhurtaItems(String key, {String? nameKey}) {
                 : item['is_auspicious'] == false
                     ? 'inauspicious'
                     : (item['quality'] ?? 'neutral')),
-        'start': item['start_iso'] ?? item['start'],
-        'end': item['end_iso'] ?? item['end'],
+        'start': item['start'] ?? item['start_time'] ?? item['start_iso'],
+        'end': item['end'] ?? item['end_time'] ?? item['end_iso'],
       }
   ];
 }
@@ -213,10 +213,13 @@ Widget host(Widget child, {double scale = 1, bool dark = true}) => MaterialApp(
       darkTheme: AppTheme.darkTheme.copyWith(
           textTheme: AppTheme.darkTheme.textTheme.apply(fontFamily: 'Roboto')),
       themeMode: dark ? ThemeMode.dark : ThemeMode.light,
-      home: MediaQuery(
-        data: MediaQueryData(textScaler: TextScaler.linear(scale)),
-        child: Scaffold(body: child),
-      ),
+      home: Builder(builder: (context) {
+        final mq = MediaQuery.of(context);
+        return MediaQuery(
+          data: mq.copyWith(textScaler: TextScaler.linear(scale)),
+          child: Scaffold(body: child),
+        );
+      }),
     );
 
 void main() {
