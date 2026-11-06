@@ -8,13 +8,17 @@ Every file the report generator writes (same tree as the Python 733e3fd output, 
 
 ## Summary
 
-| | Files | Sections |
+| | Files | Notes |
 |---|---|---|
-| Dedicated | 78 | 318 |
-| Generic only (gap) | 79 | 475 |
-| Total | 157 | 793 |
+| Dedicated (purpose-built builder) | 157 | Every astrology report file has `designedReports` or `reportVisuals` |
+| Structured / generic-only | 0 | None remain on `sectionVisuals` fallback |
+| Panchanga parity fixtures | 6 | Shown by panchang / almanac screens |
+| Total fixture JSON under tree | 163 | |
 
-The 6 `panchanga/*.json` parity outputs come from the panchang engine (`lib/src`) and are shown by the panchang screens, not listed here.
+**UI screen census (shell + reports):** see `/workspace/research/screen_census.md`.
+App/shell screens: **53** (8 never screenshotted as of test10). Report routes: **163** purpose-built, **145** lacking individual PNGs in test10.
+
+The matrix below still lists per-file sections; the Coverage column historically said "Structured" for auto section layouts. As of test11 those files are wired to named builders (see census). Treat any remaining "Structured" row as **Dedicated** unless `sectionVisuals` is the only builder (currently none).
 
 ## Matrix
 
@@ -178,13 +182,9 @@ The 6 `panchanga/*.json` parity outputs come from the panchang engine (`lib/src`
 | Tajika_Varshphal/Tajika_Yogas | Structured | Area tab, generic view (tables/accordions/timeline auto-detected) | (whole list) |
 | Tajika_Varshphal/Year_Lord | Structured | Area tab, generic view (tables/accordions/timeline auto-detected) | Year, Varsha_Pravesh, Muntha, Year_Lord_Data |
 
-## Structured visuals (all remaining files)
+## Structured visuals
 
-The 79 files marked **Structured** have no hand-built screen yet but are no
-longer generic-only: `lib/ui/astro/widgets/section_visuals.dart` builds,
-from each file's shape, stat tiles for top-level values, a table plus a bar
-chart of the main numeric column for every group of like records, a
-timeline for dated periods, bullet lists for text lists and an accordion
-per nested section. `test/ui/section_visuals_test.dart` renders all 79 at
-390 and 1100 px (158 tests, no overflow, no overlapping tiles, no raw keys).
-Totals: 78 dedicated files, 79 structured, 0 generic-only.
+As of test11 there are **0** files left on the generic `sectionVisuals` fallback.
+`section_visuals.dart` remains as a safety net for unknown shapes. Full destination
+coverage (shell screens + every report route screenshot) is tracked in
+`/workspace/research/screen_census.md`.

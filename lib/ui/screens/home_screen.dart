@@ -1069,6 +1069,8 @@ class YearObservanceView extends StatefulWidget {
     required this.loader,
     super.key,
     this.jplKernelPath,
+    this.initialYearPayload,
+    this.initialYear,
   });
 
   final String title;
@@ -1081,6 +1083,10 @@ class YearObservanceView extends StatefulWidget {
   final CalendarYearType yearType;
   final ObservanceLoader loader;
   final String? jplKernelPath;
+
+  /// `{items: [...]}` seed for screenshots; skips the live loader.
+  final Map<String, dynamic>? initialYearPayload;
+  final int? initialYear;
 
   @override
   State<YearObservanceView> createState() => _YearObservanceViewState();
@@ -1098,8 +1104,13 @@ class _YearObservanceViewState extends State<YearObservanceView> {
   @override
   void initState() {
     super.initState();
-    _visibleYear = DateTime.now().year;
-    unawaited(_primeYear(_visibleYear));
+    _visibleYear = widget.initialYear ?? DateTime.now().year;
+    final seed = widget.initialYearPayload;
+    if (seed != null) {
+      _yearCache[_visibleYear] = Map<String, dynamic>.from(seed);
+    } else {
+      unawaited(_primeYear(_visibleYear));
+    }
     _searchController.addListener(() {
       setState(() {});
     });
@@ -1735,6 +1746,8 @@ class YearEclipseView extends StatefulWidget {
     required this.yearType,
     super.key,
     this.jplKernelPath,
+    this.initialEntries,
+    this.initialYear,
   });
 
   final PanchangService panchangService;
@@ -1743,6 +1756,10 @@ class YearEclipseView extends StatefulWidget {
   final String timezone;
   final CalendarYearType yearType;
   final String? jplKernelPath;
+
+  /// Pre-sorted date→eclipse entries for screenshots.
+  final List<MapEntry<String, dynamic>>? initialEntries;
+  final int? initialYear;
 
   @override
   State<YearEclipseView> createState() => _YearEclipseViewState();
@@ -1756,8 +1773,13 @@ class _YearEclipseViewState extends State<YearEclipseView> {
   @override
   void initState() {
     super.initState();
-    _visibleYear = DateTime.now().year;
-    unawaited(_primeYear(_visibleYear));
+    _visibleYear = widget.initialYear ?? DateTime.now().year;
+    final seed = widget.initialEntries;
+    if (seed != null) {
+      _yearCache[_visibleYear] = List<MapEntry<String, dynamic>>.from(seed);
+    } else {
+      unawaited(_primeYear(_visibleYear));
+    }
   }
 
   Future<void> _primeYear(int year, {bool force = false}) async {
@@ -2923,6 +2945,8 @@ class MonthCalendarView extends StatefulWidget {
     required this.yearType,
     super.key,
     this.jplKernelPath,
+    this.initialMonthPayload,
+    this.initialVisibleMonth,
   });
 
   final PanchangService panchangService;
@@ -2931,6 +2955,14 @@ class MonthCalendarView extends StatefulWidget {
   final CalendarMonthType monthType;
   final CalendarYearType yearType;
   final String? jplKernelPath;
+
+  /// Precomputed month payload for screenshots / offline. Accepts either the
+  /// live shape `{YYYY-MM: {YYYY-MM-DD: entry}}` or the tree fixture shape
+  /// `{calendar: {YYYY-MM-DD: entry}, ...}`.
+  final Map<String, dynamic>? initialMonthPayload;
+
+  /// When seeding from [initialMonthPayload], which month to show.
+  final DateTime? initialVisibleMonth;
 
   @override
   State<MonthCalendarView> createState() => _MonthCalendarViewState();
@@ -2954,9 +2986,33 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
-    _visibleMonth = DateTime(now.year, now.month);
-    unawaited(_primeMonth(_visibleMonth));
+    final seed = widget.initialVisibleMonth ?? DateTime.now();
+    _visibleMonth = DateTime(seed.year, seed.month);
+    final payload = widget.initialMonthPayload;
+    if (payload != null) {
+      _monthCache[_monthKey(_visibleMonth)] = _normalizeMonthPayload(
+        payload,
+        _monthKey(_visibleMonth),
+      );
+    } else {
+      unawaited(_primeMonth(_visibleMonth));
+    }
+  }
+
+  /// Live worker returns `{YYYY-MM: days}`; tree fixtures use `{calendar: days}`.
+  static Map<String, dynamic> _normalizeMonthPayload(
+    Map<String, dynamic> payload,
+    String monthKey,
+  ) {
+    if (payload[monthKey] is Map) {
+      return {monthKey: Map<String, dynamic>.from(payload[monthKey] as Map)};
+    }
+    if (payload['calendar'] is Map) {
+      return {
+        monthKey: Map<String, dynamic>.from(payload['calendar'] as Map),
+      };
+    }
+    return Map<String, dynamic>.from(payload);
   }
 
   Future<void> _primeMonth(DateTime month, {bool force = false}) async {
@@ -3034,7 +3090,9 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
     final monthTitle = DateFormat('MMMM yyyy').format(_visibleMonth);
     final monthKey = _monthKey(_visibleMonth);
     final monthPayload = _monthCache[monthKey] ?? {};
-    final monthData = monthPayload[monthKey] as Map<String, dynamic>? ?? {};
+    final monthData = (monthPayload[monthKey] ?? monthPayload['calendar'])
+            as Map<String, dynamic>? ??
+        {};
 
     // Standard calendar grid logic
     final firstDayOfMonth =
