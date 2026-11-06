@@ -2056,7 +2056,10 @@ List<Widget> planetKeyedTableVisuals(BuildContext context, Object? data) {
   final preferred = maps.first.keys.toList();
   final cols = <(String path, String label)>[];
   String shortLabel(String parent, String child) {
-    final p = humanize(parent);
+    var p = humanize(parent);
+    if (p.toLowerCase().endsWith(' status')) {
+      p = p.substring(0, p.length - 7).trimRight();
+    }
     var c = humanize(child);
     // Drop repeated parent tokens ("Pushkara Status · Pushkara Bhaga" → "Pushkara · Bhaga").
     final pTok = p.toLowerCase().split(RegExp(r'\s+'));
