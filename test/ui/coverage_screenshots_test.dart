@@ -56,10 +56,17 @@ List<MapEntry<String, dynamic>> _eclipseEntries2026() {
     for (final e in flat)
       if ('${e['date']}'.startsWith('2026')) e
   ];
+  String ddMmYyyy(String iso) {
+    final p = DateTime.parse(iso);
+    final d = p.day.toString().padLeft(2, '0');
+    final m = p.month.toString().padLeft(2, '0');
+    return '$d/$m/${p.year}';
+  }
+
   return [
     for (final e in year)
       MapEntry<String, dynamic>(
-        (e['datetime'] as String?) ?? (e['date'] as String),
+        ddMmYyyy(e['date'] as String),
         {
           'type': e['type'],
           'eclipse_type': e['eclipse_type'],
@@ -200,8 +207,21 @@ void main() {
           await tester.pumpWidget(host(value(), scale: scale));
           await tester.pump(const Duration(milliseconds: 400));
           // Location picker fetches map tiles; allow network errors.
-          final err = tester.takeException();
-          if (err != null && key != 'location_picker') {
+          // GoogleFonts may attempt network fetches under AppTheme; map tiles
+          // may fail offline. Fail only on layout overflows / real errors.
+          Object? err;
+          while (true) {
+            final next = tester.takeException();
+            if (next == null) break;
+            final msg = '$next';
+            if (msg.contains('Failed to load font') ||
+                msg.contains('fonts.gstatic') ||
+                key == 'location_picker') {
+              continue;
+            }
+            err = next;
+          }
+          if (err != null) {
             fail('$key threw $err');
           }
         });

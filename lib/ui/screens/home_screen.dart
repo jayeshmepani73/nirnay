@@ -1856,32 +1856,45 @@ class _YearEclipseViewState extends State<YearEclipseView> {
               children: [
                 Row(
                   children: [
-                    _navButton(Icons.arrow_back_rounded, () {
-                      setState(() {
-                        _visibleYear -= 1;
-                      });
-                      unawaited(_primeYear(_visibleYear));
-                    }),
+                    IconButton(
+                      tooltip: 'Previous year',
+                      onPressed: () {
+                        setState(() {
+                          _visibleYear -= 1;
+                        });
+                        unawaited(_primeYear(_visibleYear));
+                      },
+                      icon: const Icon(Icons.arrow_back_rounded),
+                    ),
                     Expanded(
                       child: Center(
-                        child: Text(
-                          _visibleYear.toString(),
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineSmall
-                              ?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: scheme.primary,
-                              ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            _visibleYear.toString(),
+                            maxLines: 1,
+                            softWrap: false,
+                            style: Theme.of(context)
+                                .textTheme
+                                .headlineSmall
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: scheme.primary,
+                                ),
+                          ),
                         ),
                       ),
                     ),
-                    _navButton(Icons.arrow_forward_rounded, () {
-                      setState(() {
-                        _visibleYear += 1;
-                      });
-                      unawaited(_primeYear(_visibleYear));
-                    }),
+                    IconButton(
+                      tooltip: 'Next year',
+                      onPressed: () {
+                        setState(() {
+                          _visibleYear += 1;
+                        });
+                        unawaited(_primeYear(_visibleYear));
+                      },
+                      icon: const Icon(Icons.arrow_forward_rounded),
+                    ),
                     IconButton(
                       tooltip: 'Refresh',
                       onPressed: _isLoading
@@ -1963,12 +1976,15 @@ class _YearEclipseViewState extends State<YearEclipseView> {
             children: [
               Icon(Icons.info_outline_rounded, color: scheme.primary, size: 20),
               const SizedBox(width: 8),
-              Text(
-                'Eclipse Sutak and Ritual Boundaries',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      fontWeight: FontWeight.bold,
-                    ),
+              Expanded(
+                child: Text(
+                  'Eclipse Sutak and Ritual Boundaries',
+                  softWrap: true,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontWeight: FontWeight.bold,
+                      ),
+                ),
               ),
             ],
           ),
@@ -2068,23 +2084,6 @@ class _YearEclipseViewState extends State<YearEclipseView> {
       CalendarYearType.kaliSamvat =>
         CivilCalendarService.yearLabelForType('kali', era),
     };
-  }
-
-  Widget _navButton(IconData icon, VoidCallback onTap) {
-    final scheme = Theme.of(context).colorScheme;
-    return InkWell(
-      borderRadius: BorderRadius.circular(22),
-      onTap: onTap,
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: scheme.primary,
-          shape: BoxShape.circle,
-        ),
-        child: Icon(icon, color: scheme.onPrimary, size: 26),
-      ),
-    );
   }
 
   Widget _eclipseCard(
@@ -2798,12 +2797,15 @@ class _YearEclipseViewState extends State<YearEclipseView> {
               children: [
                 Icon(icon, size: 17, color: accent.withValues(alpha: 0.9)),
                 const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: accent,
-                        fontWeight: FontWeight.w800,
-                      ),
+                Expanded(
+                  child: Text(
+                    title,
+                    softWrap: true,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: accent,
+                          fontWeight: FontWeight.w800,
+                        ),
+                  ),
                 ),
               ],
             ),
@@ -2855,8 +2857,11 @@ class _YearEclipseViewState extends State<YearEclipseView> {
         ),
       );
 
-  Widget _eclipseMiniBadge(BuildContext context, String label, String value) =>
-      Container(
+  Widget _eclipseMiniBadge(BuildContext context, String label, String value) {
+    final maxW = (MediaQuery.sizeOf(context).width - 80).clamp(120.0, 280.0);
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxW),
+      child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.06),
@@ -2869,6 +2874,7 @@ class _YearEclipseViewState extends State<YearEclipseView> {
           children: [
             Text(
               label,
+              softWrap: true,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     color: Colors.white70,
                     fontWeight: FontWeight.w600,
@@ -2877,6 +2883,7 @@ class _YearEclipseViewState extends State<YearEclipseView> {
             const SizedBox(height: 4),
             Text(
               value,
+              softWrap: true,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
@@ -2884,7 +2891,9 @@ class _YearEclipseViewState extends State<YearEclipseView> {
             ),
           ],
         ),
-      );
+      ),
+    );
+  }
 
   Widget _eclipseGridItem(BuildContext context, String label, String value) =>
       Column(
@@ -3028,7 +3037,7 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
     final cached = await viewCacheStore.readMap('calendar_months_v4', key);
     if (cached != null && mounted) {
       setState(() {
-        _monthCache[key] = cached;
+        _monthCache[key] = _normalizeMonthPayload(cached, key);
       });
       return;
     }
@@ -3053,7 +3062,7 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
 
       if (mounted) {
         setState(() {
-          _monthCache[key] = computed;
+          _monthCache[key] = _normalizeMonthPayload(computed, key);
           _isLoading = false;
         });
       }
@@ -3129,17 +3138,23 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text(
-                                monthTitle,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headlineSmall
-                                    ?.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      color: scheme.primary,
-                                    ),
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    monthTitle,
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headlineSmall
+                                        ?.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                          color: scheme.primary,
+                                        ),
+                                  ),
+                                ),
                               ),
-                              const SizedBox(width: 4),
                               Icon(Icons.arrow_drop_down_rounded,
                                   color: scheme.primary),
                             ],
@@ -3205,13 +3220,17 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
                 ? const Center(child: CircularProgressIndicator())
                 : GridView.builder(
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 20),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 7,
-                      mainAxisSpacing: 10,
-                      crossAxisSpacing: 10,
-                      childAspectRatio: 0.72,
-                    ),
+                    gridDelegate: (() {
+                      final scale =
+                          MediaQuery.textScalerOf(context).scale(14) / 14;
+                      return SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 7,
+                        mainAxisSpacing: 8,
+                        crossAxisSpacing: 8,
+                        // Taller cells when text is enlarged so day+tithi fit.
+                        childAspectRatio: (0.72 / scale).clamp(0.42, 0.72),
+                      );
+                    })(),
                     itemCount: rows * 7,
                     itemBuilder: (context, index) {
                       final dayNumber = index - prefixDays + 1;
@@ -3261,23 +3280,31 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
                 ]
               : null,
         ),
-        child: Column(
-          children: [
-            const SizedBox(height: 6),
-            Text(
-              date.day.toString(),
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color:
-                        isToday ? scheme.onPrimaryContainer : scheme.onSurface,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(2, 4, 2, 4),
+          child: Column(
+            children: [
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  date.day.toString(),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: isToday
+                            ? scheme.onPrimaryContainer
+                            : scheme.onSurface,
+                      ),
+                ),
+              ),
+              if (hasEntry)
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: _buildTithiBadge(context, entry),
                   ),
-            ),
-            if (hasEntry) ...[
-              const Spacer(),
-              _buildTithiBadge(context, entry),
-              const SizedBox(height: 6),
+                ),
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -4594,6 +4621,7 @@ Widget _sectionHero(
               const SizedBox(height: 3),
               Text(
                 yearLabel,
+                softWrap: true,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       color: color,
                       fontWeight: FontWeight.bold,

@@ -137,17 +137,23 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
-                          dateTitle,
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineSmall
-                              ?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: scheme.primary,
-                              ),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              dateTitle,
+                              maxLines: 1,
+                              softWrap: false,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headlineSmall
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: scheme.primary,
+                                  ),
+                            ),
+                          ),
                         ),
-                        const SizedBox(width: 4),
                         Icon(Icons.arrow_drop_down_rounded,
                             color: scheme.primary, size: 30),
                       ],
@@ -161,8 +167,10 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 12,
+            runSpacing: 8,
             children: [
               OutlinedButton.icon(
                 onPressed: () {
@@ -173,7 +181,6 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
                 icon: const Icon(Icons.today_rounded, size: 18),
                 label: const Text('Today'),
               ),
-              const SizedBox(width: 12),
               FilledButton.tonalIcon(
                 onPressed: _pickDate,
                 icon: const Icon(Icons.calendar_month_rounded, size: 18),
@@ -272,7 +279,10 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Classical Karmakala & Windows'),
+        title: const FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text('Classical Karmakala'),
+        ),
         elevation: 0,
         actions: [
           IconButton(
@@ -360,12 +370,15 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
               Icon(Icons.hourglass_empty_rounded,
                   color: scheme.primary, size: 22),
               const SizedBox(width: 8),
-              Text(
-                'Ahorātra Periods Summary',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: scheme.onPrimaryContainer,
-                    ),
+              Expanded(
+                child: Text(
+                  'Ahorātra Periods Summary',
+                  softWrap: true,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: scheme.onPrimaryContainer,
+                      ),
+                ),
               ),
             ],
           ),
@@ -379,7 +392,9 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
             ),
           ],
           const SizedBox(height: 12),
-          Row(
+          Wrap(
+            spacing: 16,
+            runSpacing: 8,
             children: [
               _buildSummaryIndicator(
                 context,
@@ -388,7 +403,6 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
                 count: auspCount,
                 color: Colors.green.shade700,
               ),
-              const SizedBox(width: 24),
               _buildSummaryIndicator(
                 context,
                 icon: Icons.remove_circle_rounded,
@@ -414,12 +428,15 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
         children: [
           Icon(icon, color: color, size: 18),
           const SizedBox(width: 6),
-          Text(
-            '$count $label',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: color,
-                ),
+          Flexible(
+            child: Text(
+              '$count $label',
+              softWrap: true,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: color,
+                  ),
+            ),
           ),
         ],
       );
@@ -751,6 +768,7 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
 
     if (startsNextDay && endsNextDay) {
       badgesList.add(Container(
+        width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(
           color: Colors.blue.withValues(alpha: 0.08),
@@ -758,17 +776,19 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
           border: Border.all(color: Colors.blue.withValues(alpha: 0.3)),
         ),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.next_plan_outlined,
                 size: 12, color: Colors.blue.shade700),
             const SizedBox(width: 4),
-            Text(
-              'Next Calendar Day (Before Sunrise)',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-                color: Colors.blue.shade700,
+            Expanded(
+              child: Text(
+                'Next Calendar Day (Before Sunrise)',
+                softWrap: true,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.blue.shade700,
+                ),
               ),
             ),
           ],
@@ -776,6 +796,7 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
       ));
     } else if (endsNextDay) {
       badgesList.add(Container(
+        width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(
           color: Colors.blue.withValues(alpha: 0.08),
@@ -783,17 +804,19 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
           border: Border.all(color: Colors.blue.withValues(alpha: 0.3)),
         ),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.next_plan_outlined,
                 size: 12, color: Colors.blue.shade700),
             const SizedBox(width: 4),
-            Text(
-              'Ends Next Calendar Day',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-                color: Colors.blue.shade700,
+            Expanded(
+              child: Text(
+                'Ends Next Calendar Day',
+                softWrap: true,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.blue.shade700,
+                ),
               ),
             ),
           ],
@@ -842,19 +865,19 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 6,
                       children: [
-                        Expanded(
-                          child: Text(
-                            displayName,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: scheme.onSurface,
-                                ),
-                          ),
+                        Text(
+                          displayName,
+                          softWrap: true,
+                          style:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color: scheme.onSurface,
+                                  ),
                         ),
                         _buildStatusBadge(isAusp, accentColor),
                       ],
@@ -975,13 +998,16 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
               children: [
                 Icon(Icons.tune_rounded, size: 14, color: accentColor),
                 const SizedBox(width: 6),
-                Text(
-                  'Two Classical Calculation Traditions',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: scheme.primary,
-                    letterSpacing: 0.2,
+                Expanded(
+                  child: Text(
+                    'Two Classical Calculation Traditions',
+                    softWrap: true,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: scheme.primary,
+                      letterSpacing: 0.2,
+                    ),
                   ),
                 ),
               ],
@@ -1139,11 +1165,14 @@ class _ClassicalKarmakalaScreenState extends State<ClassicalKarmakalaScreen> {
                   size: 18,
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  'Calculation Details',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.primary,
+                Expanded(
+                  child: Text(
+                    'Calculation Details',
+                    softWrap: true,
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
                   ),
                 ),
               ],
