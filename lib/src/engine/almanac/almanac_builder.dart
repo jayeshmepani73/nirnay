@@ -42,7 +42,7 @@ Map<String, dynamic> buildAlmanacLayer({
   final sunset = jme.jdToUtcDateTime(sunsetJd).toLocal();
   final nextSunrise = jme.jdToUtcDateTime(nextSunriseJd).toLocal();
   final momentJd = _toJd(jme, moment);
-  final ayanamsa = jme.bindings.jme_get_ayanamsa(momentJd);
+  final ayanamsa = jme.bindings.jme_get_ayanamsa_ut(momentJd);
   final sunLonNow = sunService.getBodyLongitude(momentJd, JME_BODY_SUN);
   final moonLonNow = sunService.getBodyLongitude(momentJd, JME_BODY_MOON);
   final sunLonRise = sunService.getBodyLongitude(sunriseJd, JME_BODY_SUN);
