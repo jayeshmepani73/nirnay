@@ -2055,6 +2055,24 @@ List<Widget> planetKeyedTableVisuals(BuildContext context, Object? data) {
   // Flatten one level of nested maps into columns so cells stay short.
   final preferred = maps.first.keys.toList();
   final cols = <(String path, String label)>[];
+  String shortLabel(String parent, String child) {
+    final p = humanize(parent);
+    var c = humanize(child);
+    // Drop repeated parent tokens ("Pushkara Status · Pushkara Bhaga" → "Pushkara · Bhaga").
+    final pTok = p.toLowerCase().split(RegExp(r'\s+'));
+    final cParts = c.split(RegExp(r'\s+'));
+    final kept = [
+      for (final w in cParts)
+        if (!pTok.contains(w.toLowerCase())) w
+    ];
+    c = kept.isEmpty ? c : kept.join(' ');
+    // Single-flag maps ("Is Active") keep the parent name only.
+    if (c.toLowerCase() == 'is active' || c.toLowerCase() == 'active') {
+      return p;
+    }
+    return '$p · $c';
+  }
+
   for (final c in preferred) {
     final nested = [
       for (final m in maps)
@@ -2062,8 +2080,14 @@ List<Widget> planetKeyedTableVisuals(BuildContext context, Object? data) {
     ];
     if (nested.isNotEmpty) {
       final keys = <String>{for (final m in nested) ...m.keys};
-      for (final k in keys.take(4)) {
-        cols.add(('$c.$k', '${humanize(c)} · ${humanize(k)}'));
+      // Bool-only single-key maps collapse to one parent column.
+      if (keys.length == 1 &&
+          nested.every((m) => m[keys.first] is bool || m[keys.first] == null)) {
+        cols.add(('$c.${keys.first}', humanize(c)));
+      } else {
+        for (final k in keys.take(4)) {
+          cols.add(('$c.$k', shortLabel(c, k)));
+        }
       }
     } else {
       cols.add((c, humanize(c)));

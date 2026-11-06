@@ -3282,7 +3282,7 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
         minChildSize: 0.6,
         maxChildSize: 0.96,
         expand: false,
-        builder: (context, scrollController) => _DayDetailsSheet(
+        builder: (context, scrollController) => DayDetailsSheet(
           date: date,
           entry: entry,
           scrollController: scrollController,
@@ -3337,8 +3337,8 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
   }
 }
 
-class _DayDetailsSheet extends StatefulWidget {
-  const _DayDetailsSheet({
+class DayDetailsSheet extends StatefulWidget {
+  const DayDetailsSheet({
     required this.date,
     required this.entry,
     required this.scrollController,
@@ -3347,6 +3347,8 @@ class _DayDetailsSheet extends StatefulWidget {
     required this.latitude,
     required this.longitude,
     this.jplKernelPath,
+    this.loadHighPrecision = true,
+    super.key,
   });
 
   final DateTime date;
@@ -3358,11 +3360,14 @@ class _DayDetailsSheet extends StatefulWidget {
   final double longitude;
   final String? jplKernelPath;
 
+  /// When false, skip the isolate refresh (fixture screenshots).
+  final bool loadHighPrecision;
+
   @override
-  State<_DayDetailsSheet> createState() => _DayDetailsSheetState();
+  State<DayDetailsSheet> createState() => DayDetailsSheetState();
 }
 
-class _DayDetailsSheetState extends State<_DayDetailsSheet> {
+class DayDetailsSheetState extends State<DayDetailsSheet> {
   late Map<String, dynamic> _currentEntry;
   bool _isHighPrecisionLoading = false;
   int _selectedTab = 0;
@@ -3379,7 +3384,9 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
   void initState() {
     super.initState();
     _currentEntry = widget.entry;
-    unawaited(_loadHighPrecisionData());
+    if (widget.loadHighPrecision) {
+      unawaited(_loadHighPrecisionData());
+    }
   }
 
   static List<Map<String, dynamic>> _extractObservanceList(

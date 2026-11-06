@@ -28,6 +28,7 @@ import 'package:nirnay_flutter/ui/astro/transit_positions.dart';
 import 'package:nirnay_flutter/ui/astro/widgets/transit_chart.dart';
 import 'package:nirnay_flutter/ui/astro/widgets/vastu_visuals.dart';
 import 'package:nirnay_flutter/ui/screens/home_screen.dart';
+import 'package:nirnay_flutter/ui/screens/muhurta_tabs.dart';
 import 'package:nirnay_flutter/ui/theme/app_theme.dart';
 
 Future<void> loadRealFonts() async {
@@ -61,6 +62,47 @@ Map<String, dynamic> todayFixture() =>
 late AppSettingsController settingsController;
 
 const fixtureTree = 'test/fixtures/astro_report/tree';
+
+Map<String, dynamic> panchangaTodayTree() =>
+    jsonDecode(File('$fixtureTree/panchanga/today.json').readAsStringSync())
+        as Map<String, dynamic>;
+
+List<Map<String, dynamic>> muhurtaItems(String key, {String? nameKey}) {
+  final details =
+      (panchangaTodayTree()['today'] as Map)['details'] as Map<String, dynamic>;
+  final raw = details[key] as List? ?? const [];
+  return [
+    for (final item in raw.whereType<Map<String, dynamic>>())
+      {
+        ...Map<String, dynamic>.from(item),
+        if (nameKey != null) 'name': item[nameKey] ?? item['name'],
+        'nature': item['nature'] ??
+            item['type'] ??
+            (item['is_auspicious'] == true
+                ? 'auspicious'
+                : item['is_auspicious'] == false
+                    ? 'inauspicious'
+                    : (item['quality'] ?? 'neutral')),
+        'start': item['start_iso'] ?? item['start'],
+        'end': item['end_iso'] ?? item['end'],
+      }
+  ];
+}
+
+Map<String, dynamic> monthDayEntry() {
+  final month = jsonDecode(
+          File('$fixtureTree/panchanga/month_2026_06.json').readAsStringSync())
+      as Map<String, dynamic>;
+  final cal = month['calendar'] as Map<String, dynamic>;
+  final day =
+      Map<String, dynamic>.from(cal['2026-06-15'] as Map<String, dynamic>);
+  day['muhurta_table'] = muhurtaItems('Muhurta_Full_Day');
+  day['choghadiya_table'] = muhurtaItems('Chogadiya_Full_Day');
+  day['hora_table'] = muhurtaItems('Hora_Full_Day', nameKey: 'ruler');
+  day['lagna_table'] = muhurtaItems('Lagna_Full_Day', nameKey: 'sign_name');
+  day['panchak_table'] = muhurtaItems('Panchak_Table');
+  return day;
+}
 
 Object? treeJson(String rel) =>
     jsonDecode(File('$fixtureTree/$rel.json').readAsStringSync());
@@ -116,6 +158,28 @@ Map<String, Widget Function()> screens() => {
           ),
       'divisional_d1': () => page((context) =>
           divisionalChartVisuals(context, treeJson('Divisional_Charts/D1'))),
+      'muhurta_tab_muhurt': () => MuhurtaTableTab(
+          items: muhurtaItems('Muhurta_Full_Day'), title: 'Muhurt'),
+      'muhurta_tab_choghadiya': () => MuhurtaTableTab(
+          items: muhurtaItems('Chogadiya_Full_Day'), title: 'Choghadiya'),
+      'muhurta_tab_hora': () => MuhurtaTableTab(
+          items: muhurtaItems('Hora_Full_Day', nameKey: 'ruler'),
+          title: 'Hora'),
+      'muhurta_tab_lagna': () => MuhurtaTableTab(
+          items: muhurtaItems('Lagna_Full_Day', nameKey: 'sign_name'),
+          title: 'Lagna'),
+      'muhurta_tab_panchak': () => MuhurtaTableTab(
+          items: muhurtaItems('Panchak_Table'), title: 'Panchak'),
+      'month_day_sheet': () => DayDetailsSheet(
+            date: DateTime(2026, 6, 15),
+            entry: monthDayEntry(),
+            scrollController: ScrollController(),
+            monthType: CalendarMonthType.amanta,
+            yearType: CalendarYearType.gujaratiSamvat,
+            latitude: 23.25,
+            longitude: 69.67,
+            loadHighPrecision: false,
+          ),
       'transits': () => page((context) => [
             TransitOverlay(
               natal: (treeJson('Divisional_Charts/D1')! as Map)

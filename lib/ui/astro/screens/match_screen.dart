@@ -157,27 +157,31 @@ class _MatchScreenState extends State<MatchScreen> {
     final total = (ak['adjusted_total'] as num?)?.toDouble() ?? 0;
     final a = (ashtakoota as Map?) ?? const {};
     String mode(String k) => _status((a[k] as Map?)?['status']);
+    final onHero = scheme.onPrimaryContainer;
+    final heroBg = scheme.primaryContainer;
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: scheme.primary.withValues(alpha: 0.10),
+        color: heroBg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: scheme.primary.withValues(alpha: 0.4)),
+        border: Border.all(color: scheme.primary.withValues(alpha: 0.45)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('ASHTAKOOTA',
-              style:
-                  theme.textTheme.labelMedium?.copyWith(color: scheme.primary)),
+              style: theme.textTheme.labelMedium?.copyWith(
+                  color: scheme.primary, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
           Text.rich(TextSpan(children: [
             TextSpan(
                 text: _num(total),
                 style: theme.textTheme.displaySmall
-                    ?.copyWith(fontWeight: FontWeight.w800)),
-            TextSpan(text: ' / 36', style: theme.textTheme.titleLarge),
+                    ?.copyWith(fontWeight: FontWeight.w800, color: onHero)),
+            TextSpan(
+                text: ' / 36',
+                style: theme.textTheme.titleLarge?.copyWith(color: onHero)),
           ])),
           const SizedBox(height: 8),
           ClipRRect(
@@ -188,11 +192,11 @@ class _MatchScreenState extends State<MatchScreen> {
           const SizedBox(height: 8),
           if (ak['restored_total'] != null)
             Text('After cancellations: ${ak['restored_total']}',
-                style: theme.textTheme.bodyMedium),
+                style: theme.textTheme.bodyMedium?.copyWith(color: onHero)),
           Text('With cancellations: ${mode('with_cancellations')}',
-              style: theme.textTheme.bodyMedium),
+              style: theme.textTheme.bodyMedium?.copyWith(color: onHero)),
           Text('Without cancellations: ${mode('without_cancellations')}',
-              style: theme.textTheme.bodyMedium),
+              style: theme.textTheme.bodyMedium?.copyWith(color: onHero)),
         ],
       ),
     );

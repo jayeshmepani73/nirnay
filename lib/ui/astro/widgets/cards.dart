@@ -402,7 +402,14 @@ class DataTableCard extends StatelessWidget {
                       color: cellColor?.call(r, c, _at(rows[r], c)),
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       alignment: Alignment.centerLeft,
-                      child: Text(displayText(_at(rows[r], c))),
+                      constraints:
+                          const BoxConstraints(maxWidth: 160, minHeight: 30),
+                      child: Text(
+                        displayText(_at(rows[r], c)),
+                        softWrap: true,
+                        overflow: TextOverflow.visible,
+                        style: theme.textTheme.bodySmall,
+                      ),
                     ),
                   ),
               ],

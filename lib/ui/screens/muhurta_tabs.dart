@@ -75,7 +75,7 @@ class MuhurtaTableTab extends StatelessWidget {
           ),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Column(
@@ -91,6 +91,7 @@ class MuhurtaTableTab extends StatelessWidget {
                       ),
                     Text(
                       name.toString(),
+                      softWrap: true,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                             color: textColor,
@@ -99,11 +100,16 @@ class MuhurtaTableTab extends StatelessWidget {
                   ],
                 ),
               ),
-              Text(
-                '$startTime - $endTime',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  '$startTime – $endTime',
+                  softWrap: true,
+                  textAlign: TextAlign.end,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                ),
               ),
             ],
           ),
