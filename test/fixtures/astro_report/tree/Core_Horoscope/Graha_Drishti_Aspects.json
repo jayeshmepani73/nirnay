@@ -1,0 +1,118 @@
+{
+  "Planet_Aspects": {
+    "Sun": {
+      "from_house": 4,
+      "aspects_houses": [
+        10
+      ],
+      "aspected_by": [
+        "Saturn"
+      ]
+    },
+    "Moon": {
+      "from_house": 9,
+      "aspects_houses": [
+        3
+      ],
+      "aspected_by": [
+        "Jupiter"
+      ]
+    },
+    "Mars": {
+      "from_house": 4,
+      "aspects_houses": [
+        7,
+        10,
+        11
+      ],
+      "aspected_by": [
+        "Saturn"
+      ]
+    },
+    "Mercury": {
+      "from_house": 5,
+      "aspects_houses": [
+        11
+      ],
+      "aspected_by": []
+    },
+    "Jupiter": {
+      "from_house": 3,
+      "aspects_houses": [
+        7,
+        9,
+        11
+      ],
+      "aspected_by": [
+        "Moon"
+      ]
+    },
+    "Venus": {
+      "from_house": 6,
+      "aspects_houses": [
+        12
+      ],
+      "aspected_by": []
+    },
+    "Saturn": {
+      "from_house": 2,
+      "aspects_houses": [
+        4,
+        8,
+        11
+      ],
+      "aspected_by": []
+    },
+    "Rahu": {
+      "from_house": 1,
+      "aspects_houses": [],
+      "aspected_by": []
+    },
+    "Ketu": {
+      "from_house": 7,
+      "aspects_houses": [],
+      "aspected_by": [
+        "Mars",
+        "Jupiter"
+      ]
+    }
+  },
+  "Mutual_Aspects": [
+    "Moon <-> Jupiter"
+  ],
+  "Houses_Aspected_By": {
+    "House_1": [],
+    "House_2": [],
+    "House_3": [
+      "Moon"
+    ],
+    "House_4": [
+      "Saturn"
+    ],
+    "House_5": [],
+    "House_6": [],
+    "House_7": [
+      "Mars",
+      "Jupiter"
+    ],
+    "House_8": [
+      "Saturn"
+    ],
+    "House_9": [
+      "Jupiter"
+    ],
+    "House_10": [
+      "Sun",
+      "Mars"
+    ],
+    "House_11": [
+      "Mars",
+      "Mercury",
+      "Jupiter",
+      "Saturn"
+    ],
+    "House_12": [
+      "Venus"
+    ]
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "Sun": {
+    "nakshatra": "Uttara Phalguni",
+    "pada": 1,
+    "gana": "Manushya",
+    "yoni": "Cow",
+    "nadi": "Adi",
+    "symbol": "Bed (Back)"
+  },
+  "Moon": {
+    "nakshatra": "Uttara Ashadha",
+    "pada": 3,
+    "gana": "Manushya",
+    "yoni": "Mongoose",
+    "nadi": "Antya",
+    "symbol": "Tusk"
+  },
+  "Mars": {
+    "nakshatra": "Purva Phalguni",
+    "pada": 2,
+    "gana": "Manushya",
+    "yoni": "Rat",
+    "nadi": "Madhya",
+    "symbol": "Bed (Front)"
+  },
+  "Mercury": {
+    "nakshatra": "Hasta",
+    "pada": 3,
+    "gana": "Deva",
+    "yoni": "Buffalo",
+    "nadi": "Adi",
+    "symbol": "Hand"
+  },
+  "Jupiter": {
+    "nakshatra": "Pushya",
+    "pada": 4,
+    "gana": "Deva",
+    "yoni": "Sheep",
+    "nadi": "Madhya",
+    "symbol": "Flower"
+  },
+  "Venus": {
+    "nakshatra": "Swati",
+    "pada": 2,
+    "gana": "Deva",
+    "yoni": "Buffalo",
+    "nadi": "Antya",
+    "symbol": "Coral"
+  },
+  "Saturn": {
+    "nakshatra": "Mrigashira",
+    "pada": 4,
+    "gana": "Deva",
+    "yoni": "Serpent",
+    "nadi": "Madhya",
+    "symbol": "Deer's Head"
+  },
+  "Rahu": {
+    "nakshatra": "Rohini",
+    "pada": 3,
+    "gana": "Manushya",
+    "yoni": "Serpent",
+    "nadi": "Antya",
+    "symbol": "Chariot"
+  },
+  "Ketu": {
+    "nakshatra": "Jyeshtha",
+    "pada": 1,
+    "gana": "Rakshasa",
+    "yoni": "Deer",
+    "nadi": "Adi",
+    "symbol": "Umbrella"
+  },
+  "Ascendant": {
+    "nakshatra": "Mrigashira",
+    "pada": 2,
+    "gana": "Deva",
+    "yoni": "Serpent",
+    "nadi": "Madhya",
+    "symbol": "Deer's Head"
+  }
+}

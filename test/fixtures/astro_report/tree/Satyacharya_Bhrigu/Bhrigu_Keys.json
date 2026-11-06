@@ -1,0 +1,16 @@
+{
+  "Permutation_Keys": {
+    "house_key_full": "Sun4-Moon9-Mars4-Mercury5-Jupiter3-Venus6-Saturn2-Rahu1-Ketu7",
+    "house_key_7": "Sun4-Moon9-Mars4-Mercury5-Jupiter3-Venus6-Saturn2",
+    "sign_key_full": "SunLeo-MoonCap-MarsLeo-MercuryVir-JupiterCan-VenusLib-SaturnGem-RahuTau-KetuSco",
+    "bhrigu_nandi_key": "Tau:Rahu|Gem:Saturn|Can:Jupiter|Leo:Mars,Sun|Vir:Mercury|Lib:Venus|Sco:Ketu|Cap:Moon",
+    "ascendant_sign": "Taurus"
+  },
+  "Bhrigu_Chakra_Paddhati": {
+    "current_age": 24.121785560372146,
+    "active_house_number": 1,
+    "active_sign_name": "Taurus",
+    "active_sign_id": 1,
+    "cycle_number": 3
+  }
+}

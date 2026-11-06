@@ -2015,6 +2015,221 @@ List<Widget> prasnaMathVisuals(BuildContext context, Object? data) {
   ];
 }
 
+List<Widget> planetKeyedTableVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  final maps = [
+    for (final v in d.values)
+      if (v is Map) _m(v)
+  ];
+  if (maps.isEmpty) {
+    return [
+      _card('Details', Icons.info_outline, [
+        KeyValueTable(rows: [
+          for (final e in d.entries) (humanize(e.key), _s(e.value)),
+        ]),
+      ]),
+    ];
+  }
+  final cols = maps.first.keys.take(6).toList();
+  return [
+    _card('By planet', Icons.public, [
+      DataTableCard(columns: [
+        'Planet',
+        for (final c in cols) humanize(c)
+      ], rows: [
+        for (final e in d.entries)
+          if (e.value is Map) [e.key, for (final c in cols) _s(_m(e.value)[c])],
+      ]),
+    ]),
+  ];
+}
+
+List<Widget> specialLagnaVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    _card('Special lagnas', Icons.explore_outlined, [
+      DataTableCard(columns: const [
+        'Lagna',
+        'Sign',
+        'Degree',
+        'Longitude'
+      ], rows: [
+        for (final e in d.entries)
+          [
+            humanize(e.key),
+            _s(_m(e.value)['sign'] ?? _m(e.value)['Sign']),
+            _s(_m(e.value)['degree'] ??
+                _m(e.value)['Degree'] ??
+                _m(e.value)['deg']),
+            _lon(_m(e.value)['lon'] ??
+                _m(e.value)['longitude'] ??
+                _m(e.value)['Longitude']),
+          ],
+      ]),
+    ]),
+  ];
+}
+
+List<Widget> aspectVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    for (final e in d.entries)
+      _card(humanize(e.key), Icons.share_outlined, [
+        if (e.value is List)
+          BulletList(items: _l(e.value).map(_s).toList())
+        else if (e.value is Map &&
+            _m(e.value).values.every((v) => v is List || _scalarish(v)))
+          KeyValueTable(rows: [
+            for (final x in _m(e.value).entries) (humanize(x.key), _s(x.value)),
+          ])
+        else if (e.value is Map)
+          for (final x in _m(e.value).entries) ...[
+            _Sub(humanize(x.key)),
+            Text(_s(x.value), softWrap: true),
+          ]
+        else
+          Text(_s(e.value), softWrap: true),
+      ]),
+  ];
+}
+
+List<Widget> westernAspectVisuals(BuildContext context, Object? data) {
+  final rows = _l(data).map(_m).toList();
+  if (rows.isEmpty) {
+    return [_empty('No western aspects.')];
+  }
+  final cols = rows.first.keys.take(6).toList();
+  return [
+    _card('Western aspects', Icons.architecture, [
+      DataTableCard(columns: [
+        for (final c in cols) humanize(c)
+      ], rows: [
+        for (final r in rows) [for (final c in cols) _s(r[c])],
+      ]),
+    ]),
+  ];
+}
+
+List<Widget> bhavaChalitVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  final houses = _m(d['houses']);
+  return [
+    StatGrid(tiles: [
+      StatTile(label: 'System', value: _s(d['system'])),
+      StatTile(label: 'Ayanamsa', value: _s(d['ayanamsa'])),
+      StatTile(label: 'Chart', value: _s(d['chart'])),
+    ]),
+    if (houses.isNotEmpty)
+      _card('Bhava chalit houses', Icons.home_outlined, [
+        DataTableCard(columns: [
+          'House',
+          for (final c in _m(houses.values.first).keys.take(5)) humanize(c)
+        ], rows: [
+          for (final e in houses.entries)
+            [
+              keyLabel(e.key, houses: houseKeyed(houses.keys)),
+              for (final c in _m(houses.values.first).keys.take(5))
+                _s(_m(e.value)[c]),
+            ],
+        ]),
+      ]),
+  ];
+}
+
+List<Widget> samhitaVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    StatGrid(tiles: [
+      StatTile(label: 'Report', value: _s(d['report_type'])),
+      StatTile(label: 'Time', value: _s(d['timestamp'])),
+    ]),
+    for (final e in d.entries)
+      if (!{'report_type', 'timestamp'}.contains(e.key))
+        _card(humanize(e.key), Icons.public, [
+          if (e.value is Map)
+            KeyValueTable(rows: [
+              for (final x in _m(e.value).entries)
+                if (_scalarish(x.value)) (humanize(x.key), _s(x.value)),
+            ])
+          else if (e.value is List)
+            BulletList(items: _l(e.value).map(_s).toList())
+          else
+            Text(_s(e.value), softWrap: true),
+        ]),
+  ];
+}
+
+List<Widget> samudrikaVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    StatGrid(tiles: [
+      StatTile(label: 'Harmony', value: _num(d['harmony_percentage'], '%')),
+      StatTile(label: 'Verdict', value: _s(d['overall_verdict'])),
+      StatTile(label: 'Paradigm', value: _s(d['paradigm'])),
+    ]),
+    for (final k in [
+      'dimensional_analysis',
+      'qualitative_analysis',
+      'astrological_correlations',
+    ])
+      if (d[k] != null)
+        _card(humanize(k), Icons.face_retouching_natural, [
+          if (_m(d[k]).isNotEmpty)
+            KeyValueTable(rows: [
+              for (final e in _m(d[k]).entries)
+                if (_scalarish(e.value)) (humanize(e.key), _s(e.value)),
+            ])
+          else
+            Text(_s(d[k]), softWrap: true),
+        ]),
+  ];
+}
+
+List<Widget> satyacharyaVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    for (final e in d.entries)
+      _card(humanize(e.key), Icons.star_outline, [
+        if (e.value is Map)
+          KeyValueTable(rows: [
+            for (final x in _m(e.value).entries)
+              if (_scalarish(x.value)) (humanize(x.key), _s(x.value)),
+          ])
+        else
+          Text(_s(e.value), softWrap: true),
+      ]),
+  ];
+}
+
+List<Widget> bhriguBinduVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    StatGrid(tiles: [
+      StatTile(label: 'Sign', value: _s(d['sign'])),
+      StatTile(label: 'House', value: _house(d['house'])),
+      StatTile(
+          label: 'Longitude', value: _lon(d['longitude'], d['longitude_dms'])),
+    ]),
+  ];
+}
+
+List<Widget> bhriguKeysVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    for (final e in d.entries)
+      _card(humanize(e.key), Icons.vpn_key_outlined, [
+        if (e.value is List)
+          BulletList(items: _l(e.value).map(_s).toList())
+        else if (e.value is Map)
+          KeyValueTable(rows: [
+            for (final x in _m(e.value).entries) (humanize(x.key), _s(x.value)),
+          ])
+        else
+          Text(_s(e.value), softWrap: true),
+      ]),
+  ];
+}
+
 const Map<String, List<Widget> Function(BuildContext, Object?)>
     designedReports = {
   'Jaimini/Chara_Karakas': charaKarakaVisuals,
@@ -2076,4 +2291,20 @@ const Map<String, List<Widget> Function(BuildContext, Object?)>
   'Dynamic_Anchors/Sakuna_Omen_Report': sakunaVisuals,
   'Dynamic_Anchors/Katapayadi_Numerology_Report': katapayadiVisuals,
   'Dynamic_Anchors/Prasna_Mathematics': prasnaMathVisuals,
+  'Core_Horoscope/Special_Lagnas': specialLagnaVisuals,
+  'Core_Horoscope/Combustion_Details': planetKeyedTableVisuals,
+  'Core_Horoscope/Nakshatra_Attributes': planetKeyedTableVisuals,
+  'Core_Horoscope/Sign_Attributes': planetKeyedTableVisuals,
+  'Core_Horoscope/Sphutas': planetKeyedTableVisuals,
+  'Core_Horoscope/Planetary_Analysis': planetKeyedTableVisuals,
+  'Core_Horoscope/BPHS_Deep_Features': planetKeyedTableVisuals,
+  'Core_Horoscope/Graha_Drishti_Aspects': aspectVisuals,
+  'Core_Horoscope/Rashi_Drishti_Aspects': aspectVisuals,
+  'Core_Horoscope/Western_Aspects': westernAspectVisuals,
+  'Core_Horoscope/Bhava_Chalit_Chart': bhavaChalitVisuals,
+  'Dynamic_Anchors/Samhita_Mundane_Report': samhitaVisuals,
+  'Dynamic_Anchors/Samudrika_Physiognomy_Report': samudrikaVisuals,
+  'Satyacharya_Bhrigu/Satyacharya_Report': satyacharyaVisuals,
+  'Satyacharya_Bhrigu/Bhrigu_Bindu': bhriguBinduVisuals,
+  'Satyacharya_Bhrigu/Bhrigu_Keys': bhriguKeysVisuals,
 };
