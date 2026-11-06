@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../auto_view.dart';
+
 import 'cards.dart';
 import 'humanize.dart';
 import 'kundli_chart.dart';
@@ -2230,6 +2232,126 @@ List<Widget> bhriguKeysVisuals(BuildContext context, Object? data) {
   ];
 }
 
+List<Widget> ankaYantraVisuals(BuildContext context, Object? data) {
+  final yantras = _m(_m(data)['Navagraha_Yantras']);
+  if (yantras.isEmpty) {
+    return [_empty('No yantras in this report.')];
+  }
+  return [
+    for (final e in yantras.entries)
+      _card(humanize(e.key), Icons.grid_4x4, [
+        if (_l(_m(e.value)['square']).isNotEmpty) ...[
+          MagicSquare(grid: [
+            for (final row in _l(_m(e.value)['square'])) _l(row),
+          ]),
+          Text(
+            [
+              if (_m(e.value)['magic_constant'] != null)
+                'Sum ${_s(_m(e.value)['magic_constant'])}',
+              if (_m(e.value)['valid'] == true) 'valid',
+              if (_m(e.value)['valid'] == false) 'not valid',
+              if (_m(e.value)['type'] != null) _s(_m(e.value)['type']),
+            ].join(' · '),
+            softWrap: true,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+        KeyValueTable(rows: [
+          for (final x in _m(e.value).entries)
+            if (x.key != 'square' && _scalarish(x.value))
+              (humanize(x.key), _s(x.value)),
+        ]),
+      ]),
+  ];
+}
+
+List<Widget> kalaNirnayaVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    for (final e in d.entries)
+      _card(humanize(e.key), Icons.event_available, [
+        if (e.value is Map)
+          KeyValueTable(rows: [
+            for (final x in _m(e.value).entries) (humanize(x.key), _s(x.value)),
+          ])
+        else if (e.value is List)
+          BulletList(items: _l(e.value).map(_s).toList())
+        else
+          Text(_s(e.value), softWrap: true),
+      ]),
+  ];
+}
+
+List<Widget> suryaSiddhantaVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  final planets = _m(d['Planets']);
+  final cols = planets.isEmpty
+      ? <String>[]
+      : _m(planets.values.first).keys.take(5).toList();
+  return [
+    StatGrid(tiles: [
+      StatTile(label: 'UTC', value: _s(d['Datetime_UTC'])),
+      StatTile(label: 'Julian day', value: _s(d['Julian_Day_UTC'])),
+      StatTile(label: 'Ahargana', value: _s(d['Surya_Siddhanta_Ahargana'])),
+    ]),
+    if (_m(d['Vedanga_Jyotisha']).isNotEmpty)
+      _card('Vedanga jyotisha', Icons.brightness_5, [
+        KeyValueTable(rows: [
+          for (final e in _m(d['Vedanga_Jyotisha']).entries)
+            (humanize(e.key), _s(e.value)),
+        ]),
+      ]),
+    if (cols.isNotEmpty)
+      _card('Planets (Surya Siddhanta)', Icons.public, [
+        DataTableCard(columns: [
+          'Planet',
+          for (final c in cols) humanize(c)
+        ], rows: [
+          for (final e in planets.entries)
+            [e.key, for (final c in cols) _s(_m(e.value)[c])],
+        ]),
+      ]),
+  ];
+}
+
+List<Widget> dashaTimelineVisuals(BuildContext context, Object? data) {
+  final periods = periodsFromJson(data);
+  if (periods != null) {
+    final now = nowFor(periods);
+    return [
+      InfoCard(
+        title: 'Running periods',
+        icon: Icons.timelapse,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TimelineStrip(periods: periods, now: now),
+            const SizedBox(height: 8),
+            TimelineView(periods: periods, now: now),
+          ],
+        ),
+      ),
+    ];
+  }
+  final d = _m(data);
+  if (d.isEmpty) {
+    return [_empty('No dasha periods in this report.')];
+  }
+  return [
+    for (final e in d.entries)
+      _card(humanize(e.key), Icons.timeline, [
+        if (e.value is Map)
+          KeyValueTable(rows: [
+            for (final x in _m(e.value).entries) (humanize(x.key), _s(x.value)),
+          ])
+        else if (e.value is List)
+          BulletList(items: _l(e.value).map(_s).toList())
+        else
+          Text(_s(e.value), softWrap: true),
+      ]),
+  ];
+}
+
 const Map<String, List<Widget> Function(BuildContext, Object?)>
     designedReports = {
   'Jaimini/Chara_Karakas': charaKarakaVisuals,
@@ -2307,4 +2429,41 @@ const Map<String, List<Widget> Function(BuildContext, Object?)>
   'Satyacharya_Bhrigu/Satyacharya_Report': satyacharyaVisuals,
   'Satyacharya_Bhrigu/Bhrigu_Bindu': bhriguBinduVisuals,
   'Satyacharya_Bhrigu/Bhrigu_Keys': bhriguKeysVisuals,
+  'Classical_Texts/Anka_Yantra_Report': ankaYantraVisuals,
+  'Classical_Texts/Kala_Nirnaya_Report': kalaNirnayaVisuals,
+  'Classical_Texts/Surya_Siddhanta_Ephemeris': suryaSiddhantaVisuals,
+  'Dashas/Ashtakavarga_Dasha': dashaTimelineVisuals,
+  'Dashas/BPHS_Amshayu_Ayur_Dasha': dashaTimelineVisuals,
+  'Dashas/BPHS_Chakra_Dasha': dashaTimelineVisuals,
+  'Dashas/BPHS_Karaka_Dasha': dashaTimelineVisuals,
+  'Dashas/BPHS_Kendra_Dasha': dashaTimelineVisuals,
+  'Dashas/BPHS_Naisargika_Dasha': dashaTimelineVisuals,
+  'Dashas/BPHS_Panchasvara_Dasha': dashaTimelineVisuals,
+  'Dashas/BPHS_Pindayu_Ayur_Dasha': dashaTimelineVisuals,
+  'Dashas/BPHS_Sandhya_Dasha': dashaTimelineVisuals,
+  'Dashas/BPHS_Saptashiti_Dasha': dashaTimelineVisuals,
+  'Dashas/BPHS_Shastihayani_Dasha': dashaTimelineVisuals,
+  'Dashas/BPHS_Shishu_Dasha': dashaTimelineVisuals,
+  'Dashas/BPHS_Sthira_Dasha': dashaTimelineVisuals,
+  'Dashas/BPHS_Tara_Dasha': dashaTimelineVisuals,
+  'Dashas/BPHS_Trikona_Dasha': dashaTimelineVisuals,
+  'Dashas/BPHS_Yogardha_Dasha': dashaTimelineVisuals,
+  'Dashas/Conditional_Dasha_Status': dashaTimelineVisuals,
+  'Dashas/Conditional_Dashas_Full': dashaTimelineVisuals,
+  'Dashas/Jaimini_Chara_Dasha': dashaTimelineVisuals,
+  'Dashas/Jaimini_Chara_Paryaya': dashaTimelineVisuals,
+  'Dashas/Jaimini_Drekkana_Dasha': dashaTimelineVisuals,
+  'Dashas/Jaimini_Drig_Dasha': dashaTimelineVisuals,
+  'Dashas/Jaimini_Mandooka_Dasha': dashaTimelineVisuals,
+  'Dashas/Jaimini_Moola_Dasha': dashaTimelineVisuals,
+  'Dashas/Jaimini_Narayana_Dasha': dashaTimelineVisuals,
+  'Dashas/Jaimini_Navamsha_Dasha': dashaTimelineVisuals,
+  'Dashas/Jaimini_Sthira_Dasha': dashaTimelineVisuals,
+  'Dashas/Jaimini_Surya_Dasha': dashaTimelineVisuals,
+  'Dashas/Jaimini_Trikona_Dasha': dashaTimelineVisuals,
+  'Dashas/Kaala_Chakra_Dasha': dashaTimelineVisuals,
+  'Dashas/Satyacharya_Dasha_Timeline': dashaTimelineVisuals,
+  'Dashas/Tajika_Mudda_Dasha': dashaTimelineVisuals,
+  'Dashas/Vimsottari_Dasha_Timeline': dashaTimelineVisuals,
+  'Dashas/Yogini_Dasha_Timeline': dashaTimelineVisuals,
 };

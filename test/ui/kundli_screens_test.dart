@@ -137,10 +137,11 @@ void main() {
     ]);
     await _pump(
         tester,
-        AreaScreen(
-            controller: c,
-            title: 'Planets & Houses',
-            folders: const ['Core_Horoscope']));
+        AreaScreen(controller: c, title: 'Planets & Houses', sections: const [
+          'Core_Horoscope/Dispositors',
+          'Core_Horoscope/Natal_Horoscope_Analysis',
+          'Core_Horoscope/Planetary_States',
+        ]));
     await tester.pump();
     expect(find.byType(Tab), findsNWidgets(3));
     await _pump(tester, YogasScreen(controller: c));

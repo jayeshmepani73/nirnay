@@ -1,0 +1,18 @@
+{
+  "Shodashottari": {
+    "applicable": false,
+    "reason": "Birth is Shukla Paksha, Lagna in Sun Hora. (Shukla+SunHora)"
+  },
+  "Dwisaptati_Sama": {
+    "applicable": false,
+    "reason": "LagnaLord in 7th or 7thLord in Lagna"
+  },
+  "Dwadashottari": {
+    "applicable": false,
+    "reason": "Lagna Navamsa is Virgo. (Not Venus Owned)"
+  },
+  "Shat_Trimshat_Sama": {
+    "applicable": false,
+    "reason": "Birth is Night, Lagna in Sun Hora. (Night+SunHora)"
+  }
+}

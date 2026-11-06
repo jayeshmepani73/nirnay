@@ -8,6 +8,7 @@ import 'plots.dart';
 import 'report_scope.dart';
 import 'timeline.dart';
 import 'transit_chart.dart';
+import 'vastu_visuals.dart';
 
 /// Dedicated visuals for the panchanga, muhurta, svara, prashna, transit
 /// and marriage report files. Each builder returns cards shown above the
@@ -820,6 +821,12 @@ List<Widget> kpCuspsVisuals(BuildContext context, Object? data) {
   ];
 }
 
+List<Widget> vastuAyadiReportVisuals(BuildContext context, Object? data) =>
+    vastuVisuals(context, data);
+
+List<Widget> vastuShadvargaReportVisuals(BuildContext context, Object? data) =>
+    vastuVisuals(context, null, data);
+
 /// File path → dedicated builder for the files above.
 const Map<String, ReportBuilder> reportVisuals = {
   'Jaimini/Arudha_Padas': arudhaVisuals,
@@ -836,6 +843,8 @@ const Map<String, ReportBuilder> reportVisuals = {
   'Relationship/Master_Marriage_Analysis': marriageVisuals,
   'KP/KP_System': kpSystemVisuals,
   'KP/KP_Cusps_Detailed': kpCuspsVisuals,
+  'Panchanga_Muhurta/Vastu_Ayadi_Report': vastuAyadiReportVisuals,
+  'Classical_Texts/Vastu_Ayadi_Shadvarga_Report': vastuShadvargaReportVisuals,
 };
 
 /// Reports whose builder shows every value, so the raw data card is left
@@ -851,4 +860,6 @@ const completeVisuals = {
   'Relationship/Master_Marriage_Analysis',
   'KP/KP_System',
   'KP/KP_Cusps_Detailed',
+  'Panchanga_Muhurta/Vastu_Ayadi_Report',
+  'Classical_Texts/Vastu_Ayadi_Shadvarga_Report',
 };

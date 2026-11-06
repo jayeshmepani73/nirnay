@@ -1,0 +1,50 @@
+[
+  {
+    "sign": "Leo",
+    "duration": 12.0
+  },
+  {
+    "sign": "Virgo",
+    "duration": 12.0
+  },
+  {
+    "sign": "Libra",
+    "duration": 12.0
+  },
+  {
+    "sign": "Scorpio",
+    "duration": 12.0
+  },
+  {
+    "sign": "Sagittarius",
+    "duration": 12.0
+  },
+  {
+    "sign": "Capricorn",
+    "duration": 12.0
+  },
+  {
+    "sign": "Aquarius",
+    "duration": 12.0
+  },
+  {
+    "sign": "Pisces",
+    "duration": 12.0
+  },
+  {
+    "sign": "Aries",
+    "duration": 12.0
+  },
+  {
+    "sign": "Taurus",
+    "duration": 12.0
+  },
+  {
+    "sign": "Gemini",
+    "duration": 12.0
+  },
+  {
+    "sign": "Cancer",
+    "duration": 12.0
+  }
+]

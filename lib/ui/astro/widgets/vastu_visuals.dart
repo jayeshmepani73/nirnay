@@ -603,7 +603,9 @@ List<Widget> _ayadiFormula(BuildContext context, Map<String, Object?> a) {
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(children: [
           SizedBox(
-              width: 92, child: Text(label, style: theme.textTheme.bodySmall)),
+              width: 72,
+              child: Text(label,
+                  softWrap: true, style: theme.textTheme.bodySmall)),
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(4),
@@ -615,7 +617,10 @@ List<Widget> _ayadiFormula(BuildContext context, Map<String, Object?> a) {
             ),
           ),
           const SizedBox(width: 8),
-          Text('${n(v)} of ${n(max)}'),
+          Flexible(
+            child: Text('${n(v)} of ${n(max)}',
+                softWrap: true, textAlign: TextAlign.end),
+          ),
         ]),
       );
   final suit = '${an['overall_suitability'] ?? ''}';
@@ -625,15 +630,19 @@ List<Widget> _ayadiFormula(BuildContext context, Map<String, Object?> a) {
       subtitle: 'Sample plot ${n(dims['length'])} × ${n(dims['width'])} '
           'units, perimeter ${n(dims['perimeter'])}, area ${n(dims['area'])}',
       icon: Icons.balance,
-      trailing: suit.isEmpty
-          ? null
-          : VerdictPill('Suitability: $suit',
-              color: suit == 'High'
-                  ? Colors.green.shade700
-                  : suit == 'Low'
-                      ? theme.colorScheme.error
-                      : Colors.amber.shade800),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (suit.isNotEmpty) ...[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: VerdictPill('Suitability: $suit',
+                color: suit == 'High'
+                    ? Colors.green.shade700
+                    : suit == 'Low'
+                        ? theme.colorScheme.error
+                        : Colors.amber.shade800),
+          ),
+          const SizedBox(height: 8),
+        ],
         bar('Aaya (income)', av, 12, Colors.green.shade700),
         bar('Vyaya (outflow)', vv, 10, theme.colorScheme.error),
         const SizedBox(height: 4),
@@ -715,6 +724,19 @@ List<Widget> _shadvarga(BuildContext context, Map<String, Object?> s) {
   final verdict = '${mv['verdict'] ?? ''}';
   final good = verdict.toUpperCase() == 'AUSPICIOUS';
   return [
+    StatGrid(tiles: [
+      StatTile(
+          label: 'Verdict',
+          value: humanize(verdict.toLowerCase()),
+          caption: sample,
+          icon: Icons.balance,
+          color: good ? Colors.green.shade700 : null),
+      StatTile(
+          label: 'Good measures',
+          value:
+              '${rows.where((r) => r.$2 == 'Good').length} of ${rows.where((r) => r.$2 != 'Info').length}',
+          icon: Icons.verified_outlined),
+    ]),
     ScoreHero(
       title: 'Ayadi shadvarga',
       score: '${rows.where((r) => r.$2 == 'Good').length}',

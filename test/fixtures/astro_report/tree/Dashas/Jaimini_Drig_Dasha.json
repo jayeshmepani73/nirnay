@@ -1,0 +1,74 @@
+[
+  {
+    "sign": 9,
+    "duration": 7,
+    "start_age": 0,
+    "end_age": 7
+  },
+  {
+    "sign": 1,
+    "duration": 5,
+    "start_age": 7,
+    "end_age": 12
+  },
+  {
+    "sign": 4,
+    "duration": 12,
+    "start_age": 12,
+    "end_age": 24
+  },
+  {
+    "sign": 7,
+    "duration": 9,
+    "start_age": 24,
+    "end_age": 33
+  },
+  {
+    "sign": 10,
+    "duration": 8,
+    "start_age": 33,
+    "end_age": 41
+  },
+  {
+    "sign": 0,
+    "duration": 4,
+    "start_age": 41,
+    "end_age": 45
+  },
+  {
+    "sign": 3,
+    "duration": 6,
+    "start_age": 45,
+    "end_age": 51
+  },
+  {
+    "sign": 6,
+    "duration": 12,
+    "start_age": 51,
+    "end_age": 63
+  },
+  {
+    "sign": 11,
+    "duration": 9,
+    "start_age": 63,
+    "end_age": 72
+  },
+  {
+    "sign": 2,
+    "duration": 4,
+    "start_age": 72,
+    "end_age": 76
+  },
+  {
+    "sign": 5,
+    "duration": 12,
+    "start_age": 76,
+    "end_age": 88
+  },
+  {
+    "sign": 8,
+    "duration": 8,
+    "start_age": 88,
+    "end_age": 96
+  }
+]

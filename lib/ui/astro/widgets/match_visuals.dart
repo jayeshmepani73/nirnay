@@ -183,7 +183,7 @@ class VerdictTable extends StatelessWidget {
     return Table(
       columnWidths: const {
         0: FlexColumnWidth(1.2),
-        1: IntrinsicColumnWidth(),
+        1: FlexColumnWidth(0.8),
         2: FlexColumnWidth(1.6),
       },
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
