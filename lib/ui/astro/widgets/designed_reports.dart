@@ -1525,6 +1525,496 @@ const nakshatraNames = [
 ];
 
 /// File → builder for the layouts above.
+
+// ---------------------------------------------------------------- Batch 2
+
+List<Widget> deathLongevityVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  final p1 = _m(d['Part_1_Ayurdaya_Calculated_Longevity_Ages']);
+  final p8 = _m(d['Part_8_Final_Synthesis']);
+  return [
+    _card('Calculated longevity', Icons.hourglass_bottom, [
+      StatGrid(tiles: [
+        StatTile(
+            label: 'Selected method',
+            value: _s(p1['Method_Selected']),
+            caption: _num(p1['Selected_Years'], 'years')),
+        StatTile(
+            label: 'Average lifespan',
+            value: _num(p1['Calculated_Average_Lifespan'], 'years')),
+        for (final k in [
+          'Pindayu_Years',
+          'Amsayu_Years',
+          'Nisargayu_Years',
+        ])
+          if (p1[k] != null)
+            StatTile(label: humanize(k), value: _num(p1[k], 'years')),
+      ]),
+      if (_m(p1['Strengths_Virupas']).isNotEmpty)
+        DataTableCard(columns: const [
+          'Measure',
+          'Virupas'
+        ], rows: [
+          for (final e in _m(p1['Strengths_Virupas']).entries)
+            [humanize(e.key), _s(e.value)],
+        ]),
+    ]),
+    for (final (k, title, icon) in [
+      (
+        'Part_2_The_Timing_Engine_When_Dasha_Transits',
+        'Timing (when)',
+        Icons.schedule
+      ),
+      ('Part_3_The_Mode_Engine_How', 'Mode (how)', Icons.healing),
+      ('Part_4_The_Location_Engine_Where', 'Location (where)', Icons.place),
+      ('Part_5_The_Karmic_Engine_Why', 'Karma (why)', Icons.auto_awesome),
+      (
+        'Part_6_The_Astringent_Modifiers_Vulnerabilities',
+        'Vulnerabilities',
+        Icons.warning_amber
+      ),
+      ('Part_7_Protective_Factors', 'Protective factors', Icons.shield),
+    ])
+      if (d[k] != null)
+        _card(title, icon, [
+          for (final e in _m(d[k]).entries) ...[
+            _Sub(humanize(e.key)),
+            if (e.value is Map)
+              KeyValueTable(rows: [
+                for (final x in _m(e.value).entries)
+                  if (_scalarish(x.value)) (humanize(x.key), _s(x.value)),
+              ])
+            else if (e.value is List)
+              BulletList(items: _l(e.value).map(_s).toList())
+            else
+              Text(_s(e.value), softWrap: true),
+          ],
+        ]),
+    if (p8.isNotEmpty)
+      _card('Final synthesis', Icons.summarize_outlined, [
+        for (final e in p8.entries)
+          if (e.value is Map) ...[
+            _Sub(humanize(e.key)),
+            KeyValueTable(rows: [
+              for (final x in _m(e.value).entries)
+                (humanize(x.key), _s(x.value)),
+            ]),
+          ] else if (e.value is List) ...[
+            _Sub(humanize(e.key)),
+            BulletList(items: _l(e.value).map(_s).toList()),
+          ] else
+            KeyValueTable(rows: [(humanize(e.key), _s(e.value))]),
+      ]),
+  ];
+}
+
+bool _scalarish(Object? v) =>
+    v == null ||
+    v is num ||
+    v is String ||
+    v is bool ||
+    (v is List && v.length <= 8 && v.every(_scalarish));
+
+List<Widget> nadiReportVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    for (final e in d.entries)
+      _card(humanize(e.key), Icons.menu_book_outlined, [
+        if (_m(e.value)['system'] != null)
+          Text(_s(_m(e.value)['system']),
+              style: Theme.of(context).textTheme.titleSmall),
+        if (_m(e.value)['note'] != null || _m(e.value)['rule'] != null)
+          Text(_s(_m(e.value)['note'] ?? _m(e.value)['rule']), softWrap: true),
+        if (_m(e.value)['basis'] != null)
+          KeyValueTable(rows: [('Basis', _s(_m(e.value)['basis']))]),
+        for (final nested in _m(e.value).entries)
+          if (!_scalarish(nested.value) &&
+              !{'system', 'note', 'rule', 'basis'}.contains(nested.key)) ...[
+            _Sub(humanize(nested.key)),
+            if (nested.value is List && _l(nested.value).every((x) => x is Map))
+              DataTableCard(columns: [
+                for (final c in _m(_l(nested.value).first).keys) humanize(c)
+              ], rows: [
+                for (final r in _l(nested.value).map(_m))
+                  [for (final c in _m(_l(nested.value).first).keys) _s(r[c])],
+              ])
+            else if (nested.value is Map)
+              KeyValueTable(rows: [
+                for (final x in _m(nested.value).entries)
+                  if (_scalarish(x.value)) (humanize(x.key), _s(x.value)),
+              ])
+            else
+              Text(_s(nested.value), softWrap: true),
+          ],
+      ]),
+  ];
+}
+
+List<Widget> shadbalaVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  final totals = _m(d['Totals']);
+  final analysis = _m(d['Analysis']);
+  return [
+    if (totals.isNotEmpty)
+      _card('Total strength (virupa)', Icons.fitness_center, [
+        BarChartView(data: [
+          for (final e in totals.entries)
+            if (e.value is num) Datum(e.key, (e.value! as num).toDouble()),
+        ]),
+        DataTableCard(columns: const [
+          'Planet',
+          'Virupas'
+        ], rows: [
+          for (final e in totals.entries) [e.key, _s(e.value)],
+        ]),
+      ]),
+    if (_m(analysis['by_planet']).isNotEmpty)
+      _card('Analysis by planet', Icons.analytics_outlined, [
+        for (final e in _m(analysis['by_planet']).entries) ...[
+          _Sub(e.key),
+          KeyValueTable(rows: [
+            for (final x in _m(e.value).entries) (humanize(x.key), _s(x.value)),
+          ]),
+        ],
+      ]),
+    if (_l(analysis['ranking']).isNotEmpty)
+      _card('Ranking', Icons.leaderboard_outlined, [
+        BulletList(items: [
+          for (final (i, x) in _l(analysis['ranking']).indexed)
+            '${i + 1}. ${_s(x)}',
+        ]),
+      ]),
+    if (_m(d['Breakdown']).isNotEmpty)
+      _card('Six-fold breakdown', Icons.pie_chart_outline, [
+        for (final e in _m(d['Breakdown']).entries) ...[
+          _Sub(humanize(e.key)),
+          if (e.value is Map && _m(e.value).values.every((v) => v is num))
+            BarChartView(data: [
+              for (final x in _m(e.value).entries)
+                Datum(x.key, (x.value! as num).toDouble()),
+            ])
+          else
+            KeyValueTable(rows: [
+              for (final x in _m(e.value).entries)
+                (humanize(x.key), _s(x.value)),
+            ]),
+        ],
+      ]),
+    if (_m(d['Bhava_Bala']).isNotEmpty)
+      _card('House strength (bhava bala)', Icons.home_outlined, [
+        for (final e in _m(d['Bhava_Bala']).entries) ...[
+          _Sub(humanize(e.key)),
+          if (e.value is Map && houseKeyed(_m(e.value).keys))
+            DataTableCard(columns: const [
+              'House',
+              'Value'
+            ], rows: [
+              for (final x in _m(e.value).entries)
+                [keyLabel(x.key, houses: true), _s(x.value)],
+            ])
+          else if (e.value is Map)
+            for (final c in _m(e.value).entries) ...[
+              _Sub(humanize(c.key)),
+              if (c.value is Map && houseKeyed(_m(c.value).keys))
+                DataTableCard(columns: const [
+                  'House',
+                  'Value'
+                ], rows: [
+                  for (final x in _m(c.value).entries)
+                    [keyLabel(x.key, houses: true), _s(x.value)],
+                ])
+              else
+                KeyValueTable(rows: [
+                  for (final x in _m(c.value).entries)
+                    (humanize(x.key), _s(x.value)),
+                ]),
+            ]
+          else
+            Text(_s(e.value), softWrap: true),
+        ],
+      ]),
+  ];
+}
+
+List<Widget> vimshopakaVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    for (final e in d.entries)
+      _card(humanize(e.key), Icons.stars_outlined, [
+        BarChartView(data: [
+          for (final p in _m(e.value).entries)
+            if (p.value is num) Datum(p.key, (p.value! as num).toDouble()),
+        ]),
+        DataTableCard(columns: const [
+          'Planet',
+          'Bala'
+        ], rows: [
+          for (final p in _m(e.value).entries) [p.key, _s(p.value)],
+        ]),
+      ]),
+  ];
+}
+
+List<Widget> ashtakavargaVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  final sav = _m(d['Sarvashtakavarga']);
+  final pindas = _m(d['Shodhya_Pindas']);
+  return [
+    if (sav.isNotEmpty)
+      _card('Sarvashtakavarga bindus', Icons.grid_on, [
+        BarChartView(data: [
+          for (final e in sav.entries)
+            if (e.value is num)
+              Datum(keyLabel(e.key, signs: true).substring(0, 3),
+                  (e.value! as num).toDouble()),
+        ]),
+        DataTableCard(columns: const [
+          'Sign',
+          'Bindus'
+        ], rows: [
+          for (final e in sav.entries)
+            [keyLabel(e.key, signs: true), _s(e.value)],
+        ]),
+      ]),
+    if (pindas.isNotEmpty)
+      _card('Shodhya pindas', Icons.calculate_outlined, [
+        BarChartView(data: [
+          for (final e in pindas.entries)
+            if (e.value is num) Datum(e.key, (e.value! as num).toDouble()),
+        ]),
+        DataTableCard(columns: const [
+          'Planet',
+          'Pinda'
+        ], rows: [
+          for (final e in pindas.entries) [e.key, _s(e.value)],
+        ]),
+      ]),
+    if (_m(d['Bhinnashtakavarga']).isNotEmpty)
+      _card('Bhinnashtakavarga by planet', Icons.view_week_outlined, [
+        for (final e in _m(d['Bhinnashtakavarga']).entries) ...[
+          _Sub(e.key),
+          DataTableCard(columns: const [
+            'Sign',
+            'Bindus'
+          ], rows: [
+            for (final x in _m(e.value).entries)
+              [keyLabel(x.key, signs: true), _s(x.value)],
+          ]),
+        ],
+      ]),
+  ];
+}
+
+List<Widget> houseLordVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    _card('House lords', Icons.home_work_outlined, [
+      DataTableCard(columns: const [
+        'House',
+        'Sign',
+        'Lord',
+        'Lord in sign',
+        'Lord in house'
+      ], rows: [
+        for (final e in d.entries)
+          [
+            humanize(e.key),
+            _s(_m(e.value)['sign']),
+            _s(_m(e.value)['lord']),
+            _s(_m(e.value)['lord_placed_in_sign']),
+            _house(_m(e.value)['lord_placed_in_house']),
+          ],
+      ]),
+    ]),
+  ];
+}
+
+List<Widget> planetaryStateVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    _card('Planetary motion and dignity', Icons.public, [
+      DataTableCard(columns: const [
+        'Planet',
+        'Longitude',
+        'Speed / day',
+        'Retro',
+        'Combust',
+        'From Sun'
+      ], rows: [
+        for (final e in d.entries)
+          [
+            e.key,
+            _lon(_m(e.value)['lon']),
+            _num(_m(e.value)['speed_deg_per_day'], '°'),
+            _s(_m(e.value)['is_retrograde']),
+            _s(_m(e.value)['is_combust']),
+            _num(_m(e.value)['separation_from_sun'], '°'),
+          ],
+      ]),
+    ]),
+    for (final e in d.entries)
+      if (_l(_m(e.value)['notes']).isNotEmpty)
+        _card('${e.key} notes', Icons.notes, [
+          BulletList(items: _l(_m(e.value)['notes']).map(_s).toList()),
+        ]),
+  ];
+}
+
+List<Widget> sakunaVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    StatGrid(tiles: [
+      StatTile(label: 'Omen', value: _s(d['omen_observed'])),
+      StatTile(label: 'Direction', value: _s(d['direction'])),
+      StatTile(label: 'Base reading', value: _s(d['base_interpretation'])),
+      StatTile(label: 'Final reading', value: _s(d['final_interpretation'])),
+    ]),
+    _card('Context', Icons.pets, [
+      KeyValueTable(rows: [
+        ('Paradigm', _s(d['paradigm'])),
+        ('Astrological weather', _s(d['astrological_weather'])),
+      ]),
+      if (_m(d['details']).isNotEmpty)
+        KeyValueTable(rows: [
+          for (final e in _m(d['details']).entries)
+            (humanize(e.key), _s(e.value)),
+        ]),
+    ]),
+  ];
+}
+
+List<Widget> katapayadiVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    StatGrid(tiles: [
+      StatTile(label: 'Input', value: _s(d['input'])),
+      StatTile(label: 'Final number', value: _s(d['final_number'])),
+    ]),
+    _card('Derivation', Icons.numbers, [
+      KeyValueTable(rows: [
+        ('Rule', _s(d['rule'])),
+        ('Applies to', _s(d['applies_to'])),
+        ('Reversed digits', _s(d['reversed_digits'])),
+      ]),
+      if (_m(d['syllable_values']).isNotEmpty)
+        DataTableCard(columns: const [
+          'Syllable',
+          'Value'
+        ], rows: [
+          for (final e in _m(d['syllable_values']).entries)
+            [e.key, _s(e.value)],
+        ]),
+    ]),
+  ];
+}
+
+List<Widget> ishtaKashtaVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  // Either a planet map or a nested structure.
+  final planets = d.values.every((v) => v is Map) ? d : _m(d['planets'] ?? d);
+  return [
+    _card('Ishta and kashta phala', Icons.balance, [
+      DataTableCard(columns: [
+        'Planet',
+        for (final c in (planets.isEmpty
+            ? <String>[]
+            : _m(planets.values.first).keys.take(5)))
+          humanize(c)
+      ], rows: [
+        for (final e in planets.entries)
+          [
+            e.key,
+            for (final c in _m(planets.values.first).keys.take(5))
+              _s(_m(e.value)[c]),
+          ],
+      ]),
+    ]),
+  ];
+}
+
+List<Widget> avasthaVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  return [
+    for (final e in d.entries)
+      _card(humanize(e.key), Icons.mood, [
+        if (e.value is Map && _m(e.value).values.every(_scalarish))
+          KeyValueTable(rows: [
+            for (final x in _m(e.value).entries) (humanize(x.key), _s(x.value)),
+          ])
+        else if (e.value is Map)
+          for (final p in _m(e.value).entries) ...[
+            _Sub(humanize(p.key)),
+            KeyValueTable(rows: [
+              for (final x in _m(p.value).entries)
+                if (_scalarish(x.value)) (humanize(x.key), _s(x.value)),
+            ]),
+          ]
+        else
+          Text(_s(e.value), softWrap: true),
+      ]),
+  ];
+}
+
+List<Widget> dispositorVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  final maps = [
+    for (final v in d.values)
+      if (v is Map) _m(v),
+  ];
+  final sample = maps.isEmpty ? <String, Object?>{} : maps.first;
+  final cols = sample.keys.take(4).toList();
+  return [
+    _card('Dispositors', Icons.account_tree_outlined, [
+      if (cols.isNotEmpty)
+        DataTableCard(columns: [
+          'Planet',
+          for (final c in cols) humanize(c)
+        ], rows: [
+          for (final e in d.entries)
+            if (e.value is Map)
+              [e.key, for (final c in cols) _s(_m(e.value)[c])],
+        ])
+      else
+        KeyValueTable(rows: [
+          for (final e in d.entries) (humanize(e.key), _s(e.value)),
+        ]),
+    ]),
+  ];
+}
+
+List<Widget> prasnaMathVisuals(BuildContext context, Object? data) {
+  final d = _m(data);
+  final pile = _m(d['Sample_Ashtamangala_108_Pile']);
+  final map = _m(d['Navamsa_Number_Mapping']);
+  return [
+    _card('Ashtamangala (108-pile)', Icons.casino_outlined, [
+      StatGrid(tiles: [
+        StatTile(
+            label: 'Ashtamangala number',
+            value: _s(pile['ashtamangala_number'])),
+        StatTile(
+            label: 'Auspiciousness', value: _s(pile['overall_auspiciousness'])),
+      ]),
+      if (_l(pile['breakdown']).isNotEmpty)
+        DataTableCard(columns: [
+          for (final c in _m(_l(pile['breakdown']).first).keys) humanize(c)
+        ], rows: [
+          for (final r in _l(pile['breakdown']).map(_m))
+            [for (final c in _m(_l(pile['breakdown']).first).keys) _s(r[c])],
+        ]),
+    ]),
+    if (map.isNotEmpty)
+      _card('Navamsa number mapping', Icons.map_outlined, [
+        DataTableCard(columns: const [
+          'Number',
+          'Reading'
+        ], rows: [
+          for (final e in map.entries) ['Number ${e.key}', _num(e.value, '°')],
+        ]),
+      ]),
+  ];
+}
+
 const Map<String, List<Widget> Function(BuildContext, Object?)>
     designedReports = {
   'Jaimini/Chara_Karakas': charaKarakaVisuals,
@@ -1572,4 +2062,18 @@ const Map<String, List<Widget> Function(BuildContext, Object?)>
   'Dynamic_Anchors/Transit_Vedha_Full_Report': vedhaVisuals,
   'Dynamic_Anchors/Prasna_Gochara_Transits': prasnaGocharaVisuals,
   'Dynamic_Anchors/Saptashalaka_Chakra': saptashalakaVisuals,
+  'Medical_Gemology/Death_and_Longevity_Prediction': deathLongevityVisuals,
+  'Nadi/Nadi_Report': nadiReportVisuals,
+  'Shadbala_Avasthas/Shadbala_Report': shadbalaVisuals,
+  'Shadbala_Avasthas/Vimshopaka_Bala': vimshopakaVisuals,
+  'Shadbala_Avasthas/Ishta_Kashta_Phala': ishtaKashtaVisuals,
+  'Shadbala_Avasthas/Avasthas_Classic': avasthaVisuals,
+  'Shadbala_Avasthas/Planetary_Avasthas_Enhanced': avasthaVisuals,
+  'Ashtakavarga/Ashtakavarga': ashtakavargaVisuals,
+  'Core_Horoscope/House_Lords': houseLordVisuals,
+  'Core_Horoscope/Planetary_States': planetaryStateVisuals,
+  'Core_Horoscope/Dispositors': dispositorVisuals,
+  'Dynamic_Anchors/Sakuna_Omen_Report': sakunaVisuals,
+  'Dynamic_Anchors/Katapayadi_Numerology_Report': katapayadiVisuals,
+  'Dynamic_Anchors/Prasna_Mathematics': prasnaMathVisuals,
 };

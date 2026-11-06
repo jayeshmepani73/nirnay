@@ -1,0 +1,623 @@
+{
+  "Part_1_Ayurdaya_Calculated_Longevity_Ages": {
+    "Pindayu_Years": 80.08060799039595,
+    "Amsayu_Years": 93.57326194676412,
+    "Nisargayu_Years": 81.6047882587219,
+    "Jaimini_Brahma": {
+      "planet": "Mars",
+      "reasoning": "Mars won the Brahma calculation: The strongest eligible lord of the 6th/8th/12th house evaluated from the stronger of either the Ascendant or the 7th house."
+    },
+    "Jaimini_Maheshwara": {
+      "planet": "Jupiter",
+      "reasoning": "Jupiter is Maheshwara because it is the lord of the 8th house from the Atmakaraka (Sun)."
+    },
+    "Jaimini_Rudra": {
+      "planet": "Mercury",
+      "reasoning": "Mercury is the lord of the 2nd house and is mathematically stronger than the 8th lord Jupiter by structural sign strength rules. Thus it functions as Prani Rudra (Stronger Destroyer)."
+    },
+    "Method_Selected": "Amsayu",
+    "Selected_Years": 93.57326194676412,
+    "Strengths_Virupas": {
+      "Lagna": 533.6574809801366,
+      "Sun": 402.35750076979764,
+      "Moon": 497.17747251420246
+    },
+    "Calculated_Average_Lifespan": null,
+    "Mathematical_Danger_Zone": "Selected Amsayu span is 93.57 years. A band of two years on either side runs from age 91 to 96. The band is not a death date."
+  },
+  "Part_2_The_Timing_Engine_When_Dasha_Transits": {
+    "Maraka_Hierarchy_Analysis": {
+      "Maraka_Planets": [
+        {
+          "planet": "Saturn",
+          "role": "Maraka Sthana Occupant (2nd House)",
+          "house": 2,
+          "sign": "Gemini",
+          "reasoning": "Saturn occupies the 2nd house. Per BPHS and Laghu Parashari, a planet occupying a Maraka Sthana acts as an independent Maraka."
+        },
+        {
+          "planet": "Ketu",
+          "role": "Maraka Sthana Occupant (7th House)",
+          "house": 7,
+          "sign": "Scorpio",
+          "reasoning": "Ketu occupies the 7th house (12th from 8th house of longevity). It acquires Maraka capabilities."
+        },
+        {
+          "planet": "Mercury",
+          "role": "Primary Marakesh (2nd Lord)",
+          "house": 2,
+          "sign": "Gemini",
+          "placed_in_house": 5,
+          "reasoning": "Mercury rules the 2nd house (Gemini). BPHS Ch.44 designates the 2nd Lord as a stronger Marakesh than the 7th Lord. Currently placed in house 5."
+        },
+        {
+          "planet": "Mars",
+          "role": "Marakesh (7th Lord)",
+          "house": 7,
+          "sign": "Scorpio",
+          "placed_in_house": 4,
+          "reasoning": "Mars rules the 7th house (Scorpio). Classically milder than the 2nd Lord per BPHS. Currently placed in house 4."
+        }
+      ],
+      "Sign_Lord_2nd_House": "Mercury",
+      "Sign_Lord_7th_House": "Mars",
+      "Saturn_Special_Rule": "Saturn is connected to a Marakesh by conjunction or aspect. Per BPHS, Saturn becomes a first-rate killer when associated with Maraka planets.",
+      "Rahu_Ketu_Maraka_Status": [
+        "Rahu is in house 1. Per BPHS, nodes in 1st/7th/8th/12th acquire Maraka power.",
+        "Ketu is in house 7. Per BPHS, nodes in 1st/7th/8th/12th acquire Maraka power."
+      ]
+    },
+    "Badhaka_Sthana_Analysis": {
+      "badhaka_house": 9,
+      "badhaka_sign": "Capricorn",
+      "badhakesh": "Saturn",
+      "badhakesh_placed_in_house": 2,
+      "occupants": [
+        "Moon"
+      ],
+      "reasoning": "Per Prasna Marga, the Badhaka Sthana for Taurus Lagna (Fixed) is the 9th house. Badhakesh Saturn is placed in house 2. Prasna Marga considers Badhaka more potent than Maraka for timing death."
+    },
+    "Secondary_Marakas": [
+      {
+        "planet": "Moon",
+        "role": "Secondary Maraka (3th Lord)",
+        "house": 3,
+        "sign": "Cancer",
+        "placed_in_house": 9,
+        "reasoning": "Moon rules the 3th house. Per BPHS and Phaladipika, the 3rd and 8th lords act as backup Marakas when primary Marakas do not operate."
+      },
+      {
+        "planet": "Jupiter",
+        "role": "Secondary Maraka (8th Lord)",
+        "house": 8,
+        "sign": "Sagittarius",
+        "placed_in_house": 3,
+        "reasoning": "Jupiter rules the 8th house. Per BPHS and Phaladipika, the 3rd and 8th lords act as backup Marakas when primary Marakas do not operate."
+      },
+      {
+        "planet": "Mars",
+        "role": "Tertiary Maraka (12th Lord)",
+        "house": 12,
+        "sign": "Aries",
+        "placed_in_house": 4,
+        "reasoning": "Mars rules the 12th house (loss, exit). Per Laghu Parashari, if no Maraka Dasha is running, the 12th lord can inflict death."
+      }
+    ],
+    "Longevity_House_Lords": {
+      "Primary_Ayushkaraka": {
+        "planet": "Jupiter",
+        "role": "8th Lord",
+        "placed_in_house": 3,
+        "reasoning": "Jupiter rules the 8th house, governing longevity. Currently placed in house 3."
+      },
+      "Secondary_Ayushkaraka": {
+        "planet": "Moon",
+        "role": "3rd Lord (8th from 8th)",
+        "placed_in_house": 9,
+        "reasoning": "Moon rules the 3rd house (Bhavat Bhavam: 8th from 8th). Placed in house 9."
+      }
+    },
+    "Trisadaya_Hierarchy_Analysis": [
+      {
+        "planet": "Jupiter",
+        "role": "Trishadaaya Lord (11th)",
+        "house": 11,
+        "sign": "Pisces",
+        "placed_in_house": 3,
+        "reasoning": "Jupiter rules the 11th house. Per Laghu Parashari, Trishadaaya lords are functional malefics. The 11th lord acts as a primary malefic. Currently placed in house 3."
+      },
+      {
+        "planet": "Venus",
+        "role": "Trishadaaya Lord (6th)",
+        "house": 6,
+        "sign": "Libra",
+        "placed_in_house": 6,
+        "reasoning": "Venus rules the 6th house. Per Laghu Parashari, Trishadaaya lords are functional malefics. The 6th lord acts as a secondary malefic. Currently placed in house 6."
+      },
+      {
+        "planet": "Moon",
+        "role": "Trishadaaya Lord (3rd)",
+        "house": 3,
+        "sign": "Cancer",
+        "placed_in_house": 9,
+        "reasoning": "Moon rules the 3rd house. Per Laghu Parashari, Trishadaaya lords are functional malefics. The 3rd lord acts as a tertiary malefic. Currently placed in house 9."
+      }
+    ],
+    "64th_Navamsha_Final_Trigger": {
+      "from_Moon": {
+        "navamsha_sign": "Taurus",
+        "lord": "Venus",
+        "exact_activation_degree": 125.8755143739246,
+        "significance": "Venus is the 64th Navamsha Lord from Moon. Per BPHS, this primarily affects mind, health crises, and mother."
+      },
+      "from_Lagna": {
+        "navamsha_sign": "Sagittarius",
+        "lord": "Jupiter",
+        "exact_activation_degree": 269.0035572861269,
+        "significance": "Jupiter is the 64th Navamsha Lord from Lagna. Per BPHS, this primarily affects physical health and general wellbeing."
+      }
+    },
+    "22nd_Drekkana_Kharesh": {
+      "drekkana_sign": "Leo",
+      "kharesh_lord": "Sun",
+      "exact_activation_degree": 269.0035572861269,
+      "significance": "Sun is the Kharesh (Lord of 22nd Drekkana)."
+    },
+    "Laghu_Parashari_Rule": {
+      "Primary_Sequence": "Death typically arrives in the Mahadasha of a Maraka (2nd/7th lord), Antardasha of a Trisadaya (3/6/11) or unrelated malefic, and Pratyantardasha of the 64th Navamsha Lord or Yogakaraka.",
+      "Yogakaraka_As_Trigger": "If the Pratyantardasha is of a Yogakaraka during a hostile Maraka MD + Trisadaya AD sequence, the Yogakaraka gives the only 'benefit' possible: release (Moksha) from suffering.",
+      "Sambandhi_Rule": "Per Laghu Parashari, a Maraka lord will NOT kill in the Antardasha of a planet related to it (Sambandhi). It prefers to kill in the Antardasha of an unrelated (Asambandhi) malefic.",
+      "Dasha_Chidra": "The final Antardasha of any Mahadasha (Dasha Chidra/Sandhi) is a critical death window. If this falls in a Maraka MD, it marks the soul's transition.",
+      "12th_Lord_Fallback": "If no Maraka Dasha is active, the 12th lord's Dasha can inflict death as a fallback."
+    },
+    "Dasha_and_Transit_Alignments": {
+      "Vimshottari_Exact_Triggers": [
+        {
+          "Mahadasha_Maraka": "Mars",
+          "Antardasha_Trisadaya": "Jupiter",
+          "Pratyantardasha_Trigger": "Venus",
+          "Date_Range": "2016-06-23 08:43:40.411052+05:30 to 2016-08-18 08:43:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Mars",
+          "Antardasha_Trisadaya": "Jupiter",
+          "Pratyantardasha_Trigger": "Sun",
+          "Date_Range": "2016-08-18 08:43:40.411052+05:30 to 2016-09-04 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Mars",
+          "Antardasha_Trisadaya": "Venus",
+          "Pratyantardasha_Trigger": "Venus",
+          "Date_Range": "2019-06-17 03:55:40.411052+05:30 to 2019-08-27 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Mars",
+          "Antardasha_Trisadaya": "Venus",
+          "Pratyantardasha_Trigger": "Sun",
+          "Date_Range": "2019-08-27 03:55:40.411052+05:30 to 2019-09-17 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Mars",
+          "Antardasha_Trisadaya": "Moon",
+          "Pratyantardasha_Trigger": "Venus",
+          "Date_Range": "2021-06-06 15:55:40.411052+05:30 to 2021-07-11 15:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Mars",
+          "Antardasha_Trisadaya": "Moon",
+          "Pratyantardasha_Trigger": "Sun",
+          "Date_Range": "2021-07-11 15:55:40.411052+05:30 to 2021-07-22 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Saturn",
+          "Antardasha_Trisadaya": "Venus",
+          "Pratyantardasha_Trigger": "Venus",
+          "Date_Range": "2062-05-16 03:55:40.411052+05:30 to 2062-11-26 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Saturn",
+          "Antardasha_Trisadaya": "Venus",
+          "Pratyantardasha_Trigger": "Sun",
+          "Date_Range": "2062-11-26 03:55:40.411052+05:30 to 2063-01-22 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Saturn",
+          "Antardasha_Trisadaya": "Moon",
+          "Pratyantardasha_Trigger": "Venus",
+          "Date_Range": "2067-09-25 15:55:40.411052+05:30 to 2067-12-30 15:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Saturn",
+          "Antardasha_Trisadaya": "Moon",
+          "Pratyantardasha_Trigger": "Sun",
+          "Date_Range": "2067-12-30 15:55:40.411052+05:30 to 2068-01-28 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Saturn",
+          "Antardasha_Trisadaya": "Jupiter",
+          "Pratyantardasha_Trigger": "Venus",
+          "Date_Range": "2073-04-11 13:31:40.411052+05:30 to 2073-09-13 13:31:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Saturn",
+          "Antardasha_Trisadaya": "Jupiter",
+          "Pratyantardasha_Trigger": "Sun",
+          "Date_Range": "2073-09-13 13:31:40.411052+05:30 to 2073-10-29 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Mercury",
+          "Antardasha_Trisadaya": "Venus",
+          "Pratyantardasha_Trigger": "Venus",
+          "Date_Range": "2077-12-20 03:55:40.411052+05:30 to 2078-06-09 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Mercury",
+          "Antardasha_Trisadaya": "Venus",
+          "Pratyantardasha_Trigger": "Sun",
+          "Date_Range": "2078-06-09 03:55:40.411052+05:30 to 2078-07-30 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Mercury",
+          "Antardasha_Trisadaya": "Moon",
+          "Pratyantardasha_Trigger": "Venus",
+          "Date_Range": "2082-10-02 15:55:40.411052+05:30 to 2082-12-27 15:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Mercury",
+          "Antardasha_Trisadaya": "Moon",
+          "Pratyantardasha_Trigger": "Sun",
+          "Date_Range": "2082-12-27 15:55:40.411052+05:30 to 2083-01-22 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Mercury",
+          "Antardasha_Trisadaya": "Jupiter",
+          "Pratyantardasha_Trigger": "Venus",
+          "Date_Range": "2087-09-17 08:43:40.411052+05:30 to 2088-02-02 08:43:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Mercury",
+          "Antardasha_Trisadaya": "Jupiter",
+          "Pratyantardasha_Trigger": "Sun",
+          "Date_Range": "2088-02-02 08:43:40.411052+05:30 to 2088-03-13 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Ketu",
+          "Antardasha_Trisadaya": "Venus",
+          "Pratyantardasha_Trigger": "Venus",
+          "Date_Range": "2091-12-23 03:55:40.411052+05:30 to 2092-03-04 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Ketu",
+          "Antardasha_Trisadaya": "Venus",
+          "Pratyantardasha_Trigger": "Sun",
+          "Date_Range": "2092-03-04 03:55:40.411052+05:30 to 2092-03-25 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Ketu",
+          "Antardasha_Trisadaya": "Moon",
+          "Pratyantardasha_Trigger": "Venus",
+          "Date_Range": "2093-12-10 15:55:40.411052+05:30 to 2094-01-15 15:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Ketu",
+          "Antardasha_Trisadaya": "Moon",
+          "Pratyantardasha_Trigger": "Sun",
+          "Date_Range": "2094-01-15 15:55:40.411052+05:30 to 2094-01-26 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Ketu",
+          "Antardasha_Trisadaya": "Jupiter",
+          "Pratyantardasha_Trigger": "Venus",
+          "Date_Range": "2095-12-26 08:43:40.411052+05:30 to 2096-02-21 08:43:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Ketu",
+          "Antardasha_Trisadaya": "Jupiter",
+          "Pratyantardasha_Trigger": "Sun",
+          "Date_Range": "2096-02-21 08:43:40.411052+05:30 to 2096-03-09 03:55:40.411052+05:30"
+        }
+      ],
+      "Vimshottari_Secondary_Triggers": [
+        {
+          "Mahadasha_Maraka": "Mars",
+          "Antardasha_Trisadaya": "Jupiter",
+          "Date_Range": "2016-01-10 03:55:40.411052+05:30 to 2016-12-16 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Mars",
+          "Antardasha_Trisadaya": "Venus",
+          "Date_Range": "2019-06-17 03:55:40.411052+05:30 to 2020-08-16 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Mars",
+          "Antardasha_Trisadaya": "Moon",
+          "Date_Range": "2020-12-22 03:55:40.411052+05:30 to 2021-07-22 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Saturn",
+          "Antardasha_Trisadaya": "Venus",
+          "Date_Range": "2062-05-16 03:55:40.411052+05:30 to 2065-07-16 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Saturn",
+          "Antardasha_Trisadaya": "Moon",
+          "Date_Range": "2066-06-28 03:55:40.411052+05:30 to 2068-01-27 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Saturn",
+          "Antardasha_Trisadaya": "Jupiter",
+          "Date_Range": "2072-01-14 03:55:40.411052+05:30 to 2074-07-26 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Mercury",
+          "Antardasha_Trisadaya": "Venus",
+          "Date_Range": "2077-12-20 03:55:40.411052+05:30 to 2080-10-20 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Mercury",
+          "Antardasha_Trisadaya": "Moon",
+          "Date_Range": "2081-08-26 03:55:40.411052+05:30 to 2083-01-25 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Mercury",
+          "Antardasha_Trisadaya": "Jupiter",
+          "Date_Range": "2086-08-08 03:55:40.411052+05:30 to 2088-11-14 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Ketu",
+          "Antardasha_Trisadaya": "Venus",
+          "Date_Range": "2091-12-23 03:55:40.411052+05:30 to 2093-02-22 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Ketu",
+          "Antardasha_Trisadaya": "Moon",
+          "Date_Range": "2093-06-28 03:55:40.411052+05:30 to 2094-01-27 03:55:40.411052+05:30"
+        },
+        {
+          "Mahadasha_Maraka": "Ketu",
+          "Antardasha_Trisadaya": "Jupiter",
+          "Date_Range": "2095-07-11 03:55:40.411052+05:30 to 2096-06-17 03:55:40.411052+05:30"
+        }
+      ],
+      "Yogini_Maraka_Alignments": [],
+      "Nadi_Transit_Cross_Reference": [
+        {
+          "Event": "Saturn_Trine_Sun",
+          "Planet": "Saturn",
+          "Date": "2029-07-22"
+        },
+        {
+          "Event": "Saturn_Trine_Sun",
+          "Planet": "Saturn",
+          "Date": "2029-08-01"
+        },
+        {
+          "Event": "Saturn_Trine_Sun",
+          "Planet": "Saturn",
+          "Date": "2029-09-05"
+        },
+        {
+          "Event": "Saturn_Trine_Sun",
+          "Planet": "Saturn",
+          "Date": "2029-10-05"
+        },
+        {
+          "Event": "Saturn_Trine_Sun",
+          "Planet": "Saturn",
+          "Date": "2030-04-08"
+        },
+        {
+          "Event": "Saturn_Trine_Jupiter",
+          "Planet": "Saturn",
+          "Date": "2026-10-31"
+        },
+        {
+          "Event": "Saturn_Trine_Jupiter",
+          "Planet": "Saturn",
+          "Date": "2026-11-05"
+        },
+        {
+          "Event": "Saturn_Trine_Jupiter",
+          "Planet": "Saturn",
+          "Date": "2027-01-14"
+        },
+        {
+          "Event": "Saturn_Trine_Jupiter",
+          "Planet": "Saturn",
+          "Date": "2027-02-03"
+        }
+      ]
+    }
+  },
+  "Part_3_The_Mode_Engine_How": {
+    "D30_Physical_Causes": [
+      "No strict Parashari afflictions on Lagna Lord or 8th House in D30. Implies peaceful or natural cessation."
+    ],
+    "Acute_Accident_Modifiers": []
+  },
+  "Part_4_The_Location_Engine_Where": {
+    "Bhava_Chalit_Modifiers": "Maraka occupants and lords in this report are whole-sign houses from the lagna. Bhava-chalit cusps are stored on the engine and are not read by the maraka list.",
+    "D1_D8_Modality_Location": "Death occurs on a journey to a specific destination or in a public facility like a hospital. Specifically: Near kitchens, electrical environments, or hot outdoors."
+  },
+  "Part_5_The_Karmic_Engine_Why": {
+    "D27_Physical_Strength_Bala": "D27 Ascendant Lord is Mercury. No major malefics in the D27 8th house, suggesting inherent physical strength to endure diseases.",
+    "D60_Shashtiamsha_Exit_Vibration": {
+      "eighth_lord": "Jupiter",
+      "shashtiamsha_index": "32",
+      "deity_name": "Kaala",
+      "karmic_meaning": "Time. Exactly predestined. The culmination of a specific time-bound curse or boon."
+    }
+  },
+  "Part_6_The_Astringent_Modifiers_Vulnerabilities": {
+    "Mrityu_Bhaga_Afflictions": "No planets or core points accurately hit fatal degrees.",
+    "Mrita_Avastha_Lords": [
+      "Moon is in Mrityu (Dead) state. When a Maraka is already 'Dead', it executes its death-inflicting agenda with zero resistance."
+    ],
+    "Combust_Death_Lords": [
+      "Mars is violently Combust by the Sun (Kopi Avastha). It will execute suddenly and unnaturally."
+    ],
+    "Bhrigu_Bindu_Sign": "Virgo",
+    "Bhrigu_Bindu_Afflictions": [
+      "Mercury (A Death Lord) occupies the destined Bhrigu Bindu sign (Virgo), anchoring fatal fate securely."
+    ],
+    "Severe_Karmic_Dosha": "No Kaalsarp Dosha detected to blanket-restrict longevity."
+  },
+  "Part_7_Protective_Factors": {
+    "Jupiter_8th_Protection": "Jupiter aspects the 8th house. Per Jataka Parijata, Jupiter's aspect on the 8th house protects longevity.",
+    "Arishta_Bhanga": "No natural benefics occupy Kendra houses. Arishta Bhanga (cancellation of early death) is not activated.",
+    "Lagna_Lord_Strength": "Venus (Lagna Lord) is placed in house 6. Not in a Kendra or Trikona, limiting its protective potential.",
+    "Yogakaraka_Maraka_Paradox": "Saturn is the Yogakaraka for Taurus Lagna but occupies house 2 (Maraka Sthana). Per Laghu Parashari, a Yogakaraka in a Maraka house first provides its material benefits, then acts as the 'releaser' at the end of a long life. It gives a decisive exit after fulfilling its benefic agenda."
+  },
+  "Part_8_Final_Synthesis": {
+    "Longevity_Assessment": {
+      "Pindayu": 80.08060799039595,
+      "Amsayu": 93.57326194676412,
+      "Nisargayu": 81.6047882587219,
+      "Method_Selected": "Amsayu",
+      "Selected_Years": 93.57326194676412,
+      "Calculated_Average": null,
+      "Longevity_Class_From_Selected_Span": "Purnayu (Full Life)",
+      "Span_Band_Ages": "90 to 97",
+      "Note": "The class is the band of the selected year-count. It is not the Jaimini three-pair class, and the band is not a death date."
+    },
+    "Danger_Zone_Dates": {
+      "from": "2092-09-16",
+      "to": "2099-09-16"
+    },
+    "Ranked_Death_Windows": [
+      {
+        "date_start": "2093-12-10",
+        "date_end": "2094-01-15",
+        "mahadasha": "Ketu",
+        "antardasha": "Moon",
+        "pratyantardasha": "Venus",
+        "trigger_type": "Exact (MD Maraka + AD Trisadaya + PD Trigger)",
+        "maraka_score": 23
+      },
+      {
+        "date_start": "2095-12-26",
+        "date_end": "2096-02-21",
+        "mahadasha": "Ketu",
+        "antardasha": "Jupiter",
+        "pratyantardasha": "Venus",
+        "trigger_type": "Exact (MD Maraka + AD Trisadaya + PD Trigger)",
+        "maraka_score": 23
+      },
+      {
+        "date_start": "2094-01-15",
+        "date_end": "2094-01-26",
+        "mahadasha": "Ketu",
+        "antardasha": "Moon",
+        "pratyantardasha": "Sun",
+        "trigger_type": "Exact (MD Maraka + AD Trisadaya + PD Trigger)",
+        "maraka_score": 22
+      },
+      {
+        "date_start": "2096-02-21",
+        "date_end": "2096-03-09",
+        "mahadasha": "Ketu",
+        "antardasha": "Jupiter",
+        "pratyantardasha": "Sun",
+        "trigger_type": "Exact (MD Maraka + AD Trisadaya + PD Trigger)",
+        "maraka_score": 22
+      },
+      {
+        "date_start": "2091-12-23",
+        "date_end": "2093-02-22",
+        "mahadasha": "Ketu",
+        "antardasha": "Venus",
+        "pratyantardasha": "N/A",
+        "trigger_type": "Secondary (MD Maraka + AD Trisadaya)",
+        "maraka_score": 15
+      },
+      {
+        "date_start": "2093-06-28",
+        "date_end": "2094-01-27",
+        "mahadasha": "Ketu",
+        "antardasha": "Moon",
+        "pratyantardasha": "N/A",
+        "trigger_type": "Secondary (MD Maraka + AD Trisadaya)",
+        "maraka_score": 15
+      },
+      {
+        "date_start": "2095-07-11",
+        "date_end": "2096-06-17",
+        "mahadasha": "Ketu",
+        "antardasha": "Jupiter",
+        "pratyantardasha": "N/A",
+        "trigger_type": "Secondary (MD Maraka + AD Trisadaya)",
+        "maraka_score": 15
+      }
+    ],
+    "Primary_Predicted_Window": {
+      "Date_Range": "2093-12-10 to 2094-01-15",
+      "Mahadasha_Lord": "Ketu",
+      "Antardasha_Lord": "Moon",
+      "Pratyantardasha_Lord": "Venus",
+      "Maraka_Score": 23,
+      "Score_Label": "HIGH",
+      "Note": "Highest-scoring dasha overlap inside the selected span. It is not a death date.",
+      "Age_At_Window_Start": 91
+    },
+    "Predicted_Cause_of_Death": {
+      "Primary_Planet": "Saturn",
+      "Primary_Cause": "Wind disease, chronic wasting, or a typhoid-like fever",
+      "Source": "Phaladeepika 14.12-14: Saturn (aspects the 8th sign) is the strongest measured graha that occupies or aspects the 8th sign.",
+      "House_System": "Whole sign. Graha aspect is by sign.",
+      "Eighth_Sign_Candidates": [
+        {
+          "planet": "Saturn",
+          "role": "aspects the 8th sign",
+          "shadbala_virupas": 288.0757711346681,
+          "combust": false
+        }
+      ],
+      "Other_Agencies_Remain": "A weaker occupant or aspector keeps that planet's own agency. Combustion and the 22nd drekkana are separate tests.",
+      "22nd_Drekkana_Mode": "Fiery \u2014 death by fire, high fever, sudden heart failure, weapons, or acute inflammation",
+      "22nd_Drekkana_Sign": "Leo",
+      "Kharesh": "Sun",
+      "D30_Indications": [
+        "No strict Parashari afflictions on Lagna Lord or 8th House in D30. Implies peaceful or natural cessation."
+      ],
+      "Acute_Modifiers": []
+    },
+    "Predicted_Place_of_Death": {
+      "General_Location": "Foreign land, while traveling, or away from birthplace",
+      "Specific_Environment": "Near temples, universities, or legal institutions",
+      "8th_House_Sign": "Sagittarius",
+      "D1_D8_Location_Analysis": "Death occurs on a journey to a specific destination or in a public facility like a hospital. Specifically: Near kitchens, electrical environments, or hot outdoors."
+    },
+    "Karmic_Reason": {
+      "D60_Shashtiamsha_Deity": {
+        "eighth_lord": "Jupiter",
+        "shashtiamsha_index": "32",
+        "deity_name": "Kaala",
+        "karmic_meaning": "Time. Exactly predestined. The culmination of a specific time-bound curse or boon."
+      },
+      "Jaimini_Brahma": {
+        "planet": "Mars",
+        "reasoning": "Mars won the Brahma calculation: The strongest eligible lord of the 6th/8th/12th house evaluated from the stronger of either the Ascendant or the 7th house."
+      },
+      "Jaimini_Rudra": {
+        "planet": "Mercury",
+        "reasoning": "Mercury is the lord of the 2nd house and is mathematically stronger than the 8th lord Jupiter by structural sign strength rules. Thus it functions as Prani Rudra (Stronger Destroyer)."
+      },
+      "Jaimini_Maheshwara": {
+        "planet": "Jupiter",
+        "reasoning": "Jupiter is Maheshwara because it is the lord of the 8th house from the Atmakaraka (Sun)."
+      },
+      "D27_Physical_Strength": "D27 Ascendant Lord is Mercury. No major malefics in the D27 8th house, suggesting inherent physical strength to endure diseases.",
+      "Interpretation": "The D60 Shashtiamsha deity 'Kaala' indicates: Time. Exactly predestined. The culmination of a specific time-bound curse or boon.. Jaimini Maheshwara (Jupiter) governs the finality of death \u2014 its Dasha/Antardasha marks the actual soul-exit window. Rudra (Mercury) is the destroyer who initiates the physical decline. Death arrives when the karmic purpose indicated by the Atmakaraka is fulfilled."
+    },
+    "Key_Planets_Summary": {
+      "Primary_Maraka": "Saturn",
+      "Primary_Marakesh_2nd_Lord": "Mercury",
+      "Marakesh_7th_Lord": "Mars",
+      "Badhakesh": "Saturn",
+      "64th_Navamsha_Lord_Moon": "Venus",
+      "64th_Navamsha_Lord_Lagna": "Jupiter",
+      "Kharesh_22nd_Drekkana": "Sun",
+      "Yogakaraka": "Saturn"
+    }
+  }
+}

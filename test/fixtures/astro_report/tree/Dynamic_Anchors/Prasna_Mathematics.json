@@ -1,0 +1,31 @@
+{
+  "Sample_Ashtamangala_108_Pile": {
+    "ashtamangala_number": 112,
+    "breakdown": [
+      {
+        "digit": 1,
+        "timeline": "Past",
+        "is_auspicious": true,
+        "nature": "Good/Auspicious"
+      },
+      {
+        "digit": 1,
+        "timeline": "Present",
+        "is_auspicious": true,
+        "nature": "Good/Auspicious"
+      },
+      {
+        "digit": 2,
+        "timeline": "Future",
+        "is_auspicious": false,
+        "nature": "Bad/Inauspicious"
+      }
+    ],
+    "overall_auspiciousness": "Mixed/Check Doshas"
+  },
+  "Navamsa_Number_Mapping": {
+    "1": 0.0,
+    "54": 176.66666666666669,
+    "108": 356.6666666666667
+  }
+}
