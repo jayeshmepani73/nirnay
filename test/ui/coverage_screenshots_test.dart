@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:nirnay_flutter/src/services/panchang_service.dart';
@@ -27,17 +28,6 @@ import 'package:nirnay_flutter/ui/theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_screens_test.dart' show fixtureTree, host, loadRealFonts, treeJson;
-
-Future<void> _png(WidgetTester tester, String dir, String name) async {
-  final boundary = tester
-      .renderObject<RenderRepaintBoundary>(find.byType(RepaintBoundary).first);
-  final img = await boundary.toImage(pixelRatio: 1.5);
-  final bd = await img.toByteData(format: ui.ImageByteFormat.png);
-  File('$dir/$name.png').writeAsBytesSync(bd!.buffer.asUint8List());
-}
-
-Widget _repaint(Widget child) => RepaintBoundary(
-    child: MediaQuery(data: const MediaQueryData(), child: child));
 
 Map<String, dynamic> _monthFixture() => jsonDecode(
         File('$fixtureTree/panchanga/month_2026_06.json').readAsStringSync())
@@ -106,8 +96,26 @@ Map<String, dynamic> _observanceItemsFromByDate(String rel) {
 
 late PanchangService _svc;
 
+Widget _shotHost(Widget child) => MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorSchemeSeed: const Color(0xFFC96A1B),
+        brightness: Brightness.dark,
+        fontFamily: 'Roboto',
+      ),
+      home: MediaQuery(
+        data: const MediaQueryData(
+          size: Size(412, 1600),
+          textScaler: TextScaler.noScaling,
+        ),
+        child: Scaffold(body: child),
+      ),
+    );
+
 void main() {
   setUpAll(() async {
+    GoogleFonts.config.allowRuntimeFetching = false;
     SharedPreferences.setMockInitialValues({});
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
@@ -237,10 +245,20 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     for (final MapEntry(:key, :value) in gapScreens.entries) {
-      await tester.pumpWidget(host(_repaint(value())));
-      await tester.pump(const Duration(milliseconds: 500));
-      tester.takeException(); // ignore map tile errors
-      await _png(tester, outDir, 'app_$key');
+      final keyBound = GlobalKey();
+      await tester.pumpWidget(RepaintBoundary(
+        key: keyBound,
+        child: _shotHost(value()),
+      ));
+      await tester.pump(const Duration(milliseconds: 400));
+      while (tester.takeException() != null) {}
+      await tester.runAsync(() async {
+        final boundary = keyBound.currentContext!.findRenderObject()!
+            as RenderRepaintBoundary;
+        final img = await boundary.toImage(pixelRatio: 1.5);
+        final bd = await img.toByteData(format: ui.ImageByteFormat.png);
+        File('$outDir/app_$key.png').writeAsBytesSync(bd!.buffer.asUint8List());
+      });
     }
   });
 
@@ -264,13 +282,24 @@ void main() {
       final data = jsonDecode(f.readAsStringSync());
       final builder =
           reportVisuals[rel] ?? designedReports[rel] ?? sectionVisuals;
-      await tester.pumpWidget(host(_repaint(Builder(
-        builder: (context) => ListView(children: builder(context, data)),
-      ))));
+      final keyBound = GlobalKey();
+      await tester.pumpWidget(RepaintBoundary(
+        key: keyBound,
+        child: _shotHost(Builder(
+          builder: (context) => ListView(children: builder(context, data)),
+        )),
+      ));
       await tester.pump(const Duration(milliseconds: 200));
-      tester.takeException();
+      while (tester.takeException() != null) {}
       final safe = rel.replaceAll('/', '__');
-      await _png(tester, outDir, 'report_$safe');
+      await tester.runAsync(() async {
+        final boundary = keyBound.currentContext!.findRenderObject()!
+            as RenderRepaintBoundary;
+        final img = await boundary.toImage(pixelRatio: 1.5);
+        final bd = await img.toByteData(format: ui.ImageByteFormat.png);
+        File('$outDir/report_$safe.png')
+            .writeAsBytesSync(bd!.buffer.asUint8List());
+      });
     }
-  }, timeout: const Timeout(Duration(minutes: 15)));
+  }, timeout: const Timeout(Duration(minutes: 20)));
 }
