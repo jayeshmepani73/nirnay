@@ -1,0 +1,32 @@
+{
+  "Pindayu_Years": 80.08060799039595,
+  "Amsayu_Years": 93.57326194676412,
+  "Nisargayu_Years": 81.6047882587219,
+  "Strength_Source": "Sun and Moon are shadbala virupas. Lagna is 1st-house bhava bala in virupas, not the lagna lord's shadbala.",
+  "Method_Selected": "Amsayu",
+  "Selected_Years": 93.57326194676412,
+  "Tied_Methods": [
+    "Amsayu"
+  ],
+  "Strengths_Virupas": {
+    "Lagna": 533.6574809801366,
+    "Sun": 402.35750076979764,
+    "Moon": 497.17747251420246
+  },
+  "Reason": "Lagna 533.66, Sun 402.36, Moon 497.18 virupas. The Lagna is strongest, so Amsayu. Unequal methods are not averaged.",
+  "Result": {
+    "Total_Years": 93.57326194676412,
+    "Contributions": {
+      "Sun": 17.903171564322164,
+      "Moon": 6.27821501543681,
+      "Mars": 5.303475844782305,
+      "Mercury": 8.247826847988826,
+      "Jupiter": 23.149310511187956,
+      "Venus": 9.766041506126022,
+      "Saturn": 7.395213404270837,
+      "Rahu": 2.6339673091697,
+      "Ketu": 7.1949727576414215,
+      "Ascendant": 5.701067185838081
+    }
+  }
+}

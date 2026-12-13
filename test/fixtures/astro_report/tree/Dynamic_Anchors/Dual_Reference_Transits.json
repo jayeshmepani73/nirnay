@@ -1,0 +1,74 @@
+{
+  "Sun": {
+    "planet": "Sun",
+    "house_from_moon": 10,
+    "house_from_lagna": 6,
+    "is_moon_auspicious": true,
+    "is_lagna_auspicious": false,
+    "synthesis": "Moderate"
+  },
+  "Moon": {
+    "planet": "Moon",
+    "house_from_moon": 6,
+    "house_from_lagna": 2,
+    "is_moon_auspicious": true,
+    "is_lagna_auspicious": false,
+    "synthesis": "Moderate"
+  },
+  "Mars": {
+    "planet": "Mars",
+    "house_from_moon": 7,
+    "house_from_lagna": 3,
+    "is_moon_auspicious": false,
+    "is_lagna_auspicious": false,
+    "synthesis": "Weak"
+  },
+  "Mercury": {
+    "planet": "Mercury",
+    "house_from_moon": 10,
+    "house_from_lagna": 6,
+    "is_moon_auspicious": true,
+    "is_lagna_auspicious": false,
+    "synthesis": "Moderate"
+  },
+  "Jupiter": {
+    "planet": "Jupiter",
+    "house_from_moon": 8,
+    "house_from_lagna": 4,
+    "is_moon_auspicious": false,
+    "is_lagna_auspicious": true,
+    "synthesis": "Moderate"
+  },
+  "Venus": {
+    "planet": "Venus",
+    "house_from_moon": 10,
+    "house_from_lagna": 6,
+    "is_moon_auspicious": true,
+    "is_lagna_auspicious": false,
+    "synthesis": "Moderate"
+  },
+  "Saturn": {
+    "planet": "Saturn",
+    "house_from_moon": 3,
+    "house_from_lagna": 11,
+    "is_moon_auspicious": true,
+    "is_lagna_auspicious": false,
+    "synthesis": "Moderate"
+  },
+  "Rahu": {
+    "planet": "Rahu",
+    "house_from_moon": 2,
+    "house_from_lagna": 10,
+    "is_moon_auspicious": false,
+    "is_lagna_auspicious": true,
+    "synthesis": "Moderate"
+  },
+  "Ketu": {
+    "planet": "Ketu",
+    "house_from_moon": 8,
+    "house_from_lagna": 4,
+    "is_moon_auspicious": false,
+    "is_lagna_auspicious": true,
+    "synthesis": "Moderate"
+  }
+}

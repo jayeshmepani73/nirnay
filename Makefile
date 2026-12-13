@@ -14,9 +14,6 @@ modernize:
 modernize-dry:
 	dart fix --dry-run
 
-test:
-	flutter test
-
 quality:
 	dart format --output=none --set-exit-if-changed .
 	dart analyze --fatal-infos

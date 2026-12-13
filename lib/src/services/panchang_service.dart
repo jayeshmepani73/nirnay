@@ -3,7 +3,6 @@ import 'package:nirnay_flutter/src/core/zodiac_division.dart';
 import 'dart:async';
 import 'dart:collection';
 import 'dart:io';
-import 'dart:isolate';
 import 'dart:math' as math;
 
 import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
@@ -27,15 +26,7 @@ import 'package:nirnay_flutter/src/engine/classical_periods.dart';
 import 'package:nirnay_flutter/src/engine/festival_data.dart';
 import 'package:nirnay_flutter/src/engine/jme_extensions.dart';
 import 'package:nirnay_flutter/src/services/output_formatter.dart';
-
-class _QueuedPanchangTask {
-  const _QueuedPanchangTask({
-    required this.run,
-    required this.completer,
-  });
-  final Future<dynamic> Function() run;
-  final Completer<dynamic> completer;
-}
+import 'package:nirnay_flutter/src/services/engine_worker.dart';
 
 class PanchangService {
   PanchangService(this.jme)
@@ -77,57 +68,32 @@ class PanchangService {
   /// Native JME/JPL work is kept single-flight. The FFI layer is process-wide
   /// and can crash the app if multiple workers enter the native ephemeris at
   /// the same time.
-  static final Queue<_QueuedPanchangTask> _pendingTasks = Queue();
-  static int _activeTaskCount = 0;
-  static const int _maxParallelTasks = 1;
-
+  /// Runs a panchang task on the engine worker. Background tasks
+  /// (prefetch) wait behind every foreground one, so a screen the user
+  /// opens is never queued behind a warm-up.
   static Future<T> computeTask<T>(
     String taskType,
     Map<String, dynamic> params,
-    String? jplKernelPath,
-  ) async {
-    final completer = Completer<T>();
-    _pendingTasks.add(_QueuedPanchangTask(
-      run: () async {
-        final result = await _executeIsolate(taskType, params, jplKernelPath);
-        return result as T;
-      },
-      completer: completer,
-    ));
-    _drainWorkerQueue();
-    return completer.future;
-  }
-
-  static void _drainWorkerQueue() {
-    while (_activeTaskCount < _maxParallelTasks && _pendingTasks.isNotEmpty) {
-      final task = _pendingTasks.removeFirst();
-      _activeTaskCount++;
-      unawaited(task.run().then((value) {
-        if (!task.completer.isCompleted) {
-          task.completer.complete(value);
-        }
-      }).catchError((Object error, StackTrace stackTrace) {
-        if (!task.completer.isCompleted) {
-          task.completer.completeError(error, stackTrace);
-        }
-      }).whenComplete(() {
-        _activeTaskCount--;
-        _drainWorkerQueue();
-      }));
-    }
+    String? jplKernelPath, {
+    bool background = false,
+  }) async {
+    final result = await _executeIsolate(taskType, params, jplKernelPath,
+        background: background);
+    return result as T;
   }
 
   static Future<dynamic> _executeIsolate(
     String taskType,
     Map<String, dynamic> params,
-    String? jplKernelPath,
-  ) {
+    String? jplKernelPath, {
+    bool background = false,
+  }) {
     final payload = {
       'type': taskType,
       'params': params,
       'jplPath': jplKernelPath,
     };
-    return Isolate.run(() => _panchangWorker(payload));
+    return EngineWorker.run(_panchangWorker, payload, background: background);
   }
 
   List<Map<String, dynamic>> _filterWindowsToRange(
@@ -431,8 +397,6 @@ class PanchangService {
             thirdSunriseJd: thirdSunriseJd,
             dashamiStartJd: dashamiStartJd,
             followingPakshaEndVriddhi: followingPakshaEndVriddhi,
-            monthAmanta: hinduCalendar['Month_Amanta']?.toString(),
-            paksha: tithi['paksha']?.toString(),
           )
         : null;
     final vaishnava = phaseTithi == 11
@@ -450,8 +414,6 @@ class PanchangService {
             thirdSunriseJd: thirdSunriseJd,
             dashamiStartJd: dashamiStartJd,
             followingPakshaEndVriddhi: followingPakshaEndVriddhi,
-            monthAmanta: hinduCalendar['Month_Amanta']?.toString(),
-            paksha: tithi['paksha']?.toString(),
           )
         : null;
 
@@ -3235,10 +3197,65 @@ class PanchangService {
     return civil;
   }
 
+  /// First local instant (microseconds since the epoch) of civil [date]
+  /// from which [panchangAnchorDate] returns [date] itself: the earliest
+  /// microsecond whose UT Julian day is not before sunrise. Null when the
+  /// day has no sunrise (then every instant anchors to [date]). Lets a
+  /// caller resolve the panchang day of any instant of [date] without the
+  /// engine.
+  int? panchangDayBoundary(DateTime date, double latitude, double longitude) {
+    final civil = DateTime(date.year, date.month, date.day);
+    final sunrise = sunService.getSunriseSunsetJd(
+      _toJdStartOfDay(civil),
+      latitude,
+      longitude,
+    )['sunrise'];
+    if (sunrise == null) return null;
+    var us = ((sunrise - 2440587.5) * 86400e6).floor();
+    DateTime at(int v) => DateTime.fromMicrosecondsSinceEpoch(v);
+    while (_toJd(at(us)) >= sunrise) {
+      us--;
+    }
+    while (_toJd(at(us)) < sunrise) {
+      us++;
+    }
+    return us;
+  }
+
   /// Numeric JD from a snapshot's Resolution_Context (0.0 when absent).
   static double _jdOrZero(Map<String, dynamic> snapshot, String key) {
     final ctx = snapshot['Resolution_Context'] as Map<String, dynamic>?;
     return ((ctx?[key] as num?) ?? 0.0).toDouble();
+  }
+
+  /// Keys of [getTodayPanchang] that need the yearly festival and vrat
+  /// rules or the eclipse search; [getTodayPanchangCore] leaves them out.
+  static const todayDeferredKeys = [
+    'festivals',
+    'vrats',
+    'is_festival',
+    'is_vrat',
+    'is_eclipse',
+    'Shannavati_Shraddha',
+    'Mahadiksha_Guidance',
+  ];
+
+  /// Today's panchang without the parts that need the yearly festival and
+  /// vrat rules or the eclipse search ([todayDeferredKeys] are absent and
+  /// listed under `pending_sections`). Every value present is the same as
+  /// in [getTodayPanchang].
+  Map<String, dynamic> getTodayPanchangCore({
+    required double latitude,
+    required double longitude,
+    required DateTime time,
+  }) {
+    final out = _buildToday(
+        latitude: latitude, longitude: longitude, time: time, core: true);
+    for (final k in todayDeferredKeys) {
+      out.remove(k);
+    }
+    out['pending_sections'] = todayDeferredKeys;
+    return out;
   }
 
   Map<String, dynamic> getTodayPanchang({
@@ -3246,6 +3263,14 @@ class PanchangService {
     required double longitude,
     required DateTime time,
     double elevation = 0.0,
+  }) =>
+      _buildToday(latitude: latitude, longitude: longitude, time: time);
+
+  Map<String, dynamic> _buildToday({
+    required double latitude,
+    required double longitude,
+    required DateTime time,
+    bool core = false,
   }) {
     final anchor = panchangAnchorDate(time, latitude, longitude);
     final snapshot = _getDailySnapshot(anchor, latitude, longitude);
@@ -3261,44 +3286,51 @@ class PanchangService {
     var solarTransits = const <String, String>{};
     final sidePayloadErrors = <String>[];
 
-    try {
-      final festivalData = _resolveYearlyRules(anchor.year, latitude, longitude,
-          isVratOnly: false, month: anchor.month);
-      festivals = (festivalData['items'] as List)
-          .cast<Map<String, dynamic>>()
-          .where((f) => f['date'] == isoDate)
-          .toList();
-    } on Object catch (e) {
-      sidePayloadErrors.add('festivals: $e');
-      print('Today festivals failed: $e');
+    if (!core) {
+      try {
+        final festivalData = _resolveYearlyRules(
+            anchor.year, latitude, longitude,
+            isVratOnly: false, month: anchor.month);
+        festivals = (festivalData['items'] as List)
+            .cast<Map<String, dynamic>>()
+            .where((f) => f['date'] == isoDate)
+            .toList();
+      } on Object catch (e) {
+        sidePayloadErrors.add('festivals: $e');
+        print('Today festivals failed: $e');
+      }
     }
 
-    try {
-      final vratData = _resolveYearlyRules(anchor.year, latitude, longitude,
-          isVratOnly: true, month: anchor.month);
-      vrats = (vratData['items'] as List)
-          .cast<Map<String, dynamic>>()
-          .where((v) => v['date'] == isoDate)
-          .toList();
-    } on Object catch (e) {
-      sidePayloadErrors.add('vrats: $e');
-      print('Today vrats failed: $e');
+    if (!core) {
+      try {
+        final vratData = _resolveYearlyRules(anchor.year, latitude, longitude,
+            isVratOnly: true, month: anchor.month);
+        vrats = (vratData['items'] as List)
+            .cast<Map<String, dynamic>>()
+            .where((v) => v['date'] == isoDate)
+            .toList();
+      } on Object catch (e) {
+        sidePayloadErrors.add('vrats: $e');
+        print('Today vrats failed: $e');
+      }
     }
 
-    try {
-      eclipses = getEclipses(
-        startYear: anchor.year,
-        endYear: anchor.year,
-        latitude: latitude,
-        longitude: longitude,
-        fromYear: anchor.year,
-        fromMonth: anchor.month,
-        toYear: anchor.year,
-        toMonth: anchor.month,
-      );
-    } on Object catch (e) {
-      sidePayloadErrors.add('eclipses: $e');
-      print('Today eclipses failed: $e');
+    if (!core) {
+      try {
+        eclipses = getEclipses(
+          startYear: anchor.year,
+          endYear: anchor.year,
+          latitude: latitude,
+          longitude: longitude,
+          fromYear: anchor.year,
+          fromMonth: anchor.month,
+          toYear: anchor.year,
+          toMonth: anchor.month,
+        );
+      } on Object catch (e) {
+        sidePayloadErrors.add('eclipses: $e');
+        print('Today eclipses failed: $e');
+      }
     }
 
     final snapResCtx = snapshot['Resolution_Context'] as Map<String, dynamic>;
@@ -4008,6 +4040,9 @@ class PanchangService {
   }
 
   /// 5. Eclipses (The fifth API)
+  final Map<String, (List<Map<String, dynamic>>, List<Map<String, dynamic>>)>
+      _eclipseSearches = {};
+
   Map<String, dynamic> getEclipses({
     required int startYear,
     required int endYear,
@@ -4019,19 +4054,26 @@ class PanchangService {
     int? toYear,
     int? toMonth,
   }) {
-    final solarEvents = eclipseService.findSolarEclipses(
-      startYear,
-      endYear,
-      latitude: latitude,
-      longitude: longitude,
-      timezone: timezone,
-    );
-    final lunarEvents = eclipseService.findLunarEclipses(
-      startYear,
-      endYear,
-      latitude: latitude,
-      longitude: longitude,
-      timezone: timezone,
+    // The searches are pure in their inputs; repeat requests (today's
+    // card, the eclipse list) reuse them.
+    final (solarEvents, lunarEvents) = _eclipseSearches.putIfAbsent(
+      '$startYear|$endYear|$latitude|$longitude|$timezone',
+      () => (
+        eclipseService.findSolarEclipses(
+          startYear,
+          endYear,
+          latitude: latitude,
+          longitude: longitude,
+          timezone: timezone,
+        ),
+        eclipseService.findLunarEclipses(
+          startYear,
+          endYear,
+          latitude: latitude,
+          longitude: longitude,
+          timezone: timezone,
+        ),
+      ),
     );
 
     final allEvents = [...solarEvents, ...lunarEvents]..sort(
@@ -4053,7 +4095,8 @@ class PanchangService {
         continue;
       }
 
-      final eventDateIso = event['date_iso'] as String?;
+      // Engine dates are ISO (yyyy-MM-dd); this API keys on dd/MM/yyyy.
+      final eventDateIso = event['date'] as String?;
       if (eventDateIso == null) {
         continue;
       }
@@ -4123,7 +4166,8 @@ class PanchangService {
           ? math.max(0, (ritualEndJd - ritualStartJd) * 86400.0).toDouble()
           : null;
 
-      result[event['date'] as String] = {
+      final isoParts = eventDateIso.split('-');
+      result['${isoParts[2]}/${isoParts[1]}/${isoParts[0]}'] = {
         'type': event['type'],
         'eclipse_type': event['eclipse_type'],
         'global_eclipse_type': event['global_eclipse_type'],
@@ -6204,6 +6248,9 @@ class PanchangService {
 }
 
 /// Background worker for heavy FFI tasks.
+PanchangService? _workerService;
+String? _workerKernel;
+
 Future<dynamic> _panchangWorker(Map<String, dynamic> request) async {
   final type = request['type'] as String;
   final params = request['params'] as Map<String, dynamic>;
@@ -6216,17 +6263,37 @@ Future<dynamic> _panchangWorker(Map<String, dynamic> request) async {
       throw StateError('Worker ($type): JPL kernel path is required.');
     }
 
-    final file = File(jplPath);
-    if (!file.existsSync()) {
-      throw StateError('Worker ($type): JPL kernel file not found: $jplPath');
+    // One service per kernel on the engine isolate, so its caches serve
+    // every later task.
+    var service = _workerService;
+    if (service == null || _workerKernel != jplPath) {
+      final file = File(jplPath);
+      if (!file.existsSync()) {
+        throw StateError('Worker ($type): JPL kernel file not found: $jplPath');
+      }
+      jme.configureEngine('JPL', jplFile: jplPath);
+      print('Worker ($type): Initialized JPL Engine with $jplPath');
+      service = _workerService = PanchangService(jme);
+      _workerKernel = jplPath;
     }
 
-    jme.configureEngine('JPL', jplFile: jplPath);
-    print('Worker ($type): Initialized JPL Engine with $jplPath');
-
-    final service = PanchangService(jme);
-
     switch (type) {
+      case 'init':
+        return true;
+      case 'anchorBoundary':
+        return service.panchangDayBoundary(
+          DateTime.parse(params['date'] as String),
+          (params['latitude'] as num).toDouble(),
+          (params['longitude'] as num).toDouble(),
+        );
+      case 'anchor':
+        return service
+            .panchangAnchorDate(
+              DateTime.parse(params['time'] as String),
+              (params['latitude'] as num).toDouble(),
+              (params['longitude'] as num).toDouble(),
+            )
+            .toIso8601String();
       case 'today':
         final time = DateTime.parse(params['time'] as String);
         try {
@@ -6244,6 +6311,19 @@ Future<dynamic> _panchangWorker(Map<String, dynamic> request) async {
             error: e,
           );
         }
+      case 'todayCore':
+        return service.getTodayPanchangCore(
+          latitude: (params['latitude'] as num).toDouble(),
+          longitude: (params['longitude'] as num).toDouble(),
+          time: DateTime.parse(params['time'] as String),
+        );
+      case 'todayFallback':
+        return service.getTodayPanchangFallback(
+          latitude: (params['latitude'] as num).toDouble(),
+          longitude: (params['longitude'] as num).toDouble(),
+          time: DateTime.parse(params['time'] as String),
+          error: params['error'] as String,
+        );
       case 'festivals':
         final year = (params['year'] as num).toInt();
         final lat = (params['latitude'] as num).toDouble();

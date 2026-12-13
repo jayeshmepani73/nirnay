@@ -1,0 +1,78 @@
+{
+  "is_applicable": false,
+  "planets_in_kendra_count": 2,
+  "dashas": [
+    {
+      "sign": "Scorpio",
+      "duration": 8.0,
+      "start_age": 0.0,
+      "end_age": 8.0
+    },
+    {
+      "sign": "Leo",
+      "duration": 8.0,
+      "start_age": 8.0,
+      "end_age": 16.0
+    },
+    {
+      "sign": "Taurus",
+      "duration": 8.0,
+      "start_age": 16.0,
+      "end_age": 24.0
+    },
+    {
+      "sign": "Aquarius",
+      "duration": 8.0,
+      "start_age": 24.0,
+      "end_age": 32.0
+    },
+    {
+      "sign": "Scorpio",
+      "duration": 8.0,
+      "start_age": 32.0,
+      "end_age": 40.0
+    },
+    {
+      "sign": "Leo",
+      "duration": 8.0,
+      "start_age": 40.0,
+      "end_age": 48.0
+    },
+    {
+      "sign": "Taurus",
+      "duration": 8.0,
+      "start_age": 48.0,
+      "end_age": 56.0
+    },
+    {
+      "sign": "Aquarius",
+      "duration": 8.0,
+      "start_age": 56.0,
+      "end_age": 64.0
+    },
+    {
+      "sign": "Scorpio",
+      "duration": 8.0,
+      "start_age": 64.0,
+      "end_age": 72.0
+    },
+    {
+      "sign": "Leo",
+      "duration": 8.0,
+      "start_age": 72.0,
+      "end_age": 80.0
+    },
+    {
+      "sign": "Taurus",
+      "duration": 8.0,
+      "start_age": 80.0,
+      "end_age": 88.0
+    },
+    {
+      "sign": "Aquarius",
+      "duration": 8.0,
+      "start_age": 88.0,
+      "end_age": 96.0
+    }
+  ]
+}

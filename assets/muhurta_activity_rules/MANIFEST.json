@@ -1,0 +1,20 @@
+{
+ "kind": "muhurta_activity_rules_vendored_spec",
+ "spec_version": "RULESPEC-1.0.2",
+ "spec_status": "FINAL",
+ "source_directory": "/workspace/research/muhurta_activity_rules/architecture",
+ "validate_py_sha256": "cb88fca708c6513e9127a3a056e945f77bb2523deaad9530ecd125573a9dd880",
+ "files_sha256": {
+  "evaluation_spec.json": "832c0722d001fe441d6378cc533c585dcdf4afcb3da99c64a2c8534ce0b55322",
+  "input_fields.json": "70f2e01e13dbf35d80f49e7c5ddfc3edd0c7d1d81538b569f0c848a33d816631",
+  "config.json": "b59bdafdcca8335d4b2ae29e2f1ead469b7014a65be0dc0d041a72aa8648d7b2",
+  "definitions.json": "113e39b68133e8c258bba4a352f2220074c858a7e6f67506f44b14e3c6dde4d8",
+  "profiles.json": "a88f08b49f1289965db1c3b73a022addc0e91f6c285257b55a80bdad3babcce6",
+  "precedence.json": "7284a4ba6fc3f9e70359fe4b7863fbf3947856883a75da696f7eee4c682f62fc",
+  "variants.json": "dc3ca20e8c37983863087c287b948e4923552ea519e7566fdfbdbec0f27504a4",
+  "coverage.json": "e1aa7a39976158ecad061815896964d58aa47bcb93bdaced0374ebf12f2f600a",
+  "normalized_corpus.json": "35e9c7abdb27b37ed13c405e3fe3806d5bbd5782641ac0eb6b8bdf47d41057e2",
+  "tests/validation_report.json": "fea3c9093f722494700a9a5cbd3d86b0f56190735f49798f1d4527b66aadfb8b",
+  "tests/example_output.json": "641f6c4e36afcbe500436c1c8aa9f029d534097ca16092d6a99441164802b062"
+ }
+}

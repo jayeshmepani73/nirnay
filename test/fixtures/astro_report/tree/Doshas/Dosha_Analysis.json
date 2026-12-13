@@ -1,0 +1,29 @@
+{
+    "Mangal_Dosha": {
+        "Has_Dosha": true,
+        "Status": "LESS_EFFECTIVE",
+        "Description": "Present (from Lagna)",
+        "Exceptions": "Leo",
+        "Has_Dosha_With_Cancellation": false,
+        "Remedies": {
+            "Simple": "Feed red lentils and jaggery to cows on Tuesdays. Recite Hanuman Chalisa.",
+            "Mantra": "Om Kram Krim Krom Sah Bhomayay Namah. \nRecite Batuk Bhairav Mantra: 'Om Hreen Bum Batu-Kaye Apad-Uddha-Ranaye Kuru Kuru Batu-Kaye Hreen Om Namah Shivaye'",
+            "Pooja": "Kumbh Vivah is a ritual incase of High Mangal Dosha."
+        }
+    },
+    "Pitra_Dosha": {
+        "Has_Dosha": false,
+        "Type": "None",
+        "Mode": "jp_8_34",
+        "Description": "No Pitra Dosha.",
+        "Effects": [
+            "None"
+        ]
+    },
+    "Kaalsarp_Dosha": {
+        "Has_Dosha": false,
+        "Type": "None",
+        "Direction": "None",
+        "Description": "No Kaalsarp Dosha Detected."
+    }
+}

@@ -1,0 +1,45 @@
+{
+  "Transits": {
+    "Jupiter": {
+      "Direction": "East",
+      "Sign": "Leo",
+      "Effects": [
+        "Jupiter transit in same direction (East) as natal Sun: Activation of life flow, expansion, or blessing. Strength: Strong (Approaching)",
+        "Jupiter transit in same direction (East) as natal Mars: Activation of life flow, expansion, or blessing. Strength: Strong (Approaching)",
+        "Jupiter transit in opposite direction (East vs West) to natal Venus: Creates secondary directional aspect and challenges/opportunities related to Venus.",
+        "Jupiter transit in opposite direction (East vs West) to natal Saturn: Creates secondary directional aspect and challenges/opportunities related to Saturn."
+      ]
+    },
+    "Saturn": {
+      "Direction": "North",
+      "Sign": "Pisces",
+      "Effects": [
+        "Saturn transit in same direction (North) as natal Jupiter: Activation of karma, career shifts, and past actions. Strength: Strong (Approaching)",
+        "Saturn transit in same direction (North) as natal Ketu: Activation of karma, career shifts, and past actions. Strength: Strong (Approaching)",
+        "Saturn transit in opposite direction (North vs South) to natal Moon: Creates secondary directional aspect and challenges/opportunities related to Moon.",
+        "Saturn transit in opposite direction (North vs South) to natal Mercury: Creates secondary directional aspect and challenges/opportunities related to Mercury.",
+        "Saturn transit in opposite direction (North vs South) to natal Rahu: Creates secondary directional aspect and challenges/opportunities related to Rahu."
+      ]
+    },
+    "Rahu": {
+      "Direction": "West",
+      "Sign": "Aquarius",
+      "Effects": [
+        "Rahu transit in same direction (West) as natal Venus: Sudden changes, destiny breaks, or significant disruption. Strength: Weak (Separating)",
+        "Rahu transit in same direction (West) as natal Saturn: Sudden changes, destiny breaks, or significant disruption. Strength: Weak (Separating)",
+        "Rahu transit in opposite direction (West vs East) to natal Sun: Creates secondary directional aspect and challenges/opportunities related to Sun.",
+        "Rahu transit in opposite direction (West vs East) to natal Mars: Creates secondary directional aspect and challenges/opportunities related to Mars."
+      ]
+    },
+    "Ketu": {
+      "Direction": "East",
+      "Sign": "Leo",
+      "Effects": [
+        "Ketu transit in same direction (East) as natal Sun: Sudden changes, destiny breaks, or significant disruption. Strength: Weak (Separating)",
+        "Ketu transit in same direction (East) as natal Mars: Sudden changes, destiny breaks, or significant disruption. Strength: Weak (Separating)",
+        "Ketu transit in opposite direction (East vs West) to natal Venus: Creates secondary directional aspect and challenges/opportunities related to Venus.",
+        "Ketu transit in opposite direction (East vs West) to natal Saturn: Creates secondary directional aspect and challenges/opportunities related to Saturn."
+      ]
+    }
+  }
+}

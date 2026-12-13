@@ -1,0 +1,334 @@
+{
+  "Ayadi_Shadvarga": {
+    "input_dimensions": {
+      "length": 45.0,
+      "width": 30.0,
+      "perimeter": 150.0,
+      "area": 1350.0
+    },
+    "formula_results": {
+      "aaya": {
+        "value": 12,
+        "desc": "Income/Inflow"
+      },
+      "vyaya": {
+        "value": 10,
+        "desc": "Expenditure/Outflow"
+      },
+      "yoni": {
+        "index": 2,
+        "name": "Dhuma (South-East)",
+        "nature": "Inauspicious"
+      },
+      "nakshatra": {
+        "index": 12,
+        "name": "Uttara Phalguni"
+      },
+      "vara": {
+        "index": 6,
+        "name": "Friday"
+      },
+      "tithi": {
+        "index": 30
+      },
+      "amsa": {
+        "index": 9,
+        "name": "Labha (Gain)"
+      }
+    },
+    "analysis": {
+      "is_benefit_positive": true,
+      "yoni_status": "Inauspicious",
+      "overall_suitability": "Low"
+    }
+  },
+  "Vastu_Purusha_Mandala": {
+    "source": "M\u0101nas\u0101ra / Mayamata / Matsya Pur\u0101\u1e47a",
+    "plot": {
+      "width": 45.0,
+      "length": 30.0,
+      "total_area": 1350.0,
+      "pada_width": 5.0,
+      "pada_length": 3.3333333333333335,
+      "total_padas": 81,
+      "grid": "9\u00d79 Paramasaayika Mandala"
+    },
+    "brahmasthan": {
+      "description": "Brahma (Brahmasthan \u2014 9 central padas)",
+      "x_range": "15.0 to 30.0",
+      "y_range": "10.0 to 20.0",
+      "area": 150.0,
+      "area_percentage": 11.11111111111111,
+      "rule": "MUST remain open \u2014 no pillars, walls, stairs, or toilets"
+    },
+    "deity_zones": {
+      "NE (Ishanya)": {
+        "deity": "Isha / Parjanya",
+        "element": "Water",
+        "planet": "Jupiter"
+      },
+      "N (Uttara)": {
+        "deity": "Kubera / Soma",
+        "element": "Water",
+        "planet": "Mercury"
+      },
+      "NW (Vayavya)": {
+        "deity": "Vayu / Antariksha",
+        "element": "Air",
+        "planet": "Moon"
+      },
+      "E (Purva)": {
+        "deity": "Indra / Surya",
+        "element": "Fire",
+        "planet": "Sun"
+      },
+      "Center (Brahma)": {
+        "deity": "Brahma (9 padas)",
+        "element": "Akasha",
+        "planet": "None"
+      },
+      "W (Paschima)": {
+        "deity": "Varuna",
+        "element": "Water",
+        "planet": "Saturn"
+      },
+      "SE (Agneya)": {
+        "deity": "Agni / Vithi",
+        "element": "Fire",
+        "planet": "Venus"
+      },
+      "S (Dakshina)": {
+        "deity": "Yama / Gandharva",
+        "element": "Earth",
+        "planet": "Mars"
+      },
+      "SW (Nairutya)": {
+        "deity": "Nirrti / Pitri",
+        "element": "Earth",
+        "planet": "Rahu"
+      }
+    },
+    "total_deities": 45,
+    "outer_deities_32": [
+      "Shikhi (Isha)",
+      "Parjanya",
+      "Jayanta",
+      "Mahendra (Indra)",
+      "Surya",
+      "Satya",
+      "Bhrisha",
+      "Antariksha (Akash)",
+      "Vayu",
+      "Pusha",
+      "Vitatha",
+      "Brihatsakshatha",
+      "Yama",
+      "Gandharva",
+      "Bhringiraja",
+      "Mriga",
+      "Pitrugana (Pitra)",
+      "Dauvarika",
+      "Sugreeva",
+      "Pushpadanta",
+      "Jalaadhusha (Varuna)",
+      "Asura",
+      "Shosha (Sesha)",
+      "Papayakshma (Paapa)",
+      "Roga",
+      "Ahi (Naga)",
+      "Mukhya",
+      "Bhallata",
+      "Soma (Kubera)",
+      "Sarpa (Bhujanga)",
+      "Aditi",
+      "Diti"
+    ],
+    "inner_deities_13": [
+      "Apa (Water)",
+      "Apavatsa",
+      "Savitra",
+      "Savitri",
+      "Vivasvan",
+      "Aryama",
+      "Mitra",
+      "Rajyakshma",
+      "Prithvidhara",
+      "Indra (Inner)",
+      "Jaya",
+      "Rudra",
+      "Isha (Inner)"
+    ],
+    "marma_points": {
+      "Brahma_Marma": {
+        "x": 15.0,
+        "y": 22.5,
+        "severity": "Most critical \u2014 never obstruct"
+      },
+      "NE_Marma": {
+        "x": 0.0,
+        "y": 0.0,
+        "severity": "Highly sensitive \u2014 keep open/water"
+      },
+      "NW_Marma": {
+        "x": 0.0,
+        "y": 45.0,
+        "severity": "Sensitive \u2014 air element zone"
+      },
+      "SE_Marma": {
+        "x": 30.0,
+        "y": 0.0,
+        "severity": "Sensitive \u2014 fire element zone"
+      },
+      "SW_Marma": {
+        "x": 30.0,
+        "y": 45.0,
+        "severity": "Sensitive \u2014 earth element zone"
+      },
+      "N_Marma": {
+        "x": 0.0,
+        "y": 22.5,
+        "severity": "Moderate"
+      },
+      "S_Marma": {
+        "x": 30.0,
+        "y": 22.5,
+        "severity": "Moderate"
+      },
+      "E_Marma": {
+        "x": 15.0,
+        "y": 0.0,
+        "severity": "Moderate"
+      },
+      "W_Marma": {
+        "x": 15.0,
+        "y": 45.0,
+        "severity": "Moderate"
+      }
+    },
+    "entrance_analysis": {
+      "direction": "E",
+      "auspiciousness": "Auspicious",
+      "presiding_deity": "Indra (Power)",
+      "recommended_padas": [
+        4,
+        5
+      ]
+    },
+    "room_placement": {
+      "NE (Ishanya)": {
+        "recommended": [
+          "Puja Room / Temple",
+          "Meditation Room",
+          "Water Tank / Well"
+        ],
+        "avoid": [
+          "Toilet",
+          "Kitchen",
+          "Heavy Storage"
+        ],
+        "reason": "Most sacred direction \u2014 abode of Isha; water element zone"
+      },
+      "N (Uttara)": {
+        "recommended": [
+          "Treasury / Vault",
+          "Living Room",
+          "Open Space"
+        ],
+        "avoid": [
+          "Kitchen",
+          "Toilet"
+        ],
+        "reason": "Kubera's direction \u2014 keep open for wealth flow"
+      },
+      "NW (Vayavya)": {
+        "recommended": [
+          "Guest Room",
+          "Granary / Storage",
+          "Garage / Vehicle Storage"
+        ],
+        "avoid": [
+          "Master Bedroom",
+          "Puja Room"
+        ],
+        "reason": "Vayu (Wind) zone \u2014 transient occupancy, storage"
+      },
+      "E (Purva)": {
+        "recommended": [
+          "Main Entrance",
+          "Study / Library",
+          "Bath / Washroom"
+        ],
+        "avoid": [
+          "Toilet (septic)"
+        ],
+        "reason": "Surya/Indra direction \u2014 morning sunlight, knowledge, vitality"
+      },
+      "Center (Brahma)": {
+        "recommended": [
+          "Open Courtyard (Chowk)",
+          "Brahmasthan \u2014 keep open & clear"
+        ],
+        "avoid": [
+          "ANY construction \u2014 pillars, walls, stairs, toilets"
+        ],
+        "reason": "Brahmasthan must remain unobstructed \u2014 cosmic navel"
+      },
+      "W (Paschima)": {
+        "recommended": [
+          "Dining Room",
+          "Children's Room",
+          "Study"
+        ],
+        "avoid": [
+          "Main Entrance"
+        ],
+        "reason": "Varuna's direction \u2014 evening calm, moderation"
+      },
+      "SE (Agneya)": {
+        "recommended": [
+          "Kitchen",
+          "Fire Pit / Havan Kund",
+          "Electrical Room"
+        ],
+        "avoid": [
+          "Water Tank",
+          "Bedroom",
+          "Puja Room"
+        ],
+        "reason": "Agni (Fire) direction \u2014 cooking, transformation"
+      },
+      "S (Dakshina)": {
+        "recommended": [
+          "Bedroom",
+          "Store Room",
+          "Heavy Furniture"
+        ],
+        "avoid": [
+          "Main Entrance",
+          "Water Tank"
+        ],
+        "reason": "Yama's direction \u2014 rest, heaviness, stability"
+      },
+      "SW (Nairutya)": {
+        "recommended": [
+          "Master Bedroom",
+          "Owner's Study",
+          "Heavy Storage"
+        ],
+        "avoid": [
+          "Kitchen",
+          "Main Entrance",
+          "Children's Room"
+        ],
+        "reason": "Nirrti's direction \u2014 stability, authority, heaviest construction here"
+      }
+    },
+    "vastu_purusha_orientation": {
+      "head": "NE (Ishanya)",
+      "right_arm": "SE (Agneya)",
+      "left_arm": "NW (Vayavya)",
+      "feet": "SW (Nairutya)",
+      "navel": "Center (Brahmasthan)"
+    }
+  }
+}

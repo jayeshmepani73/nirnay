@@ -1,0 +1,143 @@
+{
+  "type": "Savya",
+  "nakshatra_pada": 3,
+  "deha_sign": "Taurus",
+  "jeeva_sign": "Capricorn",
+  "dashas": [
+    {
+      "sign": "Taurus",
+      "sign_id": 1,
+      "duration": 3.797531005161968,
+      "start_age": 0.0,
+      "end_age": 3.797531005161968,
+      "gati": "Normal",
+      "gati_interpretation": "Regular sequential progression"
+    },
+    {
+      "sign": "Aries",
+      "sign_id": 0,
+      "duration": 7,
+      "start_age": 3.797531005161968,
+      "end_age": 10.797531005161968,
+      "gati": "Markati",
+      "gati_interpretation": "Monkey Jump - Retrograde motion of 1 signs. Revisiting past lessons."
+    },
+    {
+      "sign": "Pisces",
+      "sign_id": 11,
+      "duration": 10,
+      "start_age": 10.797531005161968,
+      "end_age": 20.797531005161968,
+      "gati": "Markati",
+      "gati_interpretation": "Monkey Jump - Retrograde motion of 1 signs. Revisiting past lessons."
+    },
+    {
+      "sign": "Aquarius",
+      "sign_id": 10,
+      "duration": 4,
+      "start_age": 20.797531005161968,
+      "end_age": 24.797531005161968,
+      "gati": "Markati",
+      "gati_interpretation": "Monkey Jump - Retrograde motion of 1 signs. Revisiting past lessons."
+    },
+    {
+      "sign": "Capricorn",
+      "sign_id": 9,
+      "duration": 4,
+      "start_age": 24.797531005161968,
+      "end_age": 28.797531005161968,
+      "gati": "Markati",
+      "gati_interpretation": "Monkey Jump - Retrograde motion of 1 signs. Revisiting past lessons."
+    },
+    {
+      "sign": "Sagittarius",
+      "sign_id": 8,
+      "duration": 10,
+      "start_age": 28.797531005161968,
+      "end_age": 38.79753100516197,
+      "gati": "Markati",
+      "gati_interpretation": "Monkey Jump - Retrograde motion of 1 signs. Revisiting past lessons."
+    },
+    {
+      "sign": "Aries",
+      "sign_id": 0,
+      "duration": 7,
+      "start_age": 38.79753100516197,
+      "end_age": 45.79753100516197,
+      "gati": "Simhaavalokana",
+      "gati_interpretation": "Lion's Glance - Powerful dharmic shift. Connecting past life merit or guru grace."
+    },
+    {
+      "sign": "Taurus",
+      "sign_id": 1,
+      "duration": 16,
+      "start_age": 45.79753100516197,
+      "end_age": 61.79753100516197,
+      "gati": "Normal",
+      "gati_interpretation": "Regular sequential progression"
+    },
+    {
+      "sign": "Gemini",
+      "sign_id": 2,
+      "duration": 9,
+      "start_age": 61.79753100516197,
+      "end_age": 70.79753100516197,
+      "gati": "Normal",
+      "gati_interpretation": "Regular sequential progression"
+    },
+    {
+      "sign": "Taurus",
+      "sign_id": 1,
+      "duration": 16,
+      "start_age": 70.79753100516197,
+      "end_age": 86.79753100516197,
+      "gati": "Markati",
+      "gati_interpretation": "Monkey Jump - Retrograde motion of 1 signs. Revisiting past lessons."
+    },
+    {
+      "sign": "Aries",
+      "sign_id": 0,
+      "duration": 7,
+      "start_age": 86.79753100516197,
+      "end_age": 93.79753100516197,
+      "gati": "Markati",
+      "gati_interpretation": "Monkey Jump - Retrograde motion of 1 signs. Revisiting past lessons."
+    },
+    {
+      "sign": "Pisces",
+      "sign_id": 11,
+      "duration": 10,
+      "start_age": 93.79753100516197,
+      "end_age": 103.79753100516197,
+      "gati": "Markati",
+      "gati_interpretation": "Monkey Jump - Retrograde motion of 1 signs. Revisiting past lessons."
+    },
+    {
+      "sign": "Aquarius",
+      "sign_id": 10,
+      "duration": 4,
+      "start_age": 103.79753100516197,
+      "end_age": 107.79753100516197,
+      "gati": "Markati",
+      "gati_interpretation": "Monkey Jump - Retrograde motion of 1 signs. Revisiting past lessons."
+    },
+    {
+      "sign": "Capricorn",
+      "sign_id": 9,
+      "duration": 4,
+      "start_age": 107.79753100516197,
+      "end_age": 111.79753100516197,
+      "gati": "Markati",
+      "gati_interpretation": "Monkey Jump - Retrograde motion of 1 signs. Revisiting past lessons."
+    },
+    {
+      "sign": "Sagittarius",
+      "sign_id": 8,
+      "duration": 10,
+      "start_age": 111.79753100516197,
+      "end_age": 121.79753100516197,
+      "gati": "Markati",
+      "gati_interpretation": "Monkey Jump - Retrograde motion of 1 signs. Revisiting past lessons."
+    }
+  ]
+}

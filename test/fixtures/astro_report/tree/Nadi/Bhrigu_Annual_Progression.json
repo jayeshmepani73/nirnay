@@ -1,0 +1,356 @@
+{
+  "Age_0": {
+    "Progression_Age": 0,
+    "Progressed_Positions": {
+      "Sun": {
+        "Natal_Sign": "Leo",
+        "Progressed_Sign": "Leo",
+        "Effects": [
+          "Progressed Sun conjuncts natal Mars: Triggers Sun-Mars combination results this year."
+        ]
+      },
+      "Mars": {
+        "Natal_Sign": "Leo",
+        "Progressed_Sign": "Leo",
+        "Effects": [
+          "Progressed Mars conjuncts natal Sun: Triggers Mars-Sun combination results this year."
+        ]
+      },
+      "Jupiter": {
+        "Natal_Sign": "Cancer",
+        "Progressed_Sign": "Cancer",
+        "Effects": [
+          "Progressed Jupiter (Jiva) is in Cancer. This activates the themes of this sign for the current year."
+        ]
+      },
+      "Saturn": {
+        "Natal_Sign": "Gemini",
+        "Progressed_Sign": "Gemini",
+        "Effects": [
+          "Progressed Saturn (Karma) is in Gemini. Work and responsibilities will focus on this sign's domain."
+        ]
+      }
+    }
+  },
+  "Age_1": {
+    "Progression_Age": 1,
+    "Progressed_Positions": {
+      "Sun": {
+        "Natal_Sign": "Leo",
+        "Progressed_Sign": "Virgo",
+        "Effects": [
+          "Progressed Sun conjuncts natal Mercury: Triggers Sun-Mercury combination results this year."
+        ]
+      },
+      "Mars": {
+        "Natal_Sign": "Leo",
+        "Progressed_Sign": "Virgo",
+        "Effects": [
+          "Progressed Mars conjuncts natal Mercury: Triggers Mars-Mercury combination results this year."
+        ]
+      },
+      "Mercury": {
+        "Natal_Sign": "Virgo",
+        "Progressed_Sign": "Libra",
+        "Effects": [
+          "Progressed Mercury conjuncts natal Venus: Triggers Mercury-Venus combination results this year."
+        ]
+      },
+      "Jupiter": {
+        "Natal_Sign": "Cancer",
+        "Progressed_Sign": "Leo",
+        "Effects": [
+          "Progressed Jupiter (Jiva) is in Leo. This activates the themes of this sign for the current year.",
+          "Progressed Jupiter conjuncts natal Sun: Triggers Jupiter-Sun combination results this year.",
+          "Progressed Jupiter conjuncts natal Mars: Triggers Jupiter-Mars combination results this year."
+        ]
+      },
+      "Venus": {
+        "Natal_Sign": "Libra",
+        "Progressed_Sign": "Scorpio",
+        "Effects": [
+          "Progressed Venus conjuncts natal Ketu: Triggers Venus-Ketu combination results this year."
+        ]
+      },
+      "Saturn": {
+        "Natal_Sign": "Gemini",
+        "Progressed_Sign": "Cancer",
+        "Effects": [
+          "Progressed Saturn (Karma) is in Cancer. Work and responsibilities will focus on this sign's domain.",
+          "Progressed Saturn conjuncts natal Jupiter: Triggers Saturn-Jupiter combination results this year."
+        ]
+      },
+      "Rahu": {
+        "Natal_Sign": "Taurus",
+        "Progressed_Sign": "Gemini",
+        "Effects": [
+          "Progressed Rahu conjuncts natal Saturn: Triggers Rahu-Saturn combination results this year."
+        ]
+      }
+    }
+  },
+  "Age_12": {
+    "Progression_Age": 12,
+    "Progressed_Positions": {
+      "Sun": {
+        "Natal_Sign": "Leo",
+        "Progressed_Sign": "Leo",
+        "Effects": [
+          "Progressed Sun conjuncts natal Mars: Triggers Sun-Mars combination results this year."
+        ]
+      },
+      "Mars": {
+        "Natal_Sign": "Leo",
+        "Progressed_Sign": "Leo",
+        "Effects": [
+          "Progressed Mars conjuncts natal Sun: Triggers Mars-Sun combination results this year."
+        ]
+      },
+      "Jupiter": {
+        "Natal_Sign": "Cancer",
+        "Progressed_Sign": "Cancer",
+        "Effects": [
+          "Progressed Jupiter (Jiva) is in Cancer. This activates the themes of this sign for the current year."
+        ]
+      },
+      "Saturn": {
+        "Natal_Sign": "Gemini",
+        "Progressed_Sign": "Gemini",
+        "Effects": [
+          "Progressed Saturn (Karma) is in Gemini. Work and responsibilities will focus on this sign's domain."
+        ]
+      }
+    }
+  },
+  "Age_24": {
+    "Progression_Age": 24,
+    "Progressed_Positions": {
+      "Sun": {
+        "Natal_Sign": "Leo",
+        "Progressed_Sign": "Leo",
+        "Effects": [
+          "Progressed Sun conjuncts natal Mars: Triggers Sun-Mars combination results this year."
+        ]
+      },
+      "Mars": {
+        "Natal_Sign": "Leo",
+        "Progressed_Sign": "Leo",
+        "Effects": [
+          "Progressed Mars conjuncts natal Sun: Triggers Mars-Sun combination results this year."
+        ]
+      },
+      "Jupiter": {
+        "Natal_Sign": "Cancer",
+        "Progressed_Sign": "Cancer",
+        "Effects": [
+          "Progressed Jupiter (Jiva) is in Cancer. This activates the themes of this sign for the current year."
+        ]
+      },
+      "Saturn": {
+        "Natal_Sign": "Gemini",
+        "Progressed_Sign": "Gemini",
+        "Effects": [
+          "Progressed Saturn (Karma) is in Gemini. Work and responsibilities will focus on this sign's domain."
+        ]
+      }
+    }
+  },
+  "Age_36": {
+    "Progression_Age": 36,
+    "Progressed_Positions": {
+      "Sun": {
+        "Natal_Sign": "Leo",
+        "Progressed_Sign": "Leo",
+        "Effects": [
+          "Progressed Sun conjuncts natal Mars: Triggers Sun-Mars combination results this year."
+        ]
+      },
+      "Mars": {
+        "Natal_Sign": "Leo",
+        "Progressed_Sign": "Leo",
+        "Effects": [
+          "Progressed Mars conjuncts natal Sun: Triggers Mars-Sun combination results this year."
+        ]
+      },
+      "Jupiter": {
+        "Natal_Sign": "Cancer",
+        "Progressed_Sign": "Cancer",
+        "Effects": [
+          "Progressed Jupiter (Jiva) is in Cancer. This activates the themes of this sign for the current year."
+        ]
+      },
+      "Saturn": {
+        "Natal_Sign": "Gemini",
+        "Progressed_Sign": "Gemini",
+        "Effects": [
+          "Progressed Saturn (Karma) is in Gemini. Work and responsibilities will focus on this sign's domain."
+        ]
+      }
+    }
+  },
+  "Age_48": {
+    "Progression_Age": 48,
+    "Progressed_Positions": {
+      "Sun": {
+        "Natal_Sign": "Leo",
+        "Progressed_Sign": "Leo",
+        "Effects": [
+          "Progressed Sun conjuncts natal Mars: Triggers Sun-Mars combination results this year."
+        ]
+      },
+      "Mars": {
+        "Natal_Sign": "Leo",
+        "Progressed_Sign": "Leo",
+        "Effects": [
+          "Progressed Mars conjuncts natal Sun: Triggers Mars-Sun combination results this year."
+        ]
+      },
+      "Jupiter": {
+        "Natal_Sign": "Cancer",
+        "Progressed_Sign": "Cancer",
+        "Effects": [
+          "Progressed Jupiter (Jiva) is in Cancer. This activates the themes of this sign for the current year."
+        ]
+      },
+      "Saturn": {
+        "Natal_Sign": "Gemini",
+        "Progressed_Sign": "Gemini",
+        "Effects": [
+          "Progressed Saturn (Karma) is in Gemini. Work and responsibilities will focus on this sign's domain."
+        ]
+      }
+    }
+  },
+  "Age_60": {
+    "Progression_Age": 60,
+    "Progressed_Positions": {
+      "Sun": {
+        "Natal_Sign": "Leo",
+        "Progressed_Sign": "Leo",
+        "Effects": [
+          "Progressed Sun conjuncts natal Mars: Triggers Sun-Mars combination results this year."
+        ]
+      },
+      "Mars": {
+        "Natal_Sign": "Leo",
+        "Progressed_Sign": "Leo",
+        "Effects": [
+          "Progressed Mars conjuncts natal Sun: Triggers Mars-Sun combination results this year."
+        ]
+      },
+      "Jupiter": {
+        "Natal_Sign": "Cancer",
+        "Progressed_Sign": "Cancer",
+        "Effects": [
+          "Progressed Jupiter (Jiva) is in Cancer. This activates the themes of this sign for the current year."
+        ]
+      },
+      "Saturn": {
+        "Natal_Sign": "Gemini",
+        "Progressed_Sign": "Gemini",
+        "Effects": [
+          "Progressed Saturn (Karma) is in Gemini. Work and responsibilities will focus on this sign's domain."
+        ]
+      }
+    }
+  },
+  "Age_72": {
+    "Progression_Age": 72,
+    "Progressed_Positions": {
+      "Sun": {
+        "Natal_Sign": "Leo",
+        "Progressed_Sign": "Leo",
+        "Effects": [
+          "Progressed Sun conjuncts natal Mars: Triggers Sun-Mars combination results this year."
+        ]
+      },
+      "Mars": {
+        "Natal_Sign": "Leo",
+        "Progressed_Sign": "Leo",
+        "Effects": [
+          "Progressed Mars conjuncts natal Sun: Triggers Mars-Sun combination results this year."
+        ]
+      },
+      "Jupiter": {
+        "Natal_Sign": "Cancer",
+        "Progressed_Sign": "Cancer",
+        "Effects": [
+          "Progressed Jupiter (Jiva) is in Cancer. This activates the themes of this sign for the current year."
+        ]
+      },
+      "Saturn": {
+        "Natal_Sign": "Gemini",
+        "Progressed_Sign": "Gemini",
+        "Effects": [
+          "Progressed Saturn (Karma) is in Gemini. Work and responsibilities will focus on this sign's domain."
+        ]
+      }
+    }
+  },
+  "Age_84": {
+    "Progression_Age": 84,
+    "Progressed_Positions": {
+      "Sun": {
+        "Natal_Sign": "Leo",
+        "Progressed_Sign": "Leo",
+        "Effects": [
+          "Progressed Sun conjuncts natal Mars: Triggers Sun-Mars combination results this year."
+        ]
+      },
+      "Mars": {
+        "Natal_Sign": "Leo",
+        "Progressed_Sign": "Leo",
+        "Effects": [
+          "Progressed Mars conjuncts natal Sun: Triggers Mars-Sun combination results this year."
+        ]
+      },
+      "Jupiter": {
+        "Natal_Sign": "Cancer",
+        "Progressed_Sign": "Cancer",
+        "Effects": [
+          "Progressed Jupiter (Jiva) is in Cancer. This activates the themes of this sign for the current year."
+        ]
+      },
+      "Saturn": {
+        "Natal_Sign": "Gemini",
+        "Progressed_Sign": "Gemini",
+        "Effects": [
+          "Progressed Saturn (Karma) is in Gemini. Work and responsibilities will focus on this sign's domain."
+        ]
+      }
+    }
+  },
+  "Age_96": {
+    "Progression_Age": 96,
+    "Progressed_Positions": {
+      "Sun": {
+        "Natal_Sign": "Leo",
+        "Progressed_Sign": "Leo",
+        "Effects": [
+          "Progressed Sun conjuncts natal Mars: Triggers Sun-Mars combination results this year."
+        ]
+      },
+      "Mars": {
+        "Natal_Sign": "Leo",
+        "Progressed_Sign": "Leo",
+        "Effects": [
+          "Progressed Mars conjuncts natal Sun: Triggers Mars-Sun combination results this year."
+        ]
+      },
+      "Jupiter": {
+        "Natal_Sign": "Cancer",
+        "Progressed_Sign": "Cancer",
+        "Effects": [
+          "Progressed Jupiter (Jiva) is in Cancer. This activates the themes of this sign for the current year."
+        ]
+      },
+      "Saturn": {
+        "Natal_Sign": "Gemini",
+        "Progressed_Sign": "Gemini",
+        "Effects": [
+          "Progressed Saturn (Karma) is in Gemini. Work and responsibilities will focus on this sign's domain."
+        ]
+      }
+    }
+  }
+}

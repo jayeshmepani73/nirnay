@@ -1,0 +1,508 @@
+{
+  "Aries": {
+    "Argala": {
+      "2": {
+        "planets": [
+          "Rahu"
+        ],
+        "strength": 1
+      },
+      "4": {
+        "planets": [
+          "Jupiter"
+        ],
+        "strength": 1
+      },
+      "5": {
+        "planets": [
+          "Sun",
+          "Mars"
+        ],
+        "strength": 2
+      }
+    },
+    "Virodhargala": {
+      "10": {
+        "planets": [
+          "Moon"
+        ],
+        "strength": 1
+      },
+      "3": {
+        "planets": [
+          "Saturn"
+        ],
+        "strength": 1
+      }
+    },
+    "Net_Argala": [
+      "Rahu",
+      "Sun",
+      "Mars"
+    ]
+  },
+  "Taurus": {
+    "Argala": {
+      "2": {
+        "planets": [
+          "Saturn"
+        ],
+        "strength": 1
+      },
+      "4": {
+        "planets": [
+          "Sun",
+          "Mars"
+        ],
+        "strength": 2
+      },
+      "5": {
+        "planets": [
+          "Mercury"
+        ],
+        "strength": 1
+      }
+    },
+    "Virodhargala": {
+      "3": {
+        "planets": [
+          "Jupiter"
+        ],
+        "strength": 1
+      },
+      "9": {
+        "planets": [
+          "Moon"
+        ],
+        "strength": 1
+      }
+    },
+    "Net_Argala": [
+      "Saturn",
+      "Sun",
+      "Mars"
+    ]
+  },
+  "Gemini": {
+    "Argala": {
+      "2": {
+        "planets": [
+          "Jupiter"
+        ],
+        "strength": 1
+      },
+      "4": {
+        "planets": [
+          "Mercury"
+        ],
+        "strength": 1
+      },
+      "5": {
+        "planets": [
+          "Venus"
+        ],
+        "strength": 1
+      }
+    },
+    "Virodhargala": {
+      "12": {
+        "planets": [
+          "Rahu"
+        ],
+        "strength": 1
+      },
+      "3": {
+        "planets": [
+          "Sun",
+          "Mars"
+        ],
+        "strength": 2
+      }
+    },
+    "Net_Argala": [
+      "Mercury",
+      "Venus"
+    ]
+  },
+  "Cancer": {
+    "Argala": {
+      "2": {
+        "planets": [
+          "Sun",
+          "Mars"
+        ],
+        "strength": 2
+      },
+      "4": {
+        "planets": [
+          "Venus"
+        ],
+        "strength": 1
+      },
+      "11": {
+        "planets": [
+          "Rahu"
+        ],
+        "strength": 1
+      },
+      "5": {
+        "planets": [
+          "Ketu"
+        ],
+        "strength": 1
+      }
+    },
+    "Virodhargala": {
+      "12": {
+        "planets": [
+          "Saturn"
+        ],
+        "strength": 1
+      },
+      "3": {
+        "planets": [
+          "Mercury"
+        ],
+        "strength": 1
+      }
+    },
+    "Net_Argala": [
+      "Sun",
+      "Mars",
+      "Venus",
+      "Ketu"
+    ]
+  },
+  "Leo": {
+    "Argala": {
+      "2": {
+        "planets": [
+          "Mercury"
+        ],
+        "strength": 1
+      },
+      "4": {
+        "planets": [
+          "Ketu"
+        ],
+        "strength": 1
+      },
+      "11": {
+        "planets": [
+          "Saturn"
+        ],
+        "strength": 1
+      }
+    },
+    "Virodhargala": {
+      "12": {
+        "planets": [
+          "Jupiter"
+        ],
+        "strength": 1
+      },
+      "10": {
+        "planets": [
+          "Rahu"
+        ],
+        "strength": 1
+      },
+      "3": {
+        "planets": [
+          "Venus"
+        ],
+        "strength": 1
+      }
+    },
+    "Net_Argala": []
+  },
+  "Virgo": {
+    "Argala": {
+      "2": {
+        "planets": [
+          "Venus"
+        ],
+        "strength": 1
+      },
+      "11": {
+        "planets": [
+          "Jupiter"
+        ],
+        "strength": 1
+      },
+      "5": {
+        "planets": [
+          "Moon"
+        ],
+        "strength": 1
+      }
+    },
+    "Virodhargala": {
+      "12": {
+        "planets": [
+          "Sun",
+          "Mars"
+        ],
+        "strength": 2
+      },
+      "10": {
+        "planets": [
+          "Saturn"
+        ],
+        "strength": 1
+      },
+      "3": {
+        "planets": [
+          "Ketu"
+        ],
+        "strength": 1
+      },
+      "9": {
+        "planets": [
+          "Rahu"
+        ],
+        "strength": 1
+      }
+    },
+    "Net_Argala": []
+  },
+  "Libra": {
+    "Argala": {
+      "2": {
+        "planets": [
+          "Ketu"
+        ],
+        "strength": 1
+      },
+      "4": {
+        "planets": [
+          "Moon"
+        ],
+        "strength": 1
+      },
+      "11": {
+        "planets": [
+          "Sun",
+          "Mars"
+        ],
+        "strength": 2
+      }
+    },
+    "Virodhargala": {
+      "12": {
+        "planets": [
+          "Mercury"
+        ],
+        "strength": 1
+      },
+      "10": {
+        "planets": [
+          "Jupiter"
+        ],
+        "strength": 1
+      },
+      "9": {
+        "planets": [
+          "Saturn"
+        ],
+        "strength": 1
+      }
+    },
+    "Net_Argala": [
+      "Sun",
+      "Mars"
+    ]
+  },
+  "Scorpio": {
+    "Argala": {
+      "2": {
+        "planets": [
+          "Venus"
+        ],
+        "strength": 1
+      },
+      "4": {
+        "planets": [
+          "Sun",
+          "Mars"
+        ],
+        "strength": 2
+      },
+      "11": {
+        "planets": [
+          "Moon"
+        ],
+        "strength": 1
+      },
+      "5": {
+        "planets": [
+          "Jupiter"
+        ],
+        "strength": 1
+      }
+    },
+    "Virodhargala": {
+      "3": {
+        "planets": [
+          "Mercury"
+        ],
+        "strength": 1
+      }
+    },
+    "Net_Argala": [
+      "Venus",
+      "Sun",
+      "Mars",
+      "Jupiter"
+    ]
+  },
+  "Sagittarius": {
+    "Argala": {
+      "2": {
+        "planets": [
+          "Moon"
+        ],
+        "strength": 1
+      },
+      "11": {
+        "planets": [
+          "Venus"
+        ],
+        "strength": 1
+      }
+    },
+    "Virodhargala": {
+      "12": {
+        "planets": [
+          "Ketu"
+        ],
+        "strength": 1
+      },
+      "10": {
+        "planets": [
+          "Mercury"
+        ],
+        "strength": 1
+      },
+      "9": {
+        "planets": [
+          "Sun",
+          "Mars"
+        ],
+        "strength": 2
+      }
+    },
+    "Net_Argala": [
+      "Venus"
+    ]
+  },
+  "Capricorn": {
+    "Argala": {
+      "11": {
+        "planets": [
+          "Ketu"
+        ],
+        "strength": 1
+      },
+      "5": {
+        "planets": [
+          "Rahu"
+        ],
+        "strength": 1
+      }
+    },
+    "Virodhargala": {
+      "10": {
+        "planets": [
+          "Venus"
+        ],
+        "strength": 1
+      },
+      "9": {
+        "planets": [
+          "Mercury"
+        ],
+        "strength": 1
+      }
+    },
+    "Net_Argala": [
+      "Ketu"
+    ]
+  },
+  "Aquarius": {
+    "Argala": {
+      "4": {
+        "planets": [
+          "Rahu"
+        ],
+        "strength": 1
+      },
+      "5": {
+        "planets": [
+          "Saturn"
+        ],
+        "strength": 1
+      }
+    },
+    "Virodhargala": {
+      "12": {
+        "planets": [
+          "Moon"
+        ],
+        "strength": 1
+      },
+      "10": {
+        "planets": [
+          "Ketu"
+        ],
+        "strength": 1
+      },
+      "9": {
+        "planets": [
+          "Venus"
+        ],
+        "strength": 1
+      }
+    },
+    "Net_Argala": []
+  },
+  "Pisces": {
+    "Argala": {
+      "4": {
+        "planets": [
+          "Saturn"
+        ],
+        "strength": 1
+      },
+      "11": {
+        "planets": [
+          "Moon"
+        ],
+        "strength": 1
+      },
+      "5": {
+        "planets": [
+          "Jupiter"
+        ],
+        "strength": 1
+      }
+    },
+    "Virodhargala": {
+      "3": {
+        "planets": [
+          "Rahu"
+        ],
+        "strength": 1
+      },
+      "9": {
+        "planets": [
+          "Ketu"
+        ],
+        "strength": 1
+      }
+    },
+    "Net_Argala": [
+      "Saturn"
+    ]
+  }
+}

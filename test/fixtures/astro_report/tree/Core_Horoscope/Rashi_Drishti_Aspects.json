@@ -1,0 +1,62 @@
+{
+  "Aries": [
+    "Leo",
+    "Scorpio",
+    "Aquarius"
+  ],
+  "Taurus": [
+    "Cancer",
+    "Libra",
+    "Capricorn"
+  ],
+  "Gemini": [
+    "Virgo",
+    "Sagittarius",
+    "Pisces"
+  ],
+  "Cancer": [
+    "Taurus",
+    "Scorpio",
+    "Aquarius"
+  ],
+  "Leo": [
+    "Aries",
+    "Libra",
+    "Capricorn"
+  ],
+  "Virgo": [
+    "Gemini",
+    "Sagittarius",
+    "Pisces"
+  ],
+  "Libra": [
+    "Taurus",
+    "Leo",
+    "Aquarius"
+  ],
+  "Scorpio": [
+    "Aries",
+    "Cancer",
+    "Capricorn"
+  ],
+  "Sagittarius": [
+    "Gemini",
+    "Virgo",
+    "Pisces"
+  ],
+  "Capricorn": [
+    "Taurus",
+    "Leo",
+    "Scorpio"
+  ],
+  "Aquarius": [
+    "Aries",
+    "Cancer",
+    "Libra"
+  ],
+  "Pisces": [
+    "Gemini",
+    "Virgo",
+    "Sagittarius"
+  ]
+}

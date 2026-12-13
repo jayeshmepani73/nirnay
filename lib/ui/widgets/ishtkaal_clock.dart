@@ -103,7 +103,8 @@ class _IshtkaalClockState extends State<IshtkaalClock> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Column(
+            Expanded(
+                child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
@@ -120,7 +121,7 @@ class _IshtkaalClockState extends State<IshtkaalClock> {
                       ),
                 ),
               ],
-            ),
+            )),
           ],
         ),
         const SizedBox(height: 12),
@@ -205,12 +206,15 @@ class _IshtkaalClockState extends State<IshtkaalClock> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                title,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+              Flexible(
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(

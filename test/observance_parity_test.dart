@@ -8,19 +8,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
 import 'package:nirnay_flutter/src/services/panchang_service.dart';
 
-final _defaultCoreRoot = Directory('../panchang-core').absolute.path;
+const _referenceDir = 'test/fixtures/reference';
 const _year = 2026;
 const _bhujLatitude = 23.2472446;
 const _bhujLongitude = 69.668339;
 
 void main() {
   test('2026 observances match panchang-core references', () {
-    final coreRoot =
-        Platform.environment['PANCHANG_CORE_ROOT'] ?? _defaultCoreRoot;
+    final coreRoot = Platform.environment['PANCHANG_CORE_ROOT'];
+    final refDir =
+        coreRoot == null ? _referenceDir : '$coreRoot/scripts/output/amanta/en';
     final festivalsRefPath = Platform.environment['FESTIVALS_REF'] ??
-        '$coreRoot/scripts/output/amanta/en/festivals_only_$_year.json';
-    final vratsRefPath = Platform.environment['VRATS_REF'] ??
-        '$coreRoot/scripts/output/amanta/en/vrats_$_year.json';
+        '$refDir/festivals_only_$_year.json';
+    final vratsRefPath =
+        Platform.environment['VRATS_REF'] ?? '$refDir/vrats_$_year.json';
 
     final jme = JmeEph()..configureEngine('MOSHIER');
     _assertSunMoonEngine(jme, JME_ENGINE_ID_MOSHIER);

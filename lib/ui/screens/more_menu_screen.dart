@@ -281,25 +281,48 @@ class MoreMenuScreen extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     final scheme = Theme.of(context).colorScheme;
-    return ListTile(
-      leading: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          shape: BoxShape.circle,
+    final subtitle = _captions[title];
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        leading: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.1),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icon, color: color, size: 24),
         ),
-        child: Icon(icon, color: color, size: 24),
+        title: Text(
+          title,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: scheme.onSurface,
+              ),
+        ),
+        subtitle: subtitle == null ? null : Text(subtitle),
+        trailing:
+            Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
+        onTap: onTap,
       ),
-      title: Text(
-        title,
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: scheme.onSurface,
-            ),
-      ),
-      trailing:
-          Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
-      onTap: onTap,
     );
   }
+
+  /// One line under each menu entry saying what it opens.
+  static const _captions = {
+    'Calendar spans': 'Ayana, ritu, month and samvat periods',
+    'Eclipses': 'Solar and lunar eclipses of the year',
+    'Festivals': 'Festivals of the year, with dates',
+    'Shraddha': 'Shraddha days of the year',
+    'Vrats': 'Fasting days of the year',
+    'Classical Karmakala & Special Windows':
+        'Day divisions, Brahma muhurta and other named windows',
+    'Settings': 'Place, calendar types and appearance',
+  };
 }

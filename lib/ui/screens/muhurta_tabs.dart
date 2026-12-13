@@ -30,28 +30,27 @@ class MuhurtaTableTab extends StatelessWidget {
             .toString()
             .toLowerCase();
 
-        var startTime = '--:--';
-        if (item['start'] is DateTime) {
-          startTime =
-              DateFormat('dd MMM, hh:mm a').format(item['start'] as DateTime);
-        } else if (item['start'] is String) {
-          startTime = DateFormat('dd MMM, hh:mm a')
-              .format(DateTime.parse(item['start'] as String));
-        } else {
-          startTime =
-              (item['start_time'] ?? item['start_iso'] ?? '--:--').toString();
+        String fmtWhen(Object? value, Object? fallback) {
+          if (value is DateTime) {
+            return DateFormat('dd MMM, hh:mm a').format(value);
+          }
+          if (value is String && value.isNotEmpty) {
+            try {
+              return DateFormat('dd MMM, hh:mm a')
+                  .format(DateTime.parse(value));
+            } on FormatException {
+              return value;
+            }
+          }
+          final fb = fallback;
+          if (fb == null) return '--:--';
+          return fb.toString();
         }
 
-        var endTime = '--:--';
-        if (item['end'] is DateTime) {
-          endTime =
-              DateFormat('dd MMM, hh:mm a').format(item['end'] as DateTime);
-        } else if (item['end'] is String) {
-          endTime = DateFormat('dd MMM, hh:mm a')
-              .format(DateTime.parse(item['end'] as String));
-        } else {
-          endTime = (item['end_time'] ?? item['end_iso'] ?? '--:--').toString();
-        }
+        final startTime =
+            fmtWhen(item['start'], item['start_time'] ?? item['start_iso']);
+        final endTime =
+            fmtWhen(item['end'], item['end_time'] ?? item['end_iso']);
 
         var cardColor = Theme.of(context).colorScheme.surfaceContainerHighest;
         var textColor = Theme.of(context).colorScheme.onSurface;
@@ -75,7 +74,7 @@ class MuhurtaTableTab extends StatelessWidget {
           ),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Column(
@@ -91,6 +90,7 @@ class MuhurtaTableTab extends StatelessWidget {
                       ),
                     Text(
                       name.toString(),
+                      softWrap: true,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                             color: textColor,
@@ -99,11 +99,16 @@ class MuhurtaTableTab extends StatelessWidget {
                   ],
                 ),
               ),
-              Text(
-                '$startTime - $endTime',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  '$startTime – $endTime',
+                  softWrap: true,
+                  textAlign: TextAlign.end,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                ),
               ),
             ],
           ),

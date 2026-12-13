@@ -1,0 +1,46 @@
+{
+  "chains": {
+    "Sun": [
+      "Sun"
+    ],
+    "Moon": [
+      "Moon",
+      "Saturn",
+      "Mercury"
+    ],
+    "Mars": [
+      "Mars",
+      "Sun"
+    ],
+    "Mercury": [
+      "Mercury"
+    ],
+    "Jupiter": [
+      "Jupiter",
+      "Moon",
+      "Saturn",
+      "Mercury"
+    ],
+    "Venus": [
+      "Venus"
+    ],
+    "Saturn": [
+      "Saturn",
+      "Mercury"
+    ],
+    "Rahu": [
+      "Rahu",
+      "Venus"
+    ],
+    "Ketu": [
+      "Ketu",
+      "Mars",
+      "Sun"
+    ]
+  },
+  "final_dispositors": [
+    "Mercury",
+    "Sun",
+    "Venus"
+  ]
+}

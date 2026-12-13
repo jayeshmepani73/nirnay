@@ -1,0 +1,72 @@
+{
+  "Sun": {
+    "sign": "Leo",
+    "element": "Fire",
+    "modality": "Fixed (Sthira)",
+    "polarity": "Odd (Masculine)",
+    "lord": "Sun"
+  },
+  "Moon": {
+    "sign": "Capricorn",
+    "element": "Earth",
+    "modality": "Movable (Chara)",
+    "polarity": "Even (Feminine)",
+    "lord": "Saturn"
+  },
+  "Mars": {
+    "sign": "Leo",
+    "element": "Fire",
+    "modality": "Fixed (Sthira)",
+    "polarity": "Odd (Masculine)",
+    "lord": "Sun"
+  },
+  "Mercury": {
+    "sign": "Virgo",
+    "element": "Earth",
+    "modality": "Dual (Dwiswabhava)",
+    "polarity": "Even (Feminine)",
+    "lord": "Mercury"
+  },
+  "Jupiter": {
+    "sign": "Cancer",
+    "element": "Water",
+    "modality": "Movable (Chara)",
+    "polarity": "Even (Feminine)",
+    "lord": "Moon"
+  },
+  "Venus": {
+    "sign": "Libra",
+    "element": "Air",
+    "modality": "Movable (Chara)",
+    "polarity": "Odd (Masculine)",
+    "lord": "Venus"
+  },
+  "Saturn": {
+    "sign": "Gemini",
+    "element": "Air",
+    "modality": "Dual (Dwiswabhava)",
+    "polarity": "Odd (Masculine)",
+    "lord": "Mercury"
+  },
+  "Rahu": {
+    "sign": "Taurus",
+    "element": "Earth",
+    "modality": "Fixed (Sthira)",
+    "polarity": "Even (Feminine)",
+    "lord": "Venus"
+  },
+  "Ketu": {
+    "sign": "Scorpio",
+    "element": "Water",
+    "modality": "Fixed (Sthira)",
+    "polarity": "Even (Feminine)",
+    "lord": "Mars"
+  },
+  "Ascendant": {
+    "sign": "Taurus",
+    "element": "Earth",
+    "modality": "Fixed (Sthira)",
+    "polarity": "Even (Feminine)",
+    "lord": "Venus"
+  }
+}

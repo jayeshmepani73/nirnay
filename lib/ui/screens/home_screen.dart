@@ -13,6 +13,7 @@ import 'package:nirnay_flutter/src/settings/app_settings.dart';
 import 'package:nirnay_flutter/src/services/view_cache_store.dart';
 import 'package:nirnay_flutter/ui/theme/app_theme.dart';
 import 'package:nirnay_flutter/ui/widgets/astro_symbols.dart';
+import 'package:nirnay_flutter/ui/widgets/day_timeline_band.dart';
 
 final DateFormat _astroDateTimeParser = DateFormat('dd/MM/yyyy hh:mm:ss a');
 final DateFormat _astroTileTimeFormat = DateFormat('hh:mm a');
@@ -84,6 +85,7 @@ class PanchangCard extends StatelessWidget {
     return Column(
       children: [
         _buildHinduHeader(context, todayData, settings),
+        _buildRightNow(context, todayData),
         _buildActionStrip(context, todayData),
         if (todayData['Ekadashi_Observance'] != null)
           Padding(
@@ -94,7 +96,6 @@ class PanchangCard extends StatelessWidget {
             ),
           ),
         _buildTodayObservances(context, todayData),
-        _buildRightNow(context, todayData),
         Card(
           elevation: 0,
           shape: RoundedRectangleBorder(
@@ -108,12 +109,15 @@ class PanchangCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'Astro Dashboard',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: scheme.primary,
-                          ),
+                    Flexible(
+                      child: Text(
+                        'Astro Dashboard',
+                        style:
+                            Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: scheme.primary,
+                                ),
+                      ),
                     ),
                     moonPhase,
                   ],
@@ -270,6 +274,8 @@ class PanchangCard extends StatelessWidget {
               'The limb or window that is running at this minute.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
+            const SizedBox(height: 12),
+            _heroTiles(context, current),
             if (data['Ishtkaal_Parts'] is Map ||
                 data['Ishtkaal_30_Parts'] is Map) ...[
               const SizedBox(height: 12),
@@ -312,7 +318,8 @@ class PanchangCard extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 8),
-            for (final item in current)
+            for (final item
+                in current.where((i) => !_heroLabels.contains(i['label'])))
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Row(
@@ -326,20 +333,96 @@ class PanchangCard extends StatelessWidget {
                       ),
                     ),
                     Expanded(
-                      child: Text(item['value']?.toString() ?? ''),
+                      child: Text.rich(TextSpan(children: [
+                        TextSpan(text: item['value']?.toString() ?? ''),
+                        if ((item['until']?.toString() ?? '').isNotEmpty)
+                          TextSpan(
+                            text: '  until ${item['until']}',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                      ])),
                     ),
-                    if ((item['until']?.toString() ?? '').isNotEmpty)
-                      Text(
-                        'until ${item['until']}',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
                   ],
                 ),
               ),
+            ..._buildTimeline(context, data),
           ],
         ),
       ),
     );
+  }
+
+  static const _heroLabels = {'Hora', 'Choghadiya', 'Lagna'};
+
+  /// Hora, choghadiya and lagna as three prominent tiles, as in the mock-up.
+  Widget _heroTiles(BuildContext context, List<Map<String, dynamic>> current) {
+    final picked = [
+      for (final l in _heroLabels)
+        ...current.where((i) => i['label'] == l).take(1),
+    ];
+    if (picked.isEmpty) return const SizedBox.shrink();
+    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context).textTheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (i, item) in picked.indexed) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppTheme.primaryColor.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: scheme.outlineVariant),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(item['label']?.toString() ?? '',
+                      style: theme.labelMedium
+                          ?.copyWith(color: AppTheme.primaryColor)),
+                  const SizedBox(height: 2),
+                  Text(item['value']?.toString() ?? '',
+                      style: theme.titleSmall
+                          ?.copyWith(fontWeight: FontWeight.w800)),
+                  if ((item['until']?.toString() ?? '').isNotEmpty)
+                    Text('until ${item['until']}', style: theme.bodySmall),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// The day-timeline band under the hero, built from the day's named
+  /// windows. Nothing is shown when the payload lacks the windows.
+  List<Widget> _buildTimeline(BuildContext context, Map<String, dynamic> data) {
+    final windows = ((data['classical_karmakala'] as List?) ?? const [])
+        .whereType<Map<dynamic, dynamic>>()
+        .map(Map<String, dynamic>.from)
+        .toList();
+    final rise = _sunriseInstant(data);
+    final set = _sunsetInstant(data);
+    if (windows.isEmpty || rise == null || set == null) return const [];
+    return [
+      const Divider(height: 24),
+      Text('Day timeline',
+          style: Theme.of(context)
+              .textTheme
+              .titleSmall
+              ?.copyWith(fontWeight: FontWeight.w800)),
+      const SizedBox(height: 8),
+      DayTimelineBand(
+        windows: windows,
+        sunrise: rise,
+        sunset: set,
+        now: DateTime.now(),
+      ),
+      const SizedBox(height: 8),
+    ];
   }
 
   String _activeLabel(Map<String, dynamic> item) {
@@ -363,6 +446,9 @@ class PanchangCard extends StatelessWidget {
           .whereType<Map<dynamic, dynamic>>()
           .map(Map<String, dynamic>.from),
     ];
+    final pending =
+        ((data['pending_sections'] as List?) ?? const []).contains('festivals');
+    if (pending) return const _PendingObservances();
     if (items.isEmpty) return const SizedBox.shrink();
     final scheme = Theme.of(context).colorScheme;
     return Padding(
@@ -913,22 +999,16 @@ class PanchangCard extends StatelessWidget {
                 Text(
                   _astroTileTimeFormat.format(parsed),
                   style: timeStyle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
                 Text(
                   _astroTileDateFormat.format(parsed),
                   style: dateStyle,
-                  maxLines: compact ? 2 : 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ] else
                 Text(
                   time,
                   style: timeStyle,
-                  maxLines: compact ? 3 : 2,
-                  overflow: TextOverflow.ellipsis,
                 ),
             ],
           ),
@@ -953,14 +1033,16 @@ class PanchangCard extends StatelessWidget {
                   fontWeight: FontWeight.w500,
                 ),
           ),
-          const Spacer(),
-          Text(
+          const SizedBox(width: 12),
+          Expanded(
+              child: Text(
             value,
+            textAlign: TextAlign.end,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: scheme.onSurface,
                 ),
-          ),
+          )),
         ],
       ),
     );
@@ -987,6 +1069,8 @@ class YearObservanceView extends StatefulWidget {
     required this.loader,
     super.key,
     this.jplKernelPath,
+    this.initialYearPayload,
+    this.initialYear,
   });
 
   final String title;
@@ -999,6 +1083,10 @@ class YearObservanceView extends StatefulWidget {
   final CalendarYearType yearType;
   final ObservanceLoader loader;
   final String? jplKernelPath;
+
+  /// `{items: [...]}` seed for screenshots; skips the live loader.
+  final Map<String, dynamic>? initialYearPayload;
+  final int? initialYear;
 
   @override
   State<YearObservanceView> createState() => _YearObservanceViewState();
@@ -1016,8 +1104,13 @@ class _YearObservanceViewState extends State<YearObservanceView> {
   @override
   void initState() {
     super.initState();
-    _visibleYear = DateTime.now().year;
-    unawaited(_primeYear(_visibleYear));
+    _visibleYear = widget.initialYear ?? DateTime.now().year;
+    final seed = widget.initialYearPayload;
+    if (seed != null) {
+      _yearCache[_visibleYear] = Map<String, dynamic>.from(seed);
+    } else {
+      unawaited(_primeYear(_visibleYear));
+    }
     _searchController.addListener(() {
       setState(() {});
     });
@@ -1619,8 +1712,6 @@ class _YearObservanceViewState extends State<YearObservanceView> {
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(
                       item['description'].toString(),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: scheme.onSurfaceVariant,
                           ),
@@ -1655,6 +1746,8 @@ class YearEclipseView extends StatefulWidget {
     required this.yearType,
     super.key,
     this.jplKernelPath,
+    this.initialEntries,
+    this.initialYear,
   });
 
   final PanchangService panchangService;
@@ -1663,6 +1756,10 @@ class YearEclipseView extends StatefulWidget {
   final String timezone;
   final CalendarYearType yearType;
   final String? jplKernelPath;
+
+  /// Pre-sorted date→eclipse entries for screenshots.
+  final List<MapEntry<String, dynamic>>? initialEntries;
+  final int? initialYear;
 
   @override
   State<YearEclipseView> createState() => _YearEclipseViewState();
@@ -1676,8 +1773,13 @@ class _YearEclipseViewState extends State<YearEclipseView> {
   @override
   void initState() {
     super.initState();
-    _visibleYear = DateTime.now().year;
-    unawaited(_primeYear(_visibleYear));
+    _visibleYear = widget.initialYear ?? DateTime.now().year;
+    final seed = widget.initialEntries;
+    if (seed != null) {
+      _yearCache[_visibleYear] = List<MapEntry<String, dynamic>>.from(seed);
+    } else {
+      unawaited(_primeYear(_visibleYear));
+    }
   }
 
   Future<void> _primeYear(int year, {bool force = false}) async {
@@ -1754,32 +1856,45 @@ class _YearEclipseViewState extends State<YearEclipseView> {
               children: [
                 Row(
                   children: [
-                    _navButton(Icons.arrow_back_rounded, () {
-                      setState(() {
-                        _visibleYear -= 1;
-                      });
-                      unawaited(_primeYear(_visibleYear));
-                    }),
+                    IconButton(
+                      tooltip: 'Previous year',
+                      onPressed: () {
+                        setState(() {
+                          _visibleYear -= 1;
+                        });
+                        unawaited(_primeYear(_visibleYear));
+                      },
+                      icon: const Icon(Icons.arrow_back_rounded),
+                    ),
                     Expanded(
                       child: Center(
-                        child: Text(
-                          _visibleYear.toString(),
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineSmall
-                              ?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: scheme.primary,
-                              ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            _visibleYear.toString(),
+                            maxLines: 1,
+                            softWrap: false,
+                            style: Theme.of(context)
+                                .textTheme
+                                .headlineSmall
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: scheme.primary,
+                                ),
+                          ),
                         ),
                       ),
                     ),
-                    _navButton(Icons.arrow_forward_rounded, () {
-                      setState(() {
-                        _visibleYear += 1;
-                      });
-                      unawaited(_primeYear(_visibleYear));
-                    }),
+                    IconButton(
+                      tooltip: 'Next year',
+                      onPressed: () {
+                        setState(() {
+                          _visibleYear += 1;
+                        });
+                        unawaited(_primeYear(_visibleYear));
+                      },
+                      icon: const Icon(Icons.arrow_forward_rounded),
+                    ),
                     IconButton(
                       tooltip: 'Refresh',
                       onPressed: _isLoading
@@ -1861,12 +1976,15 @@ class _YearEclipseViewState extends State<YearEclipseView> {
             children: [
               Icon(Icons.info_outline_rounded, color: scheme.primary, size: 20),
               const SizedBox(width: 8),
-              Text(
-                'Eclipse Sutak and Ritual Boundaries',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      fontWeight: FontWeight.bold,
-                    ),
+              Expanded(
+                child: Text(
+                  'Eclipse Sutak and Ritual Boundaries',
+                  softWrap: true,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontWeight: FontWeight.bold,
+                      ),
+                ),
               ),
             ],
           ),
@@ -1966,23 +2084,6 @@ class _YearEclipseViewState extends State<YearEclipseView> {
       CalendarYearType.kaliSamvat =>
         CivilCalendarService.yearLabelForType('kali', era),
     };
-  }
-
-  Widget _navButton(IconData icon, VoidCallback onTap) {
-    final scheme = Theme.of(context).colorScheme;
-    return InkWell(
-      borderRadius: BorderRadius.circular(22),
-      onTap: onTap,
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: scheme.primary,
-          shape: BoxShape.circle,
-        ),
-        child: Icon(icon, color: scheme.onPrimary, size: 26),
-      ),
-    );
   }
 
   Widget _eclipseCard(
@@ -2696,12 +2797,15 @@ class _YearEclipseViewState extends State<YearEclipseView> {
               children: [
                 Icon(icon, size: 17, color: accent.withValues(alpha: 0.9)),
                 const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: accent,
-                        fontWeight: FontWeight.w800,
-                      ),
+                Expanded(
+                  child: Text(
+                    title,
+                    softWrap: true,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: accent,
+                          fontWeight: FontWeight.w800,
+                        ),
+                  ),
                 ),
               ],
             ),
@@ -2753,8 +2857,11 @@ class _YearEclipseViewState extends State<YearEclipseView> {
         ),
       );
 
-  Widget _eclipseMiniBadge(BuildContext context, String label, String value) =>
-      Container(
+  Widget _eclipseMiniBadge(BuildContext context, String label, String value) {
+    final maxW = (MediaQuery.sizeOf(context).width - 80).clamp(120.0, 280.0);
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxW),
+      child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.06),
@@ -2767,6 +2874,7 @@ class _YearEclipseViewState extends State<YearEclipseView> {
           children: [
             Text(
               label,
+              softWrap: true,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     color: Colors.white70,
                     fontWeight: FontWeight.w600,
@@ -2775,6 +2883,7 @@ class _YearEclipseViewState extends State<YearEclipseView> {
             const SizedBox(height: 4),
             Text(
               value,
+              softWrap: true,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
@@ -2782,7 +2891,9 @@ class _YearEclipseViewState extends State<YearEclipseView> {
             ),
           ],
         ),
-      );
+      ),
+    );
+  }
 
   Widget _eclipseGridItem(BuildContext context, String label, String value) =>
       Column(
@@ -2843,6 +2954,8 @@ class MonthCalendarView extends StatefulWidget {
     required this.yearType,
     super.key,
     this.jplKernelPath,
+    this.initialMonthPayload,
+    this.initialVisibleMonth,
   });
 
   final PanchangService panchangService;
@@ -2851,6 +2964,14 @@ class MonthCalendarView extends StatefulWidget {
   final CalendarMonthType monthType;
   final CalendarYearType yearType;
   final String? jplKernelPath;
+
+  /// Precomputed month payload for screenshots / offline. Accepts either the
+  /// live shape `{YYYY-MM: {YYYY-MM-DD: entry}}` or the tree fixture shape
+  /// `{calendar: {YYYY-MM-DD: entry}, ...}`.
+  final Map<String, dynamic>? initialMonthPayload;
+
+  /// When seeding from [initialMonthPayload], which month to show.
+  final DateTime? initialVisibleMonth;
 
   @override
   State<MonthCalendarView> createState() => _MonthCalendarViewState();
@@ -2874,9 +2995,33 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
-    _visibleMonth = DateTime(now.year, now.month);
-    unawaited(_primeMonth(_visibleMonth));
+    final seed = widget.initialVisibleMonth ?? DateTime.now();
+    _visibleMonth = DateTime(seed.year, seed.month);
+    final payload = widget.initialMonthPayload;
+    if (payload != null) {
+      _monthCache[_monthKey(_visibleMonth)] = _normalizeMonthPayload(
+        payload,
+        _monthKey(_visibleMonth),
+      );
+    } else {
+      unawaited(_primeMonth(_visibleMonth));
+    }
+  }
+
+  /// Live worker returns `{YYYY-MM: days}`; tree fixtures use `{calendar: days}`.
+  static Map<String, dynamic> _normalizeMonthPayload(
+    Map<String, dynamic> payload,
+    String monthKey,
+  ) {
+    if (payload[monthKey] is Map) {
+      return {monthKey: Map<String, dynamic>.from(payload[monthKey] as Map)};
+    }
+    if (payload['calendar'] is Map) {
+      return {
+        monthKey: Map<String, dynamic>.from(payload['calendar'] as Map),
+      };
+    }
+    return Map<String, dynamic>.from(payload);
   }
 
   Future<void> _primeMonth(DateTime month, {bool force = false}) async {
@@ -2892,7 +3037,7 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
     final cached = await viewCacheStore.readMap('calendar_months_v4', key);
     if (cached != null && mounted) {
       setState(() {
-        _monthCache[key] = cached;
+        _monthCache[key] = _normalizeMonthPayload(cached, key);
       });
       return;
     }
@@ -2917,7 +3062,7 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
 
       if (mounted) {
         setState(() {
-          _monthCache[key] = computed;
+          _monthCache[key] = _normalizeMonthPayload(computed, key);
           _isLoading = false;
         });
       }
@@ -2954,7 +3099,9 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
     final monthTitle = DateFormat('MMMM yyyy').format(_visibleMonth);
     final monthKey = _monthKey(_visibleMonth);
     final monthPayload = _monthCache[monthKey] ?? {};
-    final monthData = monthPayload[monthKey] as Map<String, dynamic>? ?? {};
+    final monthData = (monthPayload[monthKey] ?? monthPayload['calendar'])
+            as Map<String, dynamic>? ??
+        {};
 
     // Standard calendar grid logic
     final firstDayOfMonth =
@@ -2991,17 +3138,23 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text(
-                                monthTitle,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headlineSmall
-                                    ?.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      color: scheme.primary,
-                                    ),
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    monthTitle,
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headlineSmall
+                                        ?.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                          color: scheme.primary,
+                                        ),
+                                  ),
+                                ),
                               ),
-                              const SizedBox(width: 4),
                               Icon(Icons.arrow_drop_down_rounded,
                                   color: scheme.primary),
                             ],
@@ -3067,13 +3220,17 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
                 ? const Center(child: CircularProgressIndicator())
                 : GridView.builder(
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 20),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 7,
-                      mainAxisSpacing: 10,
-                      crossAxisSpacing: 10,
-                      childAspectRatio: 0.72,
-                    ),
+                    gridDelegate: (() {
+                      final scale =
+                          MediaQuery.textScalerOf(context).scale(14) / 14;
+                      return SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 7,
+                        mainAxisSpacing: 8,
+                        crossAxisSpacing: 8,
+                        // Taller cells when text is enlarged so day+tithi fit.
+                        childAspectRatio: (0.72 / scale).clamp(0.42, 0.72),
+                      );
+                    })(),
                     itemCount: rows * 7,
                     itemBuilder: (context, index) {
                       final dayNumber = index - prefixDays + 1;
@@ -3123,23 +3280,31 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
                 ]
               : null,
         ),
-        child: Column(
-          children: [
-            const SizedBox(height: 6),
-            Text(
-              date.day.toString(),
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color:
-                        isToday ? scheme.onPrimaryContainer : scheme.onSurface,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(2, 4, 2, 4),
+          child: Column(
+            children: [
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  date.day.toString(),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: isToday
+                            ? scheme.onPrimaryContainer
+                            : scheme.onSurface,
+                      ),
+                ),
+              ),
+              if (hasEntry)
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: _buildTithiBadge(context, entry),
                   ),
-            ),
-            if (hasEntry) ...[
-              const Spacer(),
-              _buildTithiBadge(context, entry),
-              const SizedBox(height: 6),
+                ),
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -3147,30 +3312,9 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
 
   Widget _buildTithiBadge(BuildContext context, Map<String, dynamic> entry) {
     final tithi = entry['tithi'] as Map<String, dynamic>? ?? {};
-    final name = tithi['name']?.toString() ?? '';
-    final paksha = tithi['paksha']?.toString() ?? 'Shukla';
-
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.symmetric(horizontal: 4),
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      decoration: BoxDecoration(
-        color: paksha == 'Shukla'
-            ? Colors.orange.withValues(alpha: 0.08)
-            : Colors.indigo.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(
-        name.split(' ').first,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: 8.5,
-          fontWeight: FontWeight.w700,
-          color: paksha == 'Shukla' ? Colors.orange[900] : Colors.indigo[900],
-        ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
+    return TithiBadge(
+      name: tithi['name']?.toString() ?? '',
+      paksha: tithi['paksha']?.toString() ?? 'Shukla',
     );
   }
 
@@ -3223,7 +3367,7 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
         minChildSize: 0.6,
         maxChildSize: 0.96,
         expand: false,
-        builder: (context, scrollController) => _DayDetailsSheet(
+        builder: (context, scrollController) => DayDetailsSheet(
           date: date,
           entry: entry,
           scrollController: scrollController,
@@ -3278,8 +3422,8 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
   }
 }
 
-class _DayDetailsSheet extends StatefulWidget {
-  const _DayDetailsSheet({
+class DayDetailsSheet extends StatefulWidget {
+  const DayDetailsSheet({
     required this.date,
     required this.entry,
     required this.scrollController,
@@ -3288,6 +3432,8 @@ class _DayDetailsSheet extends StatefulWidget {
     required this.latitude,
     required this.longitude,
     this.jplKernelPath,
+    this.loadHighPrecision = true,
+    super.key,
   });
 
   final DateTime date;
@@ -3299,11 +3445,14 @@ class _DayDetailsSheet extends StatefulWidget {
   final double longitude;
   final String? jplKernelPath;
 
+  /// When false, skip the isolate refresh (fixture screenshots).
+  final bool loadHighPrecision;
+
   @override
-  State<_DayDetailsSheet> createState() => _DayDetailsSheetState();
+  State<DayDetailsSheet> createState() => DayDetailsSheetState();
 }
 
-class _DayDetailsSheetState extends State<_DayDetailsSheet> {
+class DayDetailsSheetState extends State<DayDetailsSheet> {
   late Map<String, dynamic> _currentEntry;
   bool _isHighPrecisionLoading = false;
   int _selectedTab = 0;
@@ -3320,7 +3469,9 @@ class _DayDetailsSheetState extends State<_DayDetailsSheet> {
   void initState() {
     super.initState();
     _currentEntry = widget.entry;
-    unawaited(_loadHighPrecisionData());
+    if (widget.loadHighPrecision) {
+      unawaited(_loadHighPrecisionData());
+    }
   }
 
   static List<Map<String, dynamic>> _extractObservanceList(
@@ -4470,6 +4621,7 @@ Widget _sectionHero(
               const SizedBox(height: 3),
               Text(
                 yearLabel,
+                softWrap: true,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       color: color,
                       fontWeight: FontWeight.bold,
@@ -4488,4 +4640,84 @@ class _EclipseMetric {
 
   final String label;
   final String value;
+}
+
+/// Placeholder while the yearly festival, vrat and eclipse searches finish.
+class _PendingObservances extends StatelessWidget {
+  const _PendingObservances();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Row(
+          children: [
+            const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Checking festivals, vrats and eclipses for today',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The tithi name in a month calendar cell. The whole name is always shown.
+class TithiBadge extends StatelessWidget {
+  const TithiBadge({required this.name, required this.paksha, super.key});
+
+  final String name;
+  final String paksha;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        margin: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        decoration: BoxDecoration(
+          color: paksha == 'Shukla'
+              ? Colors.orange.withValues(alpha: 0.08)
+              : Colors.indigo.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        // The whole name is always shown: long names (Chaturdashi,
+        // Trayodashi) scale down to fit the cell instead of being cut off.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Text(
+              name.split(' ').first,
+              textAlign: TextAlign.center,
+              softWrap: false,
+              style: TextStyle(
+                fontSize: 9.5,
+                fontWeight: FontWeight.w700,
+                color: paksha == 'Shukla'
+                    ? Colors.orange[900]
+                    : Colors.indigo[900],
+              ),
+            ),
+          ),
+        ),
+      );
 }

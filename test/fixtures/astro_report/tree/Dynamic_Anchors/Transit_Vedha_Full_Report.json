@@ -1,0 +1,77 @@
+{
+  "Sun": {
+    "has_vedha": false,
+    "vedha_planets": [],
+    "vedha_houses": [],
+    "is_vipreet": false,
+    "result": "No Vedha - Transit results will manifest fully"
+  },
+  "Moon": {
+    "has_vedha": true,
+    "vedha_planets": [
+      "Jupiter"
+    ],
+    "vedha_houses": [
+      7
+    ],
+    "is_vipreet": false,
+    "result": "Vedha present from Jupiter in houses [7]. Transit results obstructed."
+  },
+  "Mars": {
+    "has_vedha": true,
+    "vedha_planets": [
+      "Saturn"
+    ],
+    "vedha_houses": [
+      6
+    ],
+    "is_vipreet": false,
+    "result": "Vedha present from Saturn in houses [6]. Transit results obstructed."
+  },
+  "Mercury": {
+    "has_vedha": false,
+    "vedha_planets": [],
+    "vedha_houses": [],
+    "is_vipreet": false,
+    "result": "No Vedha - Transit results will manifest fully"
+  },
+  "Jupiter": {
+    "has_vedha": false,
+    "vedha_planets": [],
+    "vedha_houses": [],
+    "is_vipreet": false,
+    "result": "No Vedha - Transit results will manifest fully"
+  },
+  "Venus": {
+    "has_vedha": false,
+    "vedha_planets": [],
+    "vedha_houses": [],
+    "is_vipreet": false,
+    "result": "No Vedha - Transit results will manifest fully"
+  },
+  "Saturn": {
+    "has_vedha": true,
+    "vedha_planets": [
+      "Venus"
+    ],
+    "vedha_houses": [
+      10
+    ],
+    "is_vipreet": false,
+    "result": "Vedha present from Venus in houses [10]. Transit results obstructed."
+  },
+  "Rahu": {
+    "has_vedha": false,
+    "vedha_planets": [],
+    "vedha_houses": [],
+    "is_vipreet": false,
+    "result": "No Vedha - Transit results will manifest fully"
+  },
+  "Ketu": {
+    "has_vedha": false,
+    "vedha_planets": [],
+    "vedha_houses": [],
+    "is_vipreet": false,
+    "result": "No Vedha - Transit results will manifest fully"
+  }
+}

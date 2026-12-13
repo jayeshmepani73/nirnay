@@ -1,0 +1,2116 @@
+{
+ "kind": "precedence",
+ "version": "4.0.0",
+ "edges": [
+  {
+   "id": "P4-EDGE-001",
+   "raw": {
+    "id": "P4-EDGE-001",
+    "winner_record_ids": [
+     "SIMANTONNAYANA-011-P4C03"
+    ],
+    "target_record_ids": [
+     "SIMANTONNAYANA-048"
+    ],
+    "guard": "Difficulty; stated tithi is6/8/12/14/full Moon; omitted-duration proviso retained",
+    "relation": "limited_exception",
+    "citation_record_ids": [
+     "SIMANTONNAYANA-011-P4C03",
+     "SIMANTONNAYANA-011-P4C04",
+     "SIMANTONNAYANA-048"
+    ],
+    "target_clause_selector": "Only exclusions/window constraints addressed by this hardship clause; no weekday/Moon/lagna blanket waiver.",
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "No cross-source precedence established."
+   },
+   "source_file": "precedence_rev4.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "simantonnayana::Dharmasindhu::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: SIMANTONNAYANA-011-P4C03,SIMANTONNAYANA-048",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P4-EDGE-002",
+   "raw": {
+    "id": "P4-EDGE-002",
+    "winner_record_ids": [
+     "SIMANTONNAYANA-011-P4C05"
+    ],
+    "target_record_ids": [
+     "SIMANTONNAYANA-049"
+    ],
+    "guard": "Masculine stars unavailable",
+    "relation": "fallback_star_class",
+    "citation_record_ids": [
+     "SIMANTONNAYANA-011-P4C05",
+     "SIMANTONNAYANA-049"
+    ],
+    "target_clause_selector": "Imported masculine-star requirement only; middle-pada proviso remains.",
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "No cross-source precedence established."
+   },
+   "source_file": "precedence_rev4.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "simantonnayana::Dharmasindhu::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: SIMANTONNAYANA-011-P4C05,SIMANTONNAYANA-049",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P4-EDGE-003",
+   "raw": {
+    "id": "P4-EDGE-003",
+    "winner_record_ids": [
+     "SIMANTONNAYANA-010-P3C03"
+    ],
+    "target_record_ids": [
+     "SIMANTONNAYANA-010-P3C02"
+    ],
+    "guard": "Rite omitted before birth; perform holding the source-described putra",
+    "relation": "postpartum_exception",
+    "citation_record_ids": [
+     "SIMANTONNAYANA-010-P3C03",
+     "SIMANTONNAYANA-010-P3C02"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "Does not cancel other muhurta conditions. Sex-inclusive application of literal putra is unstated."
+   },
+   "source_file": "precedence_rev4.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "simantonnayana::Dharmasindhu::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: SIMANTONNAYANA-010-P3C02",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P4-EDGE-004",
+   "raw": {
+    "id": "P4-EDGE-004",
+    "winner_record_ids": [
+     "SIMANTONNAYANA-007-C03"
+    ],
+    "target_record_ids": [
+     "SIMANTONNAYANA-007-C01"
+    ],
+    "guard": "Raman/Shankha attribution: prescribed5th/7th-month schedule missed; still before delivery",
+    "relation": "timing_fallback",
+    "citation_record_ids": [
+     "SIMANTONNAYANA-007-C03",
+     "SIMANTONNAYANA-007-C01"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "No cross-source precedence established."
+   },
+   "source_file": "precedence_rev4.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "simantonnayana::Muhurtha (B.V.Raman)::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: SIMANTONNAYANA-007-C03",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P4-EDGE-005",
+   "raw": {
+    "id": "P4-EDGE-005",
+    "winner_record_ids": [
+     "GRIHA_PRAVESH_OLD-003"
+    ],
+    "target_record_ids": [
+     "GRIHA_PRAVESH_NEW-033"
+    ],
+    "guard": "MC13.2: old house, or new entry after fire/like danger",
+    "relation": "asta_check_waiver",
+    "citation_record_ids": [
+     "GRIHA_PRAVESH_OLD-003",
+     "GRIHA_PRAVESH_NEW-033"
+    ],
+    "target_clause_selector": "Asta explicitly; extent of adi to balya/vrddha or other defects UNSTATED.",
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "Not a waiver of all procedure/tithi/roof/door/Vastu rules; not Drik policy override."
+   },
+   "source_file": "precedence_rev4.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "griha_pravesh_new::Muhurta Chintamani::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: GRIHA_PRAVESH_NEW-033",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P4-EDGE-006",
+   "raw": {
+    "id": "P4-EDGE-006",
+    "winner_record_ids": [
+     "GRIHA_PRAVESH_OLD-005"
+    ],
+    "target_record_ids": [
+     "GRIHA_PRAVESH_NEW-034"
+    ],
+    "guard": "Ganapati22.3 urgent entry; exact extension from adjacent rebuilt-house context to all new-house emergencies requires collation",
+    "relation": "asta_check_waiver",
+    "citation_record_ids": [
+     "GRIHA_PRAVESH_OLD-005",
+     "GRIHA_PRAVESH_NEW-034"
+    ],
+    "target_clause_selector": "Only asta inquiry; balya/vrddha not explicitly named by waiver.",
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "No cross-source precedence established."
+   },
+   "source_file": "precedence_rev4.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "CROSS_EDITION_OR_LAYER_NOT_APPLIED",
+   "target_profiles": [
+    "griha_pravesh_new::Muhurta Ganapati::1885_naval_kishore_scan::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "Endpoints span sources/layers [('Muhurta Ganapati', '1885_naval_kishore_scan', 'root'), ('Muhurta Ganapati', '1910_claimed_typed', 'root')]; owner rule: no cross-source precedence",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P4-EDGE-007",
+   "raw": {
+    "id": "P4-EDGE-007",
+    "winner_record_ids": [
+     "GRIHA_PRAVESH_NEW-007-C03-P4C02"
+    ],
+    "target_record_ids": [
+     "GRIHA_PRAVESH_NEW-007-C03-P4C01"
+    ],
+    "guard": "Raman house-entry; navamsha lagna=Taurus",
+    "relation": "limited_exception",
+    "citation_record_ids": [
+     "GRIHA_PRAVESH_NEW-007-C03-P4C02",
+     "GRIHA_PRAVESH_NEW-007-C03-P4C01"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "No cancellation of eighth-house vacancy, pregnancy restriction or other factors."
+   },
+   "source_file": "precedence_rev4.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "griha_pravesh_new::Muhurtha (B.V.Raman)::single::root"
+   ],
+   "runtime": {
+    "mode": "CANCEL",
+    "guard_record": "GRIHA_PRAVESH_NEW-007-C03-P4C02",
+    "guard": null,
+    "flag": "apply_newentry_navamsha_exception",
+    "targets": [
+     "GRIHA_PRAVESH_NEW-007-C03-P4C01"
+    ],
+    "partial": false
+   },
+   "executable": true,
+   "not_executable_reason": null,
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P4-EDGE-008",
+   "raw": {
+    "id": "P4-EDGE-008",
+    "winner_record_ids": [
+     "GRIHA_PRAVESH_NEW-023"
+    ],
+    "target_record_ids": [
+     "GRIHA_PRAVESH_NEW-022"
+    ],
+    "guard": "Ganapati22.11: good navamsha AND upachaya placement",
+    "relation": "limited_exception",
+    "citation_record_ids": [
+     "GRIHA_PRAVESH_NEW-023",
+     "GRIHA_PRAVESH_NEW-022"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "Birth/reference frame and source-local good-navamsa definition remain unstated in this verse; not a Taurus-only rule."
+   },
+   "source_file": "precedence_rev4.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "griha_pravesh_new::Muhurta Ganapati::1910_claimed_typed::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: GRIHA_PRAVESH_NEW-023,GRIHA_PRAVESH_NEW-022",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P4-EDGE-009",
+   "raw": {
+    "id": "P4-EDGE-009",
+    "winner_record_ids": [
+     "VIVAH-036"
+    ],
+    "target_record_ids": [
+     "VIVAH-003-C02"
+    ],
+    "guard": "MC6.88 weakening alternatives specified in winner",
+    "relation": "limited_exception",
+    "citation_record_ids": [
+     "VIVAH-036",
+     "VIVAH-003-C02"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "No cross-source precedence established."
+   },
+   "source_file": "precedence_rev4.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "vivah::Muhurta Chintamani::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: VIVAH-036,VIVAH-003-C02",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P4-EDGE-010",
+   "raw": {
+    "id": "P4-EDGE-010",
+    "winner_record_ids": [
+     "VIVAH-037"
+    ],
+    "target_record_ids": [
+     "VIVAH-003-C03"
+    ],
+    "guard": "Venus in enemy/debilitated sign",
+    "relation": "limited_exception",
+    "citation_record_ids": [
+     "VIVAH-037",
+     "VIVAH-003-C03"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "No cross-source precedence established."
+   },
+   "source_file": "precedence_rev4.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "vivah::Muhurta Chintamani::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: VIVAH-037,VIVAH-003-C03",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P4-EDGE-011",
+   "raw": {
+    "id": "P4-EDGE-011",
+    "winner_record_ids": [
+     "VIVAH-038"
+    ],
+    "target_record_ids": [
+     "VIVAH-003-C04-P4C01"
+    ],
+    "guard": "Moon debilitated/debilitated navamsha",
+    "relation": "limited_exception",
+    "citation_record_ids": [
+     "VIVAH-038",
+     "VIVAH-003-C04-P4C01"
+    ],
+    "target_clause_selector": "Moon6/8 portion; Moon12 is separately named by6.88; lagna-lord sibling is NOT cancelled.",
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "No cross-source precedence established."
+   },
+   "source_file": "precedence_rev4.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "vivah::Muhurta Chintamani::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: VIVAH-038,VIVAH-003-C04-P4C01",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P4-EDGE-012",
+   "raw": {
+    "id": "P4-EDGE-012",
+    "winner_record_ids": [
+     "VIVAH-039"
+    ],
+    "target_record_ids": [
+     "VIVAH-003-C01",
+     "VIVAH-004"
+    ],
+    "guard": "Moon/Sun-strength lagna; thresholds unresolved",
+    "relation": "named_defect_group_cancellation",
+    "citation_record_ids": [
+     "VIVAH-039"
+    ],
+    "target_clause_selector": "Only named jamitra/kartari/upagraha/udaya/asta portions; not entire VIVAH-004 (e.g.gandanta).",
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "No cross-source precedence established."
+   },
+   "source_file": "precedence_rev4.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "vivah::Muhurta Chintamani::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: VIVAH-039,VIVAH-003-C01,VIVAH-004",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P4-EDGE-013",
+   "raw": {
+    "id": "P4-EDGE-013",
+    "winner_record_ids": [
+     "VIVAH-042",
+     "VIVAH-043",
+     "VIVAH-044"
+    ],
+    "target_record_ids": [
+     "VIVAH-009"
+    ],
+    "guard": "Piyushadhara/Pitambara godhuli commentary profile; stated Moon/Mars/weekday guards",
+    "relation": "specific_over_general",
+    "citation_record_ids": [
+     "VIVAH-042",
+     "VIVAH-043",
+     "VIVAH-044"
+    ],
+    "target_clause_selector": "Only general6.100 exemption component, not every part of source bundle VIVAH-009.",
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "Original root/commentary and cross-source conflicts retained unresolved; this is the commentator’s stated local hierarchy."
+   },
+   "source_file": "precedence_rev4.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "CROSS_SOURCE_NOT_APPLIED",
+   "target_profiles": [
+    "vivah::Muhurta Chintamani::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "Endpoints span sources/layers [('Muhurta Chintamani', 'single', 'root'), ('Muhurta Chintamani with Piyushadhara and Pitambara', 'single', 'commentary')]; owner rule: no cross-source precedence",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P4-EDGE-014",
+   "raw": {
+    "id": "P4-EDGE-014",
+    "winner_record_ids": [
+     "VIVAH-010-P3C02"
+    ],
+    "target_record_ids": [
+     "VIVAH-045"
+    ],
+    "guard": "Some sages’ Raman alternative: lunar Pausha with Sun in Capricorn",
+    "relation": "authority_qualified_exception",
+    "citation_record_ids": [
+     "VIVAH-010-P3C02",
+     "VIVAH-045"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "No compulsory adoption over the main authority. Does not cancel every dosha in that month."
+   },
+   "source_file": "precedence_rev4.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "vivah::Muhurtha (B.V.Raman)::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: VIVAH-045",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P4-EDGE-015",
+   "raw": {
+    "id": "P4-EDGE-015",
+    "winner_record_ids": [
+     "VIVAH-010-P3C03"
+    ],
+    "target_record_ids": [
+     "VIVAH-045"
+    ],
+    "guard": "Some sages’ Raman alternative: lunar Chaitra with Sun in Aries",
+    "relation": "authority_qualified_exception",
+    "citation_record_ids": [
+     "VIVAH-010-P3C03",
+     "VIVAH-045"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "No compulsory adoption over the main authority. Does not cancel every dosha in that month."
+   },
+   "source_file": "precedence_rev4.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "vivah::Muhurtha (B.V.Raman)::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: VIVAH-045",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P4-EDGE-016",
+   "raw": {
+    "id": "P4-EDGE-016",
+    "winner_record_ids": [
+     "VIVAH-046"
+    ],
+    "target_record_ids": [
+     "VIVAH-031",
+     "VIVAH-029"
+    ],
+    "guard": "Nirnayasindhu’s own historically classified dvija month-discussion; applicable Grhyasutra school must be separately identified",
+    "relation": "authority_hierarchy_in_nibandha",
+    "citation_record_ids": [
+     "VIVAH-046"
+    ],
+    "target_clause_selector": "Differing Jyotisha month/ayana opinions in this discussion; no cross-activity caste/region default.",
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "No cross-source precedence established."
+   },
+   "source_file": "precedence_rev4.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "vivah::Nirnayasindhu::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: VIVAH-046,VIVAH-031",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P4-EDGE-017",
+   "raw": {
+    "id": "P4-EDGE-017",
+    "winner_record_ids": [
+     "TRAVEL-003-C01"
+    ],
+    "target_record_ids": [
+     "TRAVEL-004-P3C02"
+    ],
+    "guard": "Urgent parigha crossing11.37",
+    "relation": "explicit_non_cancellation_guard",
+    "citation_record_ids": [
+     "TRAVEL-018",
+     "TRAVEL-003-C01"
+    ],
+    "target_clause_selector": "Shula remains a veto in THIS urgent-parigha branch, not a universal cross-profile priority.",
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "No cross-source precedence established."
+   },
+   "source_file": "precedence_rev4.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "travel::Muhurta Chintamani::single::root"
+   ],
+   "runtime": {
+    "mode": "NON_CANCELLATION_ASSERTION",
+    "targets": [
+     "TRAVEL-004-P3C02"
+    ]
+   },
+   "executable": true,
+   "not_executable_reason": null,
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P4-EDGE-018",
+   "raw": {
+    "id": "P4-EDGE-018",
+    "winner_record_ids": [
+     "TRAVEL-003-C02"
+    ],
+    "target_record_ids": [
+     "TRAVEL-004-P3C02"
+    ],
+    "guard": "Urgent parigha crossing11.37",
+    "relation": "explicit_non_cancellation_guard",
+    "citation_record_ids": [
+     "TRAVEL-018",
+     "TRAVEL-003-C02"
+    ],
+    "target_clause_selector": "Shula remains a veto in THIS urgent-parigha branch, not a universal cross-profile priority.",
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "No cross-source precedence established."
+   },
+   "source_file": "precedence_rev4.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "travel::Muhurta Chintamani::single::root"
+   ],
+   "runtime": {
+    "mode": "NON_CANCELLATION_ASSERTION",
+    "targets": [
+     "TRAVEL-004-P3C02"
+    ]
+   },
+   "executable": true,
+   "not_executable_reason": null,
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P4-EDGE-019",
+   "raw": {
+    "id": "P4-EDGE-019",
+    "winner_record_ids": [
+     "TRAVEL-003-C03"
+    ],
+    "target_record_ids": [
+     "TRAVEL-004-P3C02"
+    ],
+    "guard": "Urgent parigha crossing11.37",
+    "relation": "explicit_non_cancellation_guard",
+    "citation_record_ids": [
+     "TRAVEL-018",
+     "TRAVEL-003-C03"
+    ],
+    "target_clause_selector": "Shula remains a veto in THIS urgent-parigha branch, not a universal cross-profile priority.",
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "No cross-source precedence established."
+   },
+   "source_file": "precedence_rev4.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "travel::Muhurta Chintamani::single::root"
+   ],
+   "runtime": {
+    "mode": "NON_CANCELLATION_ASSERTION",
+    "targets": [
+     "TRAVEL-004-P3C02"
+    ]
+   },
+   "executable": true,
+   "not_executable_reason": null,
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P4-EDGE-020",
+   "raw": {
+    "id": "P4-EDGE-020",
+    "winner_record_ids": [
+     "TRAVEL-003-C04"
+    ],
+    "target_record_ids": [
+     "TRAVEL-004-P3C02"
+    ],
+    "guard": "Urgent parigha crossing11.37",
+    "relation": "explicit_non_cancellation_guard",
+    "citation_record_ids": [
+     "TRAVEL-018",
+     "TRAVEL-003-C04"
+    ],
+    "target_clause_selector": "Shula remains a veto in THIS urgent-parigha branch, not a universal cross-profile priority.",
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "No cross-source precedence established."
+   },
+   "source_file": "precedence_rev4.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "travel::Muhurta Chintamani::single::root"
+   ],
+   "runtime": {
+    "mode": "NON_CANCELLATION_ASSERTION",
+    "targets": [
+     "TRAVEL-004-P3C02"
+    ]
+   },
+   "executable": true,
+   "not_executable_reason": null,
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P4-EDGE-021",
+   "raw": {
+    "id": "P4-EDGE-021",
+    "winner_record_ids": [
+     "TRAVEL-019"
+    ],
+    "target_record_ids": [
+     "TRAVEL-003-C01",
+     "TRAVEL-003-C02",
+     "TRAVEL-003-C03",
+     "TRAVEL-003-C04"
+    ],
+    "guard": "King; town-to-town departure and arrival on same day",
+    "relation": "named_factor_check_waiver",
+    "citation_record_ids": [
+     "TRAVEL-019"
+    ],
+    "target_clause_selector": "Weekday/star shula predicates. Pratishukra/yogini families named too, but no verified MC-specific atomic yogini model indexed.",
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "No cross-source precedence established."
+   },
+   "source_file": "precedence_rev4.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "travel::Muhurta Chintamani::single::root"
+   ],
+   "runtime": {
+    "mode": "CANCEL",
+    "guard_record": "TRAVEL-019",
+    "guard": null,
+    "flag": null,
+    "targets": [
+     "TRAVEL-003-C01",
+     "TRAVEL-003-C02",
+     "TRAVEL-003-C03",
+     "TRAVEL-003-C04"
+    ],
+    "partial": false
+   },
+   "executable": true,
+   "not_executable_reason": null,
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P4-EDGE-022",
+   "raw": {
+    "id": "P4-EDGE-022",
+    "winner_record_ids": [
+     "TRAVEL-019"
+    ],
+    "target_record_ids": [
+     "TRAVEL-001",
+     "TRAVEL-002"
+    ],
+    "guard": "Same-day royal departure+arrival",
+    "relation": "entry_time_over_departure_time",
+    "citation_record_ids": [
+     "TRAVEL-019"
+    ],
+    "target_clause_selector": "Departure-time selection; entry rules still apply, not automatic ALLOW.",
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "No cross-source precedence established."
+   },
+   "source_file": "precedence_rev4.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "travel::Muhurta Chintamani::single::root"
+   ],
+   "runtime": {
+    "mode": "CANCEL",
+    "guard_record": "TRAVEL-019",
+    "guard": null,
+    "flag": null,
+    "targets": [
+     "TRAVEL-001",
+     "TRAVEL-002"
+    ],
+    "partial": false
+   },
+   "executable": true,
+   "not_executable_reason": null,
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P4-EDGE-023",
+   "raw": {
+    "id": "P4-EDGE-023",
+    "winner_record_ids": [
+     "TRAVEL-024"
+    ],
+    "target_record_ids": [
+     "TRAVEL-020",
+     "TRAVEL-021",
+     "TRAVEL-022",
+     "TRAVEL-023"
+    ],
+    "guard": "Necessary travel AND source-specified weekday-food rite",
+    "relation": "dikshula_exception",
+    "citation_record_ids": [
+     "TRAVEL-024"
+    ],
+    "target_clause_selector": "Dikshula only; does not cancel yogini, lagna or unsafe conditions.",
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "No cross-source precedence established."
+   },
+   "source_file": "precedence_rev4.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "travel::Muhurta Ganapati::1885_naval_kishore_scan::root"
+   ],
+   "runtime": {
+    "mode": "CANCEL",
+    "guard_record": "TRAVEL-024",
+    "guard": null,
+    "flag": "apply_dikshula_remedy_cancellations",
+    "targets": [
+     "TRAVEL-020",
+     "TRAVEL-021",
+     "TRAVEL-022",
+     "TRAVEL-023"
+    ],
+    "partial": false
+   },
+   "executable": true,
+   "not_executable_reason": null,
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P4-EDGE-024",
+   "raw": {
+    "id": "P4-EDGE-024",
+    "winner_record_ids": [
+     "TRAVEL-025"
+    ],
+    "target_record_ids": [
+     "TRAVEL-020",
+     "TRAVEL-021",
+     "TRAVEL-022",
+     "TRAVEL-023"
+    ],
+    "guard": "Source weekday-object practice; exact inheritance of preceding necessity guard UNSTATED",
+    "relation": "dikshula_exception",
+    "citation_record_ids": [
+     "TRAVEL-025"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "Historical alternatives are not instructions to ingest harmful materials. Not a general cancellation of other travel factors."
+   },
+   "source_file": "precedence_rev4.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "travel::Muhurta Ganapati::1885_naval_kishore_scan::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: TRAVEL-025",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P4-EDGE-025",
+   "raw": {
+    "id": "P4-EDGE-025",
+    "winner_record_ids": [
+     "TRAVEL-028"
+    ],
+    "target_record_ids": [
+     "TRAVEL-020",
+     "TRAVEL-021",
+     "TRAVEL-022",
+     "TRAVEL-023"
+    ],
+    "guard": "Royal village-to-village journey on same day; both departure and entry same day for time-substitution branch",
+    "relation": "named_factor_check_waiver",
+    "citation_record_ids": [
+     "TRAVEL-028"
+    ],
+    "target_clause_selector": "Weekday/star shula only; pratishukra also expressly named. Yogini not explicitly named; do not import MC expansion.",
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "No cross-source precedence established."
+   },
+   "source_file": "precedence_rev4.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "travel::Muhurta Ganapati::1885_naval_kishore_scan::root"
+   ],
+   "runtime": {
+    "mode": "CANCEL",
+    "guard_record": "TRAVEL-028",
+    "guard": null,
+    "flag": null,
+    "targets": [
+     "TRAVEL-020",
+     "TRAVEL-021",
+     "TRAVEL-022",
+     "TRAVEL-023"
+    ],
+    "partial": false
+   },
+   "executable": true,
+   "not_executable_reason": null,
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P5-EDGE-001",
+   "raw": {
+    "id": "P5-EDGE-001",
+    "winner_record_ids": [
+     "VIVAH-079"
+    ],
+    "target_record_ids": [
+     "VIVAH-055",
+     "VIVAH-056",
+     "VIVAH-075",
+     "VIVAH-052",
+     "VIVAH-084",
+     "VIVAH-059",
+     "VIVAH-077",
+     "VIVAH-066",
+     "VIVAH-076",
+     "VIVAH-072",
+     "VIVAH-073"
+    ],
+    "guard": "Godhuli (cow-dust at day end) in VP",
+    "relation": "named_factor_check_waiver",
+    "citation_record_ids": [
+     "VIVAH-079"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "Only VP-scoped nakshatra/tithi/karana/lagna/yoga considerations named in VP_83; other VP prohibitions (chaturmas, ayana, month) not named.",
+    "unresolved_target_placeholders": [],
+    "target_resolution": "same source work as the winner only (source-local); placeholder = activity:factor",
+    "batch": "ev_batch1_vp_by"
+   },
+   "source_file": "precedence_rev5.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "vivah::Vivahapatala (Varahamihira)::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: VIVAH-079,VIVAH-055,VIVAH-056,VIVAH-075,VIVAH-052,VIVAH-084,VIVAH-059,VIVAH-077,VIVAH-066,VIVAH-076,VIVAH-072,VIVAH-073",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P5-EDGE-002",
+   "raw": {
+    "id": "P5-EDGE-002",
+    "winner_record_ids": [
+     "VIVAH-064"
+    ],
+    "target_record_ids": [
+     "VIVAH-063"
+    ],
+    "guard": "Jupiter or Venus in 5/4/10/1/9 at the marriage lagna",
+    "relation": "benefic_placement_cancellation",
+    "citation_record_ids": [
+     "VIVAH-064"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "VP-internal; targets inauspicious placements; blanket extension to other factor classes UNSTATED.",
+    "unresolved_target_placeholders": [],
+    "target_resolution": "same source work as the winner only (source-local); placeholder = activity:factor",
+    "batch": "ev_batch1_vp_by"
+   },
+   "source_file": "precedence_rev5.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "vivah::Vivahapatala (Varahamihira)::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: VIVAH-064,VIVAH-063",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P5-EDGE-003",
+   "raw": {
+    "id": "P5-EDGE-003",
+    "winner_record_ids": [
+     "VIVAH-065"
+    ],
+    "target_record_ids": [
+     "VIVAH-058"
+    ],
+    "guard": "Moon in benefic navamsha aspected by strong adhimitra",
+    "relation": "moon_placement_exception",
+    "citation_record_ids": [
+     "VIVAH-065"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "Moon placement only.",
+    "unresolved_target_placeholders": [],
+    "target_resolution": "same source work as the winner only (source-local); placeholder = activity:factor",
+    "batch": "ev_batch1_vp_by"
+   },
+   "source_file": "precedence_rev5.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "vivah::Vivahapatala (Varahamihira)::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: VIVAH-065,VIVAH-058",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P5-EDGE-004",
+   "raw": {
+    "id": "P5-EDGE-004",
+    "winner_record_ids": [
+     "VIVAH-068",
+     "VIVAH-080"
+    ],
+    "target_record_ids": [
+     "VIVAH-049",
+     "VIVAH-054",
+     "VIVAH-070"
+    ],
+    "guard": "Regional/family custom prevails (VP_72, VP_84)",
+    "relation": "custom_precedence_source_local",
+    "citation_record_ids": [
+     "VIVAH-068",
+     "VIVAH-080"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "VP states custom first, but does not itself supply the custom; no automatic regional default.",
+    "unresolved_target_placeholders": [],
+    "target_resolution": "same source work as the winner only (source-local); placeholder = activity:factor",
+    "batch": "ev_batch1_vp_by"
+   },
+   "source_file": "precedence_rev5.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "vivah::Vivahapatala (Varahamihira)::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: VIVAH-068,VIVAH-080,VIVAH-049,VIVAH-054,VIVAH-070",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P5-EDGE-005",
+   "raw": {
+    "id": "P5-EDGE-005",
+    "winner_record_ids": [
+     "TRAVEL-033"
+    ],
+    "target_record_ids": [
+     "TRAVEL-032"
+    ],
+    "guard": "King crossing danda with pure direction and lagna",
+    "relation": "limited_exception_with_explicit_non_cancellation",
+    "citation_record_ids": [
+     "TRAVEL-033"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "Danda only; shula remains excluded.",
+    "unresolved_target_placeholders": [],
+    "target_resolution": "same source work as the winner only (source-local); placeholder = activity:factor",
+    "batch": "ev_batch1_vp_by"
+   },
+   "source_file": "precedence_rev5.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "travel::Brhadyatra (Varahamihira)::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: TRAVEL-033,TRAVEL-032",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P5-EDGE-006",
+   "raw": {
+    "id": "P5-EDGE-006",
+    "winner_record_ids": [
+     "TRAVEL-038"
+    ],
+    "target_record_ids": [
+     "TRAVEL-029",
+     "TRAVEL-035"
+    ],
+    "guard": "Tithi good & star bad -> day travel; star good & tithi bad -> night travel (Bhrigu)",
+    "relation": "day_night_substitution",
+    "citation_record_ids": [
+     "TRAVEL-038"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "BY-local; does not cancel other factors.",
+    "unresolved_target_placeholders": [],
+    "target_resolution": "same source work as the winner only (source-local); placeholder = activity:factor",
+    "batch": "ev_batch1_vp_by"
+   },
+   "source_file": "precedence_rev5.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "travel::Brhadyatra (Varahamihira)::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: TRAVEL-038,TRAVEL-029,TRAVEL-035",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P5-EDGE-007",
+   "raw": {
+    "id": "P5-EDGE-007",
+    "winner_record_ids": [
+     "TRAVEL-040"
+    ],
+    "target_record_ids": [
+     "TRAVEL-039"
+    ],
+    "guard": "Weekday lord in upachaya/anupachaya",
+    "relation": "weekday_result_inversion",
+    "citation_record_ids": [
+     "TRAVEL-040"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "Weekday results only.",
+    "unresolved_target_placeholders": [],
+    "target_resolution": "same source work as the winner only (source-local); placeholder = activity:factor",
+    "batch": "ev_batch1_vp_by"
+   },
+   "source_file": "precedence_rev5.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "travel::Brhadyatra (Varahamihira)::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: TRAVEL-040,TRAVEL-039",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P5-EDGE-008",
+   "raw": {
+    "id": "P5-EDGE-008",
+    "winner_record_ids": [
+     "TRAVEL-045"
+    ],
+    "target_record_ids": [
+     "TRAVEL-044"
+    ],
+    "guard": "Moon in friend/vashya/karaka sign",
+    "relation": "moon_strength_exception",
+    "citation_record_ids": [
+     "TRAVEL-045"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "Moon-strength only.",
+    "unresolved_target_placeholders": [],
+    "target_resolution": "same source work as the winner only (source-local); placeholder = activity:factor",
+    "batch": "ev_batch1_vp_by"
+   },
+   "source_file": "precedence_rev5.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "travel::Brhadyatra (Varahamihira)::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: TRAVEL-045,TRAVEL-044",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P5-EDGE-009",
+   "raw": {
+    "id": "P5-EDGE-009",
+    "winner_record_ids": [
+     "VIVAH-110"
+    ],
+    "target_record_ids": [],
+    "guard": "Marriage already performed in dark fortnight / inauspicious day / impure and the householder thinks it unprosperous (BGSS 2.12.1)",
+    "relation": "remedial_repeat_rite_not_permission",
+    "citation_record_ids": [
+     "VIVAH-110"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "BGSS-local; does not license dark-fortnight marriage; target = Baudhayana-school paksha prescriptions only.",
+    "unresolved_target_placeholders": [
+     "VIVAH:factor:paksha"
+    ],
+    "target_resolution": "same source work as the winner only (source-local); placeholder = activity:factor",
+    "batch": "ev_batch2_grhya"
+   },
+   "source_file": "precedence_rev5.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [],
+   "runtime": {
+    "mode": "NO_TARGET_REMEDY",
+    "targets": []
+   },
+   "executable": true,
+   "not_executable_reason": null,
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P5-EDGE-010",
+   "raw": {
+    "id": "P5-EDGE-010",
+    "winner_record_ids": [
+     "VIVAH-108"
+    ],
+    "target_record_ids": [
+     "VIVAH-107"
+    ],
+    "guard": "Bharadvaja alternative view (aparam vijnayate)",
+    "relation": "attributed_alternative_no_winner",
+    "citation_record_ids": [
+     "VIVAH-108"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "Both retained; the sutra states no ranking.",
+    "unresolved_target_placeholders": [],
+    "target_resolution": "same source work as the winner only (source-local); placeholder = activity:factor",
+    "batch": "ev_batch2_grhya"
+   },
+   "source_file": "precedence_rev5.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "vivah::Bharadvaja Grhyasutra::single::root"
+   ],
+   "runtime": {
+    "mode": "ATTRIBUTED_ALTERNATIVE_VARIANT",
+    "targets": [
+     "VIVAH-107"
+    ]
+   },
+   "executable": true,
+   "not_executable_reason": null,
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P5-EDGE-011",
+   "raw": {
+    "id": "P5-EDGE-011",
+    "winner_record_ids": [
+     "VIVAH-104"
+    ],
+    "target_record_ids": [
+     "VIVAH-103"
+    ],
+    "guard": "eke (some) exclude Shuci/Tapas/Tapasya",
+    "relation": "attributed_alternative_no_winner",
+    "citation_record_ids": [
+     "VIVAH-104"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "Both retained.",
+    "unresolved_target_placeholders": [],
+    "target_resolution": "same source work as the winner only (source-local); placeholder = activity:factor",
+    "batch": "ev_batch2_grhya"
+   },
+   "source_file": "precedence_rev5.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "vivah::Baudhayana Grhyasutra::single::root"
+   ],
+   "runtime": {
+    "mode": "ATTRIBUTED_ALTERNATIVE_VARIANT",
+    "targets": [
+     "VIVAH-103"
+    ]
+   },
+   "executable": true,
+   "not_executable_reason": null,
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P5-EDGE-012",
+   "raw": {
+    "id": "P5-EDGE-012",
+    "winner_record_ids": [
+     "VIVAH-127"
+    ],
+    "target_record_ids": [
+     "VIVAH-126"
+    ],
+    "guard": "Pushya is excluded from marriage even though good in all other mangalas (NP 1.56.200–201)",
+    "relation": "activity_specific_exclusion",
+    "citation_record_ids": [
+     "VIVAH-127"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "NP-local; does not alter other sources' marriage star lists.",
+    "unresolved_target_placeholders": [],
+    "target_resolution": "same source work as the winner only (source-local); placeholder = activity:factor",
+    "batch": "ev_batch3_narada_purana"
+   },
+   "source_file": "precedence_rev5.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "vivah::Narada Purana (Purvabhaga 1.56, jyotisha)::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: VIVAH-127,VIVAH-126",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P5-EDGE-013",
+   "raw": {
+    "id": "P5-EDGE-013",
+    "winner_record_ids": [
+     "TRAVEL-066"
+    ],
+    "target_record_ids": [
+     "TRAVEL-065"
+    ],
+    "guard": "Five named gotras; or within one village, marriage, famine, royal conflict, Brahmin/king disturbance",
+    "relation": "limited_exception",
+    "citation_record_ids": [
+     "TRAVEL-066"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "Pratishukra only; set-Venus (mudha) clause not stated as waived.",
+    "unresolved_target_placeholders": [],
+    "target_resolution": "same source work as the winner only (source-local); placeholder = activity:factor",
+    "batch": "ev_batch3_narada_purana"
+   },
+   "source_file": "precedence_rev5.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "travel::Narada Purana (Purvabhaga 1.56, jyotisha)::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: TRAVEL-066,TRAVEL-065",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P5-EDGE-014",
+   "raw": {
+    "id": "P5-EDGE-014",
+    "winner_record_ids": [
+     "TRAVEL-069"
+    ],
+    "target_record_ids": [
+     "TRAVEL-058",
+     "TRAVEL-059",
+     "TRAVEL-080"
+    ],
+    "guard": "Abhijit kshana, direction not south",
+    "relation": "panchanga_purity_waiver_source_local",
+    "citation_record_ids": [
+     "TRAVEL-069"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "NP-local statement that Abhijit gives results even on a day lacking panchanga purity; South direction excluded; other doshas (lalata, shula, shukra) not stated as waived.",
+    "unresolved_target_placeholders": [
+     "TRAVEL:factor:karana",
+     "TRAVEL:factor:vara"
+    ],
+    "target_resolution": "same source work as the winner only (source-local); placeholder = activity:factor",
+    "batch": "ev_batch3_narada_purana"
+   },
+   "source_file": "precedence_rev5.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "travel::Narada Purana (Purvabhaga 1.56, jyotisha)::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: TRAVEL-069,TRAVEL-058,TRAVEL-059,TRAVEL-080",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P5-EDGE-015",
+   "raw": {
+    "id": "P5-EDGE-015",
+    "winner_record_ids": [
+     "TRAVEL-070"
+    ],
+    "target_record_ids": [
+     "TRAVEL-058"
+    ],
+    "guard": "Ashvina Shukla 10 (Vijaya)",
+    "relation": "named_day_exception",
+    "citation_record_ids": [
+     "TRAVEL-070"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "NP-local; scope over other factors UNSTATED.",
+    "unresolved_target_placeholders": [],
+    "target_resolution": "same source work as the winner only (source-local); placeholder = activity:factor",
+    "batch": "ev_batch3_narada_purana"
+   },
+   "source_file": "precedence_rev5.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "travel::Narada Purana (Purvabhaga 1.56, jyotisha)::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: TRAVEL-070,TRAVEL-058",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P5-EDGE-016",
+   "raw": {
+    "id": "P5-EDGE-016",
+    "winner_record_ids": [
+     "TRAVEL-072"
+    ],
+    "target_record_ids": [
+     "TRAVEL-063",
+     "TRAVEL-076"
+    ],
+    "guard": "Manodaya (mental resolve) principal over omens",
+    "relation": "precedence_source_local",
+    "citation_record_ids": [
+     "TRAVEL-072"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "Omens/nimitta only.",
+    "unresolved_target_placeholders": [],
+    "target_resolution": "same source work as the winner only (source-local); placeholder = activity:factor",
+    "batch": "ev_batch3_narada_purana"
+   },
+   "source_file": "precedence_rev5.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "travel::Narada Purana (Purvabhaga 1.56, jyotisha)::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: TRAVEL-072,TRAVEL-063,TRAVEL-076",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P5-EDGE-017",
+   "raw": {
+    "id": "P5-EDGE-017",
+    "winner_record_ids": [
+     "VIVAH-141"
+    ],
+    "target_record_ids": [
+     "VIVAH-116",
+     "VIVAH-118",
+     "VIVAH-120",
+     "VIVAH-123",
+     "VIVAH-128",
+     "VIVAH-133"
+    ],
+    "guard": "Jupiter/Venus/Mercury in a kendra",
+    "relation": "dosha_cancellation_scope_unresolved",
+    "citation_record_ids": [
+     "VIVAH-141"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "Scope of \"doṣa-nicaya\" (all vs minor doshas 478–481) UNRESOLVED; do not auto-apply.",
+    "unresolved_target_placeholders": [],
+    "target_resolution": "same source work as the winner only (source-local); placeholder = activity:factor",
+    "batch": "ev_batch3_narada_purana"
+   },
+   "source_file": "precedence_rev5.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "vivah::Narada Purana (Purvabhaga 1.56, jyotisha)::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: VIVAH-141,VIVAH-116,VIVAH-118,VIVAH-120,VIVAH-123,VIVAH-128,VIVAH-133",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P6-EDGE-001",
+   "raw": {
+    "id": "P6-EDGE-001",
+    "winner_record_ids": [
+     "GRIHA_PRAVESH_AFTER_TRAVEL-027"
+    ],
+    "target_record_ids": [
+     "TRAVEL-093",
+     "GRIHA_PRAVESH_AFTER_TRAVEL-026"
+    ],
+    "guard": "Same-day royal departure and entry",
+    "relation": "entry_rules_over_travel_rules_source_local",
+    "citation_record_ids": [
+     "GRIHA_PRAVESH_AFTER_TRAVEL-027"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "Vishvakarma-local; does not state which entry rules; travel factors not cancelled outside this case.",
+    "unresolved_target_placeholders": [],
+    "target_resolution": "same source work as the winner only (source-local); placeholder = activity:factor",
+    "batch": "ev6_batch1_vishvakarma"
+   },
+   "source_file": "precedence_rev6.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "griha_pravesh_after_travel::Vishvakarma Prakasha (ch.10 Grihapravesha)::single::root",
+    "travel::Vishvakarma Prakasha (ch.10 Grihapravesha)::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: GRIHA_PRAVESH_AFTER_TRAVEL-027,GRIHA_PRAVESH_AFTER_TRAVEL-026",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P6-EDGE-002",
+   "raw": {
+    "id": "P6-EDGE-002",
+    "winner_record_ids": [
+     "GRIHA_PRAVESH_OLD-014"
+    ],
+    "target_record_ids": [
+     "GRIHA_PRAVESH_OLD-028"
+    ],
+    "guard": "dvandva/sapurvika house",
+    "relation": "month_fault_waiver_source_local",
+    "citation_record_ids": [
+     "GRIHA_PRAVESH_OLD-014"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "Vishvakarma-local; does not waive stars, lagna or tithi.",
+    "unresolved_target_placeholders": [],
+    "target_resolution": "same source work as the winner only (source-local); placeholder = activity:factor",
+    "batch": "ev6_batch1_vishvakarma"
+   },
+   "source_file": "precedence_rev6.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "griha_pravesh_old::Vishvakarma Prakasha (ch.10 Grihapravesha)::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: GRIHA_PRAVESH_OLD-014,GRIHA_PRAVESH_OLD-028",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P6-EDGE-003",
+   "raw": {
+    "id": "P6-EDGE-003",
+    "winner_record_ids": [
+     "SIMANTONNAYANA-095"
+    ],
+    "target_record_ids": [],
+    "guard": "Asvalayana simanta: instructions of aged Brahmin women",
+    "relation": "custom_deference_no_target_source_local",
+    "citation_record_ids": [
+     "SIMANTONNAYANA-095"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "AGS-local deference to women's custom; content of the custom unstated.",
+    "unresolved_target_placeholders": [],
+    "target_resolution": "no_target_clause_stated_by_source: AGS 1.14.8 defers to the instruction of aged Brahmin women without naming the clause(s) it overrides; edge kept as a source-stated custom deference with no target (not a precedence override of any record). Placeholder removed in rev7; no target guessed.",
+    "batch": "ev6_batch4_grhya_simanta_return",
+    "rev7_fix": true
+   },
+   "source_file": "precedence_rev7.json",
+   "source_section": "p6_edge_fixes",
+   "superseded_versions": [
+    {
+     "file": "precedence_rev6.json",
+     "section": "edges"
+    }
+   ],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [],
+   "runtime": {
+    "mode": "NO_TARGET_CUSTOM_DEFERENCE",
+    "targets": []
+   },
+   "executable": true,
+   "not_executable_reason": null,
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P6-EDGE-004",
+   "raw": {
+    "id": "P6-EDGE-004",
+    "winner_record_ids": [
+     "GRIHA_PRAVESH_OLD-046"
+    ],
+    "target_record_ids": [
+     "GRIHA_PRAVESH_OLD-044",
+     "GRIHA_PRAVESH_OLD-045"
+    ],
+    "guard": "Old house vs new house months",
+    "relation": "commentary_vyavastha_source_local",
+    "citation_record_ids": [
+     "GRIHA_PRAVESH_OLD-046"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "Pramitakshara-local reconciliation of uttarayana vs Narada months; not a cross-work rule.",
+    "unresolved_target_placeholders": [],
+    "target_resolution": "same source work as the winner only (source-local); placeholder = activity:factor",
+    "batch": "ev6_batch5_scans"
+   },
+   "source_file": "precedence_rev6.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "griha_pravesh_old::Muhurta Chintamani with Pramitakshara commentary::single::commentary"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: GRIHA_PRAVESH_OLD-046,GRIHA_PRAVESH_OLD-044,GRIHA_PRAVESH_OLD-045",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P6-EDGE-005",
+   "raw": {
+    "id": "P6-EDGE-005",
+    "winner_record_ids": [
+     "SIMANTONNAYANA-108"
+    ],
+    "target_record_ids": [
+     "SIMANTONNAYANA-109",
+     "SIMANTONNAYANA-110",
+     "SIMANTONNAYANA-111"
+    ],
+    "guard": "Viramitrodaya simanta month",
+    "relation": "later_month_if_earlier_impossible_source_local",
+    "citation_record_ids": [
+     "SIMANTONNAYANA-108"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "Author's fallback ordering over months 3-10; not a ranking of the quoted authorities.",
+    "unresolved_target_placeholders": [],
+    "target_resolution": "same source work as the winner only (source-local); placeholder = activity:factor",
+    "batch": "ev6_batch7_viramitrodaya"
+   },
+   "source_file": "precedence_rev6.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "simantonnayana::Viramitrodaya, Samskara Prakasha (Mitra Mishra)::single::root"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: SIMANTONNAYANA-108",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P6-EDGE-006",
+   "raw": {
+    "id": "P6-EDGE-006",
+    "winner_record_ids": [
+     "GRIHA_PRAVESH_AFTER_TRAVEL-076",
+     "GRIHA_PRAVESH_OLD-057"
+    ],
+    "target_record_ids": [
+     "GRIHA_PRAVESH_NEW-087"
+    ],
+    "guard": "sapurva (GRIHA_PRAVESH_AFTER_TRAVEL) and dvandva (GRIHA_PRAVESH_OLD-057) entries only",
+    "relation": "kalashuddhi_not_required_source_local",
+    "citation_record_ids": [
+     "GRIHA_PRAVESH_AFTER_TRAVEL-076",
+     "GRIHA_PRAVESH_OLD-057"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "Vasishtha-Samhita-local; which factors make up kalashuddhi is not enumerated here (Interp.); other works (e.g. MC 13.1, Vishvakarma 10.11) state month rules for royal return-entry — conflict kept.",
+    "unresolved_target_placeholders": [],
+    "target_resolution": "explicit rev7 target: Vasishtha 38.1 (GRIHA_PRAVESH_NEW-087, the v.1 uttarayana/Jupiter-Venus/period conditions) is the kalashuddhi that 38.2 waives for sapurva and dvandva entry; equating v.1 with \"kalashuddhi\" stays Interp. as in rev6. Same source work (Vasishtha Samhita) only. GT placeholders ayana/masa/guru_shukra_asta removed: Vasishtha has no GT records for them.",
+    "batch": "ev6_batch9_vasishtha",
+    "rev7_fix": true
+   },
+   "source_file": "precedence_rev7.json",
+   "source_section": "p6_edge_fixes",
+   "superseded_versions": [
+    {
+     "file": "precedence_rev6.json",
+     "section": "edges"
+    }
+   ],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "griha_pravesh_new::Vasishtha Samhita (Vriddha-Vasishtha, jyotisha)::single::root"
+   ],
+   "runtime": {
+    "mode": "CROSS_ACTIVITY_SCOPE_CONFIRMATION",
+    "targets": [
+     "GRIHA_PRAVESH_NEW-087"
+    ]
+   },
+   "executable": true,
+   "not_executable_reason": "targets lie in the apurva profile; winners scope sapurva/dvandva — no runtime effect needed",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P7-EDGE-001",
+   "raw": {
+    "id": "P7-EDGE-001",
+    "winner_record_ids": [
+     "VIVAH-188",
+     "VIVAH-187"
+    ],
+    "target_record_ids": [
+     "VIVAH-186"
+    ],
+    "guard": "Grown girl (प्रौढायां कन्यकायां), the adverse event after vagdana including even the death of the parents (पित्रोर्मरणेपि: पित्रोः = मातापित्रोः, mother and father; मरणेपि = \"even on the death\", no \"only\"), AND all VIVAH-187 conditions: marriage within a month (मासमंतरात्), after performing a shanti (शान्तिंविधाय), after giving a cow (गांदत्त्वा), with the vagdana etc. performed again (वाग्दानादिचरेत्पुनः)",
+    "relation": "commentary_restriction_source_local",
+    "citation_record_ids": [
+     "VIVAH-188",
+     "VIVAH-187"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "Martandavallabha on 4.51: \"इत्येतत्\" (this) refers back to the Jyotishprakasha allowance (VIVAH-187), which is said to apply to a grown girl, even on the death of the parents. Where the guard holds, the VIVAH-187 allowance (with all its conditions) displaces the Bhrigu prohibition (VIVAH-186); otherwise VIVAH-186 stands. The text has no \"only\" and names both parents (gloss \"मातापित्रोः\"). Source-local only.",
+    "unresolved_target_placeholders": [],
+    "target_resolution": "same source work as the winner only (source-local); placeholder = activity:factor",
+    "batch": "ev7_batch1_muhurta_martanda",
+    "guard_conditions": [
+     {
+      "term": "प्रौढायांकन्यकायां",
+      "reading": "the girl is grown (praudha)",
+      "record": "VIVAH-188"
+     },
+     {
+      "term": "पित्रोर्मरणेपि",
+      "reading": "even on the death of the parents (mother and father); \"अपि\" = even, not \"only\"",
+      "record": "VIVAH-188"
+     },
+     {
+      "term": "मासमंतरात्",
+      "reading": "within a month",
+      "record": "VIVAH-187"
+     },
+     {
+      "term": "शान्तिंविधाय",
+      "reading": "after performing a shanti",
+      "record": "VIVAH-187"
+     },
+     {
+      "term": "गांदत्त्वा",
+      "reading": "after giving a cow",
+      "record": "VIVAH-187"
+     },
+     {
+      "term": "वाग्दानादिचरेत्पुनः",
+      "reading": "the vagdana etc. performed again",
+      "record": "VIVAH-187"
+     }
+    ],
+    "guard_source_lines": [
+     "प्रतिकूलेपिकर्तव्योविवाहोमासमंतरात् शान्तिंविधायगांदत्त्वावाग्दानादिचरेत्पुनः",
+     "इत्येतत्प्रौढायांकन्यकायांपित्रोर्मरणेपिज्ञेयम्"
+    ],
+    "guard_source_local_copy": "sources/rev7/scan_checks/transcriptions_rev7.txt (lines 15–16; Muhurta Martanda 4.51 comm., printed p.144, n161)",
+    "rev7c_fix": {
+     "revision": "rev7c",
+     "timestamp": "2026-11-12 11:17 IST",
+     "previous": {
+      "winner_record_ids": [
+       "VIVAH-188"
+      ],
+      "citation_record_ids": [
+       "VIVAH-188"
+      ],
+      "guard": "Grown girl (praudha) when a parent has died",
+      "limitations": "Martandavallabha states that the Jyotishprakasha exception (V3) applies to a praudha girl on a parent's death; Bhrigu (V1) stands otherwise. Source-local only."
+     },
+     "reason": "rev7b check 2c: guard omitted VIVAH-187 conditions and over-read \"मरणेपि\" as \"only … a parent\""
+    }
+   },
+   "source_file": "precedence_rev7.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "vivah::Muhurta Martanda (Narayana)::single::commentary"
+   ],
+   "runtime": {
+    "mode": "RESTRICT",
+    "guard_record": null,
+    "guard": {
+     "op": "ALL",
+     "args": [
+      {
+       "op": "ALL",
+       "args": [
+        {
+         "op": "MEMBER",
+         "field": "circumstance.death_in_either_family_after_vagdana",
+         "values": [
+          true
+         ]
+        },
+        {
+         "op": "NOT_STATED",
+         "term": "मासमंतरात्",
+         "reason": "\"within a month\" (masam antarat): anchor and endpoint of the month interval are not defined in the text; never guessed"
+        },
+        {
+         "op": "MEMBER",
+         "field": "circumstance.shanti_performed",
+         "values": [
+          true
+         ]
+        },
+        {
+         "op": "MEMBER",
+         "field": "circumstance.cow_gift_performed",
+         "values": [
+          true
+         ]
+        },
+        {
+         "op": "MEMBER",
+         "field": "circumstance.vagdana_redone",
+         "values": [
+          true
+         ]
+        }
+       ]
+      },
+      {
+       "op": "MEMBER",
+       "field": "girl.is_praudha",
+       "values": [
+        true
+       ]
+      }
+     ]
+    },
+    "flag": null,
+    "targets": [
+     "VIVAH-186"
+    ],
+    "partial": true,
+    "exception_record": null,
+    "guard_source_record": "VIVAH-187",
+    "runtime_applied": true,
+    "semantics": "REV4B/REV7B (J via parent; answers.2c): VIVAH-186 (Bhrigu) is cancelled only when ALL VIVAH-187 (Jyotishprakasha) conjuncts hold: death after vagdana, within a month, shanti performed, cow given, vagdana redone. The \"within a month\" conjunct is NOT_STATED (no endpoint) so the guard is FALSE (186 stands) or UNKNOWN (186 -> MISSING_FACT), never TRUE. REV4C note 8 (relayed by J): girl.is_praudha==True is an added scope conjunct because VIVAH-188 states प्रौढायां कन्यकायां (no \"only\"); no single-parent condition."
+   },
+   "executable": false,
+   "not_executable_reason": "guard conjunct मासमंतरात् NOT_STATED (no endpoint); edge applied three-state at runtime but not certifiable",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P7-EDGE-002",
+   "raw": {
+    "id": "P7-EDGE-002",
+    "winner_record_ids": [
+     "GRIHA_PRAVESH_OLD-068"
+    ],
+    "target_record_ids": [
+     "GRIHA_PRAVESH_NEW-093"
+    ],
+    "guard": "Dakshinayana months Shravana etc.",
+    "relation": "commentary_vyavastha_source_local",
+    "citation_record_ids": [
+     "GRIHA_PRAVESH_OLD-068"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "Pramitakshara assigns the dakshinayana months to old-house entry and the uttarayana months to all three; source-local only.",
+    "unresolved_target_placeholders": [],
+    "target_resolution": "same source work as the winner only (source-local); placeholder = activity:factor",
+    "batch": "ev7_batch2_pramitakshara"
+   },
+   "source_file": "precedence_rev7.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "griha_pravesh_new::Muhurta Chintamani with Pramitakshara commentary::single::commentary"
+   ],
+   "runtime": null,
+   "executable": false,
+   "not_executable_reason": "guard/winner/target not formalized: GRIHA_PRAVESH_OLD-068,GRIHA_PRAVESH_NEW-093",
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "P7-EDGE-003",
+   "raw": {
+    "id": "P7-EDGE-003",
+    "winner_record_ids": [
+     "SIMANTONNAYANA-149"
+    ],
+    "target_record_ids": [
+     "SIMANTONNAYANA-148"
+    ],
+    "guard": "Simanta as foetus-samskara vs woman-samskara",
+    "relation": "commentary_vyavastha_source_local",
+    "citation_record_ids": [
+     "SIMANTONNAYANA-149"
+    ],
+    "target_clause_selector": null,
+    "source_status": "Interp.",
+    "precedence_scope": "source_local_only",
+    "limitations": "Hemadri: once (Harita) under the woman-samskara view; every pregnancy (Vishnu) under the foetus-samskara view. Source-local, alternatives preserved; not a winner over the other view.",
+    "unresolved_target_placeholders": [],
+    "target_resolution": "same source work as the winner only (source-local); placeholder = activity:factor",
+    "batch": "ev7_batch4_hemadri_sgs"
+   },
+   "source_file": "precedence_rev7.json",
+   "source_section": "edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "simantonnayana::Chaturvarga Chintamani (Hemadri), Kalanirnaya portion::single::root"
+   ],
+   "runtime": {
+    "mode": "ENCODED_IN_APPLICABILITY",
+    "targets": [
+     "SIMANTONNAYANA-148"
+    ]
+   },
+   "executable": true,
+   "not_executable_reason": null,
+   "precedence_scope": "source_local_only",
+   "tier": "T4"
+  },
+  {
+   "id": "EX-RAMAN-SHORT-TRAVEL-PANCHAKA",
+   "raw": {
+    "winner_record_ids": [
+     "TRAVEL-014"
+    ],
+    "target_record_ids": [
+     "TRAVEL-012"
+    ],
+    "origin": "rev1-3 architecture exception edge (TRAVEL-014 explicitly scopes ordinary short journey with favourable tara)"
+   },
+   "source_file": "architecture_rev3_backup_20261112/normalized_corpus.json",
+   "source_section": "exception_edges",
+   "superseded_versions": [],
+   "source_relation": "SAME_SOURCE",
+   "target_profiles": [
+    "travel::Muhurtha (B.V.Raman)::single::root"
+   ],
+   "runtime": {
+    "mode": "CANCEL",
+    "guard_record": "TRAVEL-014",
+    "guard": null,
+    "flag": "apply_short_travel_panchaka_exception",
+    "targets": [
+     "TRAVEL-012"
+    ],
+    "partial": false
+   },
+   "executable": true,
+   "not_executable_reason": null,
+   "precedence_scope": "source_local_only",
+   "tier": "T2"
+  }
+ ],
+ "retired": [
+  {
+   "id": "EX-RAMAN-NEWENTRY-NAVAMSHA",
+   "replaced_by": "P4-EDGE-007",
+   "reason": "rev4 split GRIHA_PRAVESH_NEW-007-C03 into -P4C01 (ban) and -P4C02 (Taurus-navamsha exception); flag apply_newentry_navamsha_exception now gates P4-EDGE-007"
+  }
+ ],
+ "overlaps": [
+  {
+   "id": "P7D-N02",
+   "title_verbatim": "GRIHA_PRAVESH_AFTER_TRAVEL-002 (now under travel) overlaps TRAVEL-019 (same MC 11.80–81); not merged, IDs kept",
+   "record_ids": [
+    "GRIHA_PRAVESH_AFTER_TRAVEL-002",
+    "TRAVEL-019"
+   ],
+   "kind": "SAME_SOURCE_OVERLAP_NO_PRECEDENCE",
+   "counted_via": "TRAVEL-019",
+   "non_gating_record": "GRIHA_PRAVESH_AFTER_TRAVEL-002",
+   "same_profile": true,
+   "basis": "note 19: the two records state the same MC 11.80-81 exception; the overlap is represented once (TRAVEL-019 gates and guards P4-EDGE-021/022); no precedence is asserted between them"
+  }
+ ],
+ "policy": "Edges apply only when winner and target share source work, edition family and layer (owner decision relayed by J). Raw edge objects are copied verbatim from frozen precedence_rev4-7.json; p6_edge_fixes supersede rev6 P6-EDGE-003/006."
+}

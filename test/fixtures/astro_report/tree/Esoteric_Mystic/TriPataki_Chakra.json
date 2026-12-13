@@ -1,0 +1,23 @@
+{
+  "Points": {
+    "Moon": 3,
+    "Sun": 4,
+    "Mercury": 5,
+    "Jupiter": 3,
+    "Venus": 6,
+    "Saturn": 2,
+    "Mars": 4,
+    "Rahu": 1,
+    "Ketu": 7
+  },
+  "Vedha_on_Lagna": [
+    "Sun",
+    "Mars",
+    "Rahu"
+  ],
+  "Vedha_on_Moon": [
+    "Jupiter",
+    "Venus",
+    "Saturn"
+  ]
+}

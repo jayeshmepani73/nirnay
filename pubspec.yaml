@@ -1,7 +1,7 @@
 name: nirnay_flutter
 description: "A new Flutter project."
 publish_to: 'none'
-version: 2.0.0+5
+version: 2.0.0+9
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -22,14 +22,21 @@ dependencies:
 
   flutter_native_splash: 2.4.8
   jpl_moshier_ephemeris_dart: ^2.0.0
+  crypto: 3.0.7
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  integration_test:
+    sdk: flutter
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
+  vm_service: ^15.0.0
 
 flutter:
   uses-material-design: true
   assets:
     - assets/kernels/de440s.bsp
     - assets/images/
+    - assets/astrology/yogas_merged_comprehensive.json
+    - assets/muhurta_activity_rules/
+    - assets/muhurta_unified/

@@ -1,0 +1,18 @@
+{
+  "Karakamsha_Sign": "Sagittarius",
+  "Atmakaraka": "Sun",
+  "Transits": {
+    "Jupiter": {
+      "House_From_KL": 9,
+      "Effects": [
+        "Jupiter Trine to KL (Transit in 9H): Spiritual initiation, meeting a Guru, soul-level fulfillment."
+      ]
+    },
+    "Rahu": {
+      "House_From_KL": 3,
+      "Effects": [
+        "Malefic Rahu in 3H from KL: Grants courage, overcoming enemies, success in competitive fields."
+      ]
+    }
+  }
+}

@@ -34,6 +34,14 @@ android {
         }
     }
 
+    // The ephemeris libraries (libjme, libcalceph) ship for arm64-v8a and
+    // x86_64 only, so 32-bit ARM code is left out of the package.
+    packaging {
+        jniLibs {
+            excludes += "lib/armeabi-v7a/**"
+        }
+    }
+
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("debug")

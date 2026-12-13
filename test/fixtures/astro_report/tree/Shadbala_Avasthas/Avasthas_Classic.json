@@ -1,0 +1,38 @@
+{
+  "Sun": {
+    "Baaladi": "Mrityu (Dead)",
+    "Jagradadi": "Jagrata (Awake)"
+  },
+  "Moon": {
+    "Baaladi": "Mrityu (Dead)",
+    "Jagradadi": "Nidra (Sleeping)"
+  },
+  "Mars": {
+    "Baaladi": "Yuva (Youth)",
+    "Jagradadi": "Swapna (Dreaming)"
+  },
+  "Mercury": {
+    "Baaladi": "Kumara (Adolescent)",
+    "Jagradadi": "Jagrata (Awake)"
+  },
+  "Jupiter": {
+    "Baaladi": "Yuva (Youth)",
+    "Jagradadi": "Jagrata (Awake)"
+  },
+  "Venus": {
+    "Baaladi": "Yuva (Youth)",
+    "Jagradadi": "Jagrata (Awake)"
+  },
+  "Saturn": {
+    "Baaladi": "Bala (Infant)",
+    "Jagradadi": "Swapna (Dreaming)"
+  },
+  "Rahu": {
+    "Baaladi": "Kumara (Adolescent)",
+    "Jagradadi": "Swapna (Dreaming)"
+  },
+  "Ketu": {
+    "Baaladi": "Kumara (Adolescent)",
+    "Jagradadi": "Swapna (Dreaming)"
+  }
+}

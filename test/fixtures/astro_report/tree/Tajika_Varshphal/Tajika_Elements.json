@@ -1,0 +1,115 @@
+{
+  "Pancha_Vergiya_Bala": {
+    "Sun": {
+      "Kshetra": 30.0,
+      "Uchcha": 4.462375636236636,
+      "Hadda": 3.75,
+      "Drekkana": 2.5,
+      "Navamsa": 3.75,
+      "Total": 44.46237563623664,
+      "Class": "Extraordinary"
+    },
+    "Moon": {
+      "Kshetra": 7.5,
+      "Uchcha": 6.9861682637694,
+      "Hadda": 3.75,
+      "Drekkana": 10.0,
+      "Navamsa": 1.25,
+      "Total": 29.4861682637694,
+      "Class": "Extraordinary"
+    },
+    "Mars": {
+      "Kshetra": 7.5,
+      "Uchcha": 2.186472535104558,
+      "Hadda": 11.25,
+      "Drekkana": 2.5,
+      "Navamsa": 3.75,
+      "Total": 27.186472535104556,
+      "Class": "Extraordinary"
+    },
+    "Mercury": {
+      "Kshetra": 30.0,
+      "Uchcha": 19.537305327408788,
+      "Hadda": 11.25,
+      "Drekkana": 7.5,
+      "Navamsa": 5.0,
+      "Total": 73.28730532740879,
+      "Class": "Extraordinary"
+    },
+    "Jupiter": {
+      "Kshetra": 7.5,
+      "Uchcha": 18.808727097384203,
+      "Hadda": 11.25,
+      "Drekkana": 7.5,
+      "Navamsa": 3.75,
+      "Total": 48.80872709738421,
+      "Class": "Extraordinary"
+    },
+    "Venus": {
+      "Kshetra": 30.0,
+      "Uchcha": 1.728163520787414,
+      "Hadda": 11.25,
+      "Drekkana": 7.5,
+      "Navamsa": 1.25,
+      "Total": 51.72816352078742,
+      "Class": "Extraordinary"
+    },
+    "Saturn": {
+      "Kshetra": 22.5,
+      "Uchcha": 4.961190149729939,
+      "Hadda": 11.25,
+      "Drekkana": 2.5,
+      "Navamsa": 3.75,
+      "Total": 44.96119014972994,
+      "Class": "Extraordinary"
+    }
+  },
+  "Harsha_Bala": {
+    "Sun": {
+      "score": 2,
+      "details": {
+        "Swavarga_Bala": true,
+        "Sex_Sign_Bala": true
+      }
+    },
+    "Moon": {
+      "score": 2,
+      "details": {
+        "Dina_Ratri_Bala": true,
+        "Sex_Sign_Bala": true
+      }
+    },
+    "Mars": {
+      "score": 1,
+      "details": {
+        "Sex_Sign_Bala": true
+      }
+    },
+    "Mercury": {
+      "score": 3,
+      "details": {
+        "Swavarga_Bala": true,
+        "Dina_Ratri_Bala": true,
+        "Sex_Sign_Bala": true
+      }
+    },
+    "Jupiter": {
+      "score": 0,
+      "details": {}
+    },
+    "Venus": {
+      "score": 2,
+      "details": {
+        "Swavarga_Bala": true,
+        "Dina_Ratri_Bala": true
+      }
+    },
+    "Saturn": {
+      "score": 1,
+      "details": {
+        "Sex_Sign_Bala": true
+      }
+    }
+  },
+  "Muntha_Natal_Age_0": 1
+}

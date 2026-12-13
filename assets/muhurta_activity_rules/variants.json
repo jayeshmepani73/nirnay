@@ -1,0 +1,4516 @@
+{
+ "kind": "variants",
+ "version": "4.0.0",
+ "groups": [
+  {
+   "id": "SIMANTA_MONTHS",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "C02",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "SIMANTONNAYANA-001",
+     "label": "MC 5.8–10",
+     "member_record_ids": [
+      "SIMANTONNAYANA-001-P3C01",
+      "SIMANTONNAYANA-001-P3C02",
+      "SIMANTONNAYANA-001-P3C03",
+      "SIMANTONNAYANA-001-P3C04"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-007",
+     "label": "Raman, Muhurtha, 1948 first-edition witness, VII pp.57–58",
+     "member_record_ids": [
+      "SIMANTONNAYANA-007-C01",
+      "SIMANTONNAYANA-007-C02",
+      "SIMANTONNAYANA-007-C03"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-010",
+     "label": "Dharmasindhu, Simantakala",
+     "member_record_ids": [
+      "SIMANTONNAYANA-010-P3C01",
+      "SIMANTONNAYANA-010-P3C02",
+      "SIMANTONNAYANA-010-P3C03"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Dharmasindhu::single::root",
+    "Muhurta Chintamani::single::root",
+    "Muhurtha (B.V.Raman)::single::root"
+   ]
+  },
+  {
+   "id": "SIMANTA_WEEKDAYS",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "C02",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "SIMANTONNAYANA-002",
+     "label": "MC 5.8",
+     "member_record_ids": [
+      "SIMANTONNAYANA-002"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-009",
+     "label": "Raman, Muhurtha, 1948 first-edition witness, VII p.57",
+     "member_record_ids": [
+      "SIMANTONNAYANA-009"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Muhurta Chintamani::single::root",
+    "Muhurtha (B.V.Raman)::single::root"
+   ]
+  },
+  {
+   "id": "VIVAH_TITHI",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "C18",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "VIVAH-002",
+     "label": "MC 6.55",
+     "member_record_ids": [
+      "VIVAH-002"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "VIVAH-011",
+     "label": "Raman, Muhurtha, 1948 first-edition witness, IX pp.101–102",
+     "member_record_ids": [
+      "VIVAH-011-C01",
+      "VIVAH-011-C02",
+      "VIVAH-011-C03",
+      "VIVAH-011-C04"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Muhurta Chintamani::single::root",
+    "Muhurtha (B.V.Raman)::single::root"
+   ]
+  },
+  {
+   "id": "VIVAH_ABHIJIT",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "C07",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "VIVAH-007",
+     "label": "MC 6.52–55",
+     "member_record_ids": [
+      "VIVAH-007"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "VIVAH-014",
+     "label": "Drik, About Abhijit Muhurat",
+     "member_record_ids": [
+      "VIVAH-014"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "VIVAH-015",
+     "label": "Naradasamhita blog witness 27.144–148",
+     "member_record_ids": [
+      "VIVAH-015"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Drik::single::root",
+    "Muhurta Chintamani::single::root",
+    "Narada Samhita (Jyotisha)::single::root"
+   ]
+  },
+  {
+   "id": "VIVAH_GODHULI",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "C16",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "VIVAH-009",
+     "label": "MC 6.100–102",
+     "member_record_ids": [
+      "VIVAH-009"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "VIVAH-015",
+     "label": "Naradasamhita blog witness 27.144–148",
+     "member_record_ids": [
+      "VIVAH-015"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Muhurta Chintamani::single::root",
+    "Narada Samhita (Jyotisha)::single::root"
+   ]
+  },
+  {
+   "id": "NEW_ENTRY_STARS",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "C17",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "MC_CLASS",
+     "label": "MC classes with placement dependencies",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-002-P3C01",
+      "GRIHA_PRAVESH_NEW-002-P3C02"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "NS_RATNAKOSHA",
+     "label": "Ratnakosha as quoted; not original independently verified",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-005-P3C01",
+      "GRIHA_PRAVESH_NEW-005-P3C02"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "NS_VRDDHA_GARGA",
+     "label": "Vrddha Garga as quoted; not original independently verified",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-005-P3C01",
+      "GRIHA_PRAVESH_NEW-005-P3C02"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Muhurta Chintamani::single::root",
+    "Nirnayasindhu::single::root"
+   ]
+  },
+  {
+   "id": "NEW_ENTRY_LAGNA",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "C18",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "GRIHA_PRAVESH_NEW-002",
+     "label": "MC 13.1",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-002-P3C01",
+      "GRIHA_PRAVESH_NEW-002-P3C02"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-007",
+     "label": "Raman, Muhurtha, 1948 first-edition witness, XII pp.135–136",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-007-C01",
+      "GRIHA_PRAVESH_NEW-007-C02",
+      "GRIHA_PRAVESH_NEW-007-C04",
+      "GRIHA_PRAVESH_NEW-007-C05",
+      "GRIHA_PRAVESH_NEW-007-C06",
+      "GRIHA_PRAVESH_NEW-007-C07"
+     ],
+     "dropped_inactive_ids": [
+      "GRIHA_PRAVESH_NEW-007-C03"
+     ]
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Muhurta Chintamani::single::root",
+    "Muhurtha (B.V.Raman)::single::root"
+   ]
+  },
+  {
+   "id": "ENTRY_ASTA_SCOPE",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "C17",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "GRIHA_PRAVESH_NEW-008",
+     "label": "Drik 2026 griha-pravesha notes",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-008-P3C01",
+      "GRIHA_PRAVESH_NEW-008-P3C02",
+      "GRIHA_PRAVESH_NEW-008-P3C03"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-003",
+     "label": "MC 13.2",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-003"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Drik::single::root",
+    "Muhurta Chintamani::single::root"
+   ]
+  },
+  {
+   "id": "TRAVEL_DEPARTURE",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "G18",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "GARGA",
+     "label": "Garga: house-to-house",
+     "member_record_ids": [
+      "TRAVEL-007-P3C01",
+      "TRAVEL-007-P3C02",
+      "TRAVEL-007-P3C03",
+      "TRAVEL-007-P3C04"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "BHRGU",
+     "label": "Bhrgu: boundary-to-boundary",
+     "member_record_ids": [
+      "TRAVEL-007-P3C01",
+      "TRAVEL-007-P3C02",
+      "TRAVEL-007-P3C03",
+      "TRAVEL-007-P3C04"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "BHARADVAJA",
+     "label": "Bharadvaja: arrow-distance",
+     "member_record_ids": [
+      "TRAVEL-007-P3C01",
+      "TRAVEL-007-P3C02",
+      "TRAVEL-007-P3C03",
+      "TRAVEL-007-P3C04"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "VASISHTHA",
+     "label": "Vasishtha: outside town",
+     "member_record_ids": [
+      "TRAVEL-007-P3C01",
+      "TRAVEL-007-P3C02",
+      "TRAVEL-007-P3C03",
+      "TRAVEL-007-P3C04"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "IN_SOURCE",
+   "sources": [
+    "Muhurta Chintamani::single::root"
+   ]
+  },
+  {
+   "id": "C01_KSHIPRA",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "C01",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "MC_ABHIJIT_INCLUDED",
+     "label": "MC 2.6 includes Abhijit",
+     "member_record_ids": [],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "BS_THREE_STARS",
+     "label": "BS 97.9 lists Hasta/Ashvini/Pushya; preserve 27/28-star question",
+     "member_record_ids": [],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": []
+  },
+  {
+   "id": "C03_SAMAVARTANA",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "C03",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "MC_IMPORTED_DAY",
+     "label": "MC imports upanayana day",
+     "member_record_ids": [
+      "SAMAVARTANA-001"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "NS_SURESHVARA",
+     "label": "NS quoted Sureshvara Tuesday/Saturday",
+     "member_record_ids": [
+      "SAMAVARTANA-002-P3C01",
+      "SAMAVARTANA-002-P3C02",
+      "SAMAVARTANA-002-P3C03",
+      "SAMAVARTANA-002-P3C04"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Muhurta Chintamani::single::root",
+    "Nirnayasindhu::single::root"
+   ]
+  },
+  {
+   "id": "C04_ANNAPRASHANA_JANMA",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "C04",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "MC_SOME_AUTHORS",
+     "label": "MC some authors reject birth-star; not consensus",
+     "member_record_ids": [
+      "ANNAPRASHANA-004-P3C01",
+      "ANNAPRASHANA-004-P3C02"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "NS_VASISHTHA",
+     "label": "NS quoting Vasishtha favours birth-star",
+     "member_record_ids": [
+      "ANNAPRASHANA-008-P3C01",
+      "ANNAPRASHANA-008-P3C02"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Muhurta Chintamani::single::root",
+    "Nirnayasindhu::single::root"
+   ]
+  },
+  {
+   "id": "C05_KRISHNA_END",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "C05",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "NS_SANSKRIT_THREE",
+     "label": "NS Sanskrit last three; exact syntax/scope unresolved",
+     "member_record_ids": [],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "NS_MARATHI_FIVE",
+     "label": "NS Marathi last five; translation discrepancy",
+     "member_record_ids": [],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": []
+  },
+  {
+   "id": "C06_RECOVERY_PAKSHA",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "C06",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "NS_SANSKRIT_BAHULA",
+     "label": "Sanskrit bahula, dark fortnight",
+     "member_record_ids": [
+      "BATH_AFTER_ILLNESS-001-P3C01",
+      "BATH_AFTER_ILLNESS-001-P3C02",
+      "BATH_AFTER_ILLNESS-001-P3C03"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "NS_MARATHI_SHUKLA",
+     "label": "Marathi bright fortnight",
+     "member_record_ids": [
+      "BATH_AFTER_ILLNESS-001-P3C01",
+      "BATH_AFTER_ILLNESS-001-P3C02",
+      "BATH_AFTER_ILLNESS-001-P3C03"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "IN_SOURCE",
+   "sources": [
+    "Nirnayasindhu::single::root"
+   ]
+  },
+  {
+   "id": "C08_RAHU_OVERLAP",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "C08",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "DRIK_CHOGHADIYA_REJECT",
+     "label": "Modern choghadiya page recommends abandoning overlap",
+     "member_record_ids": [],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "DRIK_RAHU_BENEFIC",
+     "label": "Modern Rahu page says benefic yogas prevail; scope unparsed",
+     "member_record_ids": [],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": []
+  },
+  {
+   "id": "C10_MAGHA_DIKSHA",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "C10",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "KP_MAGHA_PRAISE",
+     "label": "Same translation praises Magha intellectual growth",
+     "member_record_ids": [
+      "DIKSHA-001",
+      "DIKSHA-004"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "KP_MAGHA_REJECT",
+     "label": "Same translation later prohibits Magha",
+     "member_record_ids": [
+      "DIKSHA-001",
+      "DIKSHA-004"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "IN_SOURCE",
+   "sources": [
+    "Kalaprakasika::single::root"
+   ]
+  },
+  {
+   "id": "C11_TUESDAY_LAND",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "C11",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "KP_TRANSLATION_ALLOW",
+     "label": "Tuesday included; short prior scan check supplied",
+     "member_record_ids": [
+      "PROPERTY_PURCHASE-001-P3C01",
+      "PROPERTY_PURCHASE-001-P3C02",
+      "PROPERTY_PURCHASE-005"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "RAMAN_OCR_REJECT",
+     "label": "Raman OCR rejects Tuesday; not independently scan checked",
+     "member_record_ids": [
+      "PROPERTY_PURCHASE-002-P3C01",
+      "PROPERTY_PURCHASE-002-P3C02"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Kalaprakasika::single::root",
+    "Muhurtha (B.V.Raman)::single::root"
+   ]
+  },
+  {
+   "id": "C12_CHAITRA_INSTALLATION",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "C12",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "NS_MATSYA",
+     "label": "NS quoted Matsya permits Chaitra",
+     "member_record_ids": [
+      "IDOL_PRATISHTHA-004-P3C01",
+      "IDOL_PRATISHTHA-004-P3C02",
+      "IDOL_PRATISHTHA-004-P3C03"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "NS_NARADA",
+     "label": "NS quoted Narada rejects Chaitra",
+     "member_record_ids": [
+      "IDOL_PRATISHTHA-004-P3C01",
+      "IDOL_PRATISHTHA-004-P3C02",
+      "IDOL_PRATISHTHA-004-P3C03"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "IN_SOURCE",
+   "sources": [
+    "Nirnayasindhu::single::root"
+   ]
+  },
+  {
+   "id": "C13_INSTALLATION_AYANA",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "C13",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "MC_UTTARAYANA",
+     "label": "Generic uttarayana condition",
+     "member_record_ids": [
+      "IDOL_PRATISHTHA-001-P3C01",
+      "IDOL_PRATISHTHA-001-P3C02",
+      "IDOL_PRATISHTHA-001-P3C03",
+      "IDOL_PRATISHTHA-001-P3C04"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "NS_VAIKHANASA_SCOPE",
+     "label": "Named-deity dakshinayana exception, not a universal contradiction",
+     "member_record_ids": [
+      "IDOL_PRATISHTHA-005"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Muhurta Chintamani::single::root",
+    "Nirnayasindhu::single::root"
+   ]
+  },
+  {
+   "id": "C14_RESERVOIR_TIME",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "C14",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "MC_SEASONAL",
+     "label": "MC 2.61 consecration seasonal rule; distinct from digging",
+     "member_record_ids": [],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "NS_BHAVISHYA_WATER",
+     "label": "Quoted water-triggered reservoir consecration",
+     "member_record_ids": [
+      "WELL_DIGGING-004"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "NS_DIPIKA_SEASON",
+     "label": "Quoted Dipika seasonal limits; no forced reconciliation",
+     "member_record_ids": [
+      "WELL_DIGGING-004"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "IN_SOURCE",
+   "sources": [
+    "Nirnayasindhu::single::root"
+   ]
+  },
+  {
+   "id": "C15_ABHUKTA_MULA",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "C15",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "MC_QUOTED_NARADA",
+     "label": "Four ghatis, exact junction split uncollated",
+     "member_record_ids": [],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "MC_QUOTED_VASISHTHA",
+     "label": "One/two-ghati description, exact split uncollated",
+     "member_record_ids": [],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "MC_QUOTED_BRHASPATI",
+     "label": "One-ghati description, exact split uncollated",
+     "member_record_ids": [],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": []
+  },
+  {
+   "id": "P2-C01",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "P2-C01",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "PURANA_DAY6",
+     "label": "PURANA_DAY6",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-001",
+      "CHHATHI_SHASHTHI_PUJA-004"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "PADDHATI_CUSTOM_6_OR_7",
+     "label": "PADDHATI_CUSTOM_6_OR_7",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-005"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Baudhayaniya Brahmakarmasamuccaya::single::root",
+    "Brahmavaivartapurana::single::root",
+    "Devibhagavatapurana::single::root"
+   ]
+  },
+  {
+   "id": "P2-C02",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "P2-C02",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "DRIK_QUALIFIED_LOKA",
+     "label": "DRIK_QUALIFIED_LOKA",
+     "member_record_ids": [],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "REPORTED_FOOTER_UNVERIFIED",
+     "label": "REPORTED_FOOTER_UNVERIFIED",
+     "member_record_ids": [],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": []
+  },
+  {
+   "id": "P2-C03",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "P2-C03",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "RAMAN_PRINTED_DHRUVA",
+     "label": "RAMAN_PRINTED_DHRUVA",
+     "member_record_ids": [
+      "VIVAH-013"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "MC_GENERAL_YOGA_NOT_IDENTICAL_SCOPE",
+     "label": "MC_GENERAL_YOGA_NOT_IDENTICAL_SCOPE",
+     "member_record_ids": [],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "IN_SOURCE",
+   "sources": [
+    "Muhurtha (B.V.Raman)::single::root"
+   ]
+  },
+  {
+   "id": "P2-C04",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "P2-C04",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "RAMAN_CHARA_OR_DUAL",
+     "label": "RAMAN_CHARA_OR_DUAL",
+     "member_record_ids": [
+      "MEDICINE_PREPARATION-002-C01",
+      "MEDICINE_PREPARATION-002-C02"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "RAMAN_REJECT_COMMON",
+     "label": "RAMAN_REJECT_COMMON",
+     "member_record_ids": [
+      "MEDICINE_PREPARATION-002-C01",
+      "MEDICINE_PREPARATION-002-C02"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "IN_SOURCE",
+   "sources": [
+    "Muhurtha (B.V.Raman)::single::root"
+   ]
+  },
+  {
+   "id": "P2-C05",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "P2-C05",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "RAMAN_CHECKED_LIST",
+     "label": "RAMAN_CHECKED_LIST",
+     "member_record_ids": [
+      "UPANAYANA-008-P3C01",
+      "UPANAYANA-008-P3C02",
+      "UPANAYANA-008-P3C03",
+      "UPANAYANA-008-P3C04"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "MC_TYPED_LIST",
+     "label": "MC_TYPED_LIST",
+     "member_record_ids": [
+      "UPANAYANA-002-P3C01",
+      "UPANAYANA-002-P3C02",
+      "UPANAYANA-002-P3C03"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Muhurta Chintamani::single::root",
+    "Muhurtha (B.V.Raman)::single::root"
+   ]
+  },
+  {
+   "id": "P2-C06",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "P2-C06",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "ASVALAYANA_TIMED",
+     "label": "ASVALAYANA_TIMED",
+     "member_record_ids": [
+      "VIVAH-016",
+      "VIVAH-017",
+      "VIVAH-018"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SOME_ALL_TIMES",
+     "label": "SOME_ALL_TIMES",
+     "member_record_ids": [
+      "VIVAH-019"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "IN_SOURCE",
+   "sources": [
+    "Asvalayana Grhyasutra::single::root"
+   ]
+  },
+  {
+   "id": "P2-C07",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "P2-C07",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "ASVALAYANA_FOURTH",
+     "label": "ASVALAYANA_FOURTH",
+     "member_record_ids": [
+      "SIMANTONNAYANA-013"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "APASTAMBA_FIRST_FOURTH",
+     "label": "APASTAMBA_FIRST_FOURTH",
+     "member_record_ids": [
+      "SIMANTONNAYANA-017",
+      "SIMANTONNAYANA-018"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SANKHAYANA_FIRST_SEVENTH",
+     "label": "SANKHAYANA_FIRST_SEVENTH",
+     "member_record_ids": [
+      "SIMANTONNAYANA-019"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "VASISTHA_4_6_8",
+     "label": "VASISTHA_4_6_8",
+     "member_record_ids": [
+      "SIMANTONNAYANA-021"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "RAMAN_FIRST_5_7",
+     "label": "RAMAN_FIRST_5_7",
+     "member_record_ids": [
+      "SIMANTONNAYANA-007-C01",
+      "SIMANTONNAYANA-007-C02"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Apastamba Grhyasutra::single::root",
+    "Asvalayana Grhyasutra::single::root",
+    "Muhurtha (B.V.Raman)::single::root",
+    "Sankhayana Grhyasutra::single::root",
+    "Vasishtha Samhita (Vriddha-Vasishtha, jyotisha)::single::root"
+   ]
+  },
+  {
+   "id": "P2-C08",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "P2-C08",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "MC_TOYA_RAKSHASA",
+     "label": "MC_TOYA_RAKSHASA",
+     "member_record_ids": [],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "QUOTED_NARADA_RAKSHASA_SARPA",
+     "label": "QUOTED_NARADA_RAKSHASA_SARPA",
+     "member_record_ids": [],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": []
+  },
+  {
+   "id": "P2-C09",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "P2-C09",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "MC_PIYUSHADHARA_WINDOW008",
+     "label": "MC_PIYUSHADHARA_WINDOW008",
+     "member_record_ids": [],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "RAMAN_UNREPAIRED_WINDOW016",
+     "label": "RAMAN_UNREPAIRED_WINDOW016",
+     "member_record_ids": [],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": []
+  },
+  {
+   "id": "P2-C10",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "P2-C10",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "RAMAN_NUPTIALS_WORDING",
+     "label": "RAMAN_NUPTIALS_WORDING",
+     "member_record_ids": [],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "RAMAN_MARRIAGE_SEXUAL_UNION_WORDING",
+     "label": "RAMAN_MARRIAGE_SEXUAL_UNION_WORDING",
+     "member_record_ids": [
+      "VIVAH-025"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "IN_SOURCE",
+   "sources": [
+    "Muhurtha (B.V.Raman)::single::root"
+   ]
+  },
+  {
+   "id": "P2-C11",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "P2-C11",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "PURANA_DEVASENA",
+     "label": "PURANA_DEVASENA",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-011"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "MODERN_KATYAYANI",
+     "label": "MODERN_KATYAYANI",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-012"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Brahmavaivartapurana::single::root",
+    "Drik::single::root"
+   ]
+  },
+  {
+   "id": "P3-C01",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "P3-C01",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "A",
+     "label": "A",
+     "member_record_ids": [
+      "VIVAH-032",
+      "UPANAYANA-041"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "B",
+     "label": "B",
+     "member_record_ids": [
+      "VIVAH-014"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Drik::single::root",
+    "Narada Samhita (Jyotisha)::single::root"
+   ]
+  },
+  {
+   "id": "P3-C02",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "P3-C02",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "A",
+     "label": "A",
+     "member_record_ids": [
+      "SIMANTONNAYANA-039"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "B",
+     "label": "B",
+     "member_record_ids": [
+      "SIMANTONNAYANA-040"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "IN_SOURCE",
+   "sources": [
+    "Narada Samhita (Jyotisha)::single::root"
+   ]
+  },
+  {
+   "id": "P3-C03",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "P3-C03",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "A",
+     "label": "A",
+     "member_record_ids": [
+      "MUNDAN_CHUDAKARANA-036"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "B",
+     "label": "B",
+     "member_record_ids": [
+      "MUNDAN_CHUDAKARANA-004-P3C01",
+      "MUNDAN_CHUDAKARANA-004-P3C02"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Muhurta Chintamani::single::root",
+    "Narada Samhita (Jyotisha)::single::root"
+   ]
+  },
+  {
+   "id": "P3-C04",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "P3-C04",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "A",
+     "label": "A",
+     "member_record_ids": [
+      "NAMKARANA-017"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "B",
+     "label": "B",
+     "member_record_ids": [
+      "NAMKARANA-016"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Garuda Purana::single::root",
+    "Vishnu Purana::single::root"
+   ]
+  },
+  {
+   "id": "P3-C05",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "P3-C05",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "A",
+     "label": "A",
+     "member_record_ids": [
+      "UPANAYANA-029",
+      "UPANAYANA-030",
+      "UPANAYANA-031"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "B",
+     "label": "B",
+     "member_record_ids": [
+      "UPANAYANA-032",
+      "UPANAYANA-033",
+      "UPANAYANA-034"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "IN_SOURCE",
+   "sources": [
+    "Muhurta Ganapati::1910_claimed_typed::root"
+   ]
+  },
+  {
+   "id": "P3-C06",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "P3-C06",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "A",
+     "label": "A",
+     "member_record_ids": [
+      "UPAKARMA-029"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "B",
+     "label": "B",
+     "member_record_ids": [
+      "UPAKARMA-018",
+      "UPAKARMA-033"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "IN_SOURCE",
+   "sources": [
+    "Kalaprakasika::single::root"
+   ]
+  },
+  {
+   "id": "P3-C07",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "P3-C07",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "A",
+     "label": "A",
+     "member_record_ids": [
+      "UPAKARMA-020"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "B",
+     "label": "B",
+     "member_record_ids": [
+      "UPAKARMA-027"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "IN_SOURCE",
+   "sources": [
+    "Kalaprakasika::single::root"
+   ]
+  },
+  {
+   "id": "P3-C08",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "P3-C08",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "A",
+     "label": "A",
+     "member_record_ids": [
+      "IDOL_PRATISHTHA-014",
+      "IDOL_PRATISHTHA-015",
+      "IDOL_PRATISHTHA-016",
+      "IDOL_PRATISHTHA-017",
+      "IDOL_PRATISHTHA-018",
+      "IDOL_PRATISHTHA-019",
+      "IDOL_PRATISHTHA-020"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "B",
+     "label": "B",
+     "member_record_ids": [
+      "IDOL_PRATISHTHA-008",
+      "IDOL_PRATISHTHA-009",
+      "IDOL_PRATISHTHA-012",
+      "IDOL_PRATISHTHA-013",
+      "IDOL_PRATISHTHA-010",
+      "IDOL_PRATISHTHA-011",
+      "IDOL_PRATISHTHA-043",
+      "IDOL_PRATISHTHA-044"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Matsya Purana::single::root",
+    "Muhurta Ganapati::1910_claimed_typed::root",
+    "Narada Samhita (Jyotisha)::single::root"
+   ]
+  },
+  {
+   "id": "P3-C09",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "P3-C09",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "A",
+     "label": "A",
+     "member_record_ids": [
+      "NAMKARANA-020",
+      "NAMKARANA-021"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "B",
+     "label": "B",
+     "member_record_ids": [
+      "NAMKARANA-002-P3C01",
+      "NAMKARANA-002-P3C02",
+      "NAMKARANA-002-P3C03",
+      "NAMKARANA-002-P3C04",
+      "NAMKARANA-002-P3C05",
+      "NAMKARANA-002-P3C06",
+      "NAMKARANA-002-P3C07",
+      "NAMKARANA-002-P3C08",
+      "NAMKARANA-002-P3C09",
+      "NAMKARANA-002-P3C10"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Dharmasindhu::single::root",
+    "Narada Samhita (Jyotisha)::single::root"
+   ]
+  },
+  {
+   "id": "P3-C10",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "P3-C10",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "A",
+     "label": "A",
+     "member_record_ids": [
+      "PROPERTY_PURCHASE-007",
+      "PROPERTY_PURCHASE-008"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "B",
+     "label": "B",
+     "member_record_ids": [
+      "PROPERTY_PURCHASE-001-P3C01",
+      "PROPERTY_PURCHASE-001-P3C02"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Kalaprakasika::single::root",
+    "Muhurta Ganapati::1910_claimed_typed::root"
+   ]
+  },
+  {
+   "id": "P3-C11",
+   "origin": "rev1-3 register (carried from architecture backup)",
+   "title_verbatim": "P3-C11",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "WINDOW-008",
+     "label": "WINDOW-008",
+     "member_record_ids": [],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "WINDOW-016",
+     "label": "WINDOW-016",
+     "member_record_ids": [],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "WINDOW-018",
+     "label": "WINDOW-018",
+     "member_record_ids": [],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": []
+  },
+  {
+   "id": "P4-C01",
+   "origin": "conflicts_rev4.json",
+   "title_verbatim": "Dharmasindhu simanta once-only versus Katyayana every pregnancy",
+   "note_verbatim": "Adjacent attributed branches, not a resolved universal frequency rule.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "SIMANTONNAYANA-050",
+     "label": "Dharmasindhu Simantakala frequency sentences",
+     "member_record_ids": [
+      "SIMANTONNAYANA-050"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-051",
+     "label": "Dharmasindhu Simantakala Katyayana sentence",
+     "member_record_ids": [
+      "SIMANTONNAYANA-051"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "IN_SOURCE",
+   "sources": [
+    "Dharmasindhu::single::root"
+   ]
+  },
+  {
+   "id": "P4-C02",
+   "origin": "conflicts_rev4.json",
+   "title_verbatim": "Ganapati short-journey factor stack versus Raman ordinary-short-journey exemption",
+   "note_verbatim": "Different definitions of short/ordinary; no yojana threshold imported into Raman. Source-local profiles remain separate.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "TRAVEL-026",
+     "label": "Muhurta Ganapati 20.196–198",
+     "member_record_ids": [
+      "TRAVEL-026"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "TRAVEL-014",
+     "label": "Raman MuhurthaIII printed19/PDF24",
+     "member_record_ids": [
+      "TRAVEL-014"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Muhurta Ganapati::1885_naval_kishore_scan::root",
+    "Muhurtha (B.V.Raman)::single::root"
+   ]
+  },
+  {
+   "id": "P4-C03",
+   "origin": "conflicts_rev4.json",
+   "title_verbatim": "Ganapati old-house22.5 versus rebuilt purva-apurva22.23 lists",
+   "note_verbatim": "Subtype distinction recorded; no proof later list supersedes earlier list, no union/intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "GRIHA_PRAVESH_OLD-006",
+     "label": "Muhurta Ganapati 22.5",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-006"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-008",
+     "label": "Muhurta Ganapati 22.23",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-008"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Muhurta Ganapati::1885_naval_kishore_scan::root",
+    "Muhurta Ganapati::1910_claimed_typed::root"
+   ]
+  },
+  {
+   "id": "P4-C04",
+   "origin": "conflicts_rev4.json",
+   "title_verbatim": "Ganapati house-facing Purna group versus explicit amavasya ban",
+   "note_verbatim": "Overlap remains unstated in reviewed verses; no generic positive-over-negative hierarchy invented.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "GRIHA_PRAVESH_NEW-037",
+     "label": "Muhurta Ganapati 22.10,15",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-037"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-021",
+     "label": "Muhurta Ganapati 22.10",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-021"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Muhurta Ganapati::1885_naval_kishore_scan::root",
+    "Muhurta Ganapati::1910_claimed_typed::root"
+   ]
+  },
+  {
+   "id": "P4-C05",
+   "origin": "conflicts_rev4.json",
+   "title_verbatim": "Nirnayasindhu solar-month framing versus Raman lunar-month framing",
+   "note_verbatim": "Nibandha’s concluding solar-month note and Raman’s explicit lunar framing retained; no shared enum without month-system discriminator.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "VIVAH-048",
+     "label": "Nirnayasindhu III Vivaha-masa-nirnaya concluding Sanskrit parenthesis",
+     "member_record_ids": [
+      "VIVAH-048"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "VIVAH-045",
+     "label": "Muhurtha (B.V.Raman) IX printed101/PDF94",
+     "member_record_ids": [
+      "VIVAH-045"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Muhurtha (B.V.Raman)::single::root",
+    "Nirnayasindhu::single::root"
+   ]
+  },
+  {
+   "id": "P4-C06",
+   "origin": "conflicts_rev4.json",
+   "title_verbatim": "Godhuli general exemption versus specific restrictions remains a source-profile issue",
+   "note_verbatim": "Piyushadhara explicitly argues specific-over-general locally. This does not erase the earlier conflict or create agreement across all godhuli witnesses.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "VIVAH-009",
+     "label": "MC 6.100–102",
+     "member_record_ids": [
+      "VIVAH-009"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "VIVAH-042",
+     "label": "Muhurta Chintamani with Piyushadhara and Pitambara 6.102 commentary printed418–419/PDF472–473",
+     "member_record_ids": [
+      "VIVAH-042"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "VIVAH-043",
+     "label": "Muhurta Chintamani with Piyushadhara and Pitambara Pitambara on6.102 printed419/PDF473",
+     "member_record_ids": [
+      "VIVAH-043"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "VIVAH-044",
+     "label": "Muhurta Chintamani with Piyushadhara and Pitambara Pitambara on6.102 printed419/PDF473",
+     "member_record_ids": [
+      "VIVAH-044"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Muhurta Chintamani with Piyushadhara and Pitambara::single::commentary",
+    "Muhurta Chintamani::single::root"
+   ]
+  },
+  {
+   "id": "P5-C01",
+   "origin": "conflicts_rev5.json",
+   "title_verbatim": "Simanta month across witnesses (Grhya 3/4/6/7/8, NP, Shighrabodha 8th only)",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "SIMANTONNAYANA-055",
+     "label": "Paraskara Grhyasutra (with Parisista) 1.15.2–3",
+     "member_record_ids": [
+      "SIMANTONNAYANA-055"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-056",
+     "label": "Gobhila Grhyasutra 2.7.1–2",
+     "member_record_ids": [
+      "SIMANTONNAYANA-056"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-057",
+     "label": "Khadira Grhyasutra 2.2.24",
+     "member_record_ids": [
+      "SIMANTONNAYANA-057"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-058",
+     "label": "Kausitaki Grhyasutra 1.14.1",
+     "member_record_ids": [
+      "SIMANTONNAYANA-058"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-059",
+     "label": "Kathaka Grhyasutra (Laugaksi) LGS_31,1a",
+     "member_record_ids": [
+      "SIMANTONNAYANA-059"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-061",
+     "label": "Baudhayana Grhyasutra 1.10.1",
+     "member_record_ids": [
+      "SIMANTONNAYANA-061"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-062",
+     "label": "Bharadvaja Grhyasutra 1.21.1",
+     "member_record_ids": [
+      "SIMANTONNAYANA-062"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-063",
+     "label": "Hiranyakesi Grhyasutra 2.1.1.2",
+     "member_record_ids": [
+      "SIMANTONNAYANA-063"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-064",
+     "label": "Agnivesya Grhyasutra 2.1.2.2",
+     "member_record_ids": [
+      "SIMANTONNAYANA-064"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-065",
+     "label": "Jaiminiya Grhyasutra JaimGS_1.7",
+     "member_record_ids": [
+      "SIMANTONNAYANA-065"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-067",
+     "label": "Vaikhanasa Grhyasutra 1.3.12",
+     "member_record_ids": [
+      "SIMANTONNAYANA-067"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-069",
+     "label": "Narada Purana (Purvabhaga 1.56, jyotisha) 1.56.320–321",
+     "member_record_ids": [
+      "SIMANTONNAYANA-069"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-082",
+     "label": "Shighrabodha (with Hindi commentary) Pumsavana-simanta muhurta v.5, printed p.45 (inferred)",
+     "member_record_ids": [
+      "SIMANTONNAYANA-082"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Agnivesya Grhyasutra::single::root",
+    "Baudhayana Grhyasutra::single::root",
+    "Bharadvaja Grhyasutra::single::root",
+    "Gobhila Grhyasutra::single::root",
+    "Hiranyakesi Grhyasutra::single::root",
+    "Jaiminiya Grhyasutra::single::root",
+    "Kathaka Grhyasutra (Laugaksi)::single::root",
+    "Kausitaki Grhyasutra::single::root",
+    "Khadira Grhyasutra::single::root",
+    "Narada Purana (Purvabhaga 1.56, jyotisha)::single::root",
+    "Paraskara Grhyasutra (with Parisista)::single::root",
+    "Shighrabodha (with Hindi commentary)::single::root",
+    "Vaikhanasa Grhyasutra::single::root"
+   ]
+  },
+  {
+   "id": "P5-C02",
+   "origin": "conflicts_rev5.json",
+   "title_verbatim": "Yoga-ghatika avoidance values: Agni 127.1–2 vs Garuda 1.59.42–43 vs Narada Purana",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "VIVAH-125",
+     "label": "Narada Purana (Purvabhaga 1.56, jyotisha) 1.56.425",
+     "member_record_ids": [
+      "VIVAH-125"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "VIVAH-151",
+     "label": "Narada Purana (Purvabhaga 1.56, jyotisha) 1.56.214–215",
+     "member_record_ids": [
+      "VIVAH-151"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "VIVAH-168",
+     "label": "Agni Purana 154.14cd",
+     "member_record_ids": [
+      "VIVAH-168"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "VIVAH-175",
+     "label": "Agni Purana 127.1–2",
+     "member_record_ids": [
+      "VIVAH-175"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "VIVAH-177",
+     "label": "Garuda Purana 1,59.42–43",
+     "member_record_ids": [
+      "VIVAH-177"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Agni Purana::single::root",
+    "Garuda Purana::single::root",
+    "Narada Purana (Purvabhaga 1.56, jyotisha)::single::root"
+   ]
+  },
+  {
+   "id": "P5-C03",
+   "origin": "conflicts_rev5.json",
+   "title_verbatim": "Pushya for marriage: NP 1.56.200–201 excludes; MBh 1.190.5 narrates Draupadi's marriage with Moon in Pushya (narrative, not rule)",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "VIVAH-127",
+     "label": "Narada Purana (Purvabhaga 1.56, jyotisha) 1.56.200–201",
+     "member_record_ids": [
+      "VIVAH-127"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "VIVAH-182",
+     "label": "Mahabharata 1.190.5",
+     "member_record_ids": [
+      "VIVAH-182"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Mahabharata::single::root",
+    "Narada Purana (Purvabhaga 1.56, jyotisha)::single::root"
+   ]
+  },
+  {
+   "id": "P5-C04",
+   "origin": "conflicts_rev5.json",
+   "title_verbatim": "House entry time: NP 1.56.716 (day or night) vs 1.56.717 (forenoon)",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "GRIHA_PRAVESH_NEW-055",
+     "label": "Narada Purana (Purvabhaga 1.56, jyotisha) 1.56.716",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-055"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-056",
+     "label": "Narada Purana (Purvabhaga 1.56, jyotisha) 1.56.717",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-056"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "IN_SOURCE",
+   "sources": [
+    "Narada Purana (Purvabhaga 1.56, jyotisha)::single::root"
+   ]
+  },
+  {
+   "id": "P5-C05",
+   "origin": "conflicts_rev5.json",
+   "title_verbatim": "Marriage season/month exclusions: ApGS 1.2.12 vs VGS 3.13 vs BGS 1.1.18–19 (eke) vs NP 1.56.416/422",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "VIVAH-098",
+     "label": "Apastamba Grhyasutra 1.2.12",
+     "member_record_ids": [
+      "VIVAH-098"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "VIVAH-102",
+     "label": "Varaha Grhyasutra VGrs_3.13",
+     "member_record_ids": [
+      "VIVAH-102"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "VIVAH-103",
+     "label": "Baudhayana Grhyasutra 1.1.18",
+     "member_record_ids": [
+      "VIVAH-103"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "VIVAH-104",
+     "label": "Baudhayana Grhyasutra 1.1.19",
+     "member_record_ids": [
+      "VIVAH-104"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "VIVAH-114",
+     "label": "Narada Purana (Purvabhaga 1.56, jyotisha) 1.56.416",
+     "member_record_ids": [
+      "VIVAH-114"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "VIVAH-121",
+     "label": "Narada Purana (Purvabhaga 1.56, jyotisha) 1.56.422",
+     "member_record_ids": [
+      "VIVAH-121"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Apastamba Grhyasutra::single::root",
+    "Baudhayana Grhyasutra::single::root",
+    "Narada Purana (Purvabhaga 1.56, jyotisha)::single::root",
+    "Varaha Grhyasutra::single::root"
+   ]
+  },
+  {
+   "id": "P5-C06",
+   "origin": "conflicts_rev5.json",
+   "title_verbatim": "Griha pravesh months: Shighrabodha (Vaishakha, Shravana, Phalguna, Ashvina) vs NP 1.56.714 and Agni 121",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "GRIHA_PRAVESH_NEW-050",
+     "label": "Narada Purana (Purvabhaga 1.56, jyotisha) 1.56.714",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-050"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-076",
+     "label": "Shighrabodha (with Hindi commentary) v.42, printed p.53 (inferred)",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-076"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Narada Purana (Purvabhaga 1.56, jyotisha)::single::root",
+    "Shighrabodha (with Hindi commentary)::single::root"
+   ]
+  },
+  {
+   "id": "P5-C07",
+   "origin": "conflicts_rev5.json",
+   "title_verbatim": "Muhurta Prakasha 5.150 (house: name-rashi) vs 5.152 (all auspicious rites: birth-rashi)",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "GRIHA_PRAVESH_NEW-072",
+     "label": "Muhurta Prakasha (Chaturthi Lal, with Bhashatika) 5.150, printed p.79",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-072"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-012",
+     "label": "Muhurta Prakasha (Chaturthi Lal, with Bhashatika) 5.150, printed p.79",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-012"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "VIVAH-185",
+     "label": "Muhurta Prakasha (Chaturthi Lal, with Bhashatika) 5.152, printed p.79",
+     "member_record_ids": [
+      "VIVAH-185"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "IN_SOURCE",
+   "sources": [
+    "Muhurta Prakasha (Chaturthi Lal, with Bhashatika)::single::root"
+   ]
+  },
+  {
+   "id": "P5-C08",
+   "origin": "conflicts_rev5.json",
+   "title_verbatim": "Sagai/varana stars: Grhya (Krittika, Svati, Purvas) vs Jyotirnibandha (as quoted in Samskara Ratnamala) vs Muhurta Prakasha tika vs Kasyapa (marriage stars)",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "SAGAI_VAGDANA-006",
+     "label": "Manava Grhyasutra ManGS_1,7.4",
+     "member_record_ids": [
+      "SAGAI_VAGDANA-006"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SAGAI_VAGDANA-007",
+     "label": "Varaha Grhyasutra VGrs_10.3",
+     "member_record_ids": [
+      "SAGAI_VAGDANA-007"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SAGAI_VAGDANA-008",
+     "label": "Kathaka Grhyasutra (Laugaksi) LGS_14,2",
+     "member_record_ids": [
+      "SAGAI_VAGDANA-008"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SAGAI_VAGDANA-011",
+     "label": "Baudhayana Grhyasutra 1.1.14",
+     "member_record_ids": [
+      "SAGAI_VAGDANA-011"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SAGAI_VAGDANA-030",
+     "label": "Samskara Ratnamala (Bhatta Gopinatha Dikshita) Vagdanavidhi (Kasyapa quoted), printed p.529",
+     "member_record_ids": [
+      "SAGAI_VAGDANA-030"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SAGAI_VAGDANA-035",
+     "label": "Samskara Ratnamala (Bhatta Gopinatha Dikshita) Vagdanavidhi (Jyotirnibandha quoted), printed p.530",
+     "member_record_ids": [
+      "SAGAI_VAGDANA-035"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SAGAI_VAGDANA-046",
+     "label": "Muhurta Prakasha (Chaturthi Lal, with Bhashatika) 5.144 Bhashatika, printed p.78 (inferred)",
+     "member_record_ids": [
+      "SAGAI_VAGDANA-046"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Baudhayana Grhyasutra::single::root",
+    "Kathaka Grhyasutra (Laugaksi)::single::root",
+    "Manava Grhyasutra::single::root",
+    "Muhurta Prakasha (Chaturthi Lal, with Bhashatika)::single::commentary",
+    "Samskara Ratnamala (Bhatta Gopinatha Dikshita)::single::root",
+    "Varaha Grhyasutra::single::root"
+   ]
+  },
+  {
+   "id": "P5-C09",
+   "origin": "conflicts_rev5.json",
+   "title_verbatim": "Chhathi day: Samskara Ganapati 5th+6th or 6th only, vs earlier sixth/seventh-night and fifth-day Jivanti branches",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "CHHATHI_SHASHTHI_PUJA-001",
+     "label": "Brahmavaivartapurana Prakrtikhanda2.43.46; typed Satsangdhara edition unspecified",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-001"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "CHHATHI_SHASHTHI_PUJA-002",
+     "label": "Brahmavaivartapurana2.43.46",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-002"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "CHHATHI_SHASHTHI_PUJA-004",
+     "label": "Devibhagavatapurana9.46.46–47; typed Satsangdhara edition unspecified",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-004"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "CHHATHI_SHASHTHI_PUJA-005",
+     "label": "Baudhayaniya Brahmakarmasamuccaya, Samskarakanda21, opening/procedure; typed witness, print edition U",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-005"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "CHHATHI_SHASHTHI_PUJA-013",
+     "label": "Muhurta Ganapati 14.42",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-013"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "CHHATHI_SHASHTHI_PUJA-015",
+     "label": "Muhurta Ganapati 14.42",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-015"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "CHHATHI_SHASHTHI_PUJA-017",
+     "label": "Gujarati Vishwakosh, Samskara Chhathi subentry",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-017"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "CHHATHI_SHASHTHI_PUJA-021",
+     "label": "Samskara Ganapati (Sasutra Samskara Ganapati, Paraskara-based prayoga) Prathama kanda 16 (Shashthi-puja), printed p.454",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-021"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Baudhayaniya Brahmakarmasamuccaya::single::root",
+    "Brahmavaivartapurana::single::root",
+    "Devibhagavatapurana::single::root",
+    "Gujarati Vishwakosh, Samskara::single::root",
+    "Muhurta Ganapati::1910_claimed_typed::root",
+    "Samskara Ganapati (Sasutra Samskara Ganapati, Paraskara-based prayoga)::single::root"
+   ]
+  },
+  {
+   "id": "P6-C01",
+   "origin": "conflicts_rev6.json",
+   "title_verbatim": "Chhathi puja time: Samskara Ganapati purvaratre (rev5) vs Samskara Kaustubha first watch of night vs Nibandhasara (via SG) midnight vs Narada (via SG) evening Vighnesha puja on the 7th day",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "CHHATHI_SHASHTHI_PUJA-006",
+     "label": "Brahmakarmasamuccaya Samskarakanda21 procedure",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-006"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "CHHATHI_SHASHTHI_PUJA-010",
+     "label": "Brahmakarmasamuccaya Samskarakanda21 quoting Samskararatnamala; typed witness, print edition U",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-010"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "CHHATHI_SHASHTHI_PUJA-014",
+     "label": "Muhurta Ganapati 14.42",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-014"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "CHHATHI_SHASHTHI_PUJA-022",
+     "label": "Samskara Ganapati (Sasutra Samskara Ganapati, Paraskara-based prayoga) Prathama kanda 16, printed p.454",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-022"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "CHHATHI_SHASHTHI_PUJA-041",
+     "label": "Samskara Ganapati (Ramakrishna Pandit) pdf 507 (p.449)",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-041"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "CHHATHI_SHASHTHI_PUJA-044",
+     "label": "Samskara Ganapati (Ramakrishna Pandit) pdf 507 (p.449)",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-044"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "CHHATHI_SHASHTHI_PUJA-047",
+     "label": "Samskara Ganapati (Ramakrishna Pandit) pdf 507 (p.449)",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-047"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "CHHATHI_SHASHTHI_PUJA-049",
+     "label": "Samskara Kaustubha (Anantadeva) pdf 144 (f.61)",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-049"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Baudhayaniya Brahmakarmasamuccaya quoting Samskararatnamala::single::root",
+    "Baudhayaniya Brahmakarmasamuccaya::single::root",
+    "Muhurta Ganapati::1910_claimed_typed::root",
+    "Samskara Ganapati (Ramakrishna Pandit)::single::root",
+    "Samskara Ganapati (Sasutra Samskara Ganapati, Paraskara-based prayoga)::single::root",
+    "Samskara Kaustubha (Anantadeva)::single::root"
+   ]
+  },
+  {
+   "id": "P6-C02",
+   "origin": "conflicts_rev6.json",
+   "title_verbatim": "Chhathi/protection day: 6th (Nibandhasara, Markandeya-as-quoted) vs 7th (Narada-as-quoted) vs 5th onward (Samskara Kaustubha) vs 1st/6th/10th no-impurity days with 5th/8th added",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "CHHATHI_SHASHTHI_PUJA-034",
+     "label": "Brahma Purana BrP_200.2",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-034"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "CHHATHI_SHASHTHI_PUJA-035",
+     "label": "Visnu Purana vip_5,27.3",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-035"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "CHHATHI_SHASHTHI_PUJA-039",
+     "label": "Samskara Ganapati (Ramakrishna Pandit) pdf 507 (p.449)",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-039"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "CHHATHI_SHASHTHI_PUJA-040",
+     "label": "Samskara Ganapati (Ramakrishna Pandit) pdf 507 (p.449)",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-040"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "CHHATHI_SHASHTHI_PUJA-046",
+     "label": "Samskara Ganapati (Ramakrishna Pandit) pdf 507 (p.449)",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-046"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "CHHATHI_SHASHTHI_PUJA-050",
+     "label": "Samskara Kaustubha (Anantadeva) pdf 144 (f.61)",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-050"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Brahma Purana::single::root",
+    "Samskara Ganapati (Ramakrishna Pandit)::single::root",
+    "Samskara Kaustubha (Anantadeva)::single::root",
+    "Vishnu Purana::single::root"
+   ]
+  },
+  {
+   "id": "P6-C03",
+   "origin": "conflicts_rev6.json",
+   "title_verbatim": "Old-house months: MC 13.2 (+Margashirsha, Kartika, Shravana) and Pramitakshara vyavastha vs Vishvakarma 10.10 (no month fault for dvandva/sapurvika) vs Vishvakarma 10.14 / Jyotishprakasha (construction months) vs Vyavaharatattva (Shravana, Margashirsha, Pausha)",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "GRIHA_PRAVESH_OLD-001",
+     "label": "MC 13.2",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-001"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-004",
+     "label": "Muhurta Ganapati 22.3",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-004"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-013",
+     "label": "Vishvakarma Prakasha (ch.10 Grihapravesha) 10.10",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-013"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-014",
+     "label": "Vishvakarma Prakasha (ch.10 Grihapravesha) 10.10",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-014"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-028",
+     "label": "Vishvakarma Prakasha (ch.10 Grihapravesha) 10.14",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-028"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-030",
+     "label": "Muhurta Chintamani 13.2",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-030"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-044",
+     "label": "Muhurta Chintamani with Pramitakshara commentary pdf 236 (on 13.2)",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-044"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-045",
+     "label": "Muhurta Chintamani with Pramitakshara commentary pdf 236 (on 13.2)",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-045"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-046",
+     "label": "Muhurta Chintamani with Pramitakshara commentary pdf 236 (on 13.2)",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-046"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-055",
+     "label": "Jyotirnibandha (Shivaraja) p.176 v.2",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-055"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-057",
+     "label": "Vasishtha Samhita (Vriddha-Vasishtha, jyotisha) 38.2",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-057"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Jyotirnibandha::single::root",
+    "Muhurta Chintamani with Pramitakshara commentary::single::commentary",
+    "Muhurta Chintamani::single::root",
+    "Muhurta Ganapati::1910_claimed_typed::root",
+    "Vasishtha Samhita (Vriddha-Vasishtha, jyotisha)::single::root",
+    "Vishvakarma Prakasha (ch.10 Grihapravesha)::single::root"
+   ]
+  },
+  {
+   "id": "P6-C04",
+   "origin": "conflicts_rev6.json",
+   "title_verbatim": "Return-entry months/period purity: MC 13.1 and Shripati (uttarayana; Jyeshtha, Magha, Phalguna, Vaishakha; royal) and Vishvakarma 10.11 (solar-month purity) vs Vasishtha Samhita 38.2 (no kalashuddhi for sapurva)",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-025",
+     "label": "Vishvakarma Prakasha (ch.10 Grihapravesha) 10.11",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-025"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-027",
+     "label": "Vishvakarma Prakasha (ch.10 Grihapravesha) 10.13",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-027"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-031",
+     "label": "Muhurta Chintamani 13.1",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-031"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-032",
+     "label": "Muhurta Chintamani 13.1",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-032"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-068",
+     "label": "Jyotirnibandha (Shivaraja) p.176 v.1",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-068"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-070",
+     "label": "Jyotirnibandha (Shivaraja) p.176 v.3",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-070"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-076",
+     "label": "Vasishtha Samhita (Vriddha-Vasishtha, jyotisha) 38.2",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-076"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Jyotirnibandha::single::root",
+    "Muhurta Chintamani::single::root",
+    "Vasishtha Samhita (Vriddha-Vasishtha, jyotisha)::single::root",
+    "Vishvakarma Prakasha (ch.10 Grihapravesha)::single::root"
+   ]
+  },
+  {
+   "id": "P6-C05",
+   "origin": "conflicts_rev6.json",
+   "title_verbatim": "Meaning of the entry-type terms: sapurva = end of a journey (Rajamartanda, Jyotishprakasha, Vasishtha) vs Samskara Ganapati 22.22 reading (rev5) vs Vishvakarma \"dvandva-sapurvika house\" usage; dvandva = fire-fear entry vs MC 13.2 jirna (old house / built by another)",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-034",
+     "label": "Muhurta Chintamani 13.1",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-034"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-059",
+     "label": "Jyotirnibandha (Shivaraja) p.177 v.13",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-059"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-060",
+     "label": "Jyotirnibandha (Shivaraja) p.177 v.14",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-060"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-075",
+     "label": "Vasishtha Samhita (Vriddha-Vasishtha, jyotisha) 38.3",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-075"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-043",
+     "label": "Muhurta Chintamani with Pramitakshara commentary pdf 236 (on 13.2)",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-043"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-047",
+     "label": "Jyotirnibandha (Shivaraja) p.177 v.14",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-047"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Jyotirnibandha::single::root",
+    "Muhurta Chintamani with Pramitakshara commentary::single::commentary",
+    "Muhurta Chintamani::single::root",
+    "Vasishtha Samhita (Vriddha-Vasishtha, jyotisha)::single::root"
+   ]
+  },
+  {
+   "id": "P6-C06",
+   "origin": "conflicts_rev6.json",
+   "title_verbatim": "Saturday for house entry: Vishvakarma 10.19 (avoid; some praise; thieves) vs Jyotirnibandha / Vasishtha (stable but fear of thieves)",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-017",
+     "label": "Vishvakarma Prakasha (ch.10 Grihapravesha) 10.19",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-017"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-038",
+     "label": "Muhurta Chintamani 13.4",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-038"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-049",
+     "label": "Yogayatra (Varahamihira) YY_16.13",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-049"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-066",
+     "label": "Jyotirnibandha (Shivaraja) p.176 vv.8-9",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-066"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-080",
+     "label": "Vasishtha Samhita (Vriddha-Vasishtha, jyotisha) 38.7",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-080"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-021",
+     "label": "Vishvakarma Prakasha (ch.10 Grihapravesha) 10.19",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-021"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-034",
+     "label": "Muhurta Chintamani 13.4",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-034"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-052",
+     "label": "Jyotirnibandha (Shivaraja) p.176 vv.8-9",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-052"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-060",
+     "label": "Vasishtha Samhita (Vriddha-Vasishtha, jyotisha) 38.7",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-060"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Jyotirnibandha::single::root",
+    "Muhurta Chintamani::single::root",
+    "Vasishtha Samhita (Vriddha-Vasishtha, jyotisha)::single::root",
+    "Vishvakarma Prakasha (ch.10 Grihapravesha)::single::root",
+    "Yogayatra (Varahamihira)::single::root"
+   ]
+  },
+  {
+   "id": "P6-C07",
+   "origin": "conflicts_rev6.json",
+   "title_verbatim": "Jupiter/Venus combustion for old house: Vishvakarma 10.28 (not considered) vs Narada-as-quoted in Jyotirnibandha (entry good when both visible; type not named)",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "GRIHA_PRAVESH_OLD-016",
+     "label": "Vishvakarma Prakasha (ch.10 Grihapravesha) 10.28",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-016"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-054",
+     "label": "Jyotirnibandha (Shivaraja) p.176 v.4",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-054"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Jyotirnibandha::single::root",
+    "Vishvakarma Prakasha (ch.10 Grihapravesha)::single::root"
+   ]
+  },
+  {
+   "id": "P6-C08",
+   "origin": "conflicts_rev6.json",
+   "title_verbatim": "Simanta month (rev6 additions): Kauthuma 4; Yajnavalkya 6/8; Gobhila 4/6/8; Laugakshi 3; Baijavapa 4/5/6; Jyotir-Vasishtha 4/7/6/8; Viramitrodaya 3-10 with fallback",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "SIMANTONNAYANA-087",
+     "label": "Kauthuma Grhyasutra kauthgs_9",
+     "member_record_ids": [
+      "SIMANTONNAYANA-087"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-091",
+     "label": "Yajnavalkya Smrti YajñS_1.11",
+     "member_record_ids": [
+      "SIMANTONNAYANA-091"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-092",
+     "label": "Visnu Smrti ViS_27.3",
+     "member_record_ids": [
+      "SIMANTONNAYANA-092"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-098",
+     "label": "Gobhila Grhyasutra 2.7.2",
+     "member_record_ids": [
+      "SIMANTONNAYANA-098"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-108",
+     "label": "Viramitrodaya, Samskara Prakasha (Mitra Mishra) p.173",
+     "member_record_ids": [
+      "SIMANTONNAYANA-108"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-109",
+     "label": "Viramitrodaya, Samskara Prakasha (Mitra Mishra) p.173",
+     "member_record_ids": [
+      "SIMANTONNAYANA-109"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-110",
+     "label": "Viramitrodaya, Samskara Prakasha (Mitra Mishra) p.173",
+     "member_record_ids": [
+      "SIMANTONNAYANA-110"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-111",
+     "label": "Viramitrodaya, Samskara Prakasha (Mitra Mishra) p.173",
+     "member_record_ids": [
+      "SIMANTONNAYANA-111"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Gobhila Grhyasutra::single::root",
+    "Kauthuma Grhyasutra::single::root",
+    "Viramitrodaya, Samskara Prakasha (Mitra Mishra)::single::root",
+    "Visnu Smrti::single::root",
+    "Yajnavalkya Smrti::single::root"
+   ]
+  },
+  {
+   "id": "P6-C09",
+   "origin": "conflicts_rev6.json",
+   "title_verbatim": "Simanta time of day: Gobhila morning, Kauthuma dawn bath, Apastamba silence until star-rise, Narada-as-quoted day only for Brahmin/Kshatriya",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "SIMANTONNAYANA-089",
+     "label": "Kauthuma Grhyasutra kauthgs_9",
+     "member_record_ids": [
+      "SIMANTONNAYANA-089"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-099",
+     "label": "Gobhila Grhyasutra 2.7.3",
+     "member_record_ids": [
+      "SIMANTONNAYANA-099"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-104",
+     "label": "Apastamba Grhyasutra 14.7–8",
+     "member_record_ids": [
+      "SIMANTONNAYANA-104"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-121",
+     "label": "Viramitrodaya, Samskara Prakasha (Mitra Mishra) p.175",
+     "member_record_ids": [
+      "SIMANTONNAYANA-121"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Apastamba Grhyasutra::single::root",
+    "Gobhila Grhyasutra::single::root",
+    "Kauthuma Grhyasutra::single::root",
+    "Viramitrodaya, Samskara Prakasha (Mitra Mishra)::single::root"
+   ]
+  },
+  {
+   "id": "P7-C01",
+   "origin": "conflicts_rev7.json",
+   "title_verbatim": "Entry-type naming: Muhurta Martanda 6.20 \"dvyatmaka\" (house destroyed by fire etc.) vs Jyotirnibandha / Vasishtha \"dvandva\" (fire-fear) vs MC 13.2 \"jirna\" (old / other-built). Same or different subtype is not stated across works.",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "GRIHA_PRAVESH_OLD-007",
+     "label": "Muhurta Ganapati 22.22",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-007"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-043",
+     "label": "Muhurta Chintamani with Pramitakshara commentary pdf 236 (on 13.2)",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-043"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-047",
+     "label": "Jyotirnibandha (Shivaraja) p.177 v.14",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-047"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-064",
+     "label": "Muhurta Martanda (Narayana) 6.20 (p.197, n214)",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-064"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Jyotirnibandha::single::root",
+    "Muhurta Chintamani with Pramitakshara commentary::single::commentary",
+    "Muhurta Ganapati::1885_naval_kishore_scan::root",
+    "Muhurta Martanda (Narayana)::single::commentary"
+   ]
+  },
+  {
+   "id": "P7-C02",
+   "origin": "conflicts_rev7.json",
+   "title_verbatim": "Nakshatras by entry type: MM 6.20 (apurva construction stars; sapurva dhruva+Anuradha; dvyatmaka construction stars + Shravana, Mula, Ashvini) vs Vidyamadhaviya 18 (new house: dhruva+mridu; kshipra/cara cause renewed travel) vs Vasishtha 38.10 / JN / Muhurta Ganapati lists",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-001",
+     "label": "MC 11.109",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-001"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-003",
+     "label": "Muhurta Ganapati 22.24",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-003"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-013",
+     "label": "Vishvakarma Prakasha (ch.10 Grihapravesha) 10.31–32",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-013"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-047",
+     "label": "Yogayatra (Varahamihira) YY_16.13",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-047"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-061",
+     "label": "Jyotirnibandha (Shivaraja) p.177 v.15",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-061"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-062",
+     "label": "Jyotirnibandha (Shivaraja) p.177 v.16",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-062"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-063",
+     "label": "Jyotirnibandha (Shivaraja) p.177 v.17",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-063"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-071",
+     "label": "Jyotirnibandha (Shivaraja) p.177 v.20",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-071"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-081",
+     "label": "Vasishtha Samhita (Vriddha-Vasishtha, jyotisha) 38.7",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-081"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-082",
+     "label": "Vasishtha Samhita (Vriddha-Vasishtha, jyotisha) 38.10",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-082"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-089",
+     "label": "Muhurta Martanda (Narayana) 6.20 (p.197, n214)",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-089"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-092",
+     "label": "Muhurta Martanda (Narayana) 6.20 (p.197, n214)",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-092"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-002",
+     "label": "MC 13.1",
+     "member_record_ids": [],
+     "dropped_inactive_ids": [
+      "GRIHA_PRAVESH_NEW-002"
+     ]
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-002-P3C01",
+     "label": "MC 13.1",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-002-P3C01"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-005",
+     "label": "Nirnayasindhu III purvardha, Griha-pravesha",
+     "member_record_ids": [],
+     "dropped_inactive_ids": [
+      "GRIHA_PRAVESH_NEW-005"
+     ]
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-005-P3C01",
+     "label": "Nirnayasindhu III purvardha, Griha-pravesha",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-005-P3C01"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-005-P3C02",
+     "label": "Nirnayasindhu III purvardha, Griha-pravesha",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-005-P3C02"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-011",
+     "label": "Muhurta Ganapati 4.27",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-011"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-016",
+     "label": "Muhurta Ganapati 22.4",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-016"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-030",
+     "label": "Narada Samhita (Jyotisha) 6.19",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-030"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-031",
+     "label": "Narada Samhita (Jyotisha) 6.23; printed72/PDF82",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-031"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-032",
+     "label": "Narada Samhita (Jyotisha) 6.25; printed72/PDF82",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-032"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-041",
+     "label": "Bharadvaja Grhyasutra 2.4.1",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-041"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-047",
+     "label": "Manava Grhyasutra ManGS_2,11.16",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-047"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-051",
+     "label": "Narada Purana (Purvabhaga 1.56, jyotisha) 1.56.715",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-051"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-067",
+     "label": "Agni Purana 121.41cd",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-067"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-073",
+     "label": "Shighrabodha (with Hindi commentary) Grihapravesha v.41, printed p.53 (inferred)",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-073"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-086",
+     "label": "Jyotirnibandha (Shivaraja) p.177 v.15",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-086"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-089",
+     "label": "Muhurta Martanda (Narayana) 6.20 (p.197, n214)",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-089"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-092",
+     "label": "Muhurta Martanda (Narayana) 6.20 (p.197, n214)",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-092"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-095",
+     "label": "Vidyamadhaviya (Vidyamadhava) vol.II v.18 (p.283, n297)",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-095"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-063",
+     "label": "Muhurta Martanda (Narayana) 6.20 (p.197, n214)",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-063"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-066",
+     "label": "Muhurta Martanda (Narayana) 6.20 (p.197, n214)",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-066"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Agni Purana::single::root",
+    "Bharadvaja Grhyasutra::single::root",
+    "Jyotirnibandha::single::root",
+    "Manava Grhyasutra::single::root",
+    "Muhurta Chintamani::single::root",
+    "Muhurta Ganapati::1885_naval_kishore_scan::root",
+    "Muhurta Ganapati::1910_claimed_typed::root",
+    "Muhurta Martanda (Narayana)::single::root",
+    "Narada Purana (Purvabhaga 1.56, jyotisha)::single::root",
+    "Narada Samhita (Jyotisha)::single::root",
+    "Nirnayasindhu::single::root",
+    "Shighrabodha (with Hindi commentary)::single::root",
+    "Vasishtha Samhita (Vriddha-Vasishtha, jyotisha)::single::root",
+    "Vidyamadhaviya (Vidyamadhava)::single::root",
+    "Vishvakarma Prakasha (ch.10 Grihapravesha)::single::root",
+    "Yogayatra (Varahamihira)::single::root"
+   ]
+  },
+  {
+   "id": "P7-C03",
+   "origin": "conflicts_rev7.json",
+   "title_verbatim": "Time of entry: MM 6.20 day only, night \"kvacit\" vs Vidyamadhaviya day auspicious / night middling (Guru: night good with strong benefic lagna lord; Jyotisharnava: day or night) vs NP 716 day or night vs NP 717 forenoon vs Vasishtha 38.4",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-065",
+     "label": "Jyotirnibandha (Shivaraja) p.176 v.6",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-065"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-078",
+     "label": "Vasishtha Samhita (Vriddha-Vasishtha, jyotisha) 38.4",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-078"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_AFTER_TRAVEL-091",
+     "label": "Muhurta Martanda (Narayana) 6.20 (p.197, n214)",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_AFTER_TRAVEL-091"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-042",
+     "label": "Sankhayana Grhyasutra ŚGS_3.4.5–7",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-042"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-055",
+     "label": "Narada Purana (Purvabhaga 1.56, jyotisha) 1.56.716",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-055"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-056",
+     "label": "Narada Purana (Purvabhaga 1.56, jyotisha) 1.56.717",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-056"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-091",
+     "label": "Muhurta Martanda (Narayana) 6.20 (p.197, n214)",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-091"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-099",
+     "label": "Vidyamadhaviya (Vidyamadhava) vol.II comm. (p.288, n302)",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-099"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-100",
+     "label": "Vidyamadhaviya (Vidyamadhava) vol.II comm. (p.288, n302)",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-100"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-050",
+     "label": "Jyotirnibandha (Shivaraja) p.176 v.6",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-050"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-051",
+     "label": "Jyotirnibandha (Shivaraja) p.176 v.7",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-051"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-058",
+     "label": "Vasishtha Samhita (Vriddha-Vasishtha, jyotisha) 38.4",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-058"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_OLD-065",
+     "label": "Muhurta Martanda (Narayana) 6.20 (p.197, n214)",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_OLD-065"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Jyotirnibandha::single::root",
+    "Muhurta Martanda (Narayana)::single::root",
+    "Narada Purana (Purvabhaga 1.56, jyotisha)::single::root",
+    "Sankhayana Grhyasutra::single::root",
+    "Vasishtha Samhita (Vriddha-Vasishtha, jyotisha)::single::root",
+    "Vidyamadhaviya (Vidyamadhava)::single::commentary"
+   ]
+  },
+  {
+   "id": "P7-C04",
+   "origin": "conflicts_rev7.json",
+   "title_verbatim": "New-house months: Vidyamadhaviya (not with Sun in Aquarius, Virgo, Cancer) and Pramitakshara (uttarayana months; Narada Margashirsha/Kartika middling) vs Vasishtha 38.8 and other month lists",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "GRIHA_PRAVESH_NEW-001",
+     "label": "MC 13.1",
+     "member_record_ids": [],
+     "dropped_inactive_ids": [
+      "GRIHA_PRAVESH_NEW-001"
+     ]
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-001-P3C01",
+     "label": "MC 13.1",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-001-P3C01"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-003-P3C06",
+     "label": "MC 13.3–4",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-003-P3C06"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-014",
+     "label": "Muhurta Ganapati 22.2",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-014"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-015",
+     "label": "Muhurta Ganapati 22.2–3",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-015"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-019",
+     "label": "Muhurta Ganapati 22.10",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-019"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-050",
+     "label": "Narada Purana (Purvabhaga 1.56, jyotisha) 1.56.714",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-050"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-076",
+     "label": "Shighrabodha (with Hindi commentary) v.42, printed p.53 (inferred)",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-076"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-082",
+     "label": "Vishvakarma Prakasha (ch.10 Grihapravesha) 10.9–10",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-082"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-088",
+     "label": "Vasishtha Samhita (Vriddha-Vasishtha, jyotisha) 38.8",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-088"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-093",
+     "label": "Muhurta Chintamani with Pramitakshara commentary pdf 236 rows 8-9 (on 13.2)",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-093"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-094",
+     "label": "Muhurta Chintamani with Pramitakshara commentary pdf 236 rows 8-9 (on 13.2)",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-094"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GRIHA_PRAVESH_NEW-102",
+     "label": "Vidyamadhaviya (Vidyamadhava) vol.II (p.288, n302)",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-102"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Muhurta Chintamani with Pramitakshara commentary::single::commentary",
+    "Muhurta Chintamani::single::root",
+    "Muhurta Ganapati::1910_claimed_typed::root",
+    "Narada Purana (Purvabhaga 1.56, jyotisha)::single::root",
+    "Shighrabodha (with Hindi commentary)::single::root",
+    "Vasishtha Samhita (Vriddha-Vasishtha, jyotisha)::single::root",
+    "Vidyamadhaviya (Vidyamadhava)::single::root",
+    "Vishvakarma Prakasha (ch.10 Grihapravesha)::single::root"
+   ]
+  },
+  {
+   "id": "P7-C05",
+   "origin": "conflicts_rev7.json",
+   "title_verbatim": "Kanya-varana stars: Saptarshi view (avoid Dhanishtha, Shravana, Ashvini; approve P.Ashadha, Ardra, three Purvas) vs Yavaneshvara (includes Dhanishtha, Ashvini, Svati, Anuradha...) vs Jyotirnibandha-as-quoted in Samskara Ratnamala vs Kasyapa (marriage stars)",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "SAGAI_VAGDANA-001",
+     "label": "MC 6.10–11",
+     "member_record_ids": [],
+     "dropped_inactive_ids": [
+      "SAGAI_VAGDANA-001"
+     ]
+    },
+    {
+     "id": "SAGAI_VAGDANA-001-P3C01",
+     "label": "MC 6.10–11",
+     "member_record_ids": [
+      "SAGAI_VAGDANA-001-P3C01"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SAGAI_VAGDANA-001-P3C02",
+     "label": "MC 6.10–11",
+     "member_record_ids": [
+      "SAGAI_VAGDANA-001-P3C02"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SAGAI_VAGDANA-006",
+     "label": "Manava Grhyasutra ManGS_1,7.4",
+     "member_record_ids": [
+      "SAGAI_VAGDANA-006"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SAGAI_VAGDANA-007",
+     "label": "Varaha Grhyasutra VGrs_10.3",
+     "member_record_ids": [
+      "SAGAI_VAGDANA-007"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SAGAI_VAGDANA-008",
+     "label": "Kathaka Grhyasutra (Laugaksi) LGS_14,2",
+     "member_record_ids": [
+      "SAGAI_VAGDANA-008"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SAGAI_VAGDANA-011",
+     "label": "Baudhayana Grhyasutra 1.1.14",
+     "member_record_ids": [
+      "SAGAI_VAGDANA-011"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SAGAI_VAGDANA-030",
+     "label": "Samskara Ratnamala (Bhatta Gopinatha Dikshita) Vagdanavidhi (Kasyapa quoted), printed p.529",
+     "member_record_ids": [
+      "SAGAI_VAGDANA-030"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SAGAI_VAGDANA-035",
+     "label": "Samskara Ratnamala (Bhatta Gopinatha Dikshita) Vagdanavidhi (Jyotirnibandha quoted), printed p.530",
+     "member_record_ids": [
+      "SAGAI_VAGDANA-035"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SAGAI_VAGDANA-046",
+     "label": "Muhurta Prakasha (Chaturthi Lal, with Bhashatika) 5.144 Bhashatika, printed p.78 (inferred)",
+     "member_record_ids": [
+      "SAGAI_VAGDANA-046"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SAGAI_VAGDANA-052",
+     "label": "Vidyamadhaviya (Vidyamadhava) vol.II comm. (p.173, n189)",
+     "member_record_ids": [
+      "SAGAI_VAGDANA-052"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SAGAI_VAGDANA-053",
+     "label": "Vidyamadhaviya (Vidyamadhava) vol.II comm. (p.174, n190)",
+     "member_record_ids": [
+      "SAGAI_VAGDANA-053"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SAGAI_VAGDANA-054",
+     "label": "Vidyamadhaviya (Vidyamadhava) vol.II comm. (p.174, n190)",
+     "member_record_ids": [
+      "SAGAI_VAGDANA-054"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Baudhayana Grhyasutra::single::root",
+    "Kathaka Grhyasutra (Laugaksi)::single::root",
+    "Manava Grhyasutra::single::root",
+    "Muhurta Chintamani::single::root",
+    "Muhurta Prakasha (Chaturthi Lal, with Bhashatika)::single::commentary",
+    "Samskara Ratnamala (Bhatta Gopinatha Dikshita)::single::root",
+    "Varaha Grhyasutra::single::root",
+    "Vidyamadhaviya (Vidyamadhava)::single::commentary"
+   ]
+  },
+  {
+   "id": "P7-C06",
+   "origin": "conflicts_rev7.json",
+   "title_verbatim": "Simanta tithi 15 (purnima): Vidyamadhaviya commentary/Guru (excluded) vs unnamed quote (allowed); also MM 3.4 \"parva excluded\" and other tithi lists",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "SIMANTONNAYANA-004",
+     "label": "MC 5.8",
+     "member_record_ids": [
+      "SIMANTONNAYANA-004"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-048",
+     "label": "Dharmasindhu Simantakala opening cross-reference + Pumsavana tithi paragraph",
+     "member_record_ids": [
+      "SIMANTONNAYANA-048"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-054",
+     "label": "Muhurtha (B.V.Raman) VII printed57/PDF62",
+     "member_record_ids": [
+      "SIMANTONNAYANA-054"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-072",
+     "label": "Narada Purana (Purvabhaga 1.56, jyotisha) 1.56.322",
+     "member_record_ids": [
+      "SIMANTONNAYANA-072"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-085",
+     "label": "Shighrabodha (with Hindi commentary) v.4, printed p.45 (inferred)",
+     "member_record_ids": [
+      "SIMANTONNAYANA-085"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-117",
+     "label": "Viramitrodaya, Samskara Prakasha (Mitra Mishra) p.175",
+     "member_record_ids": [
+      "SIMANTONNAYANA-117"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-118",
+     "label": "Viramitrodaya, Samskara Prakasha (Mitra Mishra) p.175",
+     "member_record_ids": [
+      "SIMANTONNAYANA-118"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-119",
+     "label": "Viramitrodaya, Samskara Prakasha (Mitra Mishra) p.175",
+     "member_record_ids": [
+      "SIMANTONNAYANA-119"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-124",
+     "label": "Muhurta Martanda (Narayana) 3.4 (p.24, n41)",
+     "member_record_ids": [
+      "SIMANTONNAYANA-124"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-134",
+     "label": "Vidyamadhaviya (Vidyamadhava) vol.II 6.8 comm. (p.17, n36)",
+     "member_record_ids": [
+      "SIMANTONNAYANA-134"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-136",
+     "label": "Vidyamadhaviya (Vidyamadhava) vol.II 6.8 comm. (p.17, n36)",
+     "member_record_ids": [
+      "SIMANTONNAYANA-136"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-138",
+     "label": "Vidyamadhaviya (Vidyamadhava) vol.II 6.8 comm. (p.17, n36)",
+     "member_record_ids": [
+      "SIMANTONNAYANA-138"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Dharmasindhu::single::root",
+    "Muhurta Chintamani::single::root",
+    "Muhurta Martanda (Narayana)::single::root",
+    "Muhurtha (B.V.Raman)::single::root",
+    "Narada Purana (Purvabhaga 1.56, jyotisha)::single::root",
+    "Shighrabodha (with Hindi commentary)::single::root",
+    "Vidyamadhaviya (Vidyamadhava)::single::commentary",
+    "Viramitrodaya, Samskara Prakasha (Mitra Mishra)::single::root"
+   ]
+  },
+  {
+   "id": "P7-C07",
+   "origin": "conflicts_rev7.json",
+   "title_verbatim": "Simanta month (rev7 additions): MM 3.4 4/6/8; Vidyamadhaviya-Atri 4/6/8 solar; Hemadri-quoted Shaunaka 4/6/8, Gobhila 4/6/8, Vishnu 6/8, Brihaspati 6/8, Baijavapa 4/5/6, Soma 6, Jyotihshastra 6/8, Shankha quickening-to-delivery",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "SIMANTONNAYANA-123",
+     "label": "Muhurta Martanda (Narayana) 3.4 (p.24, n41)",
+     "member_record_ids": [
+      "SIMANTONNAYANA-123"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-133",
+     "label": "Vidyamadhaviya (Vidyamadhava) vol.II 6.8 comm. (p.17, n36)",
+     "member_record_ids": [
+      "SIMANTONNAYANA-133"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-139",
+     "label": "Chaturvarga Chintamani (Hemadri), Kalanirnaya portion n768 (simantonnayana-kala)",
+     "member_record_ids": [
+      "SIMANTONNAYANA-139"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-142",
+     "label": "Chaturvarga Chintamani (Hemadri), Kalanirnaya portion n769 p.715 (simantonnayana-kala)",
+     "member_record_ids": [
+      "SIMANTONNAYANA-142"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-143",
+     "label": "Chaturvarga Chintamani (Hemadri), Kalanirnaya portion n769 p.715 (simantonnayana-kala)",
+     "member_record_ids": [
+      "SIMANTONNAYANA-143"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-144",
+     "label": "Chaturvarga Chintamani (Hemadri), Kalanirnaya portion n769 p.715 (simantonnayana-kala)",
+     "member_record_ids": [
+      "SIMANTONNAYANA-144"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-151",
+     "label": "Chaturvarga Chintamani (Hemadri), Kalanirnaya portion n768 (simantonnayana-kala)",
+     "member_record_ids": [
+      "SIMANTONNAYANA-151"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-152",
+     "label": "Chaturvarga Chintamani (Hemadri), Kalanirnaya portion n768 (simantonnayana-kala)",
+     "member_record_ids": [
+      "SIMANTONNAYANA-152"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-153",
+     "label": "Chaturvarga Chintamani (Hemadri), Kalanirnaya portion n768 (simantonnayana-kala)",
+     "member_record_ids": [
+      "SIMANTONNAYANA-153"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-154",
+     "label": "Chaturvarga Chintamani (Hemadri), Kalanirnaya portion n768 (simantonnayana-kala)",
+     "member_record_ids": [
+      "SIMANTONNAYANA-154"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Chaturvarga Chintamani (Hemadri), Kalanirnaya portion::single::root",
+    "Muhurta Martanda (Narayana)::single::root",
+    "Vidyamadhaviya (Vidyamadhava)::single::commentary"
+   ]
+  },
+  {
+   "id": "P7-C08",
+   "origin": "conflicts_rev7.json",
+   "title_verbatim": "Simanta repetition: Harita (once; woman-samskara) vs Vishnu-as-quoted (every pregnancy; foetus-samskara) — Hemadri gives a by-view vyavastha, no winner",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "SIMANTONNAYANA-148",
+     "label": "Chaturvarga Chintamani (Hemadri), Kalanirnaya portion n769 p.715 (simantonnayana-kala)",
+     "member_record_ids": [
+      "SIMANTONNAYANA-148"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-149",
+     "label": "Chaturvarga Chintamani (Hemadri), Kalanirnaya portion n769 p.715 (simantonnayana-kala)",
+     "member_record_ids": [
+      "SIMANTONNAYANA-149"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "IN_SOURCE",
+   "sources": [
+    "Chaturvarga Chintamani (Hemadri), Kalanirnaya portion::single::root"
+   ]
+  },
+  {
+   "id": "P7-C09",
+   "origin": "conflicts_rev7.json",
+   "title_verbatim": "Marriage after a death following vagdana: Bhrigu (not to be performed) vs Jyotishprakasha (within a month after shanti; vagdana redone) vs Jyotihsagara (no waiting in famine etc. for a grown girl) — MM commentary: JP applies to a grown girl (praudha), even on the death of the parents (पित्रोर्मरणेपि)",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "SAGAI_VAGDANA-047",
+     "label": "Muhurta Martanda (Narayana) 4.51 comm. (p.142, n159)",
+     "member_record_ids": [
+      "SAGAI_VAGDANA-047"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SAGAI_VAGDANA-048",
+     "label": "Muhurta Martanda (Narayana) 4.51 comm. (p.144, n161)",
+     "member_record_ids": [
+      "SAGAI_VAGDANA-048"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "VIVAH-186",
+     "label": "Muhurta Martanda (Narayana) 4.51 comm. (p.142, n159)",
+     "member_record_ids": [
+      "VIVAH-186"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "VIVAH-187",
+     "label": "Muhurta Martanda (Narayana) 4.51 comm. (p.144, n161)",
+     "member_record_ids": [
+      "VIVAH-187"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "VIVAH-189",
+     "label": "Muhurta Martanda (Narayana) 4.51 comm. (p.144, n161)",
+     "member_record_ids": [
+      "VIVAH-189"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "EDGE:P7-EDGE-001",
+     "label": "all members of this group in the edge source, with in-source edge P7-EDGE-001 applied",
+     "member_record_ids": [
+      "SAGAI_VAGDANA-047",
+      "SAGAI_VAGDANA-048",
+      "VIVAH-186",
+      "VIVAH-187",
+      "VIVAH-189"
+     ],
+     "dropped_inactive_ids": [],
+     "edge_joint": true
+    }
+   ],
+   "scope": "IN_SOURCE",
+   "sources": [
+    "Muhurta Martanda (Narayana)::single::commentary"
+   ]
+  },
+  {
+   "id": "P7-C10",
+   "origin": "conflicts_rev7.json",
+   "title_verbatim": "Simanta weekdays: MM 3.4 Sun/Thu/Tue (commentary extension) and MC/NP (same) vs Raman and Narada-in-JN exclusions (existing conflict; MM joins the MC side)",
+   "note_verbatim": "Readings kept verbatim in their records; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "SIMANTONNAYANA-002",
+     "label": "MC 5.8",
+     "member_record_ids": [
+      "SIMANTONNAYANA-002"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-009",
+     "label": "Raman, Muhurtha, 1948 first-edition witness, VII p.57",
+     "member_record_ids": [
+      "SIMANTONNAYANA-009"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-024",
+     "label": "Jyotirnibandha, unnumbered Simantonnayana section v1 quoting Narada, printed110/PDF129; Sivaraja Jyotirnibandha, Anandashrama85 RanganathaSastriVaidya catalog witness; year/title-page collation U",
+     "member_record_ids": [
+      "SIMANTONNAYANA-024"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-025",
+     "label": "Jyotirnibandha, unnumbered Simantonnayana section v1 quoting Narada, printed110/PDF129; Sivaraja Jyotirnibandha, Anandashrama85 RanganathaSastriVaidya catalog witness; year/title-page collation U",
+     "member_record_ids": [
+      "SIMANTONNAYANA-025"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-026",
+     "label": "Jyotirnibandha, unnumbered Simantonnayana section v1 quoting Narada, printed110/PDF129; Sivaraja Jyotirnibandha, Anandashrama85 RanganathaSastriVaidya catalog witness; year/title-page collation U",
+     "member_record_ids": [
+      "SIMANTONNAYANA-026"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-039",
+     "label": "Narada Samhita (Jyotisha) 18.2 root",
+     "member_record_ids": [
+      "SIMANTONNAYANA-039"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-040",
+     "label": "Narada Samhita (Jyotisha) 18.2 Hindi tika",
+     "member_record_ids": [
+      "SIMANTONNAYANA-040"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-073",
+     "label": "Narada Purana (Purvabhaga 1.56, jyotisha) 1.56.322",
+     "member_record_ids": [
+      "SIMANTONNAYANA-073"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-084",
+     "label": "Shighrabodha (with Hindi commentary) v.4, printed p.45 (inferred)",
+     "member_record_ids": [
+      "SIMANTONNAYANA-084"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-122",
+     "label": "Viramitrodaya, Samskara Prakasha (Mitra Mishra) p.175",
+     "member_record_ids": [
+      "SIMANTONNAYANA-122"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-129",
+     "label": "Muhurta Martanda (Narayana) 3.4 (p.24, n41)",
+     "member_record_ids": [
+      "SIMANTONNAYANA-129"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Jyotirnibandha quoting Narada (work not specified in quotation)::single::root",
+    "Muhurta Chintamani::single::root",
+    "Muhurta Martanda (Narayana)::single::commentary",
+    "Muhurtha (B.V.Raman)::single::root",
+    "Narada Purana (Purvabhaga 1.56, jyotisha)::single::root",
+    "Narada Samhita (Jyotisha)::single::root",
+    "Shighrabodha (with Hindi commentary)::single::root",
+    "Viramitrodaya, Samskara Prakasha (Mitra Mishra)::single::root"
+   ]
+  },
+  {
+   "id": "P7D-C01",
+   "origin": "conflicts_rev7d.json",
+   "title_verbatim": "Simanta and Guru/Shukra combustion: Raman ignores combustion; Piyushadhara limits the no-fault rule",
+   "note_verbatim": "Readings kept verbatim; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "SIMANTONNAYANA-008",
+     "label": "Raman, Muhurtha, 1948 first-edition witness, VII p.58",
+     "member_record_ids": [
+      "SIMANTONNAYANA-008"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIMANTONNAYANA-012",
+     "label": "MC Samskaraprakarana5.8 commentary, Piyushadhara printed234/PDF288",
+     "member_record_ids": [
+      "SIMANTONNAYANA-012"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Muhurta Chintamani::single::root",
+    "Muhurtha (B.V.Raman)::single::root"
+   ]
+  },
+  {
+   "id": "P7D-C02",
+   "origin": "conflicts_rev7d.json",
+   "title_verbatim": "Annaprashana and the year: VVS \"संवत्सरे वा\" (gloss \"वर्ष पर्यन्त\") vs Narada-in-Nirnayasindhu \"संवत्सरे वा संपूर्णे\" and Shankha \"संवत्सरेऽन्नप्राशनम्\"",
+   "note_verbatim": "Readings kept verbatim; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "ANNAPRASHANA-017",
+     "label": "VrddhaVasisthaSamhita27.1; VrddhaVasisthaSamhita, ChanderMauliRaina Sanskrit/Hindi witness, vol2; imprint/year U; printed27/PDF41",
+     "member_record_ids": [
+      "ANNAPRASHANA-017"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "ANNAPRASHANA-007-P3C01",
+     "label": "Nirnayasindhu III purvardha, Annaprashana",
+     "member_record_ids": [
+      "ANNAPRASHANA-007-P3C01"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "ANNAPRASHANA-007-P3C03",
+     "label": "Nirnayasindhu III purvardha, Annaprashana",
+     "member_record_ids": [
+      "ANNAPRASHANA-007-P3C03"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "CROSS_SOURCE",
+   "sources": [
+    "Nirnayasindhu::single::root",
+    "Vasishtha Samhita (Vriddha-Vasishtha, jyotisha)::single::root"
+   ]
+  },
+  {
+   "id": "P7D-C03",
+   "origin": "conflicts_rev7d.json",
+   "title_verbatim": "Jatakarma during another impurity: Dharmasindhu Marathi translation says birth impurity (\"सपिंडाचें सोयर\"); the 1907 Sanskrit says \"अन्यसपिंडाशौचमध्ये\" (impurity unspecified)",
+   "note_verbatim": "Readings kept verbatim; no winner, union or intersection imposed.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "kind": "READING_VARIANT",
+   "record_alternatives": "JATAKARMA-004-P3C03",
+   "options": [
+    {
+     "id": "READING_MARATHI_TRANSLATION",
+     "label": "Dharmasindhu Marathi translation: birth impurity (\"सपिंडाचें सोयर\")",
+     "member_record_ids": [
+      "JATAKARMA-004-P3C03"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "READING_SANSKRIT_1907",
+     "label": "Dharmasindhu 1907 Sanskrit: \"अन्यसपिंडाशौचमध्ये\" (impurity unspecified)",
+     "member_record_ids": [
+      "JATAKARMA-004-P3C03"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "IN_SOURCE",
+   "sources": [
+    "Dharmasindhu::single::root"
+   ]
+  },
+  {
+   "id": "P7A-ALT-P5-EDGE-010",
+   "origin": "architecture: in-source attributed alternative with no winner (P5-EDGE-010)",
+   "title_verbatim": "Bharadvaja alternative view (aparam vijnayate)",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "options": [
+    {
+     "id": "VIVAH-107",
+     "label": "Bharadvaja Grhyasutra 1.11.2",
+     "member_record_ids": [
+      "VIVAH-107"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "VIVAH-108",
+     "label": "Bharadvaja Grhyasutra 1.12.1",
+     "member_record_ids": [
+      "VIVAH-108"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "IN_SOURCE",
+   "sources": [
+    "Bharadvaja Grhyasutra::single::root"
+   ]
+  },
+  {
+   "id": "P7A-ALT-CHHATHI-021",
+   "origin": "architecture: two alternatives stated inside CHHATHI_SHASHTHI_PUJA-021",
+   "title_verbatim": "Shashthi-puja after birth is done on the 5th and 6th days, or on the 6th day only (two stated alternatives).",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "record_alternatives": "CHHATHI_SHASHTHI_PUJA-021",
+   "options": [
+    {
+     "id": "FIVE_AND_SIX",
+     "label": "5th and 6th days",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-021"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "SIX_ONLY",
+     "label": "6th day only",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-021"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "IN_SOURCE",
+   "sources": [
+    "Samskara Ganapati (Sasutra Samskara Ganapati, Paraskara-based prayoga)::single::root"
+   ]
+  },
+  {
+   "id": "P4C-DEFVAR-GARBHADHANA-002-P3C02",
+   "origin": "REV4C definitions registry: conflicting classical definitions of a class term used by GARBHADHANA-002-P3C02",
+   "title_verbatim": "Avoid sixth, parva and rikta tithis.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "kind": "DEFINITION_VARIANT",
+   "record_alternatives": "GARBHADHANA-002-P3C02",
+   "definition_terms": [
+    "parva"
+   ],
+   "options": [
+    {
+     "id": "parva=MP",
+     "label": "definition reading parva=MP",
+     "member_record_ids": [
+      "GARBHADHANA-002-P3C02"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "parva=VP",
+     "label": "definition reading parva=VP",
+     "member_record_ids": [
+      "GARBHADHANA-002-P3C02"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "parva=VVS",
+     "label": "definition reading parva=VVS",
+     "member_record_ids": [
+      "GARBHADHANA-002-P3C02"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "DEFINITION_VARIANT",
+   "sources": [
+    "Muhurta Chintamani::single::root"
+   ]
+  },
+  {
+   "id": "P4C-DEFVAR-GRAIN_STORAGE-002-P3C03",
+   "origin": "REV4C definitions registry: conflicting classical definitions of a class term used by GRAIN_STORAGE-002-P3C03",
+   "title_verbatim": "Fixed lagna.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "kind": "DEFINITION_VARIANT",
+   "record_alternatives": "GRAIN_STORAGE-002-P3C03",
+   "definition_terms": [
+    "sthira_sign"
+   ],
+   "options": [
+    {
+     "id": "sthira_sign=JN+VM",
+     "label": "definition reading sthira_sign=JN+VM",
+     "member_record_ids": [
+      "GRAIN_STORAGE-002-P3C03"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "sthira_sign=SPLIT",
+     "label": "definition reading sthira_sign=SPLIT",
+     "member_record_ids": [
+      "GRAIN_STORAGE-002-P3C03"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "DEFINITION_VARIANT",
+   "sources": [
+    "Nirnayasindhu::single::root"
+   ]
+  },
+  {
+   "id": "P4C-DEFVAR-GRIHA_PRAVESH_NEW-022",
+   "origin": "REV4C definitions registry: conflicting classical definitions of a class term used by GRIHA_PRAVESH_NEW-022",
+   "title_verbatim": "Movable lagna AND movable navamsha adverse; not an unconditional movable-sign ban.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "kind": "DEFINITION_VARIANT",
+   "record_alternatives": "GRIHA_PRAVESH_NEW-022",
+   "definition_terms": [
+    "chara_sign"
+   ],
+   "options": [
+    {
+     "id": "chara_sign=JN+PD+VM",
+     "label": "definition reading chara_sign=JN+PD+VM",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-022"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "chara_sign=SPLIT",
+     "label": "definition reading chara_sign=SPLIT",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-022"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "DEFINITION_VARIANT",
+   "sources": [
+    "Muhurta Ganapati::1910_claimed_typed::root"
+   ]
+  },
+  {
+   "id": "P4C-DEFVAR-GRIHA_PRAVESH_NEW-077",
+   "origin": "REV4C definitions registry: conflicting classical definitions of a class term used by GRIHA_PRAVESH_NEW-077",
+   "title_verbatim": "Fixed lagna.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "kind": "DEFINITION_VARIANT",
+   "record_alternatives": "GRIHA_PRAVESH_NEW-077",
+   "definition_terms": [
+    "sthira_sign"
+   ],
+   "options": [
+    {
+     "id": "sthira_sign=JN+VM",
+     "label": "definition reading sthira_sign=JN+VM",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-077"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "sthira_sign=SPLIT",
+     "label": "definition reading sthira_sign=SPLIT",
+     "member_record_ids": [
+      "GRIHA_PRAVESH_NEW-077"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "DEFINITION_VARIANT",
+   "sources": [
+    "Shighrabodha (with Hindi commentary)::single::root"
+   ]
+  },
+  {
+   "id": "P4C-DEFVAR-HARVEST-001-P3C02",
+   "origin": "REV4C definitions registry: conflicting classical definitions of a class term used by HARVEST-001-P3C02",
+   "title_verbatim": "Fixed lagna for harvesting.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "kind": "DEFINITION_VARIANT",
+   "record_alternatives": "HARVEST-001-P3C02",
+   "definition_terms": [
+    "sthira_sign"
+   ],
+   "options": [
+    {
+     "id": "sthira_sign=JN+VM",
+     "label": "definition reading sthira_sign=JN+VM",
+     "member_record_ids": [
+      "HARVEST-001-P3C02"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "sthira_sign=SPLIT",
+     "label": "definition reading sthira_sign=SPLIT",
+     "member_record_ids": [
+      "HARVEST-001-P3C02"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "DEFINITION_VARIANT",
+   "sources": [
+    "Muhurta Chintamani::single::root"
+   ]
+  },
+  {
+   "id": "P4C-DEFVAR-MUNDAN_CHUDAKARANA-003",
+   "origin": "REV4C definitions registry: conflicting classical definitions of a class term used by MUNDAN_CHUDAKARANA-003",
+   "title_verbatim": "Avoid 8,12,rikta,pratipada,6,parva.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "kind": "DEFINITION_VARIANT",
+   "record_alternatives": "MUNDAN_CHUDAKARANA-003",
+   "definition_terms": [
+    "parva"
+   ],
+   "options": [
+    {
+     "id": "parva=MP",
+     "label": "definition reading parva=MP",
+     "member_record_ids": [
+      "MUNDAN_CHUDAKARANA-003"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "parva=VP",
+     "label": "definition reading parva=VP",
+     "member_record_ids": [
+      "MUNDAN_CHUDAKARANA-003"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "parva=VVS",
+     "label": "definition reading parva=VVS",
+     "member_record_ids": [
+      "MUNDAN_CHUDAKARANA-003"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "DEFINITION_VARIANT",
+   "sources": [
+    "Muhurta Chintamani::single::root"
+   ]
+  },
+  {
+   "id": "P4C-DEFVAR-MUNDAN_CHUDAKARANA-032",
+   "origin": "REV4C definitions registry: conflicting classical definitions of a class term used by MUNDAN_CHUDAKARANA-032",
+   "title_verbatim": "No parva/rikta.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "kind": "DEFINITION_VARIANT",
+   "record_alternatives": "MUNDAN_CHUDAKARANA-032",
+   "definition_terms": [
+    "parva"
+   ],
+   "options": [
+    {
+     "id": "parva=MP",
+     "label": "definition reading parva=MP",
+     "member_record_ids": [
+      "MUNDAN_CHUDAKARANA-032"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "parva=VP",
+     "label": "definition reading parva=VP",
+     "member_record_ids": [
+      "MUNDAN_CHUDAKARANA-032"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "parva=VVS",
+     "label": "definition reading parva=VVS",
+     "member_record_ids": [
+      "MUNDAN_CHUDAKARANA-032"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "DEFINITION_VARIANT",
+   "sources": [
+    "Narada Samhita (Jyotisha)::single::root"
+   ]
+  },
+  {
+   "id": "P4C-DEFVAR-SIMANTONNAYANA-072",
+   "origin": "REV4C definitions registry: conflicting classical definitions of a class term used by SIMANTONNAYANA-072",
+   "title_verbatim": "On a non-rikta, non-parva day.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "kind": "DEFINITION_VARIANT",
+   "record_alternatives": "SIMANTONNAYANA-072",
+   "definition_terms": [
+    "parva"
+   ],
+   "options": [
+    {
+     "id": "parva=MP",
+     "label": "definition reading parva=MP",
+     "member_record_ids": [
+      "SIMANTONNAYANA-072"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "parva=VP",
+     "label": "definition reading parva=VP",
+     "member_record_ids": [
+      "SIMANTONNAYANA-072"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "parva=VVS",
+     "label": "definition reading parva=VVS",
+     "member_record_ids": [
+      "SIMANTONNAYANA-072"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "DEFINITION_VARIANT",
+   "sources": [
+    "Narada Purana (Purvabhaga 1.56, jyotisha)::single::root"
+   ]
+  },
+  {
+   "id": "P4C-DEFVAR-SIMANTONNAYANA-086",
+   "origin": "REV4C definitions registry: conflicting classical definitions of a class term used by SIMANTONNAYANA-086",
+   "title_verbatim": "Lagna other than movable (cara).",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "kind": "DEFINITION_VARIANT",
+   "record_alternatives": "SIMANTONNAYANA-086",
+   "definition_terms": [
+    "chara_sign"
+   ],
+   "options": [
+    {
+     "id": "chara_sign=JN+PD+VM",
+     "label": "definition reading chara_sign=JN+PD+VM",
+     "member_record_ids": [
+      "SIMANTONNAYANA-086"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "chara_sign=SPLIT",
+     "label": "definition reading chara_sign=SPLIT",
+     "member_record_ids": [
+      "SIMANTONNAYANA-086"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "DEFINITION_VARIANT",
+   "sources": [
+    "Shighrabodha (with Hindi commentary)::single::root"
+   ]
+  },
+  {
+   "id": "P4C-DEFVAR-SIMANTONNAYANA-124",
+   "origin": "REV4C definitions registry: conflicting classical definitions of a class term used by SIMANTONNAYANA-124",
+   "title_verbatim": "Simanta on a tithi other than parvan and rikta tithis.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "kind": "DEFINITION_VARIANT",
+   "record_alternatives": "SIMANTONNAYANA-124",
+   "definition_terms": [
+    "parva"
+   ],
+   "options": [
+    {
+     "id": "parva=MP",
+     "label": "definition reading parva=MP",
+     "member_record_ids": [
+      "SIMANTONNAYANA-124"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "parva=VP",
+     "label": "definition reading parva=VP",
+     "member_record_ids": [
+      "SIMANTONNAYANA-124"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "parva=VVS",
+     "label": "definition reading parva=VVS",
+     "member_record_ids": [
+      "SIMANTONNAYANA-124"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "DEFINITION_VARIANT",
+   "sources": [
+    "Muhurta Martanda (Narayana)::single::root"
+   ]
+  },
+  {
+   "id": "P4C-ALT-CHHATHI-022-SCOPE",
+   "origin": "REV4C note 7 rejected (relayed by J): the extent of पूर्वरात्रे over the two CHHATHI-021 options is grammatically open; NOT_STATED; optional within-source readings, no default",
+   "title_verbatim": "The puja is done in the first part of the night (pūrvarātra); the sankalpa says \"this night\". The extent of pūrvarātra is not defined here.",
+   "status": "UNRESOLVED",
+   "default": "ALL_UNRESOLVED",
+   "kind": "CONDITIONAL_SCOPE_READING",
+   "conditional_scope": {
+    "record": "CHHATHI_SHASHTHI_PUJA-022",
+    "depends_on_group": "P7A-ALT-CHHATHI-021",
+    "applies_when": {
+     "GOVERNS_SIX_ONLY_OPTION": [
+      "SIX_ONLY"
+     ],
+     "GOVERNS_BOTH_OPTIONS": [
+      "FIVE_AND_SIX",
+      "SIX_ONLY"
+     ]
+    }
+   },
+   "options": [
+    {
+     "id": "GOVERNS_SIX_ONLY_OPTION",
+     "label": "(i) पूर्वरात्रे governs only the 6th-only option",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-022"
+     ],
+     "dropped_inactive_ids": []
+    },
+    {
+     "id": "GOVERNS_BOTH_OPTIONS",
+     "label": "(ii) पूर्वरात्रे governs both options",
+     "member_record_ids": [
+      "CHHATHI_SHASHTHI_PUJA-022"
+     ],
+     "dropped_inactive_ids": []
+    }
+   ],
+   "scope": "IN_SOURCE",
+   "sources": [
+    "Samskara Ganapati (Sasutra Samskara Ganapati, Paraskara-based prayoga)::single::root"
+   ]
+  }
+ ],
+ "default_policy": "ALL_UNRESOLVED. IN_SOURCE groups (all members from one source/edition/layer, or architecture P7A-ALT groups for alternatives a single record or source states) are expanded inside the profile; differing outcomes give profile VARIANT. CROSS_SOURCE groups are never resolved inside a profile: each source keeps its own reading and disagreement surfaces as activity-level VARIANT (no cross-source precedence). Selecting an option (caller choice, never automatic) disables the member records of the other options of that group for that evaluation."
+}

@@ -11,6 +11,19 @@ class ViewCacheStore {
 
   Directory? _baseDirectory;
 
+  /// Everything cached results depend on besides their key (place, time
+  /// zone, calendar settings). Entries are stored per scope, so a result is
+  /// computed once per scope and key and a settings change never shows
+  /// another place's data.
+  String scope = '';
+
+  /// [scope] for these settings values.
+  static String scopeFor(List<Object?> parts) => parts
+      .map((p) => '$p')
+      .join('_')
+      .replaceAll('.', 'd')
+      .replaceAll(RegExp('[^a-zA-Z0-9_-]'), 'x');
+
   static Future<Directory> _defaultDirectoryResolver() async {
     final root = await getApplicationSupportDirectory();
     return Directory('${root.path}/nirnay_cache');
@@ -64,7 +77,16 @@ class ViewCacheStore {
   Future<void> writeJson(String namespace, String key, Object data) async {
     final file = await _fileFor(namespace, key);
     await file.parent.create(recursive: true);
-    await file.writeAsString(jsonEncode(data));
+    // Payloads carry DateTime values (karmakala windows), stored as ISO-8601
+    // strings, which every reader also accepts.
+    await file.writeAsString(jsonEncode(data,
+        toEncodable: (v) => switch (v) {
+              DateTime() => v.toIso8601String(),
+              // A function value (electional_engine puts the nakshatraIndex
+              // function itself under nakshatra_index) has no data to keep.
+              Function() => null,
+              _ => v,
+            }));
   }
 
   Future<Object?> _readJson(String namespace, String key) async {
@@ -87,7 +109,8 @@ class ViewCacheStore {
     final base = await _directory();
     final safeNamespace = namespace.replaceAll(RegExp('[^a-zA-Z0-9_-]'), '_');
     final safeKey = key.replaceAll(RegExp('[^a-zA-Z0-9_-]'), '_');
-    return File('${base.path}/$safeNamespace/$safeKey.json');
+    final dir = scope.isEmpty ? base.path : '${base.path}/s_$scope';
+    return File('$dir/$safeNamespace/$safeKey.json');
   }
 }
 

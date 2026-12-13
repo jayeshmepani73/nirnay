@@ -1,0 +1,3121 @@
+{
+  "version": "panditji-1.0",
+  "artifact_version": "RULES-1.0.0",
+  "field_count": 224,
+  "activity_count": 59,
+  "bucket_counts": {
+    "AUTO": 99,
+    "GENUINE": 20,
+    "DEFAULT": 30,
+    "DROP": 75
+  },
+  "bucket_subcounts": {
+    "AUTO/sky": 51,
+    "AUTO/place": 4,
+    "AUTO/activity": 3,
+    "AUTO/derived": 41,
+    "GENUINE/asked": 20,
+    "DEFAULT/ceremony": 1,
+    "DEFAULT/rite": 9,
+    "DEFAULT/journey": 4,
+    "DEFAULT/combined_rite": 5,
+    "DEFAULT/tradition": 4,
+    "DEFAULT/ritual_knowledge": 7,
+    "DROP/puberty": 3,
+    "DROP/eldest": 4,
+    "DROP/preparation": 8,
+    "DROP/infant_state": 3,
+    "DROP/omens": 11,
+    "DROP/performer_state": 17,
+    "DROP/household": 5,
+    "DROP/wish": 6,
+    "DROP/procedure": 18
+  },
+  "question_catalog": {
+    "birth": {
+      "title": "Whose event?",
+      "ask": "Pick a saved nirnay profile, or enter the birth date, time and place.",
+      "fill": "This is the person picker, not a technical question. Janma rashi and nakshatra, tara bala, chandra bala, ashtama chandra, birth month, tithi and star, ages, and any vivah compatibility the texts tie to timing are all derived from the chart. Sex is taken from the profile when present.",
+      "without": "The activity is still answered from the almanac and the texts alone, plus one line: “Add birth details for a personal answer.”"
+    },
+    "sex": {
+      "title": "Boy or girl",
+      "ask": "(removed) Taken from the Whose-event? profile when given.",
+      "fill": "Never asked as a standalone question.",
+      "without": "Doable in general; some month-count rules differ for a boy and a girl."
+    },
+    "tradition": {
+      "title": "Your family follows",
+      "ask": "(removed) The common rule all the sutras agree on is always used.",
+      "fill": "Never asked. This is the old Don't-know path.",
+      "without": "The common householder reading, which all the sutras agree on, is used."
+    },
+    "pregnancy": {
+      "title": "Month of pregnancy",
+      "ask": "Which month of pregnancy is this, and is it the first?",
+      "fill": "One stepper and one optional “first pregnancy” chip.",
+      "without": "Doable in general in the months the texts allow; the exact months are listed under Why."
+    },
+    "ritukala": {
+      "title": "Fertile days",
+      "ask": "(removed) A ritual-knowledge question; never asked.",
+      "fill": "Never asked. Garbhadhana is timed from the almanac; the texts' ritukala condition is listed under Why.",
+      "without": "Doable in general on a good tithi in the fertile window."
+    },
+    "direction": {
+      "title": "Direction of travel",
+      "ask": "Which way are you going, or to which city? East, south, west or north, or a destination city.",
+      "fill": "Four direction chips, or a city name from which the direction is derived when possible.",
+      "without": "Doable in general; weekday and nakshatra rules that depend on direction are listed under Why."
+    },
+    "travel_kind": {
+      "title": "Kind of journey",
+      "ask": "(removed) Treated as an ordinary departure.",
+      "fill": "Never asked. Special exemptions (pilgrimage, famine, a wedding) are not applied unless already implied by the activity.",
+      "without": "Ordinary departure."
+    },
+    "depart_return": {
+      "title": "When you left",
+      "ask": "When did you leave, and when do you return?",
+      "fill": "Date chips, shown when the journey is a return or the activity is entering the house after travel.",
+      "without": "Doable in general; rules that count the months since departure are listed under Why."
+    },
+    "marriage_date": {
+      "title": "Date of the wedding",
+      "ask": "When was the wedding?",
+      "fill": "One date, for bride entry and dviragamana.",
+      "without": "Doable in general; odd or even month and year rules from the wedding are listed under Why."
+    },
+    "upanayana_date": {
+      "title": "Date of the thread ceremony",
+      "ask": "(removed) Later samskaras assume the thread ceremony is already done.",
+      "fill": "Never asked.",
+      "without": "Treated as already done when the activity is a later samskara."
+    },
+    "death": {
+      "title": "Any death in the close family in the last year?",
+      "ask": "Yes / No / Not sure",
+      "fill": "Plain chips. Default: Not sure. Asked on vivah. The texts (pratikula / asaucha) forbid a wedding during family mourning. On travel, mundan and a new-house entry it is not asked; the Why line states the mourning condition instead.",
+      "without": "Not sure: doable in general; not during family mourning (pratikula), as the named texts require."
+    }
+  },
+  "clarification": "Whose event? is a profile or birth date, time and place; personal facts are derived; no technical questions.",
+  "fields": {
+    "am": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "Age of the child in months",
+      "group": "person",
+      "kind": "int"
+    },
+    "amo": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "Age of the child in months (odd count)",
+      "group": "person",
+      "kind": "int"
+    },
+    "ams": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "Age of the child in months (solar)",
+      "group": "person",
+      "kind": "int"
+    },
+    "animal.kind": {
+      "bucket": "DROP",
+      "sub": "procedure",
+      "question": null,
+      "note": "Ritual-procedure and object details that do not decide civil timing for a normal user. Default: other / unset / false.",
+      "label": "Animal",
+      "group": "occasion",
+      "kind": "choice"
+    },
+    "animal.purpose": {
+      "bucket": "DROP",
+      "sub": "procedure",
+      "question": null,
+      "note": "Ritual-procedure and object details that do not decide civil timing for a normal user. Default: other / unset / false.",
+      "label": "Purpose",
+      "group": "occasion",
+      "kind": "choice"
+    },
+    "birth.navel_cord_uncut": {
+      "bucket": "DROP",
+      "sub": "infant_state",
+      "question": null,
+      "note": "Safe default: the cord is cut and the baby has been fed; teeth left false. Timing uses the birth date instead.",
+      "label": "The navel cord is not yet cut",
+      "group": "dates",
+      "kind": "bool"
+    },
+    "birth.not_yet_suckled": {
+      "bucket": "DROP",
+      "sub": "infant_state",
+      "question": null,
+      "note": "Safe default: the cord is cut and the baby has been fed; teeth left false. Timing uses the birth date instead.",
+      "label": "The baby has not yet been fed",
+      "group": "dates",
+      "kind": "bool"
+    },
+    "birth.one_month_elapsed": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "A month has passed since the birth",
+      "group": "dates",
+      "kind": "bool"
+    },
+    "birth.one_year_elapsed": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "A year has passed since the birth",
+      "group": "dates",
+      "kind": "bool"
+    },
+    "birth.sutaka_ended": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "The birth impurity (sutaka) has ended",
+      "group": "family",
+      "kind": "bool"
+    },
+    "boat.action": {
+      "bucket": "DEFAULT",
+      "sub": "rite",
+      "question": null,
+      "note": "Default follows the rite already chosen on the activity (buy vs sell, lend vs borrow) or “other / ordinary”.",
+      "label": "Boat work",
+      "group": "occasion",
+      "kind": "choice"
+    },
+    "bride.is_eldest": {
+      "bucket": "DROP",
+      "sub": "eldest",
+      "question": null,
+      "note": "Safe default: false (do not apply first-born or eldest-only rules unless the kundli already says so).",
+      "label": "The bride is the eldest child",
+      "group": "person",
+      "kind": "bool"
+    },
+    "building.kind": {
+      "bucket": "DROP",
+      "sub": "procedure",
+      "question": null,
+      "note": "Ritual-procedure and object details that do not decide civil timing for a normal user. Default: other / unset / false.",
+      "label": "What is built",
+      "group": "occasion",
+      "kind": "choice"
+    },
+    "building.type": {
+      "bucket": "DROP",
+      "sub": "procedure",
+      "question": null,
+      "note": "Ritual-procedure and object details that do not decide civil timing for a normal user. Default: other / unset / false.",
+      "label": "Kind of building",
+      "group": "occasion",
+      "kind": "choice"
+    },
+    "child.day_of_month_ordinal": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "Day of the child's month",
+      "group": "person",
+      "kind": "int"
+    },
+    "child.fortnight_ordinal": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "Fortnight of the child's life",
+      "group": "person",
+      "kind": "int"
+    },
+    "child.over_five_years": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "The child is over five years old",
+      "group": "person",
+      "kind": "bool"
+    },
+    "child.sex": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Taken from the Whose-event? profile gender when one is given. Never asked.",
+      "label": "The child is",
+      "group": "person",
+      "kind": "choice"
+    },
+    "child.teeth_appeared": {
+      "bucket": "DROP",
+      "sub": "infant_state",
+      "question": null,
+      "note": "Safe default: the cord is cut and the baby has been fed; teeth left false. Timing uses the birth date instead.",
+      "label": "The child's teeth have appeared",
+      "group": "person",
+      "kind": "bool"
+    },
+    "circumstance.cow_gift_performed": {
+      "bucket": "DROP",
+      "sub": "preparation",
+      "question": null,
+      "note": "Safe default: false (do not grant preparation or shanti exemptions).",
+      "label": "A cow was given (godana)",
+      "group": "family",
+      "kind": "bool"
+    },
+    "circumstance.death_in_either_family_after_vagdana": {
+      "bucket": "DROP",
+      "sub": "preparation",
+      "question": null,
+      "note": "Safe default: false (do not grant preparation or shanti exemptions).",
+      "label": "A death in either family after the betrothal",
+      "group": "family",
+      "kind": "bool"
+    },
+    "circumstance.parent_or_brother_death_after_vagdana": {
+      "bucket": "DROP",
+      "sub": "preparation",
+      "question": null,
+      "note": "Safe default: false (do not grant preparation or shanti exemptions).",
+      "label": "A parent or brother died after the betrothal",
+      "group": "family",
+      "kind": "bool"
+    },
+    "circumstance.shanti_performed": {
+      "bucket": "DROP",
+      "sub": "preparation",
+      "question": null,
+      "note": "Safe default: false (do not grant preparation or shanti exemptions).",
+      "label": "A pacification rite (shanti) was performed",
+      "group": "family",
+      "kind": "bool"
+    },
+    "circumstance.vagdana_redone": {
+      "bucket": "DROP",
+      "sub": "preparation",
+      "question": null,
+      "note": "Safe default: false (do not grant preparation or shanti exemptions).",
+      "label": "The betrothal was done again",
+      "group": "family",
+      "kind": "bool"
+    },
+    "clean_time.impossible": {
+      "bucket": "DROP",
+      "sub": "preparation",
+      "question": null,
+      "note": "Safe default: false (do not grant preparation or shanti exemptions).",
+      "label": "No clean time can be found",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "cloth.colour": {
+      "bucket": "DROP",
+      "sub": "procedure",
+      "question": null,
+      "note": "Ritual-procedure and object details that do not decide civil timing for a normal user. Default: other / unset / false.",
+      "label": "Colour of the cloth",
+      "group": "occasion",
+      "kind": "choice"
+    },
+    "cloth.material": {
+      "bucket": "DROP",
+      "sub": "procedure",
+      "question": null,
+      "note": "Ritual-procedure and object details that do not decide civil timing for a normal user. Default: other / unset / false.",
+      "label": "Cloth",
+      "group": "occasion",
+      "kind": "choice"
+    },
+    "clothes.first_washing": {
+      "bucket": "DROP",
+      "sub": "procedure",
+      "question": null,
+      "note": "Ritual-procedure and object details that do not decide civil timing for a normal user. Default: other / unset / false.",
+      "label": "Washing new clothes for the first time",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "couple.moon_sign_distance": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "Distance between the couple's Moon signs",
+      "group": "person",
+      "kind": "choice"
+    },
+    "day.anadhyaya_after_nandi_shraddha": {
+      "bucket": "DROP",
+      "sub": "household",
+      "question": null,
+      "note": "Asaucha is covered by the optional death question when that question is shown; otherwise default false.",
+      "label": "A no-study day after the nandi shraddha",
+      "group": "day",
+      "kind": "bool"
+    },
+    "day.has_eclipse": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "There is an eclipse on the day",
+      "group": "day",
+      "kind": "bool"
+    },
+    "day.has_halo": {
+      "bucket": "DROP",
+      "sub": "omens",
+      "question": null,
+      "note": "Observational omens and portents are not invented and not asked. Default: false / absent.",
+      "label": "There is a halo round the Sun or Moon",
+      "group": "day",
+      "kind": "bool"
+    },
+    "day.has_solar_eclipse": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "There is a solar eclipse on the day",
+      "group": "day",
+      "kind": "bool"
+    },
+    "day.is_ashtaka": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "The day is an ashtaka",
+      "group": "day",
+      "kind": "bool"
+    },
+    "day.is_galagraha": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "The day is a galagraha tithi",
+      "group": "day",
+      "kind": "bool"
+    },
+    "day.is_parent_death_anniversary": {
+      "bucket": "DROP",
+      "sub": "household",
+      "question": null,
+      "note": "Asaucha is covered by the optional death question when that question is shown; otherwise default false.",
+      "label": "The day is a parent's death anniversary",
+      "group": "family",
+      "kind": "bool"
+    },
+    "day.is_shraddha_day": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "The day is a shraddha day",
+      "group": "day",
+      "kind": "bool"
+    },
+    "day.is_surya_sankranti": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "The Sun changes sign on the day",
+      "group": "day",
+      "kind": "bool"
+    },
+    "day.is_vrata_day": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "The day is a vow day (vrata)",
+      "group": "day",
+      "kind": "bool"
+    },
+    "day.pradosha": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "It is pradosha",
+      "group": "day",
+      "kind": "bool"
+    },
+    "day.spoiled_by_portent": {
+      "bucket": "DROP",
+      "sub": "omens",
+      "question": null,
+      "note": "Observational omens and portents are not invented and not asked. Default: false / absent.",
+      "label": "The day is spoiled by a portent",
+      "group": "day",
+      "kind": "bool"
+    },
+    "day.sun_not_seen": {
+      "bucket": "DROP",
+      "sub": "omens",
+      "question": null,
+      "note": "Observational omens and portents are not invented and not asked. Default: false / absent.",
+      "label": "The Sun is not seen",
+      "group": "day",
+      "kind": "bool"
+    },
+    "day.tithi_kshaya": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "A tithi is lost on the day (tithi kshaya)",
+      "group": "day",
+      "kind": "bool"
+    },
+    "day.touched_by_two_nakshatras": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "The day is touched by two nakshatras",
+      "group": "day",
+      "kind": "bool"
+    },
+    "day.touched_by_two_tithis": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "The day is touched by two tithis",
+      "group": "day",
+      "kind": "bool"
+    },
+    "deity.is_dakshinayana_exempt_goddess": {
+      "bucket": "DROP",
+      "sub": "procedure",
+      "question": null,
+      "note": "Ritual-procedure and object details that do not decide civil timing for a normal user. Default: other / unset / false.",
+      "label": "The goddess may be installed in dakshinayana",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "deity.is_female": {
+      "bucket": "DROP",
+      "sub": "procedure",
+      "question": null,
+      "note": "Ritual-procedure and object details that do not decide civil timing for a normal user. Default: other / unset / false.",
+      "label": "The deity is a goddess",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "deity.name": {
+      "bucket": "DROP",
+      "sub": "procedure",
+      "question": null,
+      "note": "Ritual-procedure and object details that do not decide civil timing for a normal user. Default: other / unset / false.",
+      "label": "Deity",
+      "group": "occasion",
+      "kind": "choice"
+    },
+    "departure.month_ordinal": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "Month since leaving",
+      "group": "dates",
+      "kind": "int"
+    },
+    "dir": {
+      "bucket": "GENUINE",
+      "sub": "asked",
+      "question": "direction",
+      "note": "Direction of the journey, or the destination city (the direction is derived from the city when possible). Travel only.",
+      "label": "Direction of the journey",
+      "group": "occasion",
+      "kind": "choice"
+    },
+    "direction.faces_vatsa": {
+      "bucket": "DROP",
+      "sub": "procedure",
+      "question": null,
+      "note": "Ritual-procedure and object details that do not decide civil timing for a normal user. Default: other / unset / false.",
+      "label": "The door faces Vatsa",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "direction.struck_by_mercury_thunderbolt_or_rain": {
+      "bucket": "DROP",
+      "sub": "omens",
+      "question": null,
+      "note": "Observational omens and portents are not invented and not asked. Default: false / absent.",
+      "label": "The direction is struck by Mercury, a thunderbolt or rain",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "earth.sated_with_rain": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "The earth is sated with rain",
+      "group": "day",
+      "kind": "bool"
+    },
+    "entry.house_is_new": {
+      "bucket": "AUTO",
+      "sub": "activity",
+      "question": null,
+      "note": "From the activity the user already picked (new house, old or repaired house, or return after travel).",
+      "label": "The house is new",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "entry.type": {
+      "bucket": "AUTO",
+      "sub": "activity",
+      "question": null,
+      "note": "From the activity the user already picked (new house, old or repaired house, or return after travel).",
+      "label": "Kind of house entry",
+      "group": "occasion",
+      "kind": "choice"
+    },
+    "event.before_battle": {
+      "bucket": "DROP",
+      "sub": "performer_state",
+      "question": null,
+      "note": "Safe default: an ordinary householder, not a king, not in battle, wife or mother not assumed pregnant.",
+      "label": "Just before a battle",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "event.festival_within_ten_days": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "A festival falls within ten days",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "event.in_battle": {
+      "bucket": "DROP",
+      "sub": "performer_state",
+      "question": null,
+      "note": "Safe default: an ordinary householder, not a king, not in battle, wife or mother not assumed pregnant.",
+      "label": "During a battle",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "events.birth": {
+      "bucket": "GENUINE",
+      "sub": "asked",
+      "question": "birth",
+      "note": "Birth star, Moon sign and birth date, taken from a saved kundli when one exists.",
+      "label": "Date of the child's birth",
+      "group": "dates",
+      "kind": "date"
+    },
+    "events.death": {
+      "bucket": "GENUINE",
+      "sub": "asked",
+      "question": "death",
+      "note": "Optional: has there been a recent death in the family? If yes, roughly when (and who, if they wish).",
+      "label": "Date of the death in the family",
+      "group": "dates",
+      "kind": "date"
+    },
+    "events.departure": {
+      "bucket": "GENUINE",
+      "sub": "asked",
+      "question": "depart_return",
+      "note": "When you left, and when you return, for a return journey or entering the house after travel.",
+      "label": "Date of leaving (journey or bride's departure)",
+      "group": "dates",
+      "kind": "date"
+    },
+    "events.eclipse": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "Date of a recent eclipse",
+      "group": "dates",
+      "kind": "date"
+    },
+    "events.eclipse_partial": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "Date of a recent partial eclipse",
+      "group": "dates",
+      "kind": "date"
+    },
+    "events.eclipse_total": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "Date of a recent total eclipse",
+      "group": "dates",
+      "kind": "date"
+    },
+    "events.marriage": {
+      "bucket": "GENUINE",
+      "sub": "asked",
+      "question": "marriage_date",
+      "note": "Date of the wedding, for bride entry and dviragamana.",
+      "label": "Date of the marriage",
+      "group": "dates",
+      "kind": "date"
+    },
+    "events.menses": {
+      "bucket": "DEFAULT",
+      "sub": "ritual_knowledge",
+      "question": null,
+      "note": "ritukala, kind of journey, and the upanayana date are ritual or technical facts. Not asked. Ritukala and the journey kind stay unset (ordinary departure; garbhadhana is doable in general in the fertile window). Later samskaras default to upanayana already done.",
+      "label": "First day of the wife's period",
+      "group": "dates",
+      "kind": "date"
+    },
+    "events.portent": {
+      "bucket": "DROP",
+      "sub": "omens",
+      "question": null,
+      "note": "Observational omens and portents are not invented and not asked. Default: false / absent.",
+      "label": "Date of a recent portent (earthquake, meteor)",
+      "group": "dates",
+      "kind": "date"
+    },
+    "events.previous_shave": {
+      "bucket": "DROP",
+      "sub": "procedure",
+      "question": null,
+      "note": "Ritual-procedure and object details that do not decide civil timing for a normal user. Default: other / unset / false.",
+      "label": "Date of the previous shave",
+      "group": "dates",
+      "kind": "date"
+    },
+    "events.return": {
+      "bucket": "GENUINE",
+      "sub": "asked",
+      "question": "depart_return",
+      "note": "When you left, and when you return, for a return journey or entering the house after travel.",
+      "label": "Date of returning home",
+      "group": "dates",
+      "kind": "date"
+    },
+    "events.tonsure": {
+      "bucket": "DROP",
+      "sub": "procedure",
+      "question": null,
+      "note": "Ritual-procedure and object details that do not decide civil timing for a normal user. Default: other / unset / false.",
+      "label": "Date of the tonsure (chudakarana)",
+      "group": "dates",
+      "kind": "date"
+    },
+    "events.upanayana": {
+      "bucket": "DEFAULT",
+      "sub": "ritual_knowledge",
+      "question": null,
+      "note": "ritukala, kind of journey, and the upanayana date are ritual or technical facts. Not asked. Ritukala and the journey kind stay unset (ordinary departure; garbhadhana is doable in general in the fertile window). Later samskaras default to upanayana already done.",
+      "label": "Date of the thread ceremony",
+      "group": "dates",
+      "kind": "date"
+    },
+    "first": {
+      "bucket": "GENUINE",
+      "sub": "asked",
+      "question": "pregnancy",
+      "note": "Month of pregnancy, and whether it is the first, on pumsavana, simanta and garbhadhana.",
+      "label": "This is the first pregnancy",
+      "group": "family",
+      "kind": "bool"
+    },
+    "girl.near_puberty": {
+      "bucket": "DROP",
+      "sub": "puberty",
+      "question": null,
+      "note": "Safe default: post-puberty (true for almost every marriage today). Kept in the engine.",
+      "label": "The bride is close to puberty",
+      "group": "person",
+      "kind": "bool"
+    },
+    "girl.post_puberty": {
+      "bucket": "DROP",
+      "sub": "puberty",
+      "question": null,
+      "note": "Safe default: post-puberty (true for almost every marriage today). Kept in the engine.",
+      "label": "The bride has reached puberty",
+      "group": "person",
+      "kind": "bool"
+    },
+    "girl.pre_puberty": {
+      "bucket": "DROP",
+      "sub": "puberty",
+      "question": null,
+      "note": "Safe default: post-puberty (true for almost every marriage today). Kept in the engine.",
+      "label": "The bride has not reached puberty",
+      "group": "person",
+      "kind": "bool"
+    },
+    "girl.year_ordinal_from_birth": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "Year of life of the bride, from birth",
+      "group": "person",
+      "kind": "int"
+    },
+    "grain.action": {
+      "bucket": "DEFAULT",
+      "sub": "rite",
+      "question": null,
+      "note": "Default follows the rite already chosen on the activity (buy vs sell, lend vs borrow) or “other / ordinary”.",
+      "label": "Grain work",
+      "group": "occasion",
+      "kind": "choice"
+    },
+    "groom.is_eldest": {
+      "bucket": "DROP",
+      "sub": "eldest",
+      "question": null,
+      "note": "Safe default: false (do not apply first-born or eldest-only rules unless the kundli already says so).",
+      "label": "The groom is the eldest child",
+      "group": "person",
+      "kind": "bool"
+    },
+    "groom.year_ordinal_from_birth": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "Year of life of the groom, from birth",
+      "group": "person",
+      "kind": "int"
+    },
+    "herbs.appeared": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "The herbs have appeared",
+      "group": "day",
+      "kind": "bool"
+    },
+    "house.not_yet_occupied": {
+      "bucket": "AUTO",
+      "sub": "activity",
+      "question": null,
+      "note": "From the activity the user already picked (new house, old or repaired house, or return after travel).",
+      "label": "The house is not yet lived in",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "household.in_asaucha": {
+      "bucket": "DROP",
+      "sub": "household",
+      "question": null,
+      "note": "Asaucha is covered by the optional death question when that question is shown; otherwise default false.",
+      "label": "The household is in ritual impurity (ashaucha)",
+      "group": "family",
+      "kind": "bool"
+    },
+    "household.marriage_in_same_year": {
+      "bucket": "DROP",
+      "sub": "household",
+      "question": null,
+      "note": "Asaucha is covered by the optional death question when that question is shown; otherwise default false.",
+      "label": "A marriage took place in the family this year",
+      "group": "family",
+      "kind": "bool"
+    },
+    "installation.preparations_made": {
+      "bucket": "DROP",
+      "sub": "preparation",
+      "question": null,
+      "note": "Safe default: false (do not grant preparation or shanti exemptions).",
+      "label": "The installation preparations are made",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "janma.chandrashtama": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "The Moon is 8th from the birth Moon sign (chandrashtama)",
+      "group": "person",
+      "kind": "bool"
+    },
+    "janma.is_birthday": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "The day is the person's birthday",
+      "group": "person",
+      "kind": "bool"
+    },
+    "janma.lagna_is_upacaya_from_birth": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "The lagna is 3rd, 6th, 10th or 11th from the birth lagna",
+      "group": "person",
+      "kind": "bool"
+    },
+    "janma.masa": {
+      "bucket": "GENUINE",
+      "sub": "asked",
+      "question": "birth",
+      "note": "Birth star, Moon sign and birth date, taken from a saved kundli when one exists.",
+      "label": "Birth month (lunar)",
+      "group": "person",
+      "kind": "choice"
+    },
+    "janma.moon_gocara_weak": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "The Moon's transit from the birth sign is weak",
+      "group": "person",
+      "kind": "bool"
+    },
+    "janma.moon_sign": {
+      "bucket": "GENUINE",
+      "sub": "asked",
+      "question": "birth",
+      "note": "Birth star, Moon sign and birth date, taken from a saved kundli when one exists.",
+      "label": "Birth Moon sign (rashi)",
+      "group": "person",
+      "kind": "choice"
+    },
+    "janma.nakshatra": {
+      "bucket": "GENUINE",
+      "sub": "asked",
+      "question": "birth",
+      "note": "Birth star, Moon sign and birth date, taken from a saved kundli when one exists.",
+      "label": "Birth nakshatra",
+      "group": "person",
+      "kind": "choice"
+    },
+    "janma.star_count_from_birth_star": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "Nakshatra count from the birth nakshatra (birth star = 1)",
+      "group": "person",
+      "kind": "int"
+    },
+    "janma.tithi_number": {
+      "bucket": "GENUINE",
+      "sub": "asked",
+      "question": "birth",
+      "note": "Birth star, Moon sign and birth date, taken from a saved kundli when one exists.",
+      "label": "Birth tithi",
+      "group": "person",
+      "kind": "choice"
+    },
+    "journey.led_by_husband": {
+      "bucket": "DEFAULT",
+      "sub": "journey",
+      "question": null,
+      "note": "Default: a real journey (not a same-day errand). For dviragamana, the bride travels with her husband.",
+      "label": "The bride travels with her husband",
+      "group": "family",
+      "kind": "bool"
+    },
+    "lagna.joined_by_benefic": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "The lagna is joined by a benefic",
+      "group": "day",
+      "kind": "bool"
+    },
+    "lagna.occupied_by_benefic": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "A benefic occupies the lagna",
+      "group": "day",
+      "kind": "bool"
+    },
+    "loan.of_gold": {
+      "bucket": "DEFAULT",
+      "sub": "rite",
+      "question": null,
+      "note": "Default follows the rite already chosen on the activity (buy vs sell, lend vs borrow) or “other / ordinary”.",
+      "label": "The loan is of gold",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "loan.side": {
+      "bucket": "DEFAULT",
+      "sub": "rite",
+      "question": null,
+      "note": "Default follows the rite already chosen on the activity (buy vs sell, lend vs borrow) or “other / ordinary”.",
+      "label": "You are",
+      "group": "occasion",
+      "kind": "choice"
+    },
+    "marriage.form": {
+      "bucket": "DEFAULT",
+      "sub": "ceremony",
+      "question": null,
+      "note": "Default: an ordinary (Brahma / Prajapatya / Arsha) marriage, not Asura, Gandharva, Rakshasa or Paishacha.",
+      "label": "Form of marriage",
+      "group": "occasion",
+      "kind": "choice"
+    },
+    "marriage.in_same_year": {
+      "bucket": "DROP",
+      "sub": "household",
+      "question": null,
+      "note": "Asaucha is covered by the optional death question when that question is shown; otherwise default false.",
+      "label": "A marriage in the family this year",
+      "group": "family",
+      "kind": "bool"
+    },
+    "marriage.month_ordinal": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "Month since the marriage",
+      "group": "dates",
+      "kind": "int"
+    },
+    "marriage.month_ordinal_is_odd": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "An odd month since the marriage",
+      "group": "family",
+      "kind": "bool"
+    },
+    "marriage.months_elapsed_ordinal": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "Months since the marriage",
+      "group": "dates",
+      "kind": "int"
+    },
+    "marriage.more_than_a_month_ago": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "The marriage was more than a month ago",
+      "group": "family",
+      "kind": "bool"
+    },
+    "marriage.preparations_made": {
+      "bucket": "DROP",
+      "sub": "preparation",
+      "question": null,
+      "note": "Safe default: false (do not grant preparation or shanti exemptions).",
+      "label": "The marriage preparations are already made",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "marriage.shraddha_or_amavasya_within_first_four_days": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "A shraddha or amavasya falls in the first four days of the marriage",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "marriage.within_first_year": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "Within the first year after the marriage",
+      "group": "dates",
+      "kind": "bool"
+    },
+    "marriage.year_ordinal": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "Year since the marriage",
+      "group": "dates",
+      "kind": "int"
+    },
+    "marriage.year_ordinal_is_odd": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "An odd year since the marriage",
+      "group": "family",
+      "kind": "bool"
+    },
+    "masa.is_kshaya": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "The month is a kshaya (lost) month",
+      "group": "day",
+      "kind": "bool"
+    },
+    "moon.high": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "The Moon is high",
+      "group": "day",
+      "kind": "bool"
+    },
+    "moon.risen_after_sunset": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "The Moon has risen after sunset",
+      "group": "day",
+      "kind": "bool"
+    },
+    "mother.is_menstruating": {
+      "bucket": "DROP",
+      "sub": "performer_state",
+      "question": null,
+      "note": "Safe default: an ordinary householder, not a king, not in battle, wife or mother not assumed pregnant.",
+      "label": "The mother is menstruating",
+      "group": "family",
+      "kind": "bool"
+    },
+    "mother.is_pregnant": {
+      "bucket": "DROP",
+      "sub": "performer_state",
+      "question": null,
+      "note": "Safe default: an ordinary householder, not a king, not in battle, wife or mother not assumed pregnant.",
+      "label": "The mother is pregnant",
+      "group": "family",
+      "kind": "bool"
+    },
+    "mother.pregnancy_month": {
+      "bucket": "DROP",
+      "sub": "performer_state",
+      "question": null,
+      "note": "Safe default: an ordinary householder, not a king, not in battle, wife or mother not assumed pregnant.",
+      "label": "The mother's month of pregnancy",
+      "group": "family",
+      "kind": "int"
+    },
+    "occasion": {
+      "bucket": "DROP",
+      "sub": "procedure",
+      "question": null,
+      "note": "Ritual-procedure and object details that do not decide civil timing for a normal user. Default: other / unset / false.",
+      "label": "Occasion for wearing it",
+      "group": "occasion",
+      "kind": "choice"
+    },
+    "occasion.is_wedding": {
+      "bucket": "DROP",
+      "sub": "procedure",
+      "question": null,
+      "note": "Ritual-procedure and object details that do not decide civil timing for a normal user. Default: other / unset / false.",
+      "label": "The occasion is a wedding",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "omens.favourable": {
+      "bucket": "DROP",
+      "sub": "omens",
+      "question": null,
+      "note": "Observational omens and portents are not invented and not asked. Default: false / absent.",
+      "label": "The omens are favourable",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "omens.favourable_at_entry": {
+      "bucket": "DROP",
+      "sub": "omens",
+      "question": null,
+      "note": "Observational omens and portents are not invented and not asked. Default: false / absent.",
+      "label": "The omens are favourable at the entry",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "owner.wife_pregnant": {
+      "bucket": "DROP",
+      "sub": "performer_state",
+      "question": null,
+      "note": "Safe default: an ordinary householder, not a king, not in battle, wife or mother not assumed pregnant.",
+      "label": "The owner's wife is pregnant",
+      "group": "family",
+      "kind": "bool"
+    },
+    "paksha_days": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "Days in this fortnight (13 = kshaya paksha)",
+      "group": "day",
+      "kind": "int"
+    },
+    "performer.after_eating": {
+      "bucket": "DROP",
+      "sub": "performer_state",
+      "question": null,
+      "note": "Safe default: an ordinary householder, not a king, not in battle, wife or mother not assumed pregnant.",
+      "label": "The performer has just eaten",
+      "group": "person",
+      "kind": "bool"
+    },
+    "performer.after_oil_bath": {
+      "bucket": "DROP",
+      "sub": "performer_state",
+      "question": null,
+      "note": "Safe default: an ordinary householder, not a king, not in battle, wife or mother not assumed pregnant.",
+      "label": "The performer has just had an oil bath",
+      "group": "person",
+      "kind": "bool"
+    },
+    "performer.has_son": {
+      "bucket": "DROP",
+      "sub": "performer_state",
+      "question": null,
+      "note": "Safe default: an ordinary householder, not a king, not in battle, wife or mother not assumed pregnant.",
+      "label": "The performer already has a son",
+      "group": "person",
+      "kind": "bool"
+    },
+    "performer.in_royal_service": {
+      "bucket": "DROP",
+      "sub": "performer_state",
+      "question": null,
+      "note": "Safe default: an ordinary householder, not a king, not in battle, wife or mother not assumed pregnant.",
+      "label": "The performer is in royal service",
+      "group": "person",
+      "kind": "bool"
+    },
+    "performer.is_dvija": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "The performer is twice-born (dvija)",
+      "group": "person",
+      "kind": "bool"
+    },
+    "performer.is_king": {
+      "bucket": "DROP",
+      "sub": "performer_state",
+      "question": null,
+      "note": "Safe default: an ordinary householder, not a king, not in battle, wife or mother not assumed pregnant.",
+      "label": "The performer is a king",
+      "group": "person",
+      "kind": "bool"
+    },
+    "performer.on_journey": {
+      "bucket": "DROP",
+      "sub": "performer_state",
+      "question": null,
+      "note": "Safe default: an ordinary householder, not a king, not in battle, wife or mother not assumed pregnant.",
+      "label": "The performer is on a journey",
+      "group": "person",
+      "kind": "bool"
+    },
+    "performer.ornamented": {
+      "bucket": "DROP",
+      "sub": "performer_state",
+      "question": null,
+      "note": "Safe default: an ordinary householder, not a king, not in battle, wife or mother not assumed pregnant.",
+      "label": "The performer is wearing ornaments",
+      "group": "person",
+      "kind": "bool"
+    },
+    "performer.shakha": {
+      "bucket": "DEFAULT",
+      "sub": "tradition",
+      "question": null,
+      "note": "the Veda / shakha / varna question is never asked. The common rule all the sutras agree on (the old Don't-know path) is used.",
+      "label": "Branch (shakha) of the Veda",
+      "group": "person",
+      "kind": "choice"
+    },
+    "performer.sutra": {
+      "bucket": "DEFAULT",
+      "sub": "tradition",
+      "question": null,
+      "note": "the Veda / shakha / varna question is never asked. The common rule all the sutras agree on (the old Don't-know path) is used.",
+      "label": "Grihya-sutra the family follows",
+      "group": "person",
+      "kind": "choice"
+    },
+    "performer.under_vow": {
+      "bucket": "DROP",
+      "sub": "performer_state",
+      "question": null,
+      "note": "Safe default: an ordinary householder, not a king, not in battle, wife or mother not assumed pregnant.",
+      "label": "The performer is under a vow",
+      "group": "person",
+      "kind": "bool"
+    },
+    "performer.varna": {
+      "bucket": "DEFAULT",
+      "sub": "tradition",
+      "question": null,
+      "note": "the Veda / shakha / varna question is never asked. The common rule all the sutras agree on (the old Don't-know path) is used.",
+      "label": "Varna of the person performing the rite",
+      "group": "person",
+      "kind": "choice"
+    },
+    "performer.veda": {
+      "bucket": "DEFAULT",
+      "sub": "tradition",
+      "question": null,
+      "note": "the Veda / shakha / varna question is never asked. The common rule all the sutras agree on (the old Don't-know path) is used.",
+      "label": "Veda (shakha) of the family",
+      "group": "person",
+      "kind": "choice"
+    },
+    "performer.wife_is_pregnant": {
+      "bucket": "DROP",
+      "sub": "performer_state",
+      "question": null,
+      "note": "Safe default: an ordinary householder, not a king, not in battle, wife or mother not assumed pregnant.",
+      "label": "The performer's wife is pregnant",
+      "group": "family",
+      "kind": "bool"
+    },
+    "period.holashtaka": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "It is holashtaka (eight days before Holi)",
+      "group": "day",
+      "kind": "bool"
+    },
+    "planet.jupiter_asta": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Planet states from nirnay (combustion orbs, speed, visibility, weekday-lord in lagna). Never asked.",
+      "label": "Jupiter is set (asta)",
+      "group": "planets",
+      "kind": "bool"
+    },
+    "planet.jupiter_or_venus_asta": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Planet states from nirnay (combustion orbs, speed, visibility, weekday-lord in lagna). Never asked.",
+      "label": "Jupiter or Venus is set (asta)",
+      "group": "planets",
+      "kind": "bool"
+    },
+    "planet.jupiter_or_venus_asta_bala_vrddha": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Planet states from nirnay (combustion orbs, speed, visibility, weekday-lord in lagna). Never asked.",
+      "label": "Jupiter or Venus is set, newly risen or about to set",
+      "group": "planets",
+      "kind": "bool"
+    },
+    "planet.jupiter_or_venus_bala_vrddha": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Planet states from nirnay (combustion orbs, speed, visibility, weekday-lord in lagna). Never asked.",
+      "label": "Jupiter or Venus is newly risen or about to set",
+      "group": "planets",
+      "kind": "bool"
+    },
+    "planet.jupiter_vakra_or_aticara": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Planet states from nirnay (combustion orbs, speed, visibility, weekday-lord in lagna). Never asked.",
+      "label": "Jupiter is retrograde or in fast motion",
+      "group": "planets",
+      "kind": "bool"
+    },
+    "planet.jupiter_vrddha": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Planet states from nirnay (combustion orbs, speed, visibility, weekday-lord in lagna). Never asked.",
+      "label": "Jupiter is about to set",
+      "group": "planets",
+      "kind": "bool"
+    },
+    "planet.mars_asta": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Planet states from nirnay (combustion orbs, speed, visibility, weekday-lord in lagna). Never asked.",
+      "label": "Mars is set (asta)",
+      "group": "planets",
+      "kind": "bool"
+    },
+    "planet.mars_venus_or_mercury_vakra_or_asta": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Planet states from nirnay (combustion orbs, speed, visibility, weekday-lord in lagna). Never asked.",
+      "label": "Mars, Venus or Mercury is retrograde or set",
+      "group": "planets",
+      "kind": "bool"
+    },
+    "planet.mercury_asta": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Planet states from nirnay (combustion orbs, speed, visibility, weekday-lord in lagna). Never asked.",
+      "label": "Mercury is set (asta)",
+      "group": "planets",
+      "kind": "bool"
+    },
+    "planet.moon_or_venus_asta": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Planet states from nirnay (combustion orbs, speed, visibility, weekday-lord in lagna). Never asked.",
+      "label": "The Moon or Venus is set (asta)",
+      "group": "planets",
+      "kind": "bool"
+    },
+    "planet.vara_lord_in_lagna": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Planet states from nirnay (combustion orbs, speed, visibility, weekday-lord in lagna). Never asked.",
+      "label": "The weekday's lord is in the lagna",
+      "group": "planets",
+      "kind": "bool"
+    },
+    "planet.venus_asta": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Planet states from nirnay (combustion orbs, speed, visibility, weekday-lord in lagna). Never asked.",
+      "label": "Venus is set (asta)",
+      "group": "planets",
+      "kind": "bool"
+    },
+    "planet.venus_bala_vrddha": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Planet states from nirnay (combustion orbs, speed, visibility, weekday-lord in lagna). Never asked.",
+      "label": "Venus is newly risen or about to set",
+      "group": "planets",
+      "kind": "bool"
+    },
+    "planet.venus_bala_vrddha_or_asta": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Planet states from nirnay (combustion orbs, speed, visibility, weekday-lord in lagna). Never asked.",
+      "label": "Venus is set, newly risen or about to set",
+      "group": "planets",
+      "kind": "bool"
+    },
+    "planet.venus_rises_this_day": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Planet states from nirnay (combustion orbs, speed, visibility, weekday-lord in lagna). Never asked.",
+      "label": "Venus rises on this day",
+      "group": "planets",
+      "kind": "bool"
+    },
+    "pm": {
+      "bucket": "GENUINE",
+      "sub": "asked",
+      "question": "pregnancy",
+      "note": "Month of pregnancy, and whether it is the first, on pumsavana, simanta and garbhadhana.",
+      "label": "Month of pregnancy",
+      "group": "family",
+      "kind": "int"
+    },
+    "pmc": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "Month of pregnancy (from conception)",
+      "group": "family",
+      "kind": "int"
+    },
+    "pmo": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "Month of pregnancy (odd count)",
+      "group": "family",
+      "kind": "int"
+    },
+    "pms": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "Month of pregnancy (solar)",
+      "group": "family",
+      "kind": "int"
+    },
+    "portent.fire_earthquake": {
+      "bucket": "DROP",
+      "sub": "omens",
+      "question": null,
+      "note": "Observational omens and portents are not invented and not asked. Default: false / absent.",
+      "label": "A fire or earthquake has occurred",
+      "group": "day",
+      "kind": "bool"
+    },
+    "portent.meteor_earthquake_fire": {
+      "bucket": "DROP",
+      "sub": "omens",
+      "question": null,
+      "note": "Observational omens and portents are not invented and not asked. Default: false / absent.",
+      "label": "A meteor, earthquake or fire has occurred",
+      "group": "day",
+      "kind": "bool"
+    },
+    "portents.present": {
+      "bucket": "DROP",
+      "sub": "omens",
+      "question": null,
+      "note": "Observational omens and portents are not invented and not asked. Default: false / absent.",
+      "label": "There are portents",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "pratikula.active": {
+      "bucket": "GENUINE",
+      "sub": "asked",
+      "question": "death",
+      "note": "Optional: has there been a recent death in the family? If yes, roughly when (and who, if they wish).",
+      "label": "A recent death in the family (pratikula) applies",
+      "group": "family",
+      "kind": "bool"
+    },
+    "pratikula.months_since_death": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "Months since the death",
+      "group": "family",
+      "kind": "int"
+    },
+    "pratikula.relation": {
+      "bucket": "GENUINE",
+      "sub": "asked",
+      "question": "death",
+      "note": "Optional: has there been a recent death in the family? If yes, roughly when (and who, if they wish).",
+      "label": "Who died",
+      "group": "family",
+      "kind": "choice"
+    },
+    "pratikula.ritus_since_death": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "Seasons (ritus) since the death",
+      "group": "family",
+      "kind": "int"
+    },
+    "pratikula.years_since_death": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "Years since the death",
+      "group": "family",
+      "kind": "int"
+    },
+    "pratishtha.is_reinstallation": {
+      "bucket": "DEFAULT",
+      "sub": "combined_rite",
+      "question": null,
+      "note": "Default matches why the user opened the activity (keshanta implies Veda study is finished; a new pratishtha is not a re-installation; rites are not combined unless chosen).",
+      "label": "It is a re-installation",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "pregnancy.delivered": {
+      "bucket": "GENUINE",
+      "sub": "asked",
+      "question": "pregnancy",
+      "note": "Month of pregnancy, and whether it is the first, on pumsavana, simanta and garbhadhana.",
+      "label": "The child has been born",
+      "group": "family",
+      "kind": "bool"
+    },
+    "pregnancy.evident": {
+      "bucket": "GENUINE",
+      "sub": "asked",
+      "question": "pregnancy",
+      "note": "Month of pregnancy, and whether it is the first, on pumsavana, simanta and garbhadhana.",
+      "label": "The pregnancy is evident",
+      "group": "family",
+      "kind": "bool"
+    },
+    "pregnancy.is_first": {
+      "bucket": "GENUINE",
+      "sub": "asked",
+      "question": "pregnancy",
+      "note": "Month of pregnancy, and whether it is the first, on pumsavana, simanta and garbhadhana.",
+      "label": "This is the first pregnancy",
+      "group": "family",
+      "kind": "bool"
+    },
+    "pregnancy.known": {
+      "bucket": "GENUINE",
+      "sub": "asked",
+      "question": "pregnancy",
+      "note": "Month of pregnancy, and whether it is the first, on pumsavana, simanta and garbhadhana.",
+      "label": "The pregnancy is known",
+      "group": "family",
+      "kind": "bool"
+    },
+    "pregnancy.quickened": {
+      "bucket": "GENUINE",
+      "sub": "asked",
+      "question": "pregnancy",
+      "note": "Month of pregnancy, and whether it is the first, on pumsavana, simanta and garbhadhana.",
+      "label": "The child has quickened (moved)",
+      "group": "family",
+      "kind": "bool"
+    },
+    "pregnancy.quickening_occurred": {
+      "bucket": "GENUINE",
+      "sub": "asked",
+      "question": "pregnancy",
+      "note": "Month of pregnancy, and whether it is the first, on pumsavana, simanta and garbhadhana.",
+      "label": "The child has quickened (moved)",
+      "group": "family",
+      "kind": "bool"
+    },
+    "region.ganga_godavari_band": {
+      "bucket": "AUTO",
+      "sub": "place",
+      "question": null,
+      "note": "From the event coordinates (Ganga, Godavari, Bhagirathi, and the named regions). Never asked.",
+      "label": "The place lies between the Ganga and Godavari",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "region.godavari_bhagirathi_band": {
+      "bucket": "AUTO",
+      "sub": "place",
+      "question": null,
+      "note": "From the event coordinates (Ganga, Godavari, Bhagirathi, and the named regions). Never asked.",
+      "label": "The place lies between the Godavari and Bhagirathi",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "region.name": {
+      "bucket": "AUTO",
+      "sub": "place",
+      "question": null,
+      "note": "From the event coordinates (Ganga, Godavari, Bhagirathi, and the named regions). Never asked.",
+      "label": "Region",
+      "group": "occasion",
+      "kind": "choice"
+    },
+    "region.north_bhagirathi_or_south_godavari": {
+      "bucket": "AUTO",
+      "sub": "place",
+      "question": null,
+      "note": "From the event coordinates (Ganga, Godavari, Bhagirathi, and the named regions). Never asked.",
+      "label": "The place lies north of the Bhagirathi or south of the Godavari",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "return.is_royal_victory": {
+      "bucket": "DROP",
+      "sub": "performer_state",
+      "question": null,
+      "note": "Safe default: an ordinary householder, not a king, not in battle, wife or mother not assumed pregnant.",
+      "label": "A king returning in victory",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "rite": {
+      "bucket": "DEFAULT",
+      "sub": "rite",
+      "question": null,
+      "note": "Default follows the rite already chosen on the activity (buy vs sell, lend vs borrow) or “other / ordinary”.",
+      "label": "Which part of the rite",
+      "group": "occasion",
+      "kind": "choice"
+    },
+    "rite.with_simanta": {
+      "bucket": "DEFAULT",
+      "sub": "combined_rite",
+      "question": null,
+      "note": "Default matches why the user opened the activity (keshanta implies Veda study is finished; a new pratishtha is not a re-installation; rites are not combined unless chosen).",
+      "label": "Done together with simantonnayana",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "rite.with_upanayana": {
+      "bucket": "DEFAULT",
+      "sub": "combined_rite",
+      "question": null,
+      "note": "Default matches why the user opened the activity (keshanta implies Veda study is finished; a new pratishtha is not a re-installation; rites are not combined unless chosen).",
+      "label": "Done together with the thread ceremony",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "sankranti.nadis_distance": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "Nadis from the Sun's sign change",
+      "group": "day",
+      "kind": "int"
+    },
+    "scope.actor": {
+      "bucket": "DROP",
+      "sub": "performer_state",
+      "question": null,
+      "note": "Safe default: an ordinary householder, not a king, not in battle, wife or mother not assumed pregnant.",
+      "label": "Who travels",
+      "group": "occasion",
+      "kind": "choice"
+    },
+    "season.herbs_appeared": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "The herbs have appeared (start of the rains)",
+      "group": "day",
+      "kind": "bool"
+    },
+    "season.start_of_rains": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "It is the start of the rains",
+      "group": "day",
+      "kind": "bool"
+    },
+    "shaving.occasion": {
+      "bucket": "DROP",
+      "sub": "procedure",
+      "question": null,
+      "note": "Ritual-procedure and object details that do not decide civil timing for a normal user. Default: other / unset / false.",
+      "label": "Reason for the shave",
+      "group": "occasion",
+      "kind": "choice"
+    },
+    "sky.stars_fading": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "The stars are fading (dawn)",
+      "group": "day",
+      "kind": "bool"
+    },
+    "sowing.kind": {
+      "bucket": "DEFAULT",
+      "sub": "rite",
+      "question": null,
+      "note": "Default follows the rite already chosen on the activity (buy vs sell, lend vs borrow) or “other / ordinary”.",
+      "label": "Sowing",
+      "group": "occasion",
+      "kind": "choice"
+    },
+    "student.veda_study_finished": {
+      "bucket": "DEFAULT",
+      "sub": "combined_rite",
+      "question": null,
+      "note": "Default matches why the user opened the activity (keshanta implies Veda study is finished; a new pratishtha is not a re-installation; rites are not combined unless chosen).",
+      "label": "The student has finished Veda study",
+      "group": "person",
+      "kind": "bool"
+    },
+    "subject.is_eldest_child": {
+      "bucket": "DROP",
+      "sub": "eldest",
+      "question": null,
+      "note": "Safe default: false (do not apply first-born or eldest-only rules unless the kundli already says so).",
+      "label": "The person is the eldest child",
+      "group": "person",
+      "kind": "bool"
+    },
+    "subject.is_first_born": {
+      "bucket": "DROP",
+      "sub": "eldest",
+      "question": null,
+      "note": "Safe default: false (do not apply first-born or eldest-only rules unless the kundli already says so).",
+      "label": "The person is the first-born child",
+      "group": "person",
+      "kind": "bool"
+    },
+    "subject.sex": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Taken from the Whose-event? profile gender when one is given. Never asked.",
+      "label": "The child is",
+      "group": "person",
+      "kind": "choice"
+    },
+    "subject.year_ordinal_from_birth": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "Year of life of the person, from birth",
+      "group": "person",
+      "kind": "int"
+    },
+    "subject.year_ordinal_from_conception": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "Year of life of the person, from conception",
+      "group": "person",
+      "kind": "int"
+    },
+    "sun.has_risen": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "The Sun has risen",
+      "group": "day",
+      "kind": "bool"
+    },
+    "sun.shines_on_great_tree_tops": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "The Sun shines on the tops of great trees",
+      "group": "day",
+      "kind": "bool"
+    },
+    "tithi.is_kshaya": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "The tithi is a kshaya (lost) tithi",
+      "group": "day",
+      "kind": "bool"
+    },
+    "tithi.touches_three_days": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Panchang, festivals, eclipses, season, day/night and lagna, computed for the place and the chosen date.",
+      "label": "The tithi touches three days",
+      "group": "day",
+      "kind": "bool"
+    },
+    "trade.side": {
+      "bucket": "DEFAULT",
+      "sub": "rite",
+      "question": null,
+      "note": "Default follows the rite already chosen on the activity (buy vs sell, lend vs borrow) or “other / ordinary”.",
+      "label": "You are",
+      "group": "occasion",
+      "kind": "choice"
+    },
+    "travel.is_long_journey": {
+      "bucket": "DEFAULT",
+      "sub": "journey",
+      "question": null,
+      "note": "Default: a real journey (not a same-day errand). For dviragamana, the bride travels with her husband.",
+      "label": "It is a long journey",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "travel.kind": {
+      "bucket": "DEFAULT",
+      "sub": "ritual_knowledge",
+      "question": null,
+      "note": "ritukala, kind of journey, and the upanayana date are ritual or technical facts. Not asked. Ritukala and the journey kind stay unset (ordinary departure; garbhadhana is doable in general in the fertile window). Later samskaras default to upanayana already done.",
+      "label": "Kind of journey",
+      "group": "occasion",
+      "kind": "choice"
+    },
+    "travel.over_one_gavyuti": {
+      "bucket": "DEFAULT",
+      "sub": "journey",
+      "question": null,
+      "note": "Default: a real journey (not a same-day errand). For dviragamana, the bride travels with her husband.",
+      "label": "The journey is longer than one gavyuti (about 3 km)",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "travel.same_day_return": {
+      "bucket": "DEFAULT",
+      "sub": "journey",
+      "question": null,
+      "note": "Default: a real journey (not a same-day errand). For dviragamana, the bride travels with her husband.",
+      "label": "Returning home the same day",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "tree.kind": {
+      "bucket": "DEFAULT",
+      "sub": "rite",
+      "question": null,
+      "note": "Default follows the rite already chosen on the activity (buy vs sell, lend vs borrow) or “other / ordinary”.",
+      "label": "Kind of tree",
+      "group": "occasion",
+      "kind": "choice"
+    },
+    "upakarma.is_first": {
+      "bucket": "DEFAULT",
+      "sub": "combined_rite",
+      "question": null,
+      "note": "Default matches why the user opened the activity (keshanta implies Veda study is finished; a new pratishtha is not a re-installation; rites are not combined unless chosen).",
+      "label": "It is the first upakarma",
+      "group": "occasion",
+      "kind": "bool"
+    },
+    "upanayana.done": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "The thread ceremony has been done",
+      "group": "person",
+      "kind": "bool"
+    },
+    "upanayana.is_overdue": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "The thread ceremony is overdue",
+      "group": "dates",
+      "kind": "bool"
+    },
+    "upanayana.one_year_elapsed": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "A year has passed since the thread ceremony",
+      "group": "dates",
+      "kind": "bool"
+    },
+    "upanayana.six_months_elapsed": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Filled automatically once a birth date, event date, pregnancy month, death date, or varna is known. Not a separate question.",
+      "label": "Six months have passed since the thread ceremony",
+      "group": "dates",
+      "kind": "bool"
+    },
+    "venus.in_own_friend_or_exaltation_sign": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Planet states from nirnay (combustion orbs, speed, visibility, weekday-lord in lagna). Never asked.",
+      "label": "Venus is in its own, a friend's or its exaltation sign",
+      "group": "planets",
+      "kind": "bool"
+    },
+    "venus.relative_position": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Planet states from nirnay (combustion orbs, speed, visibility, weekday-lord in lagna). Never asked.",
+      "label": "Where Venus stands for the journey",
+      "group": "planets",
+      "kind": "choice"
+    },
+    "venus.visible_side": {
+      "bucket": "AUTO",
+      "sub": "sky",
+      "question": null,
+      "note": "Planet states from nirnay (combustion orbs, speed, visibility, weekday-lord in lagna). Never asked.",
+      "label": "Side where Venus is seen",
+      "group": "planets",
+      "kind": "choice"
+    },
+    "wearer.is_child": {
+      "bucket": "DROP",
+      "sub": "procedure",
+      "question": null,
+      "note": "Ritual-procedure and object details that do not decide civil timing for a normal user. Default: other / unset / false.",
+      "label": "The one who wears it is a child",
+      "group": "person",
+      "kind": "bool"
+    },
+    "wearer.sex": {
+      "bucket": "AUTO",
+      "sub": "derived",
+      "question": null,
+      "note": "Taken from the Whose-event? profile gender when one is given. Never asked.",
+      "label": "The one who wears it is",
+      "group": "person",
+      "kind": "choice"
+    },
+    "weather.windy": {
+      "bucket": "DROP",
+      "sub": "omens",
+      "question": null,
+      "note": "Observational omens and portents are not invented and not asked. Default: false / absent.",
+      "label": "It is windy",
+      "group": "day",
+      "kind": "bool"
+    },
+    "well.location": {
+      "bucket": "DROP",
+      "sub": "procedure",
+      "question": null,
+      "note": "Ritual-procedure and object details that do not decide civil timing for a normal user. Default: other / unset / false.",
+      "label": "Where the well is",
+      "group": "occasion",
+      "kind": "choice"
+    },
+    "wife.bathed_after_menses": {
+      "bucket": "DEFAULT",
+      "sub": "ritual_knowledge",
+      "question": null,
+      "note": "ritukala, kind of journey, and the upanayana date are ritual or technical facts. Not asked. Ritukala and the journey kind stay unset (ordinary departure; garbhadhana is doable in general in the fertile window). Later samskaras default to upanayana already done.",
+      "label": "The wife has bathed after her period",
+      "group": "family",
+      "kind": "bool"
+    },
+    "wife.in_rtukala": {
+      "bucket": "DEFAULT",
+      "sub": "ritual_knowledge",
+      "question": null,
+      "note": "ritukala, kind of journey, and the upanayana date are ritual or technical facts. Not asked. Ritukala and the journey kind stay unset (ordinary departure; garbhadhana is doable in general in the fertile window). Later samskaras default to upanayana already done.",
+      "label": "The wife is in her fertile season (ritukala)",
+      "group": "family",
+      "kind": "bool"
+    },
+    "wife.is_menstruating": {
+      "bucket": "DEFAULT",
+      "sub": "ritual_knowledge",
+      "question": null,
+      "note": "ritukala, kind of journey, and the upanayana date are ritual or technical facts. Not asked. Ritukala and the journey kind stay unset (ordinary departure; garbhadhana is doable in general in the fertile window). Later samskaras default to upanayana already done.",
+      "label": "The wife is menstruating",
+      "group": "family",
+      "kind": "bool"
+    },
+    "wife.rtumati_flow_stopped": {
+      "bucket": "DEFAULT",
+      "sub": "ritual_knowledge",
+      "question": null,
+      "note": "ritukala, kind of journey, and the upanayana date are ritual or technical facts. Not asked. Ritukala and the journey kind stay unset (ordinary departure; garbhadhana is doable in general in the fertile window). Later samskaras default to upanayana already done.",
+      "label": "The wife's monthly flow has stopped",
+      "group": "family",
+      "kind": "bool"
+    },
+    "wish.avoid_daughter": {
+      "bucket": "DROP",
+      "sub": "wish",
+      "question": null,
+      "note": "Safe default: false (not a special-wish form of the rite).",
+      "label": "Wish: to avoid a daughter",
+      "group": "family",
+      "kind": "bool"
+    },
+    "wish.daughter": {
+      "bucket": "DROP",
+      "sub": "wish",
+      "question": null,
+      "note": "Safe default: false (not a special-wish form of the rite).",
+      "label": "A daughter is wished for",
+      "group": "family",
+      "kind": "bool"
+    },
+    "wish.daughter_dear_to_husband": {
+      "bucket": "DROP",
+      "sub": "wish",
+      "question": null,
+      "note": "Safe default: false (not a special-wish form of the rite).",
+      "label": "Wish: the daughter dear to her husband",
+      "group": "family",
+      "kind": "bool"
+    },
+    "wish.kamya": {
+      "bucket": "DROP",
+      "sub": "wish",
+      "question": null,
+      "note": "Safe default: false (not a special-wish form of the rite).",
+      "label": "The rite is done for a particular wish",
+      "group": "family",
+      "kind": "bool"
+    },
+    "wish.learning": {
+      "bucket": "DROP",
+      "sub": "wish",
+      "question": null,
+      "note": "Safe default: false (not a special-wish form of the rite).",
+      "label": "Wish: learning (Vedic study)",
+      "group": "family",
+      "kind": "bool"
+    },
+    "wish.son": {
+      "bucket": "DROP",
+      "sub": "wish",
+      "question": null,
+      "note": "Safe default: false (not a special-wish form of the rite).",
+      "label": "A son is wished for",
+      "group": "family",
+      "kind": "bool"
+    },
+    "yajna.type": {
+      "bucket": "DEFAULT",
+      "sub": "rite",
+      "question": null,
+      "note": "Default follows the rite already chosen on the activity (buy vs sell, lend vs borrow) or “other / ordinary”.",
+      "label": "Kind of sacrifice",
+      "group": "occasion",
+      "kind": "choice"
+    }
+  },
+  "activities": [
+    {
+      "id": "annaprashana",
+      "title": "Annaprashana",
+      "before": 13,
+      "after": 0,
+      "questions": [],
+      "people": [
+        {
+          "id": "child",
+          "label": "The child"
+        }
+      ],
+      "core": 7,
+      "extended": 6,
+      "auto": 9,
+      "default": 1,
+      "genuine_fields": 1,
+      "drop": 2
+    },
+    {
+      "id": "bath_after_illness",
+      "title": "Bath after illness",
+      "before": 5,
+      "after": 0,
+      "questions": [],
+      "people": [
+        {
+          "id": "doer",
+          "label": "Whose event is this"
+        }
+      ],
+      "core": 0,
+      "extended": 5,
+      "auto": 4,
+      "default": 0,
+      "genuine_fields": 1,
+      "drop": 0
+    },
+    {
+      "id": "bhoomi_pujan_shilanyas",
+      "title": "Bhoomi pujan and shilanyas",
+      "before": 13,
+      "after": 0,
+      "questions": [],
+      "people": [
+        {
+          "id": "doer",
+          "label": "Whose event is this"
+        }
+      ],
+      "core": 4,
+      "extended": 9,
+      "auto": 7,
+      "default": 1,
+      "genuine_fields": 1,
+      "drop": 4
+    },
+    {
+      "id": "boat_building",
+      "title": "Boat building",
+      "before": 2,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 0,
+      "extended": 2,
+      "auto": 1,
+      "default": 1,
+      "genuine_fields": 0,
+      "drop": 0
+    },
+    {
+      "id": "bride_entry",
+      "title": "Bride's entry into the husband's house",
+      "before": 19,
+      "after": 1,
+      "questions": [
+        "marriage_date"
+      ],
+      "people": [
+        {
+          "id": "bride",
+          "label": "The bride"
+        },
+        {
+          "id": "groom",
+          "label": "The groom"
+        }
+      ],
+      "core": 9,
+      "extended": 10,
+      "auto": 15,
+      "default": 1,
+      "genuine_fields": 3,
+      "drop": 0
+    },
+    {
+      "id": "business_shop_opening",
+      "title": "Opening a shop or business",
+      "before": 4,
+      "after": 0,
+      "questions": [],
+      "people": [
+        {
+          "id": "doer",
+          "label": "Whose event is this"
+        }
+      ],
+      "core": 0,
+      "extended": 4,
+      "auto": 2,
+      "default": 1,
+      "genuine_fields": 0,
+      "drop": 1
+    },
+    {
+      "id": "cattle_trade",
+      "title": "Cattle trade",
+      "before": 3,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 0,
+      "extended": 3,
+      "auto": 1,
+      "default": 1,
+      "genuine_fields": 0,
+      "drop": 1
+    },
+    {
+      "id": "chhathi_shashthi_puja",
+      "title": "Chhathi (Shashthi) puja",
+      "before": 2,
+      "after": 0,
+      "questions": [],
+      "people": [
+        {
+          "id": "child",
+          "label": "The child"
+        }
+      ],
+      "core": 1,
+      "extended": 1,
+      "auto": 1,
+      "default": 0,
+      "genuine_fields": 1,
+      "drop": 0
+    },
+    {
+      "id": "coin_minting",
+      "title": "Coin minting",
+      "before": 1,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 0,
+      "extended": 1,
+      "auto": 1,
+      "default": 0,
+      "genuine_fields": 0,
+      "drop": 0
+    },
+    {
+      "id": "contracts",
+      "title": "Contracts",
+      "before": 2,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 1,
+      "extended": 1,
+      "auto": 1,
+      "default": 1,
+      "genuine_fields": 0,
+      "drop": 0
+    },
+    {
+      "id": "cradling",
+      "title": "Cradling",
+      "before": 4,
+      "after": 0,
+      "questions": [],
+      "people": [
+        {
+          "id": "child",
+          "label": "The child"
+        }
+      ],
+      "core": 2,
+      "extended": 2,
+      "auto": 3,
+      "default": 0,
+      "genuine_fields": 1,
+      "drop": 0
+    },
+    {
+      "id": "debt_repayment",
+      "title": "Repaying a debt",
+      "before": 1,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 0,
+      "extended": 1,
+      "auto": 1,
+      "default": 0,
+      "genuine_fields": 0,
+      "drop": 0
+    },
+    {
+      "id": "diksha",
+      "title": "Diksha",
+      "before": 5,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 0,
+      "extended": 5,
+      "auto": 5,
+      "default": 0,
+      "genuine_fields": 0,
+      "drop": 0
+    },
+    {
+      "id": "dviragamana",
+      "title": "Dviragamana",
+      "before": 7,
+      "after": 1,
+      "questions": [
+        "marriage_date"
+      ],
+      "people": [],
+      "core": 2,
+      "extended": 5,
+      "auto": 5,
+      "default": 1,
+      "genuine_fields": 1,
+      "drop": 0
+    },
+    {
+      "id": "garbhadhana",
+      "title": "Garbhadhana",
+      "before": 18,
+      "after": 1,
+      "questions": [
+        "pregnancy"
+      ],
+      "people": [
+        {
+          "id": "mother",
+          "label": "The mother"
+        }
+      ],
+      "core": 10,
+      "extended": 8,
+      "auto": 6,
+      "default": 5,
+      "genuine_fields": 1,
+      "drop": 6
+    },
+    {
+      "id": "gold_jewellery_purchase",
+      "title": "Buying gold or jewellery",
+      "before": 2,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 1,
+      "extended": 1,
+      "auto": 1,
+      "default": 1,
+      "genuine_fields": 0,
+      "drop": 0
+    },
+    {
+      "id": "grain_storage",
+      "title": "Storing grain",
+      "before": 2,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 0,
+      "extended": 2,
+      "auto": 1,
+      "default": 1,
+      "genuine_fields": 0,
+      "drop": 0
+    },
+    {
+      "id": "griha_pravesh_after_travel",
+      "title": "Entering the house after travel",
+      "before": 7,
+      "after": 1,
+      "questions": [
+        "depart_return"
+      ],
+      "people": [],
+      "core": 4,
+      "extended": 3,
+      "auto": 3,
+      "default": 1,
+      "genuine_fields": 1,
+      "drop": 2
+    },
+    {
+      "id": "griha_pravesh_new",
+      "title": "Griha pravesh (new house)",
+      "before": 9,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 3,
+      "extended": 6,
+      "auto": 6,
+      "default": 0,
+      "genuine_fields": 1,
+      "drop": 2
+    },
+    {
+      "id": "griha_pravesh_old",
+      "title": "Entering an old or repaired house",
+      "before": 2,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 1,
+      "extended": 1,
+      "auto": 2,
+      "default": 0,
+      "genuine_fields": 0,
+      "drop": 0
+    },
+    {
+      "id": "harvest",
+      "title": "Harvest",
+      "before": 3,
+      "after": 0,
+      "questions": [],
+      "people": [
+        {
+          "id": "doer",
+          "label": "Whose event is this"
+        }
+      ],
+      "core": 0,
+      "extended": 3,
+      "auto": 2,
+      "default": 0,
+      "genuine_fields": 1,
+      "drop": 0
+    },
+    {
+      "id": "idol_pratishtha",
+      "title": "Idol pratishtha",
+      "before": 13,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 3,
+      "extended": 10,
+      "auto": 5,
+      "default": 1,
+      "genuine_fields": 0,
+      "drop": 7
+    },
+    {
+      "id": "jatakarma",
+      "title": "Jatakarma",
+      "before": 7,
+      "after": 0,
+      "questions": [],
+      "people": [
+        {
+          "id": "child",
+          "label": "The child"
+        }
+      ],
+      "core": 4,
+      "extended": 3,
+      "auto": 4,
+      "default": 0,
+      "genuine_fields": 1,
+      "drop": 2
+    },
+    {
+      "id": "jewellery_manufacture",
+      "title": "Making jewellery",
+      "before": 2,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 0,
+      "extended": 2,
+      "auto": 2,
+      "default": 0,
+      "genuine_fields": 0,
+      "drop": 0
+    },
+    {
+      "id": "jewellery_wearing",
+      "title": "Wearing jewellery",
+      "before": 7,
+      "after": 0,
+      "questions": [],
+      "people": [
+        {
+          "id": "doer",
+          "label": "Whose event is this"
+        }
+      ],
+      "core": 0,
+      "extended": 7,
+      "auto": 5,
+      "default": 0,
+      "genuine_fields": 0,
+      "drop": 2
+    },
+    {
+      "id": "karnavedha",
+      "title": "Karnavedha",
+      "before": 13,
+      "after": 0,
+      "questions": [],
+      "people": [
+        {
+          "id": "child",
+          "label": "The child"
+        }
+      ],
+      "core": 5,
+      "extended": 8,
+      "auto": 10,
+      "default": 0,
+      "genuine_fields": 3,
+      "drop": 0
+    },
+    {
+      "id": "keshanta",
+      "title": "Keshanta",
+      "before": 6,
+      "after": 0,
+      "questions": [],
+      "people": [
+        {
+          "id": "doer",
+          "label": "Whose event is this"
+        }
+      ],
+      "core": 6,
+      "extended": 0,
+      "auto": 4,
+      "default": 2,
+      "genuine_fields": 0,
+      "drop": 0
+    },
+    {
+      "id": "legal_matters",
+      "title": "Legal matters",
+      "before": 3,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 0,
+      "extended": 3,
+      "auto": 2,
+      "default": 0,
+      "genuine_fields": 0,
+      "drop": 1
+    },
+    {
+      "id": "loans",
+      "title": "Loans",
+      "before": 4,
+      "after": 0,
+      "questions": [],
+      "people": [
+        {
+          "id": "doer",
+          "label": "Whose event is this"
+        }
+      ],
+      "core": 0,
+      "extended": 4,
+      "auto": 1,
+      "default": 2,
+      "genuine_fields": 1,
+      "drop": 0
+    },
+    {
+      "id": "medicine_preparation",
+      "title": "Preparing medicine",
+      "before": 1,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 0,
+      "extended": 1,
+      "auto": 1,
+      "default": 0,
+      "genuine_fields": 0,
+      "drop": 0
+    },
+    {
+      "id": "mundan_chudakarana",
+      "title": "Mundan (chudakarana)",
+      "before": 28,
+      "after": 0,
+      "questions": [],
+      "people": [
+        {
+          "id": "child",
+          "label": "The child"
+        }
+      ],
+      "core": 20,
+      "extended": 8,
+      "auto": 17,
+      "default": 2,
+      "genuine_fields": 4,
+      "drop": 5
+    },
+    {
+      "id": "namkarana",
+      "title": "Namkarana",
+      "before": 11,
+      "after": 0,
+      "questions": [],
+      "people": [
+        {
+          "id": "child",
+          "label": "The child"
+        }
+      ],
+      "core": 7,
+      "extended": 4,
+      "auto": 8,
+      "default": 1,
+      "genuine_fields": 2,
+      "drop": 0
+    },
+    {
+      "id": "new_clothes",
+      "title": "New clothes",
+      "before": 6,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 0,
+      "extended": 6,
+      "auto": 2,
+      "default": 0,
+      "genuine_fields": 0,
+      "drop": 4
+    },
+    {
+      "id": "new_grain_eating",
+      "title": "Eating new grain",
+      "before": 4,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 1,
+      "extended": 3,
+      "auto": 4,
+      "default": 0,
+      "genuine_fields": 0,
+      "drop": 0
+    },
+    {
+      "id": "new_job",
+      "title": "Starting a new job",
+      "before": 1,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 0,
+      "extended": 1,
+      "auto": 1,
+      "default": 0,
+      "genuine_fields": 0,
+      "drop": 0
+    },
+    {
+      "id": "nishkramana",
+      "title": "Nishkramana",
+      "before": 9,
+      "after": 0,
+      "questions": [],
+      "people": [
+        {
+          "id": "child",
+          "label": "The child"
+        }
+      ],
+      "core": 6,
+      "extended": 3,
+      "auto": 7,
+      "default": 0,
+      "genuine_fields": 1,
+      "drop": 1
+    },
+    {
+      "id": "ploughing",
+      "title": "Ploughing",
+      "before": 1,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 0,
+      "extended": 1,
+      "auto": 1,
+      "default": 0,
+      "genuine_fields": 0,
+      "drop": 0
+    },
+    {
+      "id": "property_purchase",
+      "title": "Buying property",
+      "before": 3,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 1,
+      "extended": 2,
+      "auto": 2,
+      "default": 1,
+      "genuine_fields": 0,
+      "drop": 0
+    },
+    {
+      "id": "pumsavana",
+      "title": "Pumsavana",
+      "before": 9,
+      "after": 1,
+      "questions": [
+        "pregnancy"
+      ],
+      "people": [],
+      "core": 6,
+      "extended": 3,
+      "auto": 2,
+      "default": 1,
+      "genuine_fields": 6,
+      "drop": 0
+    },
+    {
+      "id": "royal_coronation",
+      "title": "Royal coronation",
+      "before": 7,
+      "after": 0,
+      "questions": [],
+      "people": [
+        {
+          "id": "doer",
+          "label": "Whose event is this"
+        }
+      ],
+      "core": 0,
+      "extended": 7,
+      "auto": 6,
+      "default": 0,
+      "genuine_fields": 1,
+      "drop": 0
+    },
+    {
+      "id": "sagai_vagdana",
+      "title": "Sagai (vagdana)",
+      "before": 5,
+      "after": 0,
+      "questions": [],
+      "people": [
+        {
+          "id": "bride",
+          "label": "The bride"
+        },
+        {
+          "id": "groom",
+          "label": "The groom"
+        }
+      ],
+      "core": 4,
+      "extended": 1,
+      "auto": 3,
+      "default": 0,
+      "genuine_fields": 2,
+      "drop": 0
+    },
+    {
+      "id": "samavartana",
+      "title": "Samavartana",
+      "before": 6,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 3,
+      "extended": 3,
+      "auto": 6,
+      "default": 0,
+      "genuine_fields": 0,
+      "drop": 0
+    },
+    {
+      "id": "shaving",
+      "title": "Shaving",
+      "before": 23,
+      "after": 0,
+      "questions": [],
+      "people": [
+        {
+          "id": "doer",
+          "label": "Whose event is this"
+        }
+      ],
+      "core": 4,
+      "extended": 19,
+      "auto": 6,
+      "default": 0,
+      "genuine_fields": 3,
+      "drop": 14
+    },
+    {
+      "id": "simantonnayana",
+      "title": "Simantonnayana",
+      "before": 12,
+      "after": 1,
+      "questions": [
+        "pregnancy"
+      ],
+      "people": [
+        {
+          "id": "mother",
+          "label": "The mother"
+        }
+      ],
+      "core": 8,
+      "extended": 4,
+      "auto": 6,
+      "default": 2,
+      "genuine_fields": 4,
+      "drop": 0
+    },
+    {
+      "id": "sowing",
+      "title": "Sowing",
+      "before": 2,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 0,
+      "extended": 2,
+      "auto": 1,
+      "default": 1,
+      "genuine_fields": 0,
+      "drop": 0
+    },
+    {
+      "id": "starting_medicine",
+      "title": "Starting medicine",
+      "before": 5,
+      "after": 0,
+      "questions": [],
+      "people": [
+        {
+          "id": "doer",
+          "label": "Whose event is this"
+        }
+      ],
+      "core": 0,
+      "extended": 5,
+      "auto": 3,
+      "default": 0,
+      "genuine_fields": 1,
+      "drop": 1
+    },
+    {
+      "id": "surgery_medical",
+      "title": "Surgery",
+      "before": 1,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 0,
+      "extended": 1,
+      "auto": 1,
+      "default": 0,
+      "genuine_fields": 0,
+      "drop": 0
+    },
+    {
+      "id": "travel",
+      "title": "Travel",
+      "before": 29,
+      "after": 1,
+      "questions": [
+        "direction"
+      ],
+      "people": [
+        {
+          "id": "doer",
+          "label": "Who is travelling"
+        }
+      ],
+      "core": 19,
+      "extended": 10,
+      "auto": 16,
+      "default": 2,
+      "genuine_fields": 6,
+      "drop": 5
+    },
+    {
+      "id": "tree_planting",
+      "title": "Planting a tree",
+      "before": 4,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 0,
+      "extended": 4,
+      "auto": 3,
+      "default": 1,
+      "genuine_fields": 0,
+      "drop": 0
+    },
+    {
+      "id": "upakarma",
+      "title": "Upakarma",
+      "before": 14,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 9,
+      "extended": 5,
+      "auto": 11,
+      "default": 3,
+      "genuine_fields": 0,
+      "drop": 0
+    },
+    {
+      "id": "upanayana",
+      "title": "Upanayana",
+      "before": 30,
+      "after": 0,
+      "questions": [],
+      "people": [
+        {
+          "id": "doer",
+          "label": "Whose event is this"
+        }
+      ],
+      "core": 21,
+      "extended": 9,
+      "auto": 21,
+      "default": 3,
+      "genuine_fields": 2,
+      "drop": 4
+    },
+    {
+      "id": "upaveshana",
+      "title": "Upaveshana",
+      "before": 2,
+      "after": 0,
+      "questions": [],
+      "people": [
+        {
+          "id": "child",
+          "label": "The child"
+        }
+      ],
+      "core": 1,
+      "extended": 1,
+      "auto": 2,
+      "default": 0,
+      "genuine_fields": 0,
+      "drop": 0
+    },
+    {
+      "id": "vastu_shanti",
+      "title": "Vastu shanti",
+      "before": 3,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 3,
+      "extended": 0,
+      "auto": 3,
+      "default": 0,
+      "genuine_fields": 0,
+      "drop": 0
+    },
+    {
+      "id": "vedarambha",
+      "title": "Vedarambha",
+      "before": 15,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 10,
+      "extended": 5,
+      "auto": 10,
+      "default": 0,
+      "genuine_fields": 0,
+      "drop": 5
+    },
+    {
+      "id": "vehicle_purchase",
+      "title": "Buying a vehicle",
+      "before": 3,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 0,
+      "extended": 3,
+      "auto": 1,
+      "default": 0,
+      "genuine_fields": 0,
+      "drop": 2
+    },
+    {
+      "id": "vidyarambha",
+      "title": "Vidyarambha",
+      "before": 7,
+      "after": 0,
+      "questions": [],
+      "people": [
+        {
+          "id": "doer",
+          "label": "Whose event is this"
+        }
+      ],
+      "core": 5,
+      "extended": 2,
+      "auto": 7,
+      "default": 0,
+      "genuine_fields": 0,
+      "drop": 0
+    },
+    {
+      "id": "vivah",
+      "title": "Vivah",
+      "before": 50,
+      "after": 1,
+      "questions": [
+        "death"
+      ],
+      "people": [
+        {
+          "id": "bride",
+          "label": "The bride"
+        },
+        {
+          "id": "groom",
+          "label": "The groom"
+        }
+      ],
+      "core": 42,
+      "extended": 8,
+      "auto": 27,
+      "default": 2,
+      "genuine_fields": 6,
+      "drop": 15
+    },
+    {
+      "id": "well_digging",
+      "title": "Digging a well",
+      "before": 5,
+      "after": 0,
+      "questions": [],
+      "people": [],
+      "core": 0,
+      "extended": 5,
+      "auto": 4,
+      "default": 0,
+      "genuine_fields": 0,
+      "drop": 1
+    },
+    {
+      "id": "yajna_havan",
+      "title": "Yajna or havan",
+      "before": 10,
+      "after": 0,
+      "questions": [],
+      "people": [
+        {
+          "id": "doer",
+          "label": "Whose event is this"
+        }
+      ],
+      "core": 7,
+      "extended": 3,
+      "auto": 8,
+      "default": 1,
+      "genuine_fields": 1,
+      "drop": 0
+    }
+  ],
+  "activities_with_zero_questions": 51,
+  "max_questions_on_an_activity": 1,
+  "sum_questions_before": 485,
+  "sum_questions_after": 8
+}

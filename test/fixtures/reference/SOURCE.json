@@ -1,0 +1,7 @@
+{
+  "panchang_core_commit": "08bb05ca2225b468575e46fbc45a9ec5d9f8283a",
+  "panchang_core_tag": "11.6.0",
+  "jme_mode": "jpl",
+  "kernel": "de440.bsp",
+  "generator": "tool/panchang_core_ref/gen_reference_outputs.sh"
+}

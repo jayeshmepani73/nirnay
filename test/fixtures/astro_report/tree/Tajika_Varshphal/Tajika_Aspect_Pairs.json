@@ -1,0 +1,149 @@
+{
+  "Sun-Moon": {
+    "aspect_type": "Neutral",
+    "ithasala": false,
+    "ithasala_aspect": null,
+    "eshapha": false,
+    "eshapha_aspect": null
+  },
+  "Sun-Mars": {
+    "aspect_type": "Conjunction",
+    "ithasala": false,
+    "ithasala_aspect": null,
+    "eshapha": false,
+    "eshapha_aspect": null
+  },
+  "Sun-Mercury": {
+    "aspect_type": "Neutral",
+    "ithasala": false,
+    "ithasala_aspect": null,
+    "eshapha": false,
+    "eshapha_aspect": null
+  },
+  "Sun-Jupiter": {
+    "aspect_type": "Neutral",
+    "ithasala": false,
+    "ithasala_aspect": null,
+    "eshapha": false,
+    "eshapha_aspect": null
+  },
+  "Sun-Venus": {
+    "aspect_type": "Friendly",
+    "ithasala": false,
+    "ithasala_aspect": null,
+    "eshapha": false,
+    "eshapha_aspect": null
+  },
+  "Sun-Saturn": {
+    "aspect_type": "Friendly",
+    "ithasala": false,
+    "ithasala_aspect": null,
+    "eshapha": false,
+    "eshapha_aspect": null
+  },
+  "Moon-Mars": {
+    "aspect_type": "Neutral",
+    "ithasala": false,
+    "ithasala_aspect": null,
+    "eshapha": false,
+    "eshapha_aspect": null
+  },
+  "Moon-Mercury": {
+    "aspect_type": "Friendly",
+    "ithasala": false,
+    "ithasala_aspect": null,
+    "eshapha": false,
+    "eshapha_aspect": null
+  },
+  "Moon-Jupiter": {
+    "aspect_type": "Hostile",
+    "ithasala": true,
+    "ithasala_aspect": "Hostile",
+    "eshapha": false,
+    "eshapha_aspect": null
+  },
+  "Moon-Venus": {
+    "aspect_type": "Hostile",
+    "ithasala": true,
+    "ithasala_aspect": "Hostile",
+    "eshapha": false,
+    "eshapha_aspect": null
+  },
+  "Moon-Saturn": {
+    "aspect_type": "Neutral",
+    "ithasala": false,
+    "ithasala_aspect": null,
+    "eshapha": false,
+    "eshapha_aspect": null
+  },
+  "Mars-Mercury": {
+    "aspect_type": "Neutral",
+    "ithasala": false,
+    "ithasala_aspect": null,
+    "eshapha": false,
+    "eshapha_aspect": null
+  },
+  "Mars-Jupiter": {
+    "aspect_type": "Neutral",
+    "ithasala": false,
+    "ithasala_aspect": null,
+    "eshapha": false,
+    "eshapha_aspect": null
+  },
+  "Mars-Venus": {
+    "aspect_type": "Friendly",
+    "ithasala": true,
+    "ithasala_aspect": "Friendly",
+    "eshapha": false,
+    "eshapha_aspect": null
+  },
+  "Mars-Saturn": {
+    "aspect_type": "Friendly",
+    "ithasala": false,
+    "ithasala_aspect": null,
+    "eshapha": false,
+    "eshapha_aspect": null
+  },
+  "Mercury-Jupiter": {
+    "aspect_type": "Friendly",
+    "ithasala": false,
+    "ithasala_aspect": null,
+    "eshapha": true,
+    "eshapha_aspect": "Friendly"
+  },
+  "Mercury-Venus": {
+    "aspect_type": "Neutral",
+    "ithasala": false,
+    "ithasala_aspect": null,
+    "eshapha": false,
+    "eshapha_aspect": null
+  },
+  "Mercury-Saturn": {
+    "aspect_type": "Hostile",
+    "ithasala": false,
+    "ithasala_aspect": null,
+    "eshapha": false,
+    "eshapha_aspect": null
+  },
+  "Jupiter-Venus": {
+    "aspect_type": "Hostile",
+    "ithasala": true,
+    "ithasala_aspect": "Hostile",
+    "eshapha": false,
+    "eshapha_aspect": null
+  },
+  "Jupiter-Saturn": {
+    "aspect_type": "Neutral",
+    "ithasala": false,
+    "ithasala_aspect": null,
+    "eshapha": false,
+    "eshapha_aspect": null
+  },
+  "Venus-Saturn": {
+    "aspect_type": "Friendly",
+    "ithasala": false,
+    "ithasala_aspect": null,
+    "eshapha": true,
+    "eshapha_aspect": "Friendly"
+  }
+}

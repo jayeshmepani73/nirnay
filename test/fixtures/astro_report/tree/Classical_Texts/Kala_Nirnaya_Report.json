@@ -1,0 +1,79 @@
+{
+  "Ekadashi_Smarta": {
+    "tradition": "Smarta",
+    "ekadashi_start_jd": 2461098.3,
+    "ekadashi_end_jd": 2461099.4,
+    "dashami_end_jd": 2461098.2,
+    "sunrise_jd": 2461098.75,
+    "arunodaya_jd": 2461098.683333333,
+    "status": "Shuddha_Ekadashi",
+    "fasting_day": "Today",
+    "logic_trace": [
+      "dashami_at_sunrise = (dashami_end > sunrise) = False",
+      "ekadashi_at_sunrise = True",
+      "DECISION: Shuddha Ekadashi (Smarta)"
+    ],
+    "ekadashi_at_sunrise": true,
+    "ekadashi_at_next_sunrise": false,
+    "ekadashi_at_previous_sunrise": false,
+    "dashami_start_jd": null,
+    "dashami_at_sunrise": false,
+    "dashami_at_previous_sunrise": false,
+    "is_dashami_kshaya": false,
+    "dvadashi_end_jd": null,
+    "third_sunrise_jd": 2461100.75,
+    "dvadashi_at_next_sunrise": false,
+    "dvadashi_at_third_sunrise": false,
+    "is_dvadashi_vriddhi": false,
+    "is_dvadashi_kshaya": false,
+    "is_following_paksha_end_vriddhi": false
+  },
+  "Ekadashi_Vaishnava": {
+    "tradition": "Vaishnava",
+    "ekadashi_start_jd": 2461098.3,
+    "ekadashi_end_jd": 2461099.4,
+    "dashami_end_jd": 2461098.2,
+    "sunrise_jd": 2461098.75,
+    "arunodaya_jd": 2461098.683333333,
+    "status": "Shuddha_Ekadashi",
+    "fasting_day": "Today",
+    "logic_trace": [
+      "dashami_at_arunodaya = (dashami_end > arunodaya) = False",
+      "ekadashi_at_sunrise = True",
+      "DECISION: Pure Ekadashi (no Dashami vedha at Arunodaya)"
+    ],
+    "ekadashi_at_sunrise": true,
+    "ekadashi_at_next_sunrise": false,
+    "ekadashi_at_previous_sunrise": false,
+    "dashami_start_jd": null,
+    "dashami_at_sunrise": false,
+    "dashami_at_previous_sunrise": false,
+    "is_dashami_kshaya": false,
+    "dvadashi_end_jd": null,
+    "third_sunrise_jd": 2461100.75,
+    "dvadashi_at_next_sunrise": false,
+    "dvadashi_at_third_sunrise": false,
+    "is_dvadashi_vriddhi": false,
+    "is_dvadashi_kshaya": false,
+    "is_following_paksha_end_vriddhi": false,
+    "dashami_at_arunodaya": false,
+    "is_ekadashi_vriddhi": false,
+    "is_ekadashi_kshaya": false,
+    "case_key": "vaishnava_shuddha_clean"
+  },
+  "Punya_Kaal_Makara": {
+    "sankranti_name": "Makara",
+    "sankranti_jd": 2461098.5,
+    "punya_kaal_type": "Maha_Punya_Kaal",
+    "punya_kaal_start_jd": 2461098.2333333334,
+    "punya_kaal_end_jd": 2461099.0166666666,
+    "duration_ghatikas": 46.99999999254942,
+    "duration_minutes": 1127.999999821186,
+    "is_daytime_sankranti": false,
+    "ghati_pala_duration": {
+      "ghati": 46,
+      "pala": 59.999999552965164,
+      "total_minutes": 1127.999999821186
+    }
+  }
+}

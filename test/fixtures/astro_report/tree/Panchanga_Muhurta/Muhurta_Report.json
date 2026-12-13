@@ -1,0 +1,104 @@
+{
+  "Hora": {
+    "hora_number": 5,
+    "is_day_hora": true,
+    "ruler": "Venus",
+    "hora_duration_seconds": 3389,
+    "hora_duration_minutes": "56m 29s"
+  },
+  "Chogadiya": {
+    "mode": "Day",
+    "division": 4,
+    "name": "Udveg",
+    "is_auspicious": false,
+    "division_duration_minutes": "1h 24m 43.5s"
+  },
+  "Rahu_Kaal_Gulika_Yamaganda": {
+    "Rahu Kaal": {
+      "start": "09:45:21 AM",
+      "end": "11:10:04 AM",
+      "duration_min": "1h 24m 43.5s",
+      "start_iso": "31/10/2026 09:45:21 AM",
+      "end_iso": "31/10/2026 11:10:04 AM"
+    },
+    "Gulika": {
+      "start": "06:55:54 AM",
+      "end": "08:20:37 AM",
+      "duration_min": "1h 24m 43.5s",
+      "start_iso": "31/10/2026 06:55:54 AM",
+      "end_iso": "31/10/2026 08:20:37 AM"
+    },
+    "Yamaganda": {
+      "start": "01:59:31 PM",
+      "end": "03:24:15 PM",
+      "duration_min": "1h 24m 43.5s",
+      "start_iso": "31/10/2026 01:59:31 PM",
+      "end_iso": "31/10/2026 03:24:15 PM"
+    }
+  },
+  "Panchaka_Rahita": {
+    "sum": 44,
+    "remainder": 8,
+    "panchaka_name": "Roga Panchaka",
+    "description": "Inauspicious - Disease/Illness",
+    "is_auspicious": false
+  },
+  "Mahadoshas": [
+    {
+      "name": "Kujasthama",
+      "desc": "Mars in 8th House. Indicates accidents or sudden breaks.",
+      "severity": "High"
+    }
+  ],
+  "Tarabala": {
+    "source": "Muh\u016brta Chint\u0101ma\u1e47i / N\u0101rada Sa\u1e41hit\u0101",
+    "birth_nakshatra_idx": 21,
+    "transit_nakshatra_idx": 7,
+    "count": 14,
+    "tara_number": 5,
+    "tara_name": "Pratyak",
+    "tara_english": "Obstruction Star",
+    "tara_nature": "Inauspicious",
+    "is_tarabala_good": false,
+    "paryaya": 2,
+    "paryaya_rejected": false,
+    "rejection_reason": ""
+  },
+  "Chandrabala": {
+    "source": "Muh\u016brta Chint\u0101ma\u1e47i / K\u0101laprak\u0101\u015bik\u0101",
+    "birth_moon_sign_idx": 9,
+    "transit_moon_sign_idx": 2,
+    "house_from_moon": 6,
+    "nature": "Auspicious",
+    "effect": "Defeat of enemies",
+    "is_chandrabala_good": true,
+    "is_ashtama_chandra": false,
+    "auspicious_houses": [
+      1,
+      3,
+      6,
+      7,
+      10,
+      11
+    ],
+    "inauspicious_houses": [
+      2,
+      4,
+      5,
+      8,
+      9,
+      12
+    ]
+  },
+  "Abhijit_Muhurta": {
+    "source": "Muh\u016brta Chint\u0101ma\u1e47i / N\u0101rada Sa\u1e41hit\u0101",
+    "abhijit_start": "12:12:12 PM",
+    "abhijit_end": "12:57:23 PM",
+    "solar_noon": "12:34:48 PM",
+    "muhurta_duration_minutes": "45m 11.2s",
+    "muhurta_number": "8th of 15 (Abhijit)",
+    "nature": "Sarva Dosha Nashaka \u2014 destroys all doshas",
+    "suitable_for": "ALL auspicious activities (except funerals/antya-karma)",
+    "note": "Universally auspicious regardless of Tithi, Nakshatra, or Yoga"
+  }
+}

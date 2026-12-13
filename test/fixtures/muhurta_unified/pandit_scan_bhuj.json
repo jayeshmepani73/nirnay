@@ -1,0 +1,646 @@
+{
+  "vivah": {
+    "activity": "vivah",
+    "civil": [
+      2026,
+      12,
+      4
+    ],
+    "now_jd": 2461378.6875,
+    "now_ist": "2026-12-04T10:00:00+05:30",
+    "verdict": {
+      "status": "not_doable",
+      "text_status": "not_now",
+      "grade": null,
+      "caution": false,
+      "why": [
+        {
+          "ok": false,
+          "caution": false,
+          "dimension": "time of day",
+          "detail": "Weekday Friday and the 9th of the 15 day muhurtas or Weekday Friday and the 4th of the 15 day muhurtas",
+          "text": "Narada Purana (Purvabhaga 1.56, jyotisha)",
+          "id": "VIVAH-131f"
+        },
+        {
+          "ok": false,
+          "caution": false,
+          "dimension": "time of day and weekday",
+          "detail": "Narada Purana (Purvabhaga 1.56, jyotisha) does not accept Friday morning. The next good time is 4 Dec 2026, 12:41 to 13:02.",
+          "text": "",
+          "id": null
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "ayana",
+          "detail": "Ayana Dakshinayana",
+          "text": "Bharadvaja Grhyasutra",
+          "id": "VIVAH-108"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "ayana",
+          "detail": "Ayana Uttarayana or Ayana Dakshinayana",
+          "text": "Kalaprakasika",
+          "id": "VIVAH-P8-132"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "karana",
+          "detail": "Karana Bava, Balava, Kaulava, Taitila, Gara, Vanija",
+          "text": "Narada Purana (Purvabhaga 1.56, jyotisha)",
+          "id": "GEN-KARANA6"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "karana",
+          "detail": "not Karana Vishti",
+          "text": "Vivahapatala (Varahamihira)",
+          "id": "VIVAH-059b"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "lagna",
+          "detail": "Lagna Gemini, Virgo, Sagittarius, Pisces",
+          "text": "Agni Purana",
+          "id": "VIVAH-174"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "month",
+          "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Kartika, Margashirsha",
+          "text": "Nirnayasindhu",
+          "id": "VIVAH-031"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "month",
+          "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Kartika, Margashirsha",
+          "text": "Narada Purana (Purvabhaga 1.56, jyotisha)",
+          "id": "VIVAH-114"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "month",
+          "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Kartika, Margashirsha",
+          "text": "Jyotirnibandha (Shivaraja)",
+          "id": "VIVAH-P8-141a"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "month",
+          "detail": "any month",
+          "text": "Nirnayasindhu",
+          "id": "VIVAH-028"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "month",
+          "detail": "any month",
+          "text": "Baudhayana Grhyasutra",
+          "id": "VIVAH-103"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "nakshatra",
+          "detail": "Nakshatra Ashvini, Bharani, Krittika, Rohini, Mrigashira, Ardra, Punarvasu, Pushya, Ashlesha, Magha, Purva Phalguni, Uttara Phalguni, Hasta, Chitra, Swati, Vishakha, Anuradha, Jyeshtha, Mula, Purva Ashadha, Uttara Ashadha, Shravana, Dhanishtha, Shatabhisha, Purva Bhadrapada, Uttara Bhadrapada, Revati",
+          "text": "Apastamba Grhyasutra",
+          "id": "VIVAH-099"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "nakshatra",
+          "detail": "Nakshatra Hasta, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Swati, Anuradha, Mula, Revati, Rohini, Mrigashira, Magha",
+          "text": "Samskara Kaustubha (Anantadeva)",
+          "id": "VIVAH-P8-093"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "nakshatra",
+          "detail": "Nakshatra Mrigashira, Ashvini, Chitra, Pushya, Mula, Hasta",
+          "text": "Garuda Purana",
+          "id": "VIVAH-176"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "nakshatra",
+          "detail": "Nakshatra Mrigashira, Hasta, Mula, Anuradha, Magha, Rohini, Revati, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Swati",
+          "text": "Muhurta Chintamani",
+          "id": "VIVAH-001-P3C01"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "nakshatra",
+          "detail": "Nakshatra Mrigashira, Magha, Hasta, Anuradha, Mula, Ashvini, Swati, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Revati, Rohini",
+          "text": "Samskara Kaustubha (Anantadeva)",
+          "id": "VIVAH-P8-092"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "nakshatra",
+          "detail": "Nakshatra Mrigashira, Magha, Hasta, Anuradha, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Swati, Mula, Revati, Rohini",
+          "text": "Vivahapatala (Varahamihira)",
+          "id": "VIVAH-055"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "nakshatra",
+          "detail": "Nakshatra Mrigashira, Magha, Swati, Hasta, Rohini, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Mula, Anuradha, Revati",
+          "text": "Agni Purana",
+          "id": "VIVAH-169"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "nakshatra",
+          "detail": "Nakshatra Mula, Magha, Revati, Anuradha, Hasta",
+          "text": "Samskara Ratnamala (Bhatta Gopinatha Dikshita)",
+          "id": "VIVAH-P8-067b"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "nakshatra",
+          "detail": "Nakshatra Revati, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Anuradha, Swati, Mrigashira, Hasta, Magha, Mula, Rohini",
+          "text": "Narada Purana (Purvabhaga 1.56, jyotisha)",
+          "id": "VIVAH-126"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "nakshatra",
+          "detail": "Nakshatra Rohini, Mrigashira, Magha, Uttara Phalguni, Hasta, Swati, Anuradha, Mula, Uttara Ashadha, Uttara Bhadrapada, Revati",
+          "text": "Kalaprakasika",
+          "id": "VIVAH-P8-134"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "nakshatra",
+          "detail": "Nakshatra Rohini, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Mula, Swati, Hasta, Revati",
+          "text": "Agni Purana",
+          "id": "VIVAH-162"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "nakshatra",
+          "detail": "Nakshatra Rohini, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Revati, Mrigashira, Mula, Anuradha, Magha, Hasta, Swati",
+          "text": "Brhat Samhita (Varahamihira)",
+          "id": "VIVAH-P8-125"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "nakshatra",
+          "detail": "Nakshatra Rohini, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Revati, Mula, Swati, Mrigashira, Magha, Anuradha, Hasta",
+          "text": "Shighrabodha (with Hindi commentary)",
+          "id": "VIVAH-P8-145"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "nakshatra",
+          "detail": "Nakshatra Uttara Phalguni, Hasta, Chitra, Uttara Ashadha, Shravana, Dhanishtha, Uttara Bhadrapada, Revati, Ashvini, Swati, Mrigashira, Rohini",
+          "text": "Samskara Kaustubha (Anantadeva)",
+          "id": "VIVAH-P8-091c"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "nakshatra",
+          "detail": "Nakshatra Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Mula, Magha, Revati, Anuradha, Rohini, Mrigashira, Hasta, Swati",
+          "text": "Samskara Ganapati (Ramakrishna Pandit)",
+          "id": "VIVAH-P8-112"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "paksha",
+          "detail": "Paksha Krishna",
+          "text": "Bharadvaja Grhyasutra",
+          "id": "VIVAH-P8-029"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "time of day",
+          "detail": "Forenoon or the named time midday or afternoon",
+          "text": "Bharadvaja Grhyasutra",
+          "id": "VIVAH-P8-030"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "time of day",
+          "detail": "forenoon",
+          "text": "Gobhila Grhyasutra",
+          "id": "VIVAH-097c"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "tithi",
+          "detail": "Tithi 11, 2, 5, 7, 13, 3",
+          "text": "Samskara Ganapati (Ramakrishna Pandit)",
+          "id": "VIVAH-P8-108"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "weekday",
+          "detail": "Weekday Monday, Wednesday, Thursday, Friday",
+          "text": "Kalaprakasika",
+          "id": "VIVAH-P8-137a"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "weekday",
+          "detail": "Weekday Thursday, Friday, Wednesday",
+          "text": "Samskara Ratnamala (Bhatta Gopinatha Dikshita)",
+          "id": "VIVAH-P8-069a"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "weekday",
+          "detail": "Weekday Wednesday, Friday, Monday, Thursday",
+          "text": "Samskara Kaustubha (Anantadeva)",
+          "id": "VIVAH-P8-094"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "weekday",
+          "detail": "Weekday Wednesday, Thursday, Friday, Saturday",
+          "text": "Vivahapatala (Varahamihira)",
+          "id": "VIVAH-054b"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "weekday",
+          "detail": "Weekday Wednesday, Thursday, Monday, Friday",
+          "text": "Samskara Ganapati (Ramakrishna Pandit)",
+          "id": "VIVAH-P8-110"
+        }
+      ]
+    },
+    "windows": [
+      {
+        "start": 2461378.799558511,
+        "end": 2461378.8145388523,
+        "start_ist": "2026-12-04T12:41:21.855350+05:30",
+        "end_ist": "2026-12-04T13:02:56.156839+05:30",
+        "status": "doable",
+        "grade": "C",
+        "almanac_good": true,
+        "preferred": [
+          "Abhijit",
+          "Shubh"
+        ]
+      },
+      {
+        "start": 2461384.760536333,
+        "end": 2461384.8248666073,
+        "start_ist": "2026-12-10T11:45:10.339178+05:30",
+        "end_ist": "2026-12-10T13:17:48.474872+05:30",
+        "status": "doable",
+        "grade": "C",
+        "almanac_good": true,
+        "preferred": [
+          "Abhijit",
+          "Labh"
+        ]
+      },
+      {
+        "start": 2461388.8026723936,
+        "end": 2461388.8139451463,
+        "start_ist": "2026-12-14T12:45:50.894808+05:30",
+        "end_ist": "2026-12-14T13:02:04.860638+05:30",
+        "status": "doable",
+        "grade": "C",
+        "almanac_good": true,
+        "preferred": [
+          "Abhijit"
+        ]
+      }
+    ],
+    "rites": {
+      "marriage": {
+        "id": "marriage",
+        "label": "Marriage",
+        "status": "not_doable",
+        "text_status": "not_now",
+        "windows": [
+          {
+            "start": 2461378.799558511,
+            "end": 2461378.8145388523,
+            "start_ist": "2026-12-04T12:41:21.855350+05:30",
+            "end_ist": "2026-12-04T13:02:56.156839+05:30",
+            "status": "doable",
+            "grade": "C",
+            "almanac_good": true,
+            "preferred": [
+              "Abhijit",
+              "Shubh"
+            ]
+          },
+          {
+            "start": 2461384.760536333,
+            "end": 2461384.8248666073,
+            "start_ist": "2026-12-10T11:45:10.339178+05:30",
+            "end_ist": "2026-12-10T13:17:48.474872+05:30",
+            "status": "doable",
+            "grade": "C",
+            "almanac_good": true,
+            "preferred": [
+              "Abhijit",
+              "Labh"
+            ]
+          },
+          {
+            "start": 2461388.8026723936,
+            "end": 2461388.8139451463,
+            "start_ist": "2026-12-14T12:45:50.894808+05:30",
+            "end_ist": "2026-12-14T13:02:04.860638+05:30",
+            "status": "doable",
+            "grade": "C",
+            "almanac_good": true,
+            "preferred": [
+              "Abhijit"
+            ]
+          }
+        ]
+      },
+      "groom_goes_to_bride": {
+        "id": "groom_goes_to_bride",
+        "label": "The groom sets out to the bride",
+        "status": "not_doable",
+        "text_status": "not_now",
+        "windows": [
+          {
+            "start": 2461378.799558511,
+            "end": 2461378.8145388523,
+            "start_ist": "2026-12-04T12:41:21.855350+05:30",
+            "end_ist": "2026-12-04T13:02:56.156839+05:30",
+            "status": "doable",
+            "grade": "C",
+            "almanac_good": true,
+            "preferred": [
+              "Abhijit",
+              "Shubh"
+            ]
+          },
+          {
+            "start": 2461384.760536333,
+            "end": 2461384.8248666073,
+            "start_ist": "2026-12-10T11:45:10.339178+05:30",
+            "end_ist": "2026-12-10T13:17:48.474872+05:30",
+            "status": "doable",
+            "grade": "C",
+            "almanac_good": true,
+            "preferred": [
+              "Abhijit",
+              "Labh"
+            ]
+          },
+          {
+            "start": 2461388.8026723936,
+            "end": 2461388.8139451463,
+            "start_ist": "2026-12-14T12:45:50.894808+05:30",
+            "end_ist": "2026-12-14T13:02:04.860638+05:30",
+            "status": "doable",
+            "grade": "C",
+            "almanac_good": true,
+            "preferred": [
+              "Abhijit"
+            ]
+          }
+        ]
+      }
+    },
+    "days_scanned": 40
+  },
+  "travel": {
+    "activity": "travel",
+    "civil": [
+      2026,
+      12,
+      4
+    ],
+    "now_jd": 2461378.6875,
+    "now_ist": "2026-12-04T10:00:00+05:30",
+    "verdict": {
+      "status": "not_doable",
+      "text_status": "not_now",
+      "grade": null,
+      "caution": false,
+      "why": [
+        {
+          "ok": false,
+          "caution": false,
+          "dimension": "Jupiter",
+          "detail": "Jupiter sign Leo",
+          "text": "Samskara Ratnamala (Bhatta Gopinatha Dikshita)",
+          "id": "TRAVEL-P8-032"
+        },
+        {
+          "ok": false,
+          "caution": false,
+          "dimension": "adhika month",
+          "detail": "Month Pausha, Chaitra or adhika month or Jupiter sign Leo",
+          "text": "Samskara Ganapati (Ramakrishna Pandit)",
+          "id": "TRAVEL-P8-045a"
+        },
+        {
+          "ok": false,
+          "caution": false,
+          "dimension": "season",
+          "detail": "Some texts do not accept the Hemanta season. This is a caution; it does not rule the date out.",
+          "text": "",
+          "id": null
+        },
+        {
+          "ok": false,
+          "caution": false,
+          "dimension": "sun sign",
+          "detail": "Sun sign Pisces, Cancer, Scorpio",
+          "text": "Kalaprakasika",
+          "id": "TRAVEL-P8-062a"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "karana",
+          "detail": "Karana Bava, Balava, Kaulava, Taitila, Gara, Vanija",
+          "text": "Narada Purana (Purvabhaga 1.56, jyotisha)",
+          "id": "GEN-KARANA6"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "karana",
+          "detail": "not Karana Gara and not Karana Vanija and not Karana Vishti",
+          "text": "Brhadyatra (Varahamihira)",
+          "id": "TRAVEL-041b"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "karana",
+          "detail": "not Karana Gara and not Karana Vanija and not Karana Vishti",
+          "text": "Vidyamadhaviya (Vidyamadhava)",
+          "id": "TRAVEL-098b"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "lagna",
+          "detail": "Lagna Gemini, Virgo, Sagittarius, Pisces",
+          "text": "Agni Purana",
+          "id": "TRAVEL-082"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "nakshatra",
+          "detail": "Nakshatra Anuradha, Hasta, Pushya, Ashvini",
+          "text": "Muhurta Chintamani",
+          "id": "TRAVEL-004-P3C01"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "nakshatra",
+          "detail": "Nakshatra Anuradha, Jyeshtha, Mula, Hasta, Mrigashira, Ashvini, Punarvasu, Pushya, Revati",
+          "text": "Shighrabodha (with Hindi commentary)",
+          "id": "TRAVEL-P8-072a"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "nakshatra",
+          "detail": "Nakshatra Anuradha, Punarvasu, Mrigashira, Hasta, Revati, Ashvini, Shravana, Pushya, Dhanishtha",
+          "text": "Narada Purana (Purvabhaga 1.56, jyotisha)",
+          "id": "TRAVEL-059"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "nakshatra",
+          "detail": "Nakshatra Ashvini, Punarvasu, Anuradha, Mrigashira, Pushya, Revati, Hasta, Shravana, Dhanishtha",
+          "text": "Muhurta Chintamani",
+          "id": "TRAVEL-001"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "nakshatra",
+          "detail": "Nakshatra Hasta",
+          "text": "Muhurta Ganapati",
+          "id": "TRAVEL-015"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "nakshatra",
+          "detail": "Nakshatra Mrigashira, Ashvini, Chitra, Pushya, Mula, Hasta",
+          "text": "Garuda Purana",
+          "id": "TRAVEL-085"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "nakshatra",
+          "detail": "Nakshatra Mrigashira, Pushya, Hasta, Anuradha, Dhanishtha, Shravana, Revati, Ashvini",
+          "text": "Kalaprakasika",
+          "id": "TRAVEL-P8-064"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "nakshatra",
+          "detail": "Nakshatra Pushya, Anuradha, Hasta, Ashvini, Mrigashira, Shravana",
+          "text": "Jyotirnibandha (Shivaraja)",
+          "id": "TRAVEL-P8-071"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "nakshatra",
+          "detail": "Nakshatra Pushya, Hasta, Ashvini, Anuradha, Mrigashira, Revati, Shravana, Dhanishtha",
+          "text": "Brhadyatra (Varahamihira)",
+          "id": "TRAVEL-035a"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "time of day",
+          "detail": "Nakshatra Hasta, Mrigashira, Shravana, Pushya",
+          "text": "Brhadyatra (Varahamihira)",
+          "id": "TRAVEL-037"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "weekday",
+          "detail": "Weekday Wednesday, Thursday, Friday",
+          "text": "Brhadyatra (Varahamihira)",
+          "id": "TRAVEL-039a"
+        },
+        {
+          "ok": true,
+          "caution": false,
+          "dimension": "weekday",
+          "detail": "Weekday Wednesday, Thursday, Friday",
+          "text": "Kalaprakasika",
+          "id": "TRAVEL-P8-067"
+        }
+      ]
+    },
+    "windows": [],
+    "rites": {
+      "departure": {
+        "id": "departure",
+        "label": "Departure",
+        "status": "not_doable",
+        "text_status": "not_now",
+        "windows": []
+      },
+      "royal_hunt": {
+        "id": "royal_hunt",
+        "label": "Royal hunt",
+        "status": "not_doable",
+        "text_status": "not_now",
+        "windows": []
+      },
+      "wife_protection_rite": {
+        "id": "wife_protection_rite",
+        "label": "Rite for the wife's protection",
+        "status": "not_doable",
+        "text_status": "not_now",
+        "windows": []
+      }
+    },
+    "days_scanned": 32
+  }
+}

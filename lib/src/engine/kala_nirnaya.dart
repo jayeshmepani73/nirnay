@@ -11,6 +11,20 @@ class KalaNirnayaEngine {
   static const double arunodayaMaxGhatikas = 5;
   static const double dashamiVedhaThresholdGhatikasFromPreviousSunrise = 55;
   static const double dashamiVedhaThresholdMinutesFromPreviousSunrise = 1320;
+  static const Map<String, Map<String, Object>> sankrantiPunyaKaal = {
+    'Makara': {'before': 16, 'after': 16, 'type': 'Maha_Punya_Kaal'},
+    'Karka': {'before': 16, 'after': 16, 'type': 'Maha_Punya_Kaal'},
+    'Mesha': {'before': 10, 'after': 10, 'type': 'Punya_Kaal'},
+    'Tula': {'before': 10, 'after': 10, 'type': 'Punya_Kaal'},
+    'Vrishabha': {'before': 7, 'after': 7, 'type': 'Sadharana_Punya_Kaal'},
+    'Mithuna': {'before': 7, 'after': 7, 'type': 'Sadharana_Punya_Kaal'},
+    'Simha': {'before': 7, 'after': 7, 'type': 'Sadharana_Punya_Kaal'},
+    'Kanya': {'before': 7, 'after': 7, 'type': 'Sadharana_Punya_Kaal'},
+    'Vrischika': {'before': 7, 'after': 7, 'type': 'Sadharana_Punya_Kaal'},
+    'Dhanu': {'before': 7, 'after': 7, 'type': 'Sadharana_Punya_Kaal'},
+    'Kumbha': {'before': 7, 'after': 7, 'type': 'Sadharana_Punya_Kaal'},
+    'Meena': {'before': 7, 'after': 7, 'type': 'Sadharana_Punya_Kaal'},
+  };
   static const Map<String, List<int>> nirnayParanaRestrictedNakshatraPadas = {
     'Anuradha': [1],
     'Shravana': [2, 3],
@@ -422,8 +436,6 @@ class KalaNirnayaEngine {
     double? dashamiStartJd,
     bool? followingPakshaEndVriddhi,
     double arunodayaGhatikasParam = arunodayaGhatikas,
-    String? monthAmanta,
-    String? paksha,
   }) {
     final double actualArunodayaGhatikas = math.max(arunodayaMinGhatikas,
         math.min(arunodayaMaxGhatikas, arunodayaGhatikasParam));
@@ -448,9 +460,12 @@ class KalaNirnayaEngine {
       'arunodaya_ghatikas': actualArunodayaGhatikas,
       'arunodaya_minutes': actualArunodayaMinutes,
       'arunodaya_basis': 'dynamic_ratrimana_ghati_before_local_sunrise',
+      'night_ghati_minutes': nightGhatiJd * 1440.0,
       'dashami_vedha_threshold_jd': dashamiVedhaThresholdJd,
       'dashami_vedha_threshold_ghatikas_from_previous_sunrise':
           dashamiVedhaThresholdGhatikasFromPreviousSunrise,
+      'dashami_vedha_threshold_basis':
+          'dynamic_ratrimana_5_ghati_before_local_sunrise',
       'status': '',
       'fasting_day': '',
     };
@@ -592,32 +607,7 @@ class KalaNirnayaEngine {
       }
     }
 
-    result['fasting_guidance'] = _buildFastingGuidance(monthAmanta, paksha);
-
     return result;
-  }
-
-  Map<String, dynamic> _buildFastingGuidance(
-      String? monthAmanta, String? paksha) {
-    final guidanceKeys = [
-      'satsangi_ekadashi_standard_fast_guidance',
-      'satsangi_ekadashi_unable_allowance_guidance',
-    ];
-
-    if (paksha == 'Shukla' &&
-        _normalizeMonthName(monthAmanta ?? '') == 'kartika') {
-      guidanceKeys.add('satsangi_prabodhini_strict_fast_guidance');
-    }
-
-    return {
-      'profile': 'satsangi_jeevan_ekadashi',
-      'guidance_keys': guidanceKeys,
-      'guidance': guidanceKeys.toList(), // Localization handled upstream
-      'source_refs': [
-        'Satsangi Jeevan 3.32.84-87',
-        'Satsangi Jeevan 3.32.160-175'
-      ],
-    };
   }
 
   Map<String, dynamic> resolveFestivalDate(

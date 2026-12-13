@@ -1,0 +1,68 @@
+{
+  "year": 2026,
+  "ingress_moment": "14 January 2026, 02:45 PM",
+  "panchanga_at_ingress": {
+    "vara": "Wednesday",
+    "tithi": "Eleventh Lunar Day of Dark Half",
+    "tithi_category": "Nanda",
+    "nakshatra": "Anuradha (Pada 3)",
+    "karana": "Balava",
+    "navamsha_element": "Air"
+  },
+  "sankranti_phala_comprehensive_forecast": {
+    "general_name": {
+      "name": "Manda",
+      "prediction": "Signifies a highly sluggish, delayed, but ultimately stable period. Bureaucracy moves at a glacial pace, and economic growth is extremely slow. However, this slowness prevents major catastrophic collisions, requiring immense patience from the public. Long-term investments fare better than short-term trading."
+    },
+    "main_vehicle_vahana": {
+      "name": "Vyaghra (Tiger)",
+      "prediction": "The tiger symbolizes stealth, solitary power, and sudden, devastating strikes. In mundane astrology, this warns of unpredictable terrorist attacks, unannounced economic sanctions, and sudden diplomatic betrayals. The market forces become wild and untamed, with fierce competition leading to corporate takeovers. The political climate becomes highly volatile, where sudden actions replace planned, diplomatic discourse."
+    },
+    "sub_vehicle_upavahana": {
+      "name": "Varaaha (Boar)",
+      "prediction": "The boar represents the unearthing of deep-rooted issues and the aggressive pursuit of hidden wealth. It signifies a period of massive infrastructural digging, unearthing of historical scandals, and a heavy focus on mining and oil exploration. Agriculturally, root crops will see immense yields. However, it also indicates stubborn, head-down geopolitical standoffs where parties refuse to negotiate, much like a charging boar."
+    },
+    "clothes_vastra": {
+      "name": "Pita/Harita (Yellow/Green)",
+      "prediction": "A dual-colored attire representing both the Sun's bright warmth and the Earth's fertility. Yellow is considered extremely auspicious, symbolizing an abundant agricultural harvest, environmental focus, and a major revival of Dharmic and cultural traditions. It attracts the blessings of nature, resulting in overflowing granaries, highly positive economic indicators, and a general aura of natural abundance."
+    },
+    "weapon_ayudha": {
+      "name": "Gada (Club)",
+      "prediction": "Stronger national defense, upholding honor against border conflicts, inflation in heavy machinery."
+    },
+    "food_bhakshana": {
+      "name": "Paayasa (Kheer)",
+      "prediction": "Represents the ultimate traditional offering of sweetness and dairy. It promises incredible abundance for dairy farmers and the widespread availability of pure nourishment. The healthcare sector shifts focus towards wellness, Ayurveda, and preventative healing. A societal sweetness prevails, smoothing over past political or communal frictions."
+    },
+    "drink_paana": {
+      "name": "Dugdha (Milk)",
+      "prediction": "Prosperity for dairy farmers, focus on children's health, and pure nourishment for the masses."
+    },
+    "caste_varna": {
+      "name": "Shudra",
+      "prediction": "The working class, labor unions, gig-economy workers, and the general foundational masses will rise to become the most impactful voice in the nation. Mass strikes, unionization efforts, and populist political movements will dictate the terms for the elites. It is a year of the common people demanding their rightful share of the nation's progress."
+    },
+    "posture_avastha": {
+      "name": "Sitting (Upavishta)",
+      "prediction": "A state of deliberation, consolidation of power, and stable, seated governance."
+    },
+    "umbrella_chatra": {
+      "name": "Suvarna (Gold)",
+      "prediction": "The ruling class consolidates power and wealth, providing an elitist protective economic umbrella."
+    },
+    "gaze_drishti": {
+      "name": "East",
+      "prediction": "The Eastern nations and states will benefit from structural stability and economic treaties."
+    },
+    "direction_gaman": {
+      "name": "West",
+      "prediction": "Geopolitical tension, struggles, and significant transformative pressure will fall upon Western nations."
+    },
+    "minor_attributes": {
+      "ornaments_bhushana": "Marakata (Emerald)",
+      "scent_lepana": "Gorochana (Yellow Pigment)",
+      "flowers_pushpa": "Champaka (Champa)",
+      "vessel_patra": "Kamsya (Bronze)"
+    }
+  }
+}

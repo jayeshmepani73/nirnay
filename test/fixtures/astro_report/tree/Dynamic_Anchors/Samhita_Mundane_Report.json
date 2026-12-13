@@ -1,0 +1,233 @@
+{
+  "report_type": "World Status (Dynamic Samhita Snapshot)",
+  "timestamp": "2026-10-31T06:00:00+00:00",
+  "ephemeris_context": "Reflects current transit-time coordinates",
+  "astrological_meta": {
+    "is_solar_point_active": false,
+    "total_active_planetary_wars": 0
+  },
+  "geopolitical_kurma_vibhaga": [
+    {
+      "planet": "Sun",
+      "kurma_direction": "North-East (Ai\u015b\u0101nya)",
+      "nakshatra_idx": 14,
+      "hierarchical_affected_regions": {
+        "global_regions": "North-Eastern Eurasia",
+        "national_regions": "Nepal, Bhutan, Tibet (East)",
+        "local_regions": "Sikkim, North-East India, Arunachal Pradesh"
+      },
+      "impact_category": "Malefic Pressure (Destructive)",
+      "predicted_consequences": [
+        "Severe destruction and hardship",
+        "Political instability and leadership crises",
+        "High risk of natural disasters (earthquakes, tremors, tsunamis)",
+        "War, border conflicts, or military tension",
+        "Economic downturn and disruption of trade",
+        "Famine or agricultural failure"
+      ]
+    },
+    {
+      "planet": "Moon",
+      "kurma_direction": "West (Pa\u015bchima)",
+      "nakshatra_idx": 6,
+      "hierarchical_affected_regions": {
+        "global_regions": "Western Hemisphere, North America, Western Europe",
+        "national_regions": "USA, Canada, UK, France, Spain, Iran, Pakistan",
+        "local_regions": "Gujarat (West), Rajasthan (West), Punjab (West)"
+      },
+      "impact_category": "Benefic Influence (Prosperity)",
+      "predicted_consequences": [
+        "Economic growth and prosperity",
+        "Agricultural success and food abundance",
+        "Peaceful relations and diplomatic success",
+        "Heavy but auspicious rainfall",
+        "Stability in leadership and public contentment",
+        "Flourishing of arts and culture"
+      ]
+    },
+    {
+      "planet": "Mars",
+      "kurma_direction": "North-West (V\u0101yavya)",
+      "nakshatra_idx": 8,
+      "hierarchical_affected_regions": {
+        "global_regions": "North-Western vast lands, Northern Europe, Greenland",
+        "national_regions": "Afghanistan, Central Asian 'Stans', Scandinavia",
+        "local_regions": "Punjab (North), Haryana, Kashmir borders"
+      },
+      "impact_category": "Malefic Pressure (Destructive)",
+      "predicted_consequences": [
+        "Severe destruction and hardship",
+        "Political instability and leadership crises",
+        "High risk of natural disasters (earthquakes, tremors, tsunamis)",
+        "War, border conflicts, or military tension",
+        "Economic downturn and disruption of trade",
+        "Famine or agricultural failure"
+      ]
+    },
+    {
+      "planet": "Mercury",
+      "kurma_direction": "North-East (Ai\u015b\u0101nya)",
+      "nakshatra_idx": 15,
+      "hierarchical_affected_regions": {
+        "global_regions": "North-Eastern Eurasia",
+        "national_regions": "Nepal, Bhutan, Tibet (East)",
+        "local_regions": "Sikkim, North-East India, Arunachal Pradesh"
+      },
+      "impact_category": "Benefic Influence (Prosperity)",
+      "predicted_consequences": [
+        "Economic growth and prosperity",
+        "Agricultural success and food abundance",
+        "Peaceful relations and diplomatic success",
+        "Heavy but auspicious rainfall",
+        "Stability in leadership and public contentment",
+        "Flourishing of arts and culture"
+      ]
+    },
+    {
+      "planet": "Jupiter",
+      "kurma_direction": "North-West (V\u0101yavya)",
+      "nakshatra_idx": 9,
+      "hierarchical_affected_regions": {
+        "global_regions": "North-Western vast lands, Northern Europe, Greenland",
+        "national_regions": "Afghanistan, Central Asian 'Stans', Scandinavia",
+        "local_regions": "Punjab (North), Haryana, Kashmir borders"
+      },
+      "impact_category": "Benefic Influence (Prosperity)",
+      "predicted_consequences": [
+        "Economic growth and prosperity",
+        "Agricultural success and food abundance",
+        "Peaceful relations and diplomatic success",
+        "Heavy but auspicious rainfall",
+        "Stability in leadership and public contentment",
+        "Flourishing of arts and culture"
+      ]
+    },
+    {
+      "planet": "Venus",
+      "kurma_direction": "North (Uttara)",
+      "nakshatra_idx": 13,
+      "hierarchical_affected_regions": {
+        "global_regions": "Arctic/Sub-Arctic regions, Northern Asia",
+        "national_regions": "Russia (North), Northern China, Mongolia",
+        "local_regions": "Himalayan belt, Kashmir, Ladakh, Tibet"
+      },
+      "impact_category": "Benefic Influence (Prosperity)",
+      "predicted_consequences": [
+        "Economic growth and prosperity",
+        "Agricultural success and food abundance",
+        "Peaceful relations and diplomatic success",
+        "Heavy but auspicious rainfall",
+        "Stability in leadership and public contentment",
+        "Flourishing of arts and culture"
+      ]
+    },
+    {
+      "planet": "Saturn",
+      "kurma_direction": "South-East (\u0100gneya)",
+      "nakshatra_idx": 25,
+      "hierarchical_affected_regions": {
+        "global_regions": "South-East Asia, Oceania, Australia/New Zealand",
+        "national_regions": "Indonesia, Philippines, Malaysia, Thailand, Australia",
+        "local_regions": "Andhra Pradesh, Coastal Odisha, Andaman Islands"
+      },
+      "impact_category": "Malefic Pressure (Destructive)",
+      "predicted_consequences": [
+        "Severe destruction and hardship",
+        "Political instability and leadership crises",
+        "High risk of natural disasters (earthquakes, tremors, tsunamis)",
+        "War, border conflicts, or military tension",
+        "Economic downturn and disruption of trade",
+        "Famine or agricultural failure"
+      ]
+    },
+    {
+      "planet": "Rahu",
+      "kurma_direction": "East (P\u016brva)",
+      "nakshatra_idx": 22,
+      "hierarchical_affected_regions": {
+        "global_regions": "Eastern Hemisphere, East Asia, Far East",
+        "national_regions": "China, Japan, Koreas, Eastern Russia",
+        "local_regions": "Bengal, Odisha, Assam, Bihar, Eastern UP"
+      },
+      "impact_category": "Malefic Pressure (Destructive)",
+      "predicted_consequences": [
+        "Severe destruction and hardship",
+        "Political instability and leadership crises",
+        "High risk of natural disasters (earthquakes, tremors, tsunamis)",
+        "War, border conflicts, or military tension",
+        "Economic downturn and disruption of trade",
+        "Famine or agricultural failure"
+      ]
+    },
+    {
+      "planet": "Ketu",
+      "kurma_direction": "North-West (V\u0101yavya)",
+      "nakshatra_idx": 9,
+      "hierarchical_affected_regions": {
+        "global_regions": "North-Western vast lands, Northern Europe, Greenland",
+        "national_regions": "Afghanistan, Central Asian 'Stans', Scandinavia",
+        "local_regions": "Punjab (North), Haryana, Kashmir borders"
+      },
+      "impact_category": "Malefic Pressure (Destructive)",
+      "predicted_consequences": [
+        "Severe destruction and hardship",
+        "Political instability and leadership crises",
+        "High risk of natural disasters (earthquakes, tremors, tsunamis)",
+        "War, border conflicts, or military tension",
+        "Economic downturn and disruption of trade",
+        "Famine or agricultural failure"
+      ]
+    }
+  ],
+  "earthquake_prediction": {
+    "source": "B\u1e5bhat Sa\u1e43hit\u0101 Ch. 32",
+    "current_mandala": "Varu\u1e47a",
+    "mandala_omens": "Rainbows, sea turbulence, unusual cloud shapes",
+    "mandala_effect": "Heavy floods, oceanic prosperity, health of people",
+    "planetary_triggers": [
+      "Rahu in Airy Sign"
+    ],
+    "earthquake_risk_level": "Low",
+    "planetary_pressure_score": 0.5
+  },
+  "rainfall_megha_garbha": {
+    "source": "B\u1e5bhat Sa\u1e43hit\u0101 Ch. 21",
+    "active_conception_markers": [
+      "Normal pregnancy cycle"
+    ],
+    "note": "Cloud delivery expected ~195 days from current conception markers."
+  },
+  "commodity_teji_mandi": {
+    "source": "B\u1e5bhat Sa\u1e43hit\u0101 Ch. 42 (Arghya-K\u0101\u1e47\u1e0da)",
+    "trends": {
+      "Gold": "Mandi (Fall)",
+      "Silver": "Mandi (Fall)",
+      "Copper": "Teji (Rise)",
+      "Iron": "Teji (Rise)",
+      "Lead/Zinc": "Teji (Rise)",
+      "Grains (Wheat/Rice)": "Mandi (Fall)",
+      "Pulses": "Teji (Rise)",
+      "Oil/Gas": "Teji (Rise)",
+      "Silk/Textiles": "Mandi (Fall)",
+      "Sugar/Sweets": "Mandi (Fall)",
+      "Spices": "Teji (Rise)",
+      "Gems": "Mandi (Fall)",
+      "Chemicals": "Teji (Rise)",
+      "Cattle": "Mandi (Fall)",
+      "Horses": "Steady",
+      "Flowers": "Mandi (Fall)",
+      "Medicines": "Steady",
+      "Perfumes": "Mandi (Fall)",
+      "Sandalwood": "Mandi (Fall)",
+      "Ivory": "Steady",
+      "Slaves/Labor": "Teji (Rise)",
+      "Salt": "Steady"
+    },
+    "market_sentiment": "Bearish/Liquid"
+  },
+  "active_planetary_wars": [],
+  "eclipse_potential_analysis": {
+    "status": "No active solar eclipse configuration"
+  },
+  "jupiter_saturn_junction": "Inactive"
+}

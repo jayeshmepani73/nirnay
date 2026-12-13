@@ -1,19 +1,28 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:jpl_moshier_ephemeris_dart/jpl_moshier_ephemeris_dart.dart';
+import 'package:nirnay_flutter/src/services/kernel_asset.dart';
 import 'package:nirnay_flutter/src/services/panchang_service.dart';
 import 'package:nirnay_flutter/src/settings/app_settings.dart';
 import 'package:nirnay_flutter/src/settings/app_settings_controller.dart';
+import 'package:nirnay_flutter/src/services/today_cache.dart';
 import 'package:nirnay_flutter/src/services/view_cache_store.dart';
 import 'package:nirnay_flutter/ui/screens/home_screen.dart';
 import 'package:nirnay_flutter/ui/theme/app_theme.dart';
 import 'package:nirnay_flutter/ui/screens/more_menu_screen.dart';
 import 'package:nirnay_flutter/ui/widgets/twilight_phases_card.dart';
 import 'package:nirnay_flutter/ui/widgets/solar_transits_card.dart';
+import 'package:nirnay_flutter/ui/astro/kundli_controller.dart';
+import 'package:nirnay_flutter/ui/astro/screens/birth_form_screen.dart';
+import 'package:nirnay_flutter/ui/astro/screens/kundli_hub_screen.dart';
+import 'package:nirnay_flutter/ui/astro/electional_controller.dart';
+import 'package:nirnay_flutter/ui/astro/screens/electional_screen.dart';
+import 'package:nirnay_flutter/ui/astro/muhurta_activities/muhurta_activities_controller.dart';
+import 'package:nirnay_flutter/ui/astro/screens/match_screen.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 
@@ -23,58 +32,41 @@ const String _vratCacheNamespace = 'observances_vrats_v9';
 const String _monthCacheNamespace = 'calendar_months_v4';
 const String _todayCacheNamespace = 'today_v2';
 
-Future<String> _extractJplKernel() async {
-  final directory = await getApplicationDocumentsDirectory();
-  final path = '${directory.path}/de440s.bsp';
-  final file = File(path);
-
-  const expectedSize = 32726016; // de440s.bsp actual byte size
-
-  var needsExtraction = true;
-  if (file.existsSync()) {
-    final size = file.lengthSync();
-    if (size >= expectedSize) {
-      needsExtraction = false;
-    } else {
-      print('Main: Corrupt kernel detected ($size bytes), re-extracting...');
-      await file.delete();
-    }
-  }
-
-  if (needsExtraction) {
-    print('Main: Extracting JPL kernel to local storage...');
-    final byteData = await rootBundle.load('assets/kernels/de440s.bsp');
-    final buffer = byteData.buffer.asUint8List();
-    // Use a temp file for atomic swap
-    final tempFile = File('$path.tmp');
-    await tempFile.writeAsBytes(buffer, flush: true);
-    await tempFile.rename(path);
-    print('Main: Extraction complete.');
-  }
-
-  return path;
+/// The native engine and kernel, prepared after the first frame.
+class EngineBoot {
+  const EngineBoot(this.service, this.kernelPath);
+  final PanchangService? service;
+  final String? kernelPath;
 }
 
-void main() async {
-  final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
-  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
-
-  PanchangService? service;
-  String? kernelPath;
+Future<EngineBoot> _bootEngine() async {
+  final sw = Stopwatch()..start();
   try {
-    kernelPath = await _extractJplKernel();
-    final jme = JmeEph();
+    final kernelPath = await extractJplKernel();
+    // The engine is opened on the engine isolate, the only place that
+    // calls it; the UI isolate makes no native engine call.
     try {
-      jme.configureEngine('JPL', jplFile: kernelPath);
-      print('Main: Initialized JPL Engine');
+      await PanchangService.computeTask<bool>('init', const {}, kernelPath);
     } catch (e) {
       throw StateError('JPL engine initialization failed: $e');
     }
-    service = PanchangService(jme);
+    final jme = JmeEph();
+    print('Startup: engine ready in ${sw.elapsedMilliseconds} ms');
+    return EngineBoot(PanchangService(jme), kernelPath);
   } on Object catch (e, st) {
     print('Failed to initialize PanchangService: $e');
     print(st);
+    return const EngineBoot(null, null);
   }
+}
+
+/// Milliseconds since main() started, for startup logs.
+final Stopwatch startupClock = Stopwatch();
+
+void main() async {
+  startupClock.start();
+  final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
   AppSettingsController? settingsController;
   try {
@@ -82,28 +74,31 @@ void main() async {
   } on Object catch (e, st) {
     print('Failed to load AppSettingsController: $e');
     print(st);
-    // Fallback to manual load if possible, or keep it null to show error UI.
   }
+
+  // The splash only covers the first frame; the engine and every
+  // calculation start behind a real screen.
+  widgetsBinding.addPostFrameCallback((_) {
+    FlutterNativeSplash.remove();
+    print('Startup: first frame at ${startupClock.elapsedMilliseconds} ms');
+  });
 
   runApp(
     NirnayApp(
-      panchangService: service,
+      boot: _bootEngine(),
       settingsController: settingsController,
-      jplKernelPath: kernelPath,
     ),
   );
 }
 
 class NirnayApp extends StatelessWidget {
   const NirnayApp({
-    required this.panchangService,
+    required this.boot,
     required this.settingsController,
     super.key,
-    this.jplKernelPath,
   });
-  final PanchangService? panchangService;
+  final Future<EngineBoot> boot;
   final AppSettingsController? settingsController;
-  final String? jplKernelPath;
 
   @override
   Widget build(BuildContext context) {
@@ -129,10 +124,15 @@ class NirnayApp extends StatelessWidget {
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
         themeMode: settingsController!.settings.themeMode,
-        home: MainDashboard(
-          panchangService: panchangService,
-          settingsController: settingsController!,
-          jplKernelPath: jplKernelPath,
+        home: FutureBuilder<EngineBoot>(
+          future: boot,
+          builder: (context, snap) => snap.hasData
+              ? MainDashboard(
+                  panchangService: snap.data!.service,
+                  settingsController: settingsController!,
+                  jplKernelPath: snap.data!.kernelPath,
+                )
+              : const BootShell(),
         ),
       ),
     );
@@ -156,6 +156,16 @@ class MainDashboard extends StatefulWidget {
 
 class _MainDashboardState extends State<MainDashboard> {
   int _currentIndex = 0;
+  late final KundliController _kundli =
+      KundliController(kernelPath: widget.jplKernelPath);
+
+  /// Created on first visit to the Muhurta tab.
+  late final ElectionalController _electional =
+      ElectionalController(kernelPath: widget.jplKernelPath);
+
+  /// The Muhurta tab's activity verdicts (created on first visit).
+  late final MuhurtaActivitiesController _activities =
+      MuhurtaActivitiesController(kernelPath: widget.jplKernelPath);
   Map<String, dynamic>? _todayDataCache;
   DateTime? _lastCacheTime;
   String? _todayLoadError;
@@ -164,28 +174,28 @@ class _MainDashboardState extends State<MainDashboard> {
   static const _titles = [
     'Today',
     'Calendar',
+    'Muhurta & Electional',
+    'Kundli',
+    'Matchmaking',
     'More',
   ];
 
   bool _isTodayLoading = false;
 
-  String _todayCacheKey(AppSettings settings, DateTime time) {
-    final anchor = widget.panchangService?.panchangAnchorDate(
-          time,
-          settings.latitude,
-          settings.longitude,
-        ) ??
-        time;
-    final date = DateFormat('yyyy-MM-dd').format(anchor);
-    final lat = settings.latitude.toStringAsFixed(4);
-    final lon = settings.longitude.toStringAsFixed(4);
-    return [
-      date,
-      lat,
-      lon,
+  /// The panchang day for [time] (it starts at sunrise), from the engine
+  /// isolate: the native engine is only called there.
+  Future<String> _todayCacheKey(AppSettings settings, DateTime time) =>
+      TodayCache(viewCacheStore, widget.jplKernelPath).key(settings, time);
+
+  /// Points the disk cache at the current place and calendar settings.
+  void _syncCacheScope(AppSettings settings) {
+    viewCacheStore.scope = ViewCacheStore.scopeFor([
+      settings.latitude,
+      settings.longitude,
+      settings.timezone,
       settings.monthType.name,
       settings.yearType.name,
-    ].join('_');
+    ]);
   }
 
   Future<void> _refreshTodayCache(
@@ -193,6 +203,7 @@ class _MainDashboardState extends State<MainDashboard> {
     bool force = false,
   }) async {
     if (widget.panchangService == null) return;
+    _syncCacheScope(settings);
 
     final now = DateTime.now();
     if (!force &&
@@ -204,22 +215,28 @@ class _MainDashboardState extends State<MainDashboard> {
     if (force) {
       await viewCacheStore.delete(
         _todayCacheNamespace,
-        _todayCacheKey(settings, now),
+        await _todayCacheKey(settings, now),
       );
     }
 
     if (_isTodayLoading) return;
 
-    final todayCacheKey = _todayCacheKey(settings, now);
+    final todayCacheKey = await _todayCacheKey(settings, now);
     final cached =
         await viewCacheStore.readMap(_todayCacheNamespace, todayCacheKey);
-    if (cached != null && mounted) {
-      setState(() {
-        _todayDataCache = cached;
-        _lastCacheTime = now;
-        _todayLoadError = null;
-      });
+    if (cached != null) {
+      // Computed once per key (day, place, settings): a later open the same
+      // day shows it without touching the engine.
+      if (mounted) {
+        setState(() {
+          _todayDataCache = cached;
+          _lastCacheTime = now;
+          _todayLoadError = null;
+        });
+      }
       FlutterNativeSplash.remove();
+      _startBackgroundWarmup(settings);
+      return;
     }
 
     setState(() {
@@ -227,11 +244,46 @@ class _MainDashboardState extends State<MainDashboard> {
     });
 
     try {
-      final data = widget.panchangService!.getTodayPanchang(
-        latitude: settings.latitude,
-        longitude: settings.longitude,
-        time: now,
+      final params = {
+        'latitude': settings.latitude,
+        'longitude': settings.longitude,
+        'time': now.toIso8601String(),
+      };
+      // Nothing cached for today: show the day's limbs and timings first;
+      // festivals, vrats and eclipses (yearly searches) follow.
+      if (cached == null) {
+        final sw = Stopwatch()..start();
+        final core = await PanchangService.computeTask<Map<String, dynamic>>(
+          'todayCore',
+          params,
+          widget.jplKernelPath,
+        );
+        print('Startup: today core in ${sw.elapsedMilliseconds} ms '
+            '(${startupClock.elapsedMilliseconds} ms since launch)');
+        if (mounted) {
+          setState(() {
+            _todayDataCache = core;
+            _lastCacheTime = null;
+            _todayLoadError = null;
+          });
+        }
+        FlutterNativeSplash.remove();
+        // Month, festival and vrat prefetch queue behind the full today.
+        _startBackgroundWarmup(settings);
+      }
+      // Computed in a worker isolate so the UI stays responsive.
+      final sw = Stopwatch()..start();
+      final data = await PanchangService.computeTask<Map<String, dynamic>>(
+        'today',
+        {
+          'latitude': settings.latitude,
+          'longitude': settings.longitude,
+          'time': now.toIso8601String(),
+        },
+        widget.jplKernelPath,
       );
+      print('Startup: today computed in ${sw.elapsedMilliseconds} ms '
+          '(${startupClock.elapsedMilliseconds} ms since launch)');
       final normalizedData = await _mergeTodayMoonDataFromMonth(
         data,
         settings,
@@ -256,11 +308,16 @@ class _MainDashboardState extends State<MainDashboard> {
     } on Object catch (e) {
       print('Error refreshing today cache: $e');
       try {
-        final fallback = widget.panchangService!.getTodayPanchangFallback(
-          latitude: settings.latitude,
-          longitude: settings.longitude,
-          time: now,
-          error: e,
+        final fallback =
+            await PanchangService.computeTask<Map<String, dynamic>>(
+          'todayFallback',
+          {
+            'latitude': settings.latitude,
+            'longitude': settings.longitude,
+            'time': now.toIso8601String(),
+            'error': '$e',
+          },
+          widget.jplKernelPath,
         );
         if (mounted) {
           setState(() {
@@ -301,6 +358,40 @@ class _MainDashboardState extends State<MainDashboard> {
       ];
 
       try {
+        // Months first: a Month tab opened now waits for at most one
+        // month, not the yearly festival scan.
+        for (final dt in months) {
+          final key =
+              '${dt.year.toString().padLeft(4, '0')}-${dt.month.toString().padLeft(2, '0')}';
+          if (await viewCacheStore.readMap(_monthCacheNamespace, key) != null) {
+            continue;
+          }
+          final computed =
+              await PanchangService.computeTask<Map<String, dynamic>>(
+            'month',
+            {
+              'year': dt.year,
+              'month': dt.month,
+              'latitude': settings.latitude,
+              'longitude': settings.longitude,
+              'monthType': settings.monthType.name,
+              'yearType': settings.yearType.name,
+            },
+            widget.jplKernelPath,
+            background: true,
+          );
+          await viewCacheStore.writeJson(_monthCacheNamespace, key, computed);
+        }
+        final haveFestivals = await viewCacheStore.readMap(
+                _festivalCacheNamespace, year.toString()) !=
+            null;
+        final haveVrats = await viewCacheStore.readMap(
+                _vratCacheNamespace, year.toString()) !=
+            null;
+        if (haveFestivals && haveVrats) {
+          print('Main: Background pre-calculation complete (cached).');
+          return;
+        }
         final festivals =
             await PanchangService.computeTask<Map<String, dynamic>>(
           'festivals',
@@ -310,6 +401,7 @@ class _MainDashboardState extends State<MainDashboard> {
             'longitude': settings.longitude,
           },
           widget.jplKernelPath,
+          background: true,
         );
         // Skip caching empty yearly payloads (avoids permanent empty listing).
         final festItems = festivals['items'];
@@ -326,6 +418,7 @@ class _MainDashboardState extends State<MainDashboard> {
             'longitude': settings.longitude,
           },
           widget.jplKernelPath,
+          background: true,
         );
         final vratItems = vrats['items'];
         if (vratItems is List && vratItems.isNotEmpty) {
@@ -333,24 +426,6 @@ class _MainDashboardState extends State<MainDashboard> {
               _vratCacheNamespace, year.toString(), vrats);
         }
 
-        for (final dt in months) {
-          final key =
-              '${dt.year.toString().padLeft(4, '0')}-${dt.month.toString().padLeft(2, '0')}';
-          final computed =
-              await PanchangService.computeTask<Map<String, dynamic>>(
-            'month',
-            {
-              'year': dt.year,
-              'month': dt.month,
-              'latitude': settings.latitude,
-              'longitude': settings.longitude,
-              'monthType': settings.monthType.name,
-              'yearType': settings.yearType.name,
-            },
-            widget.jplKernelPath,
-          );
-          await viewCacheStore.writeJson(_monthCacheNamespace, key, computed);
-        }
         print('Main: Background pre-calculation complete.');
       } on Object catch (e) {
         print('Main: Background pre-calculation failed: $e');
@@ -406,8 +481,27 @@ class _MainDashboardState extends State<MainDashboard> {
   @override
   void initState() {
     super.initState();
+    unawaited(_kundli.init());
+    _activities.addProfile = _addProfileForEvent;
+    _kundli.addListener(_syncProfiles);
+    _syncProfiles();
     unawaited(_refreshTodayCache(widget.settingsController.settings));
   }
+
+  @override
+  void dispose() {
+    _kundli.removeListener(_syncProfiles);
+    super.dispose();
+  }
+
+  void _syncProfiles() {
+    unawaited(_activities.syncProfiles(_kundli.profiles));
+  }
+
+  Future<KundliProfile?> _addProfileForEvent(BuildContext context) =>
+      Navigator.of(context).push<KundliProfile>(MaterialPageRoute(
+          builder: (_) =>
+              BirthFormScreen(controller: _kundli, activate: false)));
 
   @override
   void didUpdateWidget(MainDashboard oldWidget) {
@@ -439,6 +533,7 @@ class _MainDashboardState extends State<MainDashboard> {
       animation: widget.settingsController,
       builder: (context, _) {
         final settings = widget.settingsController.settings;
+        _syncCacheScope(settings);
 
         return Scaffold(
           appBar: AppBar(
@@ -470,17 +565,17 @@ class _MainDashboardState extends State<MainDashboard> {
             },
             destinations: const [
               NavigationDestination(
-                icon: Icon(Icons.wb_sunny_rounded),
-                label: 'Today',
-              ),
+                  icon: Icon(Icons.wb_sunny_rounded), label: 'Today'),
               NavigationDestination(
-                icon: Icon(Icons.calendar_month_rounded),
-                label: 'Month',
-              ),
+                  icon: Icon(Icons.calendar_month_rounded), label: 'Month'),
               NavigationDestination(
-                icon: Icon(Icons.more_horiz_rounded),
-                label: 'More',
-              ),
+                  icon: Icon(Icons.schedule_rounded), label: 'Muhurta'),
+              NavigationDestination(
+                  icon: Icon(Icons.auto_graph_rounded), label: 'Kundli'),
+              NavigationDestination(
+                  icon: Icon(Icons.favorite_border_rounded), label: 'Match'),
+              NavigationDestination(
+                  icon: Icon(Icons.more_horiz_rounded), label: 'More'),
             ],
           ),
         );
@@ -495,6 +590,9 @@ class _MainDashboardState extends State<MainDashboard> {
 
     switch (_currentIndex) {
       case 0:
+        if (_todayDataCache == null && _todayLoadError == null) {
+          return const TodaySkeleton();
+        }
         if (_todayDataCache == null) {
           return RefreshIndicator(
             onRefresh: () => _refreshTodayCache(settings, force: true),
@@ -586,6 +684,20 @@ class _MainDashboardState extends State<MainDashboard> {
           jplKernelPath: widget.jplKernelPath,
         );
       case 2:
+        _electional.setPlace(lat, lon, settings.timezone);
+        _activities.configure(
+          latitude: lat,
+          longitude: lon,
+          timezone: settings.timezone,
+          masaSystem: settings.monthType.name,
+        );
+        return ElectionalScreen(
+            controller: _electional, activities: _activities);
+      case 3:
+        return KundliHubScreen(controller: _kundli);
+      case 4:
+        return MatchScreen(controller: _kundli);
+      case 5:
         return MoreMenuScreen(
           panchangService: widget.panchangService!,
           settingsController: widget.settingsController,
@@ -595,5 +707,82 @@ class _MainDashboardState extends State<MainDashboard> {
       default:
         return const Center(child: Text('Unknown'));
     }
+  }
+}
+
+/// The first screen while the engine starts: the app bar, a skeleton of
+/// the Today cards and the bottom bar, so launch never waits on a splash.
+class BootShell extends StatelessWidget {
+  const BootShell({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Today')),
+        body: const TodaySkeleton(),
+        bottomNavigationBar: NavigationBar(
+          destinations: const [
+            NavigationDestination(
+                icon: Icon(Icons.wb_sunny_rounded), label: 'Today'),
+            NavigationDestination(
+                icon: Icon(Icons.calendar_month_rounded), label: 'Month'),
+            NavigationDestination(
+                icon: Icon(Icons.schedule_rounded), label: 'Muhurta'),
+            NavigationDestination(
+                icon: Icon(Icons.auto_graph_rounded), label: 'Kundli'),
+            NavigationDestination(
+                icon: Icon(Icons.favorite_border_rounded), label: 'Match'),
+            NavigationDestination(
+                icon: Icon(Icons.more_horiz_rounded), label: 'More'),
+          ],
+        ),
+      );
+}
+
+/// Placeholder cards with a soft pulse while today's panchang computes.
+class TodaySkeleton extends StatefulWidget {
+  const TodaySkeleton({super.key});
+
+  @override
+  State<TodaySkeleton> createState() => _TodaySkeletonState();
+}
+
+class _TodaySkeletonState extends State<TodaySkeleton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 900))
+    ..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final base = Theme.of(context).colorScheme.surfaceContainerHighest;
+    Widget block(double h) => Container(
+          height: h,
+          margin: const EdgeInsets.only(bottom: 16),
+          decoration: BoxDecoration(
+              color: base, borderRadius: BorderRadius.circular(16)),
+        );
+    return RepaintBoundary(
+      child: FadeTransition(
+        opacity: Tween<double>(begin: 0.45, end: 1).animate(_pulse),
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Center(
+                child: Text('Calculating today\'s panchang…',
+                    style: Theme.of(context).textTheme.titleSmall)),
+            const SizedBox(height: 16),
+            block(260),
+            block(140),
+            block(120),
+          ],
+        ),
+      ),
+    );
   }
 }
