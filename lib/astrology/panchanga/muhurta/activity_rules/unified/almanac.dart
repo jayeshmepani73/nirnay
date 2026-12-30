@@ -87,6 +87,11 @@ List<(double, double, int)> _nakWindows(Sky sky, double a, double b) {
 
 /// All popular almanac intervals on the sunrise-day holding [s].
 AlmanacDay almanacForDay(Sky sky, double s) {
+  final day = sky.dayOf(s);
+  return sky.almanacCache.putIfAbsent(day, () => _almanacForDay(sky, s));
+}
+
+AlmanacDay _almanacForDay(Sky sky, double s) {
   final (rise, sset, nxt, civil) = sky.dayOf(s);
   if (sset == null || nxt == null) {
     return {'civil': civil, 'intervals': <AlmanacInterval>[]};
@@ -217,6 +222,7 @@ List<AlmanacSub> clipTextWindow(
   AlmanacDay day, {
   bool on = true,
   double minWidth = 1.0 / 1440.0,
+  Set<String>? cancelledKinds,
 }) {
   if (end <= start) return [];
   if (!on) {
@@ -232,9 +238,10 @@ List<AlmanacSub> clipTextWindow(
     ];
   }
   final intervals = (day['intervals'] as List?)?.cast<AlmanacInterval>() ?? [];
+  final activeBad = _badKinds.difference(cancelledKinds ?? const <String>{});
   final bad = [
     for (final r in intervals)
-      if (_badKinds.contains(r['kind']) &&
+      if (activeBad.contains(r['kind']) &&
           (r['end']! as double) > start &&
           (r['start']! as double) < end)
         (r['start']! as double, r['end']! as double, r),

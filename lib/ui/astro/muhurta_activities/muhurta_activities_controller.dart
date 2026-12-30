@@ -921,7 +921,7 @@ class MuhurtaActivitiesController extends ChangeNotifier {
   String panditKey(
           String activity, DateTime instant, int months, String rulesDigest) =>
       _digest(jsonEncode([
-        'pandit-1',
+        'pandit-2',
         rulesDigest,
         activity,
         _jdOf(instant.toUtc()),

@@ -392,6 +392,8 @@ void main() {
       limit: 3,
       sky: sky, // first/only chunk: 3 days — still checks API shape; full
       // 12-month early-stop is covered when sky is omitted in the next test.
+      // The base Why expectation is without vivah dosha cancellations.
+      cancellationsOn: false,
     );
     expect(r['civil'], (2026, 12, 4));
     expect(r['add_birth_details'], isTrue);
@@ -452,7 +454,19 @@ void main() {
     }
     expect((r['timings']! as Map)['total_ms'], greaterThan(0));
     final gold = _loadPanditScanGolden();
-    _assertScanMatchesGolden(Map<String, Object?>.from(r),
+    // The base golden is the scan without vivah dosha cancellations.
+    final rBase = panditScan(
+      data,
+      buckets,
+      bhuj,
+      'vivah',
+      nowJd: now,
+      almanacOn: true,
+      months: 12,
+      limit: 3,
+      cancellationsOn: false,
+    );
+    _assertScanMatchesGolden(Map<String, Object?>.from(rBase),
         Map<String, Object?>.from(gold['vivah']! as Map));
     // Two people: age is a caution, not a veto of every date. The next
     // windows stay the same as the no-people scan.
@@ -541,6 +555,7 @@ void main() {
       months: 12,
       limit: 3,
       sky: shortSky,
+      cancellationsOn: false,
     );
     final r = panditScan(
       data,
@@ -551,6 +566,7 @@ void main() {
       almanacOn: true,
       months: 12,
       limit: 3,
+      cancellationsOn: false,
     );
     final windows = r['windows']! as List;
     expect(windows.length, 3);

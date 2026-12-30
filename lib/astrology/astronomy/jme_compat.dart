@@ -357,15 +357,26 @@ Map<String, Object> _resolveSunMoonEngine(String requested) {
 /// Engine resolution recorded at configuration (Python `RESOLVED_ENGINE`).
 Map<String, Object> resolvedEngine = const {};
 
+/// Changes whenever the ephemeris engine or its data files change, so cached
+/// astronomical values are not reused with another engine.
+int get engineGeneration => _engineGeneration;
+int _engineGeneration = 0;
+(String, String?)? _configuredEngine;
+
 /// Python's import-time set-up: True Citra sidereal mode, then the engine.
 ///
-/// [engine] is Python's `JME_RUNTIME_ENGINE` (default `JPL`); [kernelPath] is
+/// `engine` is Python's `JME_RUNTIME_ENGINE` (default `JPL`); `kernelPath` is
 /// `JME_KERNEL_PATH`. With `JPL` an unusable kernel raises, as in Python.
 void configureJmeCompat({
   String engine = 'JPL',
   String? kernelPath,
   JmeEph? instance,
 }) {
+  final requestedConfig = (engine, kernelPath);
+  if (instance != null || requestedConfig != _configuredEngine) {
+    _engineGeneration++;
+  }
+  _configuredEngine = instance == null ? requestedConfig : null;
   _jmeInstance = instance ?? JmeEph();
   _memo?.clear();
   using((a) {
@@ -447,6 +458,7 @@ double julday(int year, int month, int day, double hour,
             }));
 
 void setEphePath(String path) => using((a) {
+      _engineGeneration++;
       _jme.jme_set_ephemeris_path(path.toNativeUtf8(allocator: a).cast());
     });
 

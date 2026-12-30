@@ -9,6 +9,8 @@
 /// into `[start, end)` windows (Julian days, UT).
 library;
 
+import 'dart:convert';
+
 import '../../../../core/py_compat.dart' show pyStrCompare;
 import 'rule_classifier.dart';
 import 'exact.dart';
@@ -292,19 +294,35 @@ class RuleScanner {
   RulePlan plan(String act, String rite) => data.plan(act, rite,
       ext: cfg.includeExtended, supp: cfg.includeSupplement);
 
-  PlanScan scanOf(RulePlan p) => _scans.putIfAbsent(p, () => PlanScan(p));
+  static final Expando<PlanScan> _sharedScans = Expando<PlanScan>();
 
-  List<double> cuts(PlanScan ps, RulePlan p) => _cuts.putIfAbsent(
-      p,
-      () => [
-            sky.startJd,
-            ...sky.boundaries(ps.kinds,
-                yghat: ps.yghat,
-                yfrac: ps.yfrac,
-                tghat: ps.tghat,
-                frac: ps.frac),
-            sky.endJd,
-          ]);
+  PlanScan scanOf(RulePlan p) =>
+      _scans.putIfAbsent(p, () => _sharedScans[p] ??= PlanScan(p));
+
+  List<double> cuts(PlanScan ps, RulePlan p) => _cuts.putIfAbsent(p, () {
+        final cache = sky.cutsCache;
+        final key = jsonEncode([
+          ps.kinds.toList()..sort(),
+          ps.yghat,
+          [
+            for (final (a, b) in ps.yfrac) [a, b]
+          ],
+          ps.tghat,
+          ps.frac,
+        ]);
+        final hit = cache.putIfAbsent(
+            key,
+            () => [
+                  sky.startJd,
+                  ...sky.boundaries(ps.kinds,
+                      yghat: ps.yghat,
+                      yfrac: ps.yfrac,
+                      tghat: ps.tghat,
+                      frac: ps.frac),
+                  sky.endJd,
+                ]);
+        return List<double>.of(hit);
+      });
 
   List<RuleWindow> windows(String act, String rite) {
     final p = plan(act, rite);

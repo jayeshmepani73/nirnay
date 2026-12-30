@@ -25,6 +25,8 @@ library;
 
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show immutable;
+
 import '../../../../core/py_compat.dart' show pyStrCompare;
 import '../../../../core/py_fraction.dart';
 import 'exact.dart';
@@ -113,8 +115,11 @@ class RuleCfg {
     Map<String, String>? variantSelection,
     this.yearBasis,
     this.reading,
+    this.cancellationsOn = true,
+    Map<String, String>? cancellations,
   })  : switches = switches ?? const {},
-        variantSelection = variantSelection ?? const {};
+        variantSelection = variantSelection ?? const {},
+        cancellations = cancellations ?? const {};
 
   final Map<String, bool> switches;
   final bool includeExtended;
@@ -127,7 +132,25 @@ class RuleCfg {
   /// When set, the day-count reading is pinned (panditji default: A).
   final String? reading;
 
+  /// Classical vivah dosha cancellations (enabled by default).
+  final bool cancellationsOn;
+
+  /// Cancellation variant options (Arsha-first defaults when absent).
+  final Map<String, String> cancellations;
+
   bool switchOn(String flag) => switches[flag] ?? true;
+
+  /// A copy with the vivah cancellation switch changed.
+  RuleCfg withCancellations({required bool cancellationsOn}) => RuleCfg(
+        switches: switches,
+        includeExtended: includeExtended,
+        includeSupplement: includeSupplement,
+        variantSelection: variantSelection,
+        yearBasis: yearBasis,
+        reading: reading,
+        cancellationsOn: cancellationsOn,
+        cancellations: cancellations,
+      );
 
   String get cacheKey => [
         for (final k in (switches.keys.toList()..sort())) '$k=${switches[k]}',
@@ -137,6 +160,9 @@ class RuleCfg {
           'v:$k=${variantSelection[k]}',
         if (yearBasis != null) 'year=$yearBasis',
         if (reading != null) 'reading=$reading',
+        'canc=$cancellationsOn',
+        for (final k in (cancellations.keys.toList()..sort()))
+          'c:$k=${cancellations[k]}',
       ].join(';');
 }
 
@@ -193,6 +219,7 @@ class RuleClause {
   late final String keyStr;
   late final Set<String> tagSet;
   late final String voter;
+  (Set<String>, Set<String>)? exemptionSplit;
 
   List<List<Object?>> get asts => [
         if (ast != null) ast!,
@@ -319,6 +346,14 @@ class RuleEnv {
 
 final Expando<int> _deps = Expando<int>();
 
+class _Membership {
+  _Membership(this.strings, this.ints);
+  final Set<String> strings;
+  final Set<int> ints;
+}
+
+final Expando<_Membership> _membership = Expando<_Membership>();
+
 /// [evalRule] of a clause's own condition, memoised within one verdict on the
 /// parts of the environment it reads (day-count reading, year basis,
 /// prescribed window); every other input is fixed for the verdict.
@@ -444,6 +479,26 @@ bool? evalRule(Object? node, Json facts, RuleEnv env) {
       if (ast[1] == 'segments') {
         final l = v as List;
         return opts.any(l.contains);
+      }
+      if (opts.length > 4 && (v is String || v is int)) {
+        var indexed = _membership[ast];
+        if (indexed == null) {
+          indexed = _Membership(
+            {
+              for (final x in opts)
+                if (x is String) x
+            },
+            {
+              for (final x in opts)
+                if (x is int) x
+            },
+          );
+          _membership[ast] = indexed;
+        }
+        if (v is String) {
+          return indexed.strings.contains(v);
+        }
+        return indexed.ints.contains(v as int);
       }
       return opts.any((x) => x != null && _sameKind(v, x) && v == x);
     case 'flag':
@@ -737,6 +792,87 @@ class RulePlan {
   late final List<String> voteOuter;
   late final bool voteReading;
   late final bool voteBasis;
+  final Map<_SelectionKey, _Selection> _selected = {};
+}
+
+/// The variant combination and inner groups that decide which clauses apply.
+@immutable
+class _SelectionKey {
+  _SelectionKey(Map<String, String> combo, Set<String> inner)
+      : combo = Map<String, String>.of(combo),
+        inner = Set<String>.of(inner) {
+    var c = 0;
+    for (final e in this.combo.entries) {
+      c ^= Object.hash(e.key, e.value);
+    }
+    var i = 0;
+    for (final x in this.inner) {
+      i ^= x.hashCode;
+    }
+    hashCode = Object.hash(c, i);
+  }
+
+  final Map<String, String> combo;
+  final Set<String> inner;
+  @override
+  late final int hashCode;
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! _SelectionKey ||
+        other.hashCode != hashCode ||
+        other.combo.length != combo.length ||
+        other.inner.length != inner.length) {
+      return false;
+    }
+    for (final e in combo.entries) {
+      final o = other.combo[e.key];
+      if (o != e.value) {
+        return false;
+      }
+    }
+    return other.inner.containsAll(inner);
+  }
+}
+
+class _Selection {
+  _Selection(RulePlan p, bool Function(RuleClause) incl)
+      : primary = [
+          for (final c in p.primary)
+            if (incl(c)) c
+        ],
+        exempt = [
+          for (final c in p.exempt)
+            if (incl(c)) c
+        ],
+        suspend = [
+          for (final c in p.suspend)
+            if (incl(c)) c
+        ],
+        votable = [
+          for (final c in p.allc)
+            if (incl(c) &&
+                (c.effect == 'A' || c.effect == 'R' || c.effect == 'F'))
+              c
+        ],
+        overriding = [
+          for (final c in p.allc)
+            if (incl(c) && c.effect == 'O') c
+        ],
+        included = [
+          for (final c in p.allc)
+            if (incl(c)) c
+        ];
+
+  final List<RuleClause> primary;
+  final List<RuleClause> exempt;
+  final List<RuleClause> suspend;
+  final List<RuleClause> votable;
+  final List<RuleClause> overriding;
+  final List<RuleClause> included;
 }
 
 typedef Dim = (String, List<String>);
@@ -920,6 +1056,7 @@ class _Outer {
   late List<RuleClause> cl;
   String? bkey;
   (_Space, Set<String>)? cached;
+  (List<ScanRow>, Set<String>)? rows;
   int na = 0;
 }
 
@@ -942,30 +1079,31 @@ _Outer _outer(
       c.variantGroup == null ||
       inner.contains(c.variantGroup) ||
       combo[c.variantGroup] == c.variantOption;
-  final cl = <RuleClause>[
-    for (final c in p.allc)
-      if (incl(c)) c,
-  ];
-  o.cl = cl;
-  final presc = <String, bool?>{};
-  for (final c in p.primary) {
-    if (incl(c)) {
-      env.prescribed = null;
-      final v = _cev(c.ast, facts, env);
-      final w = c.work;
-      presc[w] = (v == true || presc[w] == true)
-          ? true
-          : ((v == null || (presc.containsKey(w) && presc[w] == null))
-              ? null
-              : false);
+  final selected = p._selected;
+  final selKey = _SelectionKey(combo, inner);
+  var sel = selected[selKey];
+  if (sel == null) {
+    sel = _Selection(p, incl);
+    if (selected.length >= 64) {
+      selected.clear();
     }
+    selected[selKey] = sel;
+  }
+  o.cl = sel.included;
+  final presc = <String, bool?>{};
+  for (final c in sel.primary) {
+    env.prescribed = null;
+    final v = _cev(c.ast, facts, env);
+    final w = c.work;
+    presc[w] = (v == true || presc[w] == true)
+        ? true
+        : ((v == null || (presc.containsKey(w) && presc[w] == null))
+            ? null
+            : false);
   }
   final efams = <String>{};
   final etags = <String>{};
-  for (final c in p.exempt) {
-    if (!incl(c)) {
-      continue;
-    }
+  for (final c in sel.exempt) {
     if (c.origin == 'dsl' || c.origin == 'spec_model') {
       final a = c.ast;
       final isMasa =
@@ -994,19 +1132,23 @@ _Outer _outer(
         continue;
       }
     }
-    final toks = c.fams.toSet();
-    final tags = {
-      for (final x in toks)
-        if (tagNames8.contains(x)) x
-    };
-    efams.addAll(toks.difference(tags));
-    etags.addAll(tags);
+    var split = c.exemptionSplit;
+    if (split == null) {
+      final toks = c.fams.toSet();
+      final tags = {
+        for (final x in toks)
+          if (tagNames8.contains(x)) x
+      };
+      split = c.exemptionSplit = (
+        Set<String>.unmodifiable(toks.difference(tags)),
+        Set<String>.unmodifiable(tags),
+      );
+    }
+    efams.addAll(split.$1);
+    etags.addAll(split.$2);
   }
   final suspended = <String>{};
-  for (final c in p.suspend) {
-    if (!incl(c)) {
-      continue;
-    }
+  for (final c in sel.suspend) {
     env.prescribed = presc[c.work];
     final v = _cev(c.ast, facts, env);
     if (v == true) {
@@ -1071,8 +1213,8 @@ _Outer _outer(
 
   final voting = <CV>[];
   final supports = <RuleClause>[];
-  for (final c in cl) {
-    if (!(c.effect == 'A' || c.effect == 'R' || c.effect == 'F') || !live(c)) {
+  for (final c in sel.votable) {
+    if (!live(c)) {
       continue;
     }
     if (c.effect == 'A' && c.key.contains('time')) {
@@ -1082,10 +1224,7 @@ _Outer _outer(
     voting.add((c, _evClause(c, facts, env, presc)));
   }
   Object? override;
-  for (final c in cl) {
-    if (c.effect != 'O') {
-      continue;
-    }
+  for (final c in sel.overriding) {
     final v = _evClause(c, facts, env, presc);
     if (v == true) {
       override = true;
@@ -1193,6 +1332,10 @@ List<(List<String>, List<(String, List<CV>)>)> _grouped(Iterable<CV> voting) {
 }
 
 (List<ScanRow>, Set<String>) _rowsOf(_Outer o) {
+  final cached = o.rows;
+  if (cached != null) {
+    return cached;
+  }
   final ownKeys = {
     for (final (c, _) in o.voting)
       if (!c.general) c.keyStr,
@@ -1204,7 +1347,7 @@ List<(List<String>, List<(String, List<CV>)>)> _grouped(Iterable<CV> voting) {
       rows.add(r);
     }
   }
-  return (rows, ownKeys);
+  return o.rows = (rows, ownKeys);
 }
 
 Json _verdictOf(RulePlan p, Json facts, _Outer o) {
@@ -1748,8 +1891,8 @@ Json unifiedVerdict(UnifiedRules data, String act, String rite, Json facts,
     for (final e in d0.entries)
       if (e.key.startsWith('variant:')) e.key.substring(8): e.value,
   };
-  final o = _outer(
-      p, facts, ctx, cfg, combo0, d0['reading'], d0['year_basis'], const {});
+  final o = _outer(p, facts, ctx, cfg, combo0, d0['reading'], d0['year_basis'],
+      const {}, <List<Object?>, Map<int, bool?>>{});
   final v = _verdictOf(p, facts, o);
   final (rows, _) = _rowsOf(o);
   return (

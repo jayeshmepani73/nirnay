@@ -11,12 +11,15 @@ import 'auto_sky.dart' show skyAutoFacts;
 import 'direction.dart' show directionFromCity, normalizeDirection;
 import 'sky.dart' show Sky;
 import '../../../../astronomy/ephemeris.dart' show toJdUtc;
+import '../../../../core/config.dart' as config;
+import '../../../../core/py_compat.dart' show pyRepr;
 import '../../../../astronomy/jme_compat.dart' as jme;
 import 'rule_classifier.dart';
+import 'vivah_cancellations.dart' show defaultCancellationOptions;
 import 'sky.dart' show karanaNum, nakOf, signOf;
 import 'windows.dart' show nakNames, signNames;
 
-const double kGodavariLat = 17.0;
+const double kGodavariLat = 17;
 const double kGangaLat = 25.3;
 const double kBhagirathiLat = 27.5;
 
@@ -292,7 +295,13 @@ RuleCfg panditjiCfg(
   Map<String, String>? variantSelection,
   String yearBasis = 'birth',
   String reading = 'A',
+  bool cancellationsOn = true,
+  Map<String, String>? cancellations,
 }) {
+  final cancOpts = Map<String, String>.of(defaultCancellationOptions);
+  if (cancellations != null) {
+    cancOpts.addAll(cancellations);
+  }
   return RuleCfg(
     switches: switches,
     includeExtended: includeExtended,
@@ -300,6 +309,8 @@ RuleCfg panditjiCfg(
     variantSelection: variantSelection ?? defaultVariantSelection(data),
     yearBasis: yearBasis,
     reading: reading,
+    cancellationsOn: cancellationsOn,
+    cancellations: cancOpts,
   );
 }
 
@@ -380,10 +391,10 @@ Json applyGenuine(Json genuine) {
   // (Don't-know) path is always used.
   if (qs.containsKey('pregnancy')) {
     final p = (qs['pregnancy'] as Json?) ?? const {};
-    if (p['month'] != null) out['pm'] = p['month'] as int;
+    if (p['month'] != null) out['pm'] = p['month']! as int;
     if (p['first'] != null) {
-      out['first'] = p['first'] as bool;
-      out['pregnancy.is_first'] = p['first'] as bool;
+      out['first'] = p['first']! as bool;
+      out['pregnancy.is_first'] = p['first']! as bool;
     }
   }
   if (qs['direction'] != null && '${qs['direction']}'.isNotEmpty) {
@@ -495,8 +506,8 @@ Json autoFacts(
   }
   if (place != null) {
     out.addAll(regionFlags(
-      (place['latitude'] as num).toDouble(),
-      (place['longitude'] as num).toDouble(),
+      (place['latitude']! as num).toDouble(),
+      (place['longitude']! as num).toDouble(),
     ));
   }
   if (facts != null) {
@@ -528,8 +539,8 @@ Json autoFacts(
     final city = ctx?['_destination_city'] as String?;
     if (city != null && place != null) {
       final d = directionFromCity(
-        (place['latitude'] as num).toDouble(),
-        (place['longitude'] as num).toDouble(),
+        (place['latitude']! as num).toDouble(),
+        (place['longitude']! as num).toDouble(),
         city,
       );
       if (d != null) out['dir'] = d;
@@ -574,8 +585,8 @@ Json autoFacts(
     out['marriage.months_elapsed_ordinal'] = months;
     out['marriage.month_ordinal'] = months + 1;
     out['marriage.year_ordinal'] = years + 1;
-    out['marriage.month_ordinal_is_odd'] = (months + 1) % 2 == 1;
-    out['marriage.year_ordinal_is_odd'] = (years + 1) % 2 == 1;
+    out['marriage.month_ordinal_is_odd'] = (months + 1).isOdd;
+    out['marriage.year_ordinal_is_odd'] = (years + 1).isOdd;
     out['marriage.more_than_a_month_ago'] = months >= 1;
     out['marriage.within_first_year'] = years < 1;
   }
@@ -651,15 +662,41 @@ double jdOfBirth(Json birth) {
     'second': (birth['second'] as num?)?.toInt() ?? 0,
     'timezone': '${birth['timezone'] ?? 'Asia/Kolkata'}',
     if (birth['latitude'] != null)
-      'latitude': (birth['latitude'] as num).toDouble(),
+      'latitude': (birth['latitude']! as num).toDouble(),
     if (birth['longitude'] != null)
-      'longitude': (birth['longitude'] as num).toDouble(),
+      'longitude': (birth['longitude']! as num).toDouble(),
   };
   return toJdUtc(map).$1;
 }
 
+final Map<(String, String, double, int), Json> _birthCharts = {};
+
 /// Janma rashi, nakshatra, tithi and birth date from a kundli-style birth map.
 Json chartFromBirth(Json birth) {
+  final String repr;
+  try {
+    repr = pyRepr(birth);
+  } on UnsupportedError {
+    return _chartFromBirth(birth);
+  }
+  final key = (
+    repr,
+    config.ayanamsa,
+    config.ayanamsaDeg,
+    jme.engineGeneration,
+  );
+  var hit = _birthCharts[key];
+  if (hit == null) {
+    hit = _chartFromBirth(birth);
+    if (_birthCharts.length >= 128) {
+      _birthCharts.clear();
+    }
+    _birthCharts[key] = hit;
+  }
+  return Map<String, Object?>.of(hit);
+}
+
+Json _chartFromBirth(Json birth) {
   final y = (birth['year']! as num).toInt();
   final mo = (birth['month']! as num).toInt();
   final d = (birth['day']! as num).toInt();

@@ -157,25 +157,14 @@ class _Coarse {
   _Coarse(Json _, double startJd, double endJd) {
     final a = startJd - 1.0;
     final b = endJd + 1.0;
-    sunSign = timeline((j) => signOf(j, jme.sun), a, b, 1);
-    jupSign = timeline((j) => signOf(j, jme.jupiter), a, b, 1);
-    jupPada = timeline((j) => padaOf(j, jme.jupiter), a, b, 1);
-    final karana = timeline(karanaNum, a, b, hour);
-    tithi = [];
-    for (final e in karana) {
-      final t = (e.$2 + 1) ~/ 2;
-      if (tithi.isEmpty || tithi.last.$2 != t) {
-        tithi.add((e.$1, t));
-      }
-    }
-    final monthFn = defaultMonthFn();
-    months = [];
-    for (var i = 0; i < tithi.length; i++) {
-      final jd = tithi[i].$1;
-      final nxt = i + 1 < tithi.length ? tithi[i + 1].$1 : b;
-      months.add((jd, monthFn((jd + nxt) / 2)));
-    }
+    sunSign = elementTimeline(sunSignElement, a, b, 1);
+    jupSign = elementTimeline(jupSignElement, a, b, 1);
+    jupPada = elementTimeline(jupPadaElement, a, b, 1);
+    tithi = elementTimeline(tithiElement, a, b, hour);
+    months = monthValues(tithi, b);
   }
+
+  _Coarse._lazy();
 
   late final List<(double, int)> sunSign;
   late final List<(double, int)> jupSign;
@@ -212,11 +201,53 @@ class _Coarse {
 
 final _coarseCache = <String, _Coarse>{};
 final _scanCache = <String, Json>{};
+final _skyCache = <(double, double, double, Object?, Ymd, int), Sky>{};
+
+/// One sky per place and span, shared by every activity and rite.
+///
+/// A Sky is complete when built and never changed afterwards.
+Sky _skyOf(Json place, Ymd start, int days) {
+  final key = (
+    (place['latitude']! as num).toDouble(),
+    (place['longitude']! as num).toDouble(),
+    ((place['altitude'] as num?) ?? 0.0).toDouble(),
+    place['timezone'],
+    start,
+    days,
+  );
+  return _skyCache.putIfAbsent(
+    key,
+    () => Sky(
+      latitude: (place['latitude']! as num).toDouble(),
+      longitude: (place['longitude']! as num).toDouble(),
+      timezone: '${place['timezone'] ?? 'Asia/Kolkata'}',
+      startDate: start,
+      days: days,
+      month: defaultMonthFn(),
+    ),
+  );
+}
 
 _Coarse _coarseOf(Json place, double startJd, double endJd) {
   final key =
       '${(place['latitude']! as num).toDouble().toStringAsFixed(6)}|${(place['longitude']! as num).toDouble().toStringAsFixed(6)}|${place['timezone'] ?? 'Asia/Kolkata'}|${startJd.toStringAsFixed(5)}|${endJd.toStringAsFixed(5)}';
   return _coarseCache.putIfAbsent(key, () => _Coarse(place, startJd, endJd));
+}
+
+/// Whole-search coarse timelines, built only when a scan needs to jump.
+class _LazyCoarse extends _Coarse {
+  _LazyCoarse(this._place, this._startJd, this._endJd) : super._lazy();
+
+  final Json _place;
+  final double _startJd;
+  final double _endJd;
+  _Coarse? _built;
+
+  @override
+  double? nextChange(double jd, double end, {bool useJupPada = true}) {
+    final built = _built ??= _coarseOf(_place, _startJd, _endJd);
+    return built.nextChange(jd, end, useJupPada: useJupPada);
+  }
 }
 
 double? _nextCoarseFromSky(Sky sky, double jd, double end,

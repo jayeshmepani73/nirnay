@@ -1,0 +1,2537 @@
+{
+ "off_text": [],
+ "off_almanac": [],
+ "on_text": [
+  {
+   "start": 2461403.3495475384,
+   "end": 2461403.3597345054,
+   "start_ist": "2026-12-29T01:53:20.907321+05:30",
+   "end_ist": "2026-12-29T02:08:01.061267+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "blanket",
+     "title": "Vargottama lagna",
+     "detail": "Vargottama Virgo lagna cancels non-mahadosha faults",
+     "source": "Narada Samhita 29.120; Muhurta Chintamani 6.85, 6.90",
+     "arsha": true,
+     "cancelled_factors": [
+      "nakshatra"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461403.3597345054,
+   "end": 2461403.453285164,
+   "start_ist": "2026-12-29T02:08:01.061267+05:30",
+   "end_ist": "2026-12-29T04:22:43.838186+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "blanket",
+     "title": "Strong Venus in kendra",
+     "detail": "Strong Venus in Libra (1st house, kendra) cancels non-mahadosha faults",
+     "source": "Narada Purana 1.56.482; Narada Samhita 29.119-122",
+     "arsha": true,
+     "cancelled_factors": [
+      "nakshatra"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461403.453285164,
+   "end": 2461403.547748544,
+   "start_ist": "2026-12-29T04:22:43.838186+05:30",
+   "end_ist": "2026-12-29T06:38:45.474183+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "targeted",
+     "title": "Lagna aspected by lord or Jupiter",
+     "detail": "Scorpio lagna joined or aspected by its lord Mars cancels lagna defects",
+     "source": "Muhurta Chintamani 6.83",
+     "arsha": false,
+     "cancelled_factors": [
+      "lagna"
+     ]
+    },
+    {
+     "kind": "blanket",
+     "title": "Strong Jupiter in kendra",
+     "detail": "Strong Jupiter in Leo (10th house, kendra) cancels non-mahadosha faults",
+     "source": "Narada Purana 1.56.482; Narada Samhita 29.119-122",
+     "arsha": true,
+     "cancelled_factors": [
+      "nakshatra"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461403.6256256946,
+   "end": 2461403.6346560004,
+   "start_ist": "2026-12-29T08:30:54.060016+05:30",
+   "end_ist": "2026-12-29T08:43:54.278436+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "blanket",
+     "title": "Vargottama lagna",
+     "detail": "Vargottama Sagittarius lagna cancels non-mahadosha faults",
+     "source": "Narada Samhita 29.120; Muhurta Chintamani 6.85, 6.90",
+     "arsha": true,
+     "cancelled_factors": [
+      "nakshatra",
+      "vara"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461403.6346560004,
+   "end": 2461403.673812122,
+   "start_ist": "2026-12-29T08:43:54.278436+05:30",
+   "end_ist": "2026-12-29T09:40:17.367348+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "blanket",
+     "title": "Strong Venus in kendra",
+     "detail": "Strong Venus in Libra (10th house, kendra) cancels non-mahadosha faults",
+     "source": "Narada Purana 1.56.482; Narada Samhita 29.119-122",
+     "arsha": true,
+     "cancelled_factors": [
+      "lagna",
+      "nakshatra",
+      "vara"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461403.673812122,
+   "end": 2461403.703592174,
+   "start_ist": "2026-12-29T09:40:17.367348+05:30",
+   "end_ist": "2026-12-29T10:23:10.363852+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "blanket",
+     "title": "Strong Venus in kendra",
+     "detail": "Strong Venus in Libra (10th house, kendra) cancels non-mahadosha faults",
+     "source": "Narada Purana 1.56.482; Narada Samhita 29.119-122",
+     "arsha": true,
+     "cancelled_factors": [
+      "time+vara",
+      "lagna",
+      "nakshatra",
+      "vara"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461403.703592174,
+   "end": 2461403.70855778,
+   "start_ist": "2026-12-29T10:23:10.363852+05:30",
+   "end_ist": "2026-12-29T10:30:19.392183+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "blanket",
+     "title": "Strong Venus in kendra",
+     "detail": "Strong Venus in Libra (10th house, kendra) cancels non-mahadosha faults",
+     "source": "Narada Purana 1.56.482; Narada Samhita 29.119-122",
+     "arsha": true,
+     "cancelled_factors": [
+      "lagna",
+      "nakshatra",
+      "vara"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461403.70855778,
+   "end": 2461403.772989702,
+   "start_ist": "2026-12-29T10:30:19.392183+05:30",
+   "end_ist": "2026-12-29T12:03:06.310248+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "blanket",
+     "title": "Strong Jupiter in kendra",
+     "detail": "Strong Jupiter in Leo (7th house, kendra) cancels non-mahadosha faults",
+     "source": "Narada Purana 1.56.482; Narada Samhita 29.119-122",
+     "arsha": true,
+     "cancelled_factors": [
+      "nakshatra",
+      "vara"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461403.792932332,
+   "end": 2461403.822712384,
+   "start_ist": "2026-12-29T12:31:49.353487+05:30",
+   "end_ist": "2026-12-29T13:14:42.349991+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "blanket",
+     "title": "Abhijit muhurta",
+     "detail": "Abhijit muhurta at midday cancels non-mahadosha faults",
+     "source": "Narada Purana 1.56.512-514; Narada Samhita 29.145-147; Vriddha Vasishtha Samhita 43.154",
+     "arsha": true,
+     "cancelled_factors": [
+      "nakshatra",
+      "vara",
+      "lagna"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461403.8286341187,
+   "end": 2461403.830150972,
+   "start_ist": "2026-12-29T13:23:13.987852+05:30",
+   "end_ist": "2026-12-29T13:25:25.043991+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "blanket",
+     "title": "Vargottama lagna",
+     "detail": "Vargottama Pisces lagna cancels non-mahadosha faults",
+     "source": "Narada Samhita 29.120; Muhurta Chintamani 6.85, 6.90",
+     "arsha": true,
+     "cancelled_factors": [
+      "nakshatra",
+      "vara",
+      "lagna"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461403.830150972,
+   "end": 2461403.835795777,
+   "start_ist": "2026-12-29T13:25:25.043991+05:30",
+   "end_ist": "2026-12-29T13:33:32.755125+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "blanket",
+     "title": "Vargottama lagna",
+     "detail": "Vargottama Pisces lagna cancels non-mahadosha faults",
+     "source": "Narada Samhita 29.120; Muhurta Chintamani 6.85, 6.90",
+     "arsha": true,
+     "cancelled_factors": [
+      "karana",
+      "karana+tithi",
+      "nakshatra",
+      "vara",
+      "lagna"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461403.835795777,
+   "end": 2461403.905261846,
+   "start_ist": "2026-12-29T13:33:32.755125+05:30",
+   "end_ist": "2026-12-29T15:13:34.623476+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "targeted",
+     "title": "Lagna aspected by lord or Jupiter",
+     "detail": "Aries lagna joined or aspected by strong Jupiter cancels lagna defects",
+     "source": "Muhurta Chintamani 6.83",
+     "arsha": false,
+     "cancelled_factors": [
+      "lagna"
+     ]
+    },
+    {
+     "kind": "blanket",
+     "title": "Strong Venus in kendra",
+     "detail": "Strong Venus in Libra (7th house, kendra) cancels non-mahadosha faults",
+     "source": "Narada Purana 1.56.482; Narada Samhita 29.119-122",
+     "arsha": true,
+     "cancelled_factors": [
+      "karana",
+      "karana+tithi",
+      "nakshatra",
+      "vara"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461403.905261846,
+   "end": 2461403.9247271568,
+   "start_ist": "2026-12-29T15:13:34.623476+05:30",
+   "end_ist": "2026-12-29T15:41:36.426343+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "blanket",
+     "title": "Strong Jupiter in kendra",
+     "detail": "Strong Jupiter in Leo (4th house, kendra) cancels non-mahadosha faults",
+     "source": "Narada Purana 1.56.482; Narada Samhita 29.119-122",
+     "arsha": true,
+     "cancelled_factors": [
+      "karana",
+      "karana+tithi",
+      "nakshatra",
+      "vara"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461403.9247271568,
+   "end": 2461403.9872818794,
+   "start_ist": "2026-12-29T15:41:36.426343+05:30",
+   "end_ist": "2026-12-29T17:11:41.154381+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "blanket",
+     "title": "Strong Jupiter in kendra",
+     "detail": "Strong Jupiter in Leo (4th house, kendra) cancels non-mahadosha faults",
+     "source": "Narada Purana 1.56.482; Narada Samhita 29.119-122",
+     "arsha": true,
+     "cancelled_factors": [
+      "karana",
+      "karana+tithi",
+      "vara"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461404.0311727514,
+   "end": 2461404.2525929334,
+   "start_ist": "2026-12-29T18:14:53.325725+05:30",
+   "end_ist": "2026-12-29T23:33:44.029442+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "targeted",
+     "title": "Vishti first-half at night",
+     "detail": "Vishti in the first half of a tithi is auspicious at night",
+     "source": "Muhurta Chintamani 1.44",
+     "arsha": false,
+     "cancelled_factors": [
+      "karana",
+      "karana+tithi"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461404.2525929334,
+   "end": 2461404.2661585086,
+   "start_ist": "2026-12-29T23:33:44.029442+05:30",
+   "end_ist": "2026-12-29T23:53:16.095143+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "targeted",
+     "title": "Vishti first-half at night",
+     "detail": "Vishti in the first half of a tithi is auspicious at night",
+     "source": "Muhurta Chintamani 1.44",
+     "arsha": false,
+     "cancelled_factors": [
+      "karana",
+      "karana+tithi"
+     ]
+    },
+    {
+     "kind": "blanket",
+     "title": "Strong Jupiter in kendra",
+     "detail": "Strong Jupiter in Leo (1st house, kendra) cancels non-mahadosha faults",
+     "source": "Narada Purana 1.56.482; Narada Samhita 29.119-122",
+     "arsha": true,
+     "cancelled_factors": [
+      "time+vara"
+     ]
+    }
+   ]
+  }
+ ],
+ "on_almanac": [
+  {
+   "start": 2461403.3495475384,
+   "end": 2461403.3597345054,
+   "start_ist": "2026-12-29T01:53:20.907321+05:30",
+   "end_ist": "2026-12-29T02:08:01.061267+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "blanket",
+     "title": "Vargottama lagna",
+     "detail": "Vargottama Virgo lagna cancels non-mahadosha faults",
+     "source": "Narada Samhita 29.120; Muhurta Chintamani 6.85, 6.90",
+     "arsha": true,
+     "cancelled_factors": [
+      "nakshatra"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461403.3597345054,
+   "end": 2461403.453285164,
+   "start_ist": "2026-12-29T02:08:01.061267+05:30",
+   "end_ist": "2026-12-29T04:22:43.838186+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "blanket",
+     "title": "Strong Venus in kendra",
+     "detail": "Strong Venus in Libra (1st house, kendra) cancels non-mahadosha faults",
+     "source": "Narada Purana 1.56.482; Narada Samhita 29.119-122",
+     "arsha": true,
+     "cancelled_factors": [
+      "nakshatra"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461403.453285164,
+   "end": 2461403.547748544,
+   "start_ist": "2026-12-29T04:22:43.838186+05:30",
+   "end_ist": "2026-12-29T06:38:45.474183+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "targeted",
+     "title": "Lagna aspected by lord or Jupiter",
+     "detail": "Scorpio lagna joined or aspected by its lord Mars cancels lagna defects",
+     "source": "Muhurta Chintamani 6.83",
+     "arsha": false,
+     "cancelled_factors": [
+      "lagna"
+     ]
+    },
+    {
+     "kind": "blanket",
+     "title": "Strong Jupiter in kendra",
+     "detail": "Strong Jupiter in Leo (10th house, kendra) cancels non-mahadosha faults",
+     "source": "Narada Purana 1.56.482; Narada Samhita 29.119-122",
+     "arsha": true,
+     "cancelled_factors": [
+      "nakshatra"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461403.6256256946,
+   "end": 2461403.6346560004,
+   "start_ist": "2026-12-29T08:30:54.060016+05:30",
+   "end_ist": "2026-12-29T08:43:54.278436+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "blanket",
+     "title": "Vargottama lagna",
+     "detail": "Vargottama Sagittarius lagna cancels non-mahadosha faults",
+     "source": "Narada Samhita 29.120; Muhurta Chintamani 6.85, 6.90",
+     "arsha": true,
+     "cancelled_factors": [
+      "nakshatra",
+      "vara"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461403.6346560004,
+   "end": 2461403.6738121216,
+   "start_ist": "2026-12-29T08:43:54.278436+05:30",
+   "end_ist": "2026-12-29T09:40:17.367307+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "blanket",
+     "title": "Strong Venus in kendra",
+     "detail": "Strong Venus in Libra (10th house, kendra) cancels non-mahadosha faults",
+     "source": "Narada Purana 1.56.482; Narada Samhita 29.119-122",
+     "arsha": true,
+     "cancelled_factors": [
+      "lagna",
+      "nakshatra",
+      "vara"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461403.673812122,
+   "end": 2461403.696147161,
+   "start_ist": "2026-12-29T09:40:17.367348+05:30",
+   "end_ist": "2026-12-29T10:12:27.114716+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "blanket",
+     "title": "Strong Venus in kendra",
+     "detail": "Strong Venus in Libra (10th house, kendra) cancels non-mahadosha faults",
+     "source": "Narada Purana 1.56.482; Narada Samhita 29.119-122",
+     "arsha": true,
+     "cancelled_factors": [
+      "time+vara",
+      "lagna",
+      "nakshatra",
+      "vara"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461403.7519847592,
+   "end": 2461403.772989702,
+   "start_ist": "2026-12-29T11:32:51.483197+05:30",
+   "end_ist": "2026-12-29T12:03:06.310248+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "blanket",
+     "title": "Strong Jupiter in kendra",
+     "detail": "Strong Jupiter in Leo (7th house, kendra) cancels non-mahadosha faults",
+     "source": "Narada Purana 1.56.482; Narada Samhita 29.119-122",
+     "arsha": true,
+     "cancelled_factors": [
+      "nakshatra",
+      "vara"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461403.792932332,
+   "end": 2461403.807822358,
+   "start_ist": "2026-12-29T12:31:49.353487+05:30",
+   "end_ist": "2026-12-29T12:53:15.851719+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "blanket",
+     "title": "Abhijit muhurta",
+     "detail": "Abhijit muhurta at midday cancels non-mahadosha faults",
+     "source": "Narada Purana 1.56.512-514; Narada Samhita 29.145-147; Vriddha Vasishtha Samhita 43.154",
+     "arsha": true,
+     "cancelled_factors": [
+      "nakshatra",
+      "vara",
+      "lagna"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461403.8636599565,
+   "end": 2461403.905261846,
+   "start_ist": "2026-12-29T14:13:40.220240+05:30",
+   "end_ist": "2026-12-29T15:13:34.623476+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "targeted",
+     "title": "Lagna aspected by lord or Jupiter",
+     "detail": "Aries lagna joined or aspected by strong Jupiter cancels lagna defects",
+     "source": "Muhurta Chintamani 6.83",
+     "arsha": false,
+     "cancelled_factors": [
+      "lagna"
+     ]
+    },
+    {
+     "kind": "blanket",
+     "title": "Strong Venus in kendra",
+     "detail": "Strong Venus in Libra (7th house, kendra) cancels non-mahadosha faults",
+     "source": "Narada Purana 1.56.482; Narada Samhita 29.119-122",
+     "arsha": true,
+     "cancelled_factors": [
+      "karana",
+      "karana+tithi",
+      "nakshatra",
+      "vara"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461403.905261846,
+   "end": 2461403.9194975547,
+   "start_ist": "2026-12-29T15:13:34.623476+05:30",
+   "end_ist": "2026-12-29T15:34:04.588722+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "blanket",
+     "title": "Strong Jupiter in kendra",
+     "detail": "Strong Jupiter in Leo (4th house, kendra) cancels non-mahadosha faults",
+     "source": "Narada Purana 1.56.482; Narada Samhita 29.119-122",
+     "arsha": true,
+     "cancelled_factors": [
+      "karana",
+      "karana+tithi",
+      "nakshatra",
+      "vara"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461403.975335153,
+   "end": 2461403.9872818794,
+   "start_ist": "2026-12-29T16:54:28.957203+05:30",
+   "end_ist": "2026-12-29T17:11:41.154381+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "blanket",
+     "title": "Strong Jupiter in kendra",
+     "detail": "Strong Jupiter in Leo (4th house, kendra) cancels non-mahadosha faults",
+     "source": "Narada Purana 1.56.482; Narada Samhita 29.119-122",
+     "arsha": true,
+     "cancelled_factors": [
+      "karana",
+      "karana+tithi",
+      "vara"
+     ]
+    }
+   ]
+  },
+  {
+   "start": 2461404.0311727514,
+   "end": 2461404.2234120425,
+   "start_ist": "2026-12-29T18:14:53.325725+05:30",
+   "end_ist": "2026-12-29T22:51:42.800470+05:30",
+   "status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "targeted",
+     "title": "Vishti first-half at night",
+     "detail": "Vishti in the first half of a tithi is auspicious at night",
+     "source": "Muhurta Chintamani 1.44",
+     "arsha": false,
+     "cancelled_factors": [
+      "karana",
+      "karana+tithi"
+     ]
+    }
+   ]
+  }
+ ],
+ "instants": {
+  "1245_off": {
+   "text_status": "not_now",
+   "cancellations_applied": [],
+   "why": [
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "bhadra",
+     "text": "Agni Purana",
+     "detail": "Weekday Tuesday",
+     "id": "VIVAH-166#4"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "chaturmas",
+     "text": "Vivahapatala (Varahamihira)",
+     "detail": "Weekday Sunday, Monday, Tuesday, Saturday",
+     "id": "VIVAH-070e"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "lagna",
+     "text": "",
+     "detail": "Some texts do not accept lagna Pisces. The next good time is 14 Jan 2027, 22:50 to 15 Jan 2027, 03:15.",
+     "id": null
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Varaha Grhyasutra",
+     "detail": "Nakshatra Mrigashira, Dhanishtha, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada",
+     "id": "VIVAH-087"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Samskara Kaustubha (Anantadeva)",
+     "detail": "Nakshatra Mrigashira, Magha, Hasta, Anuradha, Mula, Ashvini, Swati, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Revati, Rohini",
+     "id": "VIVAH-SUP-092"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Kathaka Grhyasutra (Laugaksi)",
+     "detail": "Nakshatra Rohini, Mrigashira, Dhanishtha, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada",
+     "id": "VIVAH-088"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Baudhayana Grhyasutra",
+     "detail": "Nakshatra Rohini, Mrigashira, Uttara Phalguni, Swati",
+     "id": "VIVAH-105"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Paraskara Grhyasutra (with Parisista)",
+     "detail": "Nakshatra Swati, Mrigashira, Rohini",
+     "id": "VIVAH-090"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Samskara Ganapati (Ramakrishna Pandit)",
+     "detail": "Nakshatra Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Mula, Magha, Revati, Anuradha, Rohini, Mrigashira, Hasta, Swati",
+     "id": "VIVAH-SUP-112"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "weekday",
+     "text": "Kalaprakasika",
+     "detail": "Weekday Saturday, Sunday, Tuesday",
+     "id": "VIVAH-SUP-137b"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "weekday",
+     "text": "Samskara Ratnamala (Bhatta Gopinatha Dikshita)",
+     "detail": "Weekday Sunday, Saturday, Tuesday, Monday",
+     "id": "VIVAH-SUP-069b"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "weekday",
+     "text": "Agni Purana",
+     "detail": "Weekday Tuesday, Sunday",
+     "id": "VIVAH-158"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "abhijit",
+     "text": "Narada Samhita (Jyotisha)",
+     "detail": "Abhijit muhurta or a detail the app does not compute (godhuli, the cow-dust time at dusk)",
+     "id": "VIVAH-032"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "ayana",
+     "text": "Bharadvaja Grhyasutra",
+     "detail": "Ayana Dakshinayana",
+     "id": "VIVAH-108"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "ayana",
+     "text": "Kalaprakasika",
+     "detail": "Ayana Uttarayana or Ayana Dakshinayana",
+     "id": "VIVAH-SUP-132"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "karana",
+     "text": "Narada Purana (Purvabhaga 1.56, jyotisha)",
+     "detail": "Karana Bava, Balava, Kaulava, Taitila, Gara, Vanija",
+     "id": "GEN-KARANA6"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "karana",
+     "text": "Vivahapatala (Varahamihira)",
+     "detail": "not Karana Vishti",
+     "id": "VIVAH-059b"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "lagna",
+     "text": "Agni Purana",
+     "detail": "Lagna Gemini, Virgo, Sagittarius, Pisces",
+     "id": "VIVAH-174"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Nirnayasindhu",
+     "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Kartika, Margashirsha",
+     "id": "VIVAH-031"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Narada Purana (Purvabhaga 1.56, jyotisha)",
+     "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Kartika, Margashirsha",
+     "id": "VIVAH-114"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Jyotirnibandha (Shivaraja)",
+     "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Kartika, Margashirsha",
+     "id": "VIVAH-SUP-141a"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Dharmasindhu",
+     "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Margashirsha",
+     "id": "VIVAH-SUP-148"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Nirnayasindhu",
+     "detail": "any month",
+     "id": "VIVAH-028"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Baudhayana Grhyasutra",
+     "detail": "any month",
+     "id": "VIVAH-103"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Apastamba Grhyasutra",
+     "detail": "Nakshatra Ashvini, Bharani, Krittika, Rohini, Mrigashira, Ardra, Punarvasu, Pushya, Ashlesha, Magha, Purva Phalguni, Uttara Phalguni, Hasta, Chitra, Swati, Vishakha, Anuradha, Jyeshtha, Mula, Purva Ashadha, Uttara Ashadha, Shravana, Dhanishtha, Shatabhisha, Purva Bhadrapada, Uttara Bhadrapada, Revati",
+     "id": "VIVAH-099"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "paksha",
+     "text": "Bharadvaja Grhyasutra",
+     "detail": "Paksha Krishna",
+     "id": "VIVAH-SUP-029"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "time of day",
+     "text": "Bharadvaja Grhyasutra",
+     "detail": "Forenoon or the named time midday or afternoon",
+     "id": "VIVAH-SUP-030"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "time of day",
+     "text": "Narada Samhita (Jyotisha)",
+     "detail": "The 8th of the 15 day muhurtas (Abhijit)",
+     "id": "VIVAH-034"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "time of day",
+     "text": "Naradasamhita blog witness 27.144–148",
+     "detail": "The 8th of the 15 day muhurtas (Abhijit) or the named time godhuli",
+     "id": "VIVAH-015"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "time of day",
+     "text": "Narada Purana (Purvabhaga 1.56, jyotisha)",
+     "detail": "The 8th of the 15 day muhurtas (Abhijit) or the named time godhuli",
+     "id": "VIVAH-145"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "time of day",
+     "text": "Gobhila Grhyasutra",
+     "detail": "forenoon",
+     "id": "VIVAH-097c"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "",
+     "detail": "Some texts do not accept nakshatra PurvaPhalguni. The next good time is 14 Jan 2027, 22:50 to 15 Jan 2027, 03:15.",
+     "id": null
+    }
+   ],
+   "rites": {
+    "marriage": {
+     "text_status": "not_now",
+     "cancellations_applied": []
+    },
+    "groom_goes_to_bride": {
+     "text_status": "not_now",
+     "cancellations_applied": []
+    }
+   }
+  },
+  "1245_on": {
+   "text_status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "blanket",
+     "title": "Abhijit muhurta",
+     "detail": "Abhijit muhurta at midday cancels non-mahadosha faults",
+     "source": "Narada Purana 1.56.512-514; Narada Samhita 29.145-147; Vriddha Vasishtha Samhita 43.154",
+     "arsha": true,
+     "cancelled_factors": [
+      "nakshatra",
+      "vara",
+      "lagna"
+     ]
+    }
+   ],
+   "why": [
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "abhijit",
+     "text": "Narada Samhita (Jyotisha)",
+     "detail": "Abhijit muhurta or a detail the app does not compute (godhuli, the cow-dust time at dusk)",
+     "id": "VIVAH-032"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "ayana",
+     "text": "Bharadvaja Grhyasutra",
+     "detail": "Ayana Dakshinayana",
+     "id": "VIVAH-108"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "ayana",
+     "text": "Kalaprakasika",
+     "detail": "Ayana Uttarayana or Ayana Dakshinayana",
+     "id": "VIVAH-SUP-132"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "cancellation",
+     "text": "Narada Purana 1.56.512-514; Narada Samhita 29.145-147; Vriddha Vasishtha Samhita 43.154",
+     "detail": "Abhijit muhurta at midday cancels non-mahadosha faults",
+     "id": null
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "karana",
+     "text": "Narada Purana (Purvabhaga 1.56, jyotisha)",
+     "detail": "Karana Bava, Balava, Kaulava, Taitila, Gara, Vanija",
+     "id": "GEN-KARANA6"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "karana",
+     "text": "Vivahapatala (Varahamihira)",
+     "detail": "not Karana Vishti",
+     "id": "VIVAH-059b"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "lagna",
+     "text": "Agni Purana",
+     "detail": "Lagna Gemini, Virgo, Sagittarius, Pisces",
+     "id": "VIVAH-174"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Nirnayasindhu",
+     "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Kartika, Margashirsha",
+     "id": "VIVAH-031"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Narada Purana (Purvabhaga 1.56, jyotisha)",
+     "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Kartika, Margashirsha",
+     "id": "VIVAH-114"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Jyotirnibandha (Shivaraja)",
+     "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Kartika, Margashirsha",
+     "id": "VIVAH-SUP-141a"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Dharmasindhu",
+     "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Margashirsha",
+     "id": "VIVAH-SUP-148"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Nirnayasindhu",
+     "detail": "any month",
+     "id": "VIVAH-028"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Baudhayana Grhyasutra",
+     "detail": "any month",
+     "id": "VIVAH-103"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Apastamba Grhyasutra",
+     "detail": "Nakshatra Ashvini, Bharani, Krittika, Rohini, Mrigashira, Ardra, Punarvasu, Pushya, Ashlesha, Magha, Purva Phalguni, Uttara Phalguni, Hasta, Chitra, Swati, Vishakha, Anuradha, Jyeshtha, Mula, Purva Ashadha, Uttara Ashadha, Shravana, Dhanishtha, Shatabhisha, Purva Bhadrapada, Uttara Bhadrapada, Revati",
+     "id": "VIVAH-099"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "paksha",
+     "text": "Bharadvaja Grhyasutra",
+     "detail": "Paksha Krishna",
+     "id": "VIVAH-SUP-029"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "time of day",
+     "text": "Bharadvaja Grhyasutra",
+     "detail": "Forenoon or the named time midday or afternoon",
+     "id": "VIVAH-SUP-030"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "time of day",
+     "text": "Narada Samhita (Jyotisha)",
+     "detail": "The 8th of the 15 day muhurtas (Abhijit)",
+     "id": "VIVAH-034"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "time of day",
+     "text": "Naradasamhita blog witness 27.144–148",
+     "detail": "The 8th of the 15 day muhurtas (Abhijit) or the named time godhuli",
+     "id": "VIVAH-015"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "time of day",
+     "text": "Narada Purana (Purvabhaga 1.56, jyotisha)",
+     "detail": "The 8th of the 15 day muhurtas (Abhijit) or the named time godhuli",
+     "id": "VIVAH-145"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "time of day",
+     "text": "Gobhila Grhyasutra",
+     "detail": "forenoon",
+     "id": "VIVAH-097c"
+    },
+    {
+     "ok": true,
+     "dimension": "choghadiya",
+     "text": "popular almanac",
+     "detail": "Labh",
+     "id": "choghadiya"
+    },
+    {
+     "ok": true,
+     "dimension": "abhijit",
+     "text": "popular almanac",
+     "detail": "Abhijit",
+     "id": "abhijit"
+    }
+   ],
+   "rites": {
+    "marriage": {
+     "text_status": "doable",
+     "cancellations_applied": [
+      {
+       "kind": "blanket",
+       "title": "Abhijit muhurta",
+       "detail": "Abhijit muhurta at midday cancels non-mahadosha faults",
+       "source": "Narada Purana 1.56.512-514; Narada Samhita 29.145-147; Vriddha Vasishtha Samhita 43.154",
+       "arsha": true,
+       "cancelled_factors": [
+        "nakshatra",
+        "vara",
+        "lagna"
+       ]
+      }
+     ]
+    },
+    "groom_goes_to_bride": {
+     "text_status": "doable",
+     "cancellations_applied": [
+      {
+       "kind": "blanket",
+       "title": "Abhijit muhurta",
+       "detail": "Abhijit muhurta at midday cancels non-mahadosha faults",
+       "source": "Narada Purana 1.56.512-514; Narada Samhita 29.145-147; Vriddha Vasishtha Samhita 43.154",
+       "arsha": true,
+       "cancelled_factors": [
+        "vara",
+        "lagna",
+        "nakshatra"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "1900_off": {
+   "text_status": "not_now",
+   "cancellations_applied": [],
+   "why": [
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "bhadra",
+     "text": "Narada Purana (Purvabhaga 1.56, jyotisha)",
+     "detail": "Karana Vishti",
+     "id": "GEN-VISHTI"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "bhadra",
+     "text": "Agni Purana",
+     "detail": "Karana Vishti",
+     "id": "VIVAH-166#1"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "karana",
+     "text": "Samskara Ganapati (Ramakrishna Pandit)",
+     "detail": "Amavasya or Tithi 4, 9, 14 or Karana Vishti",
+     "id": "VIVAH-SUP-109"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "karana",
+     "text": "Vivahapatala (Varahamihira)",
+     "detail": "Karana Vishti",
+     "id": "VIVAH-059a"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "karana",
+     "text": "Brhat Samhita (Varahamihira)",
+     "detail": "Karana Vishti",
+     "id": "VIVAH-SUP-127b"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "karana and tithi",
+     "text": "",
+     "detail": "Some texts do not accept karana Vishti tithi 22. The next good time is 14 Jan 2027, 22:50 to 15 Jan 2027, 03:15.",
+     "id": null
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "ayana",
+     "text": "Bharadvaja Grhyasutra",
+     "detail": "Ayana Dakshinayana",
+     "id": "VIVAH-108"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "ayana",
+     "text": "Kalaprakasika",
+     "detail": "Ayana Uttarayana or Ayana Dakshinayana",
+     "id": "VIVAH-SUP-132"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "lagna",
+     "text": "Kalaprakasika",
+     "detail": "Lagna Gemini, Virgo, Libra",
+     "id": "VIVAH-SUP-136a"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "lagna",
+     "text": "Agni Purana",
+     "detail": "Lagna Gemini, Virgo, Sagittarius, Pisces",
+     "id": "VIVAH-174"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "lagna",
+     "text": "Vivahapatala (Varahamihira)",
+     "detail": "Lagna Libra, Virgo, Gemini",
+     "id": "VIVAH-076"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "lagna",
+     "text": "Brhat Samhita (Varahamihira)",
+     "detail": "Lagna Virgo, Libra, Gemini",
+     "id": "VIVAH-SUP-126"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Nirnayasindhu",
+     "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Kartika, Margashirsha",
+     "id": "VIVAH-031"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Narada Purana (Purvabhaga 1.56, jyotisha)",
+     "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Kartika, Margashirsha",
+     "id": "VIVAH-114"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Jyotirnibandha (Shivaraja)",
+     "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Kartika, Margashirsha",
+     "id": "VIVAH-SUP-141a"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Dharmasindhu",
+     "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Margashirsha",
+     "id": "VIVAH-SUP-148"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Nirnayasindhu",
+     "detail": "any month",
+     "id": "VIVAH-028"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Baudhayana Grhyasutra",
+     "detail": "any month",
+     "id": "VIVAH-103"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Apastamba Grhyasutra",
+     "detail": "Nakshatra Ashvini, Bharani, Krittika, Rohini, Mrigashira, Ardra, Punarvasu, Pushya, Ashlesha, Magha, Purva Phalguni, Uttara Phalguni, Hasta, Chitra, Swati, Vishakha, Anuradha, Jyeshtha, Mula, Purva Ashadha, Uttara Ashadha, Shravana, Dhanishtha, Shatabhisha, Purva Bhadrapada, Uttara Bhadrapada, Revati",
+     "id": "VIVAH-099"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Samskara Kaustubha (Anantadeva)",
+     "detail": "Nakshatra Hasta, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Swati, Anuradha, Mula, Revati, Rohini, Mrigashira, Magha",
+     "id": "VIVAH-SUP-093"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Varaha Grhyasutra",
+     "detail": "Nakshatra Mrigashira, Dhanishtha, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada",
+     "id": "VIVAH-087"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Muhurta Chintamani",
+     "detail": "Nakshatra Mrigashira, Hasta, Mula, Anuradha, Magha, Rohini, Revati, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Swati",
+     "id": "VIVAH-001-P3C01"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Samskara Kaustubha (Anantadeva)",
+     "detail": "Nakshatra Mrigashira, Magha, Hasta, Anuradha, Mula, Ashvini, Swati, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Revati, Rohini",
+     "id": "VIVAH-SUP-092"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Vivahapatala (Varahamihira)",
+     "detail": "Nakshatra Mrigashira, Magha, Hasta, Anuradha, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Swati, Mula, Revati, Rohini",
+     "id": "VIVAH-055"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Agni Purana",
+     "detail": "Nakshatra Mrigashira, Magha, Swati, Hasta, Rohini, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Mula, Anuradha, Revati",
+     "id": "VIVAH-169"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Narada Purana (Purvabhaga 1.56, jyotisha)",
+     "detail": "Nakshatra Revati, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Anuradha, Swati, Mrigashira, Hasta, Magha, Mula, Rohini",
+     "id": "VIVAH-126"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Kathaka Grhyasutra (Laugaksi)",
+     "detail": "Nakshatra Rohini, Mrigashira, Dhanishtha, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada",
+     "id": "VIVAH-088"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Kalaprakasika",
+     "detail": "Nakshatra Rohini, Mrigashira, Magha, Uttara Phalguni, Hasta, Swati, Anuradha, Mula, Uttara Ashadha, Uttara Bhadrapada, Revati",
+     "id": "VIVAH-SUP-134"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Manava Grhyasutra",
+     "detail": "Nakshatra Rohini, Mrigashira, Shravana, Dhanishtha, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada",
+     "id": "VIVAH-086"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Baudhayana Grhyasutra",
+     "detail": "Nakshatra Rohini, Mrigashira, Uttara Phalguni, Swati",
+     "id": "VIVAH-105"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Baudhayaniya Brahmakarmasamuccaya",
+     "detail": "Nakshatra Rohini, Mrigashira, Uttara Phalguni, Swati",
+     "id": "VIVAH-SUP-158"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Agni Purana",
+     "detail": "Nakshatra Rohini, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Mula, Swati, Hasta, Revati",
+     "id": "VIVAH-162"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Brhat Samhita (Varahamihira)",
+     "detail": "Nakshatra Rohini, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Revati, Mrigashira, Mula, Anuradha, Magha, Hasta, Swati",
+     "id": "VIVAH-SUP-125"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Shighrabodha (with Hindi commentary)",
+     "detail": "Nakshatra Rohini, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Revati, Mula, Swati, Mrigashira, Magha, Anuradha, Hasta",
+     "id": "VIVAH-SUP-145"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Samskara Kaustubha (Anantadeva)",
+     "detail": "Nakshatra Uttara Phalguni, Hasta, Chitra, Uttara Ashadha, Shravana, Dhanishtha, Uttara Bhadrapada, Revati, Ashvini, Swati, Mrigashira, Rohini",
+     "id": "VIVAH-SUP-091c"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Samskara Ganapati (Ramakrishna Pandit)",
+     "detail": "Nakshatra Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Mula, Magha, Revati, Anuradha, Rohini, Mrigashira, Hasta, Swati",
+     "id": "VIVAH-SUP-112"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Paraskara Grhyasutra (with Parisista)",
+     "detail": "Nakshatra Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Swati, Mrigashira, Rohini",
+     "id": "VIVAH-SUP-023"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Samskara Ratnamala (Bhatta Gopinatha Dikshita)",
+     "detail": "Nakshatra Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Swati, Mrigashira, Rohini",
+     "id": "VIVAH-SUP-067a"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "paksha",
+     "text": "Bharadvaja Grhyasutra",
+     "detail": "Paksha Krishna",
+     "id": "VIVAH-SUP-029"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "tithi",
+     "text": "Kalaprakasika",
+     "detail": "Tithi 2, 3, 5, 7, 10, 11, 13",
+     "id": "VIVAH-SUP-135a"
+    }
+   ],
+   "rites": {
+    "marriage": {
+     "text_status": "not_now",
+     "cancellations_applied": []
+    },
+    "groom_goes_to_bride": {
+     "text_status": "not_now",
+     "cancellations_applied": []
+    }
+   }
+  },
+  "1900_on": {
+   "text_status": "doable",
+   "cancellations_applied": [
+    {
+     "kind": "targeted",
+     "title": "Vishti first-half at night",
+     "detail": "Vishti in the first half of a tithi is auspicious at night",
+     "source": "Muhurta Chintamani 1.44",
+     "arsha": false,
+     "cancelled_factors": [
+      "karana",
+      "karana+tithi"
+     ]
+    }
+   ],
+   "why": [
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "ayana",
+     "text": "Bharadvaja Grhyasutra",
+     "detail": "Ayana Dakshinayana",
+     "id": "VIVAH-108"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "ayana",
+     "text": "Kalaprakasika",
+     "detail": "Ayana Uttarayana or Ayana Dakshinayana",
+     "id": "VIVAH-SUP-132"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "cancellation",
+     "text": "Muhurta Chintamani 1.44",
+     "detail": "Vishti in the first half of a tithi is auspicious at night",
+     "id": null
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "lagna",
+     "text": "Kalaprakasika",
+     "detail": "Lagna Gemini, Virgo, Libra",
+     "id": "VIVAH-SUP-136a"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "lagna",
+     "text": "Agni Purana",
+     "detail": "Lagna Gemini, Virgo, Sagittarius, Pisces",
+     "id": "VIVAH-174"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "lagna",
+     "text": "Vivahapatala (Varahamihira)",
+     "detail": "Lagna Libra, Virgo, Gemini",
+     "id": "VIVAH-076"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "lagna",
+     "text": "Brhat Samhita (Varahamihira)",
+     "detail": "Lagna Virgo, Libra, Gemini",
+     "id": "VIVAH-SUP-126"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Nirnayasindhu",
+     "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Kartika, Margashirsha",
+     "id": "VIVAH-031"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Narada Purana (Purvabhaga 1.56, jyotisha)",
+     "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Kartika, Margashirsha",
+     "id": "VIVAH-114"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Jyotirnibandha (Shivaraja)",
+     "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Kartika, Margashirsha",
+     "id": "VIVAH-SUP-141a"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Dharmasindhu",
+     "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Margashirsha",
+     "id": "VIVAH-SUP-148"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Nirnayasindhu",
+     "detail": "any month",
+     "id": "VIVAH-028"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Baudhayana Grhyasutra",
+     "detail": "any month",
+     "id": "VIVAH-103"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Apastamba Grhyasutra",
+     "detail": "Nakshatra Ashvini, Bharani, Krittika, Rohini, Mrigashira, Ardra, Punarvasu, Pushya, Ashlesha, Magha, Purva Phalguni, Uttara Phalguni, Hasta, Chitra, Swati, Vishakha, Anuradha, Jyeshtha, Mula, Purva Ashadha, Uttara Ashadha, Shravana, Dhanishtha, Shatabhisha, Purva Bhadrapada, Uttara Bhadrapada, Revati",
+     "id": "VIVAH-099"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Samskara Kaustubha (Anantadeva)",
+     "detail": "Nakshatra Hasta, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Swati, Anuradha, Mula, Revati, Rohini, Mrigashira, Magha",
+     "id": "VIVAH-SUP-093"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Varaha Grhyasutra",
+     "detail": "Nakshatra Mrigashira, Dhanishtha, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada",
+     "id": "VIVAH-087"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Muhurta Chintamani",
+     "detail": "Nakshatra Mrigashira, Hasta, Mula, Anuradha, Magha, Rohini, Revati, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Swati",
+     "id": "VIVAH-001-P3C01"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Samskara Kaustubha (Anantadeva)",
+     "detail": "Nakshatra Mrigashira, Magha, Hasta, Anuradha, Mula, Ashvini, Swati, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Revati, Rohini",
+     "id": "VIVAH-SUP-092"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Vivahapatala (Varahamihira)",
+     "detail": "Nakshatra Mrigashira, Magha, Hasta, Anuradha, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Swati, Mula, Revati, Rohini",
+     "id": "VIVAH-055"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Agni Purana",
+     "detail": "Nakshatra Mrigashira, Magha, Swati, Hasta, Rohini, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Mula, Anuradha, Revati",
+     "id": "VIVAH-169"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Narada Purana (Purvabhaga 1.56, jyotisha)",
+     "detail": "Nakshatra Revati, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Anuradha, Swati, Mrigashira, Hasta, Magha, Mula, Rohini",
+     "id": "VIVAH-126"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Kathaka Grhyasutra (Laugaksi)",
+     "detail": "Nakshatra Rohini, Mrigashira, Dhanishtha, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada",
+     "id": "VIVAH-088"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Kalaprakasika",
+     "detail": "Nakshatra Rohini, Mrigashira, Magha, Uttara Phalguni, Hasta, Swati, Anuradha, Mula, Uttara Ashadha, Uttara Bhadrapada, Revati",
+     "id": "VIVAH-SUP-134"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Manava Grhyasutra",
+     "detail": "Nakshatra Rohini, Mrigashira, Shravana, Dhanishtha, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada",
+     "id": "VIVAH-086"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Baudhayana Grhyasutra",
+     "detail": "Nakshatra Rohini, Mrigashira, Uttara Phalguni, Swati",
+     "id": "VIVAH-105"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Baudhayaniya Brahmakarmasamuccaya",
+     "detail": "Nakshatra Rohini, Mrigashira, Uttara Phalguni, Swati",
+     "id": "VIVAH-SUP-158"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Agni Purana",
+     "detail": "Nakshatra Rohini, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Mula, Swati, Hasta, Revati",
+     "id": "VIVAH-162"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Brhat Samhita (Varahamihira)",
+     "detail": "Nakshatra Rohini, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Revati, Mrigashira, Mula, Anuradha, Magha, Hasta, Swati",
+     "id": "VIVAH-SUP-125"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Shighrabodha (with Hindi commentary)",
+     "detail": "Nakshatra Rohini, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Revati, Mula, Swati, Mrigashira, Magha, Anuradha, Hasta",
+     "id": "VIVAH-SUP-145"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Samskara Kaustubha (Anantadeva)",
+     "detail": "Nakshatra Uttara Phalguni, Hasta, Chitra, Uttara Ashadha, Shravana, Dhanishtha, Uttara Bhadrapada, Revati, Ashvini, Swati, Mrigashira, Rohini",
+     "id": "VIVAH-SUP-091c"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Samskara Ganapati (Ramakrishna Pandit)",
+     "detail": "Nakshatra Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Mula, Magha, Revati, Anuradha, Rohini, Mrigashira, Hasta, Swati",
+     "id": "VIVAH-SUP-112"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Paraskara Grhyasutra (with Parisista)",
+     "detail": "Nakshatra Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Swati, Mrigashira, Rohini",
+     "id": "VIVAH-SUP-023"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Samskara Ratnamala (Bhatta Gopinatha Dikshita)",
+     "detail": "Nakshatra Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Swati, Mrigashira, Rohini",
+     "id": "VIVAH-SUP-067a"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "paksha",
+     "text": "Bharadvaja Grhyasutra",
+     "detail": "Paksha Krishna",
+     "id": "VIVAH-SUP-029"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "tithi",
+     "text": "Kalaprakasika",
+     "detail": "Tithi 2, 3, 5, 7, 10, 11, 13",
+     "id": "VIVAH-SUP-135a"
+    },
+    {
+     "ok": false,
+     "dimension": "choghadiya",
+     "text": "popular almanac",
+     "detail": "Kaal",
+     "id": "choghadiya"
+    }
+   ],
+   "rites": {
+    "marriage": {
+     "text_status": "doable",
+     "cancellations_applied": [
+      {
+       "kind": "targeted",
+       "title": "Vishti first-half at night",
+       "detail": "Vishti in the first half of a tithi is auspicious at night",
+       "source": "Muhurta Chintamani 1.44",
+       "arsha": false,
+       "cancelled_factors": [
+        "karana",
+        "karana+tithi"
+       ]
+      }
+     ]
+    },
+    "groom_goes_to_bride": {
+     "text_status": "doable",
+     "cancellations_applied": [
+      {
+       "kind": "targeted",
+       "title": "Vishti first-half at night",
+       "detail": "Vishti in the first half of a tithi is auspicious at night",
+       "source": "Muhurta Chintamani 1.44",
+       "arsha": false,
+       "cancelled_factors": [
+        "karana",
+        "karana+tithi"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "2355_off": {
+   "text_status": "not_now",
+   "cancellations_applied": [],
+   "why": [
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "bhadra",
+     "text": "Narada Purana (Purvabhaga 1.56, jyotisha)",
+     "detail": "Karana Vishti",
+     "id": "GEN-VISHTI"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "bhadra",
+     "text": "Agni Purana",
+     "detail": "Karana Vishti",
+     "id": "VIVAH-166#1"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "karana",
+     "text": "Samskara Ganapati (Ramakrishna Pandit)",
+     "detail": "Amavasya or Tithi 4, 9, 14 or Karana Vishti",
+     "id": "VIVAH-SUP-109"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "karana",
+     "text": "Vivahapatala (Varahamihira)",
+     "detail": "Karana Vishti",
+     "id": "VIVAH-059a"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "karana",
+     "text": "Brhat Samhita (Varahamihira)",
+     "detail": "Karana Vishti",
+     "id": "VIVAH-SUP-127b"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "karana and tithi",
+     "text": "",
+     "detail": "Some texts do not accept karana Vishti tithi 22. The next good time is 14 Jan 2027, 22:50 to 15 Jan 2027, 03:15.",
+     "id": null
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "time of day",
+     "text": "Narada Purana (Purvabhaga 1.56, jyotisha)",
+     "detail": "Weekday Tuesday and the 7th of the 15 night muhurtas or Weekday Tuesday and the 4th of the 15 day muhurtas",
+     "id": "VIVAH-131c"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "time of day and weekday",
+     "text": "",
+     "detail": "Narada Purana (Purvabhaga 1.56, jyotisha) does not accept Tuesday night. The next good time is 14 Jan 2027, 22:50 to 15 Jan 2027, 03:15.",
+     "id": null
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "ayana",
+     "text": "Bharadvaja Grhyasutra",
+     "detail": "Ayana Dakshinayana",
+     "id": "VIVAH-108"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "ayana",
+     "text": "Kalaprakasika",
+     "detail": "Ayana Uttarayana or Ayana Dakshinayana",
+     "id": "VIVAH-SUP-132"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "lagna",
+     "text": "Kalaprakasika",
+     "detail": "Lagna Gemini, Virgo, Libra",
+     "id": "VIVAH-SUP-136a"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "lagna",
+     "text": "Agni Purana",
+     "detail": "Lagna Gemini, Virgo, Sagittarius, Pisces",
+     "id": "VIVAH-174"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "lagna",
+     "text": "Vivahapatala (Varahamihira)",
+     "detail": "Lagna Libra, Virgo, Gemini",
+     "id": "VIVAH-076"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "lagna",
+     "text": "Brhat Samhita (Varahamihira)",
+     "detail": "Lagna Virgo, Libra, Gemini",
+     "id": "VIVAH-SUP-126"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Nirnayasindhu",
+     "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Kartika, Margashirsha",
+     "id": "VIVAH-031"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Narada Purana (Purvabhaga 1.56, jyotisha)",
+     "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Kartika, Margashirsha",
+     "id": "VIVAH-114"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Jyotirnibandha (Shivaraja)",
+     "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Kartika, Margashirsha",
+     "id": "VIVAH-SUP-141a"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Dharmasindhu",
+     "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Margashirsha",
+     "id": "VIVAH-SUP-148"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Nirnayasindhu",
+     "detail": "any month",
+     "id": "VIVAH-028"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Baudhayana Grhyasutra",
+     "detail": "any month",
+     "id": "VIVAH-103"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Apastamba Grhyasutra",
+     "detail": "Nakshatra Ashvini, Bharani, Krittika, Rohini, Mrigashira, Ardra, Punarvasu, Pushya, Ashlesha, Magha, Purva Phalguni, Uttara Phalguni, Hasta, Chitra, Swati, Vishakha, Anuradha, Jyeshtha, Mula, Purva Ashadha, Uttara Ashadha, Shravana, Dhanishtha, Shatabhisha, Purva Bhadrapada, Uttara Bhadrapada, Revati",
+     "id": "VIVAH-099"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Samskara Kaustubha (Anantadeva)",
+     "detail": "Nakshatra Hasta, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Swati, Anuradha, Mula, Revati, Rohini, Mrigashira, Magha",
+     "id": "VIVAH-SUP-093"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Varaha Grhyasutra",
+     "detail": "Nakshatra Mrigashira, Dhanishtha, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada",
+     "id": "VIVAH-087"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Samskara Kaustubha (Anantadeva)",
+     "detail": "Nakshatra Mrigashira, Magha, Hasta, Anuradha, Mula, Ashvini, Swati, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Revati, Rohini",
+     "id": "VIVAH-SUP-092"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Vivahapatala (Varahamihira)",
+     "detail": "Nakshatra Mrigashira, Magha, Hasta, Anuradha, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Swati, Mula, Revati, Rohini",
+     "id": "VIVAH-055"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Agni Purana",
+     "detail": "Nakshatra Mrigashira, Magha, Swati, Hasta, Rohini, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Mula, Anuradha, Revati",
+     "id": "VIVAH-169"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Narada Purana (Purvabhaga 1.56, jyotisha)",
+     "detail": "Nakshatra Revati, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Anuradha, Swati, Mrigashira, Hasta, Magha, Mula, Rohini",
+     "id": "VIVAH-126"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Kathaka Grhyasutra (Laugaksi)",
+     "detail": "Nakshatra Rohini, Mrigashira, Dhanishtha, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada",
+     "id": "VIVAH-088"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Kalaprakasika",
+     "detail": "Nakshatra Rohini, Mrigashira, Magha, Uttara Phalguni, Hasta, Swati, Anuradha, Mula, Uttara Ashadha, Uttara Bhadrapada, Revati",
+     "id": "VIVAH-SUP-134"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Manava Grhyasutra",
+     "detail": "Nakshatra Rohini, Mrigashira, Shravana, Dhanishtha, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada",
+     "id": "VIVAH-086"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Baudhayana Grhyasutra",
+     "detail": "Nakshatra Rohini, Mrigashira, Uttara Phalguni, Swati",
+     "id": "VIVAH-105"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Baudhayaniya Brahmakarmasamuccaya",
+     "detail": "Nakshatra Rohini, Mrigashira, Uttara Phalguni, Swati",
+     "id": "VIVAH-SUP-158"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Agni Purana",
+     "detail": "Nakshatra Rohini, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Mula, Swati, Hasta, Revati",
+     "id": "VIVAH-162"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Brhat Samhita (Varahamihira)",
+     "detail": "Nakshatra Rohini, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Revati, Mrigashira, Mula, Anuradha, Magha, Hasta, Swati",
+     "id": "VIVAH-SUP-125"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Shighrabodha (with Hindi commentary)",
+     "detail": "Nakshatra Rohini, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Revati, Mula, Swati, Mrigashira, Magha, Anuradha, Hasta",
+     "id": "VIVAH-SUP-145"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Samskara Kaustubha (Anantadeva)",
+     "detail": "Nakshatra Uttara Phalguni, Hasta, Chitra, Uttara Ashadha, Shravana, Dhanishtha, Uttara Bhadrapada, Revati, Ashvini, Swati, Mrigashira, Rohini",
+     "id": "VIVAH-SUP-091c"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Samskara Ganapati (Ramakrishna Pandit)",
+     "detail": "Nakshatra Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Mula, Magha, Revati, Anuradha, Rohini, Mrigashira, Hasta, Swati",
+     "id": "VIVAH-SUP-112"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Paraskara Grhyasutra (with Parisista)",
+     "detail": "Nakshatra Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Swati, Mrigashira, Rohini",
+     "id": "VIVAH-SUP-023"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Samskara Ratnamala (Bhatta Gopinatha Dikshita)",
+     "detail": "Nakshatra Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Swati, Mrigashira, Rohini",
+     "id": "VIVAH-SUP-067a"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "paksha",
+     "text": "Bharadvaja Grhyasutra",
+     "detail": "Paksha Krishna",
+     "id": "VIVAH-SUP-029"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "tithi",
+     "text": "Kalaprakasika",
+     "detail": "Tithi 2, 3, 5, 7, 10, 11, 13",
+     "id": "VIVAH-SUP-135a"
+    }
+   ],
+   "rites": {
+    "marriage": {
+     "text_status": "not_now",
+     "cancellations_applied": []
+    },
+    "groom_goes_to_bride": {
+     "text_status": "not_now",
+     "cancellations_applied": []
+    }
+   }
+  },
+  "2355_on": {
+   "text_status": "not_now",
+   "cancellations_applied": [
+    {
+     "kind": "targeted",
+     "title": "Vishti first-half at night",
+     "detail": "Vishti in the first half of a tithi is auspicious at night",
+     "source": "Muhurta Chintamani 1.44",
+     "arsha": false,
+     "cancelled_factors": [
+      "karana",
+      "karana+tithi"
+     ]
+    }
+   ],
+   "why": [
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "bhadra",
+     "text": "Narada Purana (Purvabhaga 1.56, jyotisha)",
+     "detail": "Karana Vishti",
+     "id": "GEN-VISHTI"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "bhadra",
+     "text": "Agni Purana",
+     "detail": "Karana Vishti",
+     "id": "VIVAH-166#1"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "karana",
+     "text": "Samskara Ganapati (Ramakrishna Pandit)",
+     "detail": "Amavasya or Tithi 4, 9, 14 or Karana Vishti",
+     "id": "VIVAH-SUP-109"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "karana",
+     "text": "Vivahapatala (Varahamihira)",
+     "detail": "Karana Vishti",
+     "id": "VIVAH-059a"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "karana",
+     "text": "Brhat Samhita (Varahamihira)",
+     "detail": "Karana Vishti",
+     "id": "VIVAH-SUP-127b"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "time of day",
+     "text": "Narada Purana (Purvabhaga 1.56, jyotisha)",
+     "detail": "Weekday Tuesday and the 7th of the 15 night muhurtas or Weekday Tuesday and the 4th of the 15 day muhurtas",
+     "id": "VIVAH-131c"
+    },
+    {
+     "ok": false,
+     "caution": false,
+     "dimension": "time of day and weekday",
+     "text": "",
+     "detail": "Narada Purana (Purvabhaga 1.56, jyotisha) does not accept Tuesday night. The next good time is 31 Dec 2026, 12:32 to 13:15.",
+     "id": null
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "ayana",
+     "text": "Bharadvaja Grhyasutra",
+     "detail": "Ayana Dakshinayana",
+     "id": "VIVAH-108"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "ayana",
+     "text": "Kalaprakasika",
+     "detail": "Ayana Uttarayana or Ayana Dakshinayana",
+     "id": "VIVAH-SUP-132"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "cancellation",
+     "text": "Muhurta Chintamani 1.44",
+     "detail": "Vishti in the first half of a tithi is auspicious at night",
+     "id": null
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "lagna",
+     "text": "Kalaprakasika",
+     "detail": "Lagna Gemini, Virgo, Libra",
+     "id": "VIVAH-SUP-136a"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "lagna",
+     "text": "Agni Purana",
+     "detail": "Lagna Gemini, Virgo, Sagittarius, Pisces",
+     "id": "VIVAH-174"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "lagna",
+     "text": "Vivahapatala (Varahamihira)",
+     "detail": "Lagna Libra, Virgo, Gemini",
+     "id": "VIVAH-076"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "lagna",
+     "text": "Brhat Samhita (Varahamihira)",
+     "detail": "Lagna Virgo, Libra, Gemini",
+     "id": "VIVAH-SUP-126"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Nirnayasindhu",
+     "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Kartika, Margashirsha",
+     "id": "VIVAH-031"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Narada Purana (Purvabhaga 1.56, jyotisha)",
+     "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Kartika, Margashirsha",
+     "id": "VIVAH-114"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Jyotirnibandha (Shivaraja)",
+     "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Kartika, Margashirsha",
+     "id": "VIVAH-SUP-141a"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Dharmasindhu",
+     "detail": "Month Magha, Phalguna, Vaishakha, Jyeshtha, Margashirsha",
+     "id": "VIVAH-SUP-148"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Nirnayasindhu",
+     "detail": "any month",
+     "id": "VIVAH-028"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "month",
+     "text": "Baudhayana Grhyasutra",
+     "detail": "any month",
+     "id": "VIVAH-103"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Apastamba Grhyasutra",
+     "detail": "Nakshatra Ashvini, Bharani, Krittika, Rohini, Mrigashira, Ardra, Punarvasu, Pushya, Ashlesha, Magha, Purva Phalguni, Uttara Phalguni, Hasta, Chitra, Swati, Vishakha, Anuradha, Jyeshtha, Mula, Purva Ashadha, Uttara Ashadha, Shravana, Dhanishtha, Shatabhisha, Purva Bhadrapada, Uttara Bhadrapada, Revati",
+     "id": "VIVAH-099"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Samskara Kaustubha (Anantadeva)",
+     "detail": "Nakshatra Hasta, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Swati, Anuradha, Mula, Revati, Rohini, Mrigashira, Magha",
+     "id": "VIVAH-SUP-093"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Varaha Grhyasutra",
+     "detail": "Nakshatra Mrigashira, Dhanishtha, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada",
+     "id": "VIVAH-087"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Samskara Kaustubha (Anantadeva)",
+     "detail": "Nakshatra Mrigashira, Magha, Hasta, Anuradha, Mula, Ashvini, Swati, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Revati, Rohini",
+     "id": "VIVAH-SUP-092"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Vivahapatala (Varahamihira)",
+     "detail": "Nakshatra Mrigashira, Magha, Hasta, Anuradha, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Swati, Mula, Revati, Rohini",
+     "id": "VIVAH-055"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Agni Purana",
+     "detail": "Nakshatra Mrigashira, Magha, Swati, Hasta, Rohini, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Mula, Anuradha, Revati",
+     "id": "VIVAH-169"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Narada Purana (Purvabhaga 1.56, jyotisha)",
+     "detail": "Nakshatra Revati, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Anuradha, Swati, Mrigashira, Hasta, Magha, Mula, Rohini",
+     "id": "VIVAH-126"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Kathaka Grhyasutra (Laugaksi)",
+     "detail": "Nakshatra Rohini, Mrigashira, Dhanishtha, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada",
+     "id": "VIVAH-088"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Kalaprakasika",
+     "detail": "Nakshatra Rohini, Mrigashira, Magha, Uttara Phalguni, Hasta, Swati, Anuradha, Mula, Uttara Ashadha, Uttara Bhadrapada, Revati",
+     "id": "VIVAH-SUP-134"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Manava Grhyasutra",
+     "detail": "Nakshatra Rohini, Mrigashira, Shravana, Dhanishtha, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada",
+     "id": "VIVAH-086"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Baudhayana Grhyasutra",
+     "detail": "Nakshatra Rohini, Mrigashira, Uttara Phalguni, Swati",
+     "id": "VIVAH-105"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Baudhayaniya Brahmakarmasamuccaya",
+     "detail": "Nakshatra Rohini, Mrigashira, Uttara Phalguni, Swati",
+     "id": "VIVAH-SUP-158"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Agni Purana",
+     "detail": "Nakshatra Rohini, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Mula, Swati, Hasta, Revati",
+     "id": "VIVAH-162"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Brhat Samhita (Varahamihira)",
+     "detail": "Nakshatra Rohini, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Revati, Mrigashira, Mula, Anuradha, Magha, Hasta, Swati",
+     "id": "VIVAH-SUP-125"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Shighrabodha (with Hindi commentary)",
+     "detail": "Nakshatra Rohini, Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Revati, Mula, Swati, Mrigashira, Magha, Anuradha, Hasta",
+     "id": "VIVAH-SUP-145"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Samskara Kaustubha (Anantadeva)",
+     "detail": "Nakshatra Uttara Phalguni, Hasta, Chitra, Uttara Ashadha, Shravana, Dhanishtha, Uttara Bhadrapada, Revati, Ashvini, Swati, Mrigashira, Rohini",
+     "id": "VIVAH-SUP-091c"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Samskara Ganapati (Ramakrishna Pandit)",
+     "detail": "Nakshatra Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Mula, Magha, Revati, Anuradha, Rohini, Mrigashira, Hasta, Swati",
+     "id": "VIVAH-SUP-112"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Paraskara Grhyasutra (with Parisista)",
+     "detail": "Nakshatra Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Swati, Mrigashira, Rohini",
+     "id": "VIVAH-SUP-023"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "nakshatra",
+     "text": "Samskara Ratnamala (Bhatta Gopinatha Dikshita)",
+     "detail": "Nakshatra Uttara Phalguni, Uttara Ashadha, Uttara Bhadrapada, Swati, Mrigashira, Rohini",
+     "id": "VIVAH-SUP-067a"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "paksha",
+     "text": "Bharadvaja Grhyasutra",
+     "detail": "Paksha Krishna",
+     "id": "VIVAH-SUP-029"
+    },
+    {
+     "ok": true,
+     "caution": false,
+     "dimension": "tithi",
+     "text": "Kalaprakasika",
+     "detail": "Tithi 2, 3, 5, 7, 10, 11, 13",
+     "id": "VIVAH-SUP-135a"
+    }
+   ],
+   "rites": {
+    "marriage": {
+     "text_status": "not_now",
+     "cancellations_applied": [
+      {
+       "kind": "targeted",
+       "title": "Vishti first-half at night",
+       "detail": "Vishti in the first half of a tithi is auspicious at night",
+       "source": "Muhurta Chintamani 1.44",
+       "arsha": false,
+       "cancelled_factors": [
+        "karana",
+        "karana+tithi"
+       ]
+      }
+     ]
+    },
+    "groom_goes_to_bride": {
+     "text_status": "not_now",
+     "cancellations_applied": [
+      {
+       "kind": "targeted",
+       "title": "Vishti first-half at night",
+       "detail": "Vishti in the first half of a tithi is auspicious at night",
+       "source": "Muhurta Chintamani 1.44",
+       "arsha": false,
+       "cancelled_factors": [
+        "karana",
+        "karana+tithi"
+       ]
+      }
+     ]
+    }
+   }
+  }
+ }
+}

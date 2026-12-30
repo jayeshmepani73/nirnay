@@ -47,6 +47,7 @@ Map<String, Map<String, Object?>> computeRetrogradeAndCombust(
   String useNodes = 'mean',
   double stationTol = 1e-6,
   int? flags,
+  Set<String>? only,
 }) {
   final fl = flags ?? (jme.flgJme | jme.flgSidereal | jme.flgSpeed);
 
@@ -57,6 +58,9 @@ Map<String, Map<String, Object?>> computeRetrogradeAndCombust(
   final sunLon = normalize(sunXx[0]);
 
   for (final MapEntry(key: pname, value: pid) in planetIds.entries) {
+    if (only != null && !only.contains(pname)) {
+      continue;
+    }
     final xx = jme.calcUt(jdUt, pid, fl).$1;
     final lon = normalize(xx[0]);
     final speed = xx[3]; // longitudinal speed in degrees/day

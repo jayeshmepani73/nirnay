@@ -19,6 +19,12 @@ import 'sky.dart';
 import 'windows.dart' show fmtLocal;
 import 'rule_windows.dart'
     show RuleScanner, ruleFacts, ruleGradeRank, ruleStatusRank;
+import 'vivah_cancellations.dart'
+    show
+        applyVivahCancellations,
+        cancellationCuts,
+        cancellationOptions,
+        cancellationsEnabled;
 
 part 'pandit_scan_skip.dart';
 
@@ -483,6 +489,24 @@ List<Json> whyFromVerdict(
   for (final cid in (v['vetoes'] as List? ?? const [])) {
     add(false, cid as String, '');
   }
+  for (final raw in (v['cancellations_applied'] as List? ?? const [])) {
+    final canc = raw as Json;
+    final src = '${canc['source'] ?? ''}';
+    final det = '${canc['detail'] ?? ''}';
+    final key = 'true|false|cancellation|$src|$det';
+    if (!seen.contains(key)) {
+      seen.add(key);
+      final detail = det.isNotEmpty ? det : '${canc['title'] ?? ''}';
+      items.add({
+        'ok': true,
+        'caution': false,
+        'dimension': 'cancellation',
+        'text': src,
+        'detail': detail,
+        'id': null,
+      });
+    }
+  }
 
   Json bundle(String fac) {
     for (final raw in (v['_cautions'] as List? ?? const [])) {
@@ -556,12 +580,32 @@ List<Json> whyFromVerdict(
   return items;
 }
 
-List<Json> whyFromAlmanac(AlmanacDay day, double jd) {
+Set<String> _almanacCancelledKinds(Json v) {
+  final kinds = <String>{};
+  for (final raw in (v['cancellations_applied'] as List? ?? const [])) {
+    final canc = raw as Json;
+    final cf = {
+      for (final x in (canc['cancelled_factors'] as List? ?? const [])) '$x'
+    };
+    if (cf.contains('karana') || cf.contains('karana+tithi')) {
+      kinds.add('bhadra');
+    }
+    if (cf.contains('time') || cf.contains('time+vara')) {
+      kinds.add('dur_muhurta');
+    }
+  }
+  return kinds;
+}
+
+List<Json> whyFromAlmanac(AlmanacDay day, double jd,
+    {Set<String>? cancelledKinds}) {
   final items = <Json>[];
+  final skip = cancelledKinds ?? const <String>{};
   for (final raw in (day['intervals'] as List? ?? const [])) {
     final r = raw as Json;
     if ((r['start']! as double) <= jd && jd < (r['end']! as double)) {
       final kind = r['kind']! as String;
+      if (skip.contains(kind)) continue;
       final bool ok;
       if (kind == 'panchak' ||
           const {
@@ -597,11 +641,29 @@ List<Json> whyFromAlmanac(AlmanacDay day, double jd) {
   String masa,
   Map<Ymd, Json> cache,
 ) {
-  final f = ruleFacts(sky, s, masa);
+  final factsCache = sky.scanFacts;
+  final fk = (s, masa);
+  var cachedF = factsCache[fk];
+  if (cachedF == null) {
+    cachedF = ruleFacts(sky, s, masa);
+    if (factsCache.length >= 20000) {
+      factsCache.clear();
+    }
+    factsCache[fk] = cachedF;
+  }
+  final f = Map<String, Object?>.of(cachedF);
   final (rise, sset, nxt, civil) = sky.dayOf(s);
   var auto = cache[civil];
   if (auto == null) {
-    auto = Map<String, Object?>.of(skyAutoFacts(sky, s, f));
+    final autoCache = sky.scanAuto;
+    auto = autoCache[fk];
+    if (auto == null) {
+      auto = Map<String, Object?>.of(skyAutoFacts(sky, s, f));
+      if (autoCache.length >= 5000) {
+        autoCache.clear();
+      }
+      autoCache[fk] = auto;
+    }
     cache[civil] = auto;
   }
   final merged = Map<String, Object?>.of(auto);
@@ -640,6 +702,9 @@ List<Json> _windowsOf(
           e.$1 < cuts.last)
         e.$1,
   ];
+  if (act == 'vivah' && cancellationsEnabled(cfg)) {
+    edges.addAll(cancellationCuts(sky, cuts.first, cuts.last, cfg));
+  }
   cuts = {...cuts, ...edges}.toList()..sort();
   final out = <Json>[];
   final memo = <String, Json>{};
@@ -655,6 +720,10 @@ List<Json> _windowsOf(
           for (final c in (v['_cautions'] as List? ?? const []))
             '${(c as Json)['factor']}|${c['kind']}'
         ].join(','),
+        [
+          for (final c in (v['cancellations_applied'] as List? ?? const []))
+            '${c['title']}|${((c as Json)['cancelled_factors'] as List? ?? const []).join(',')}'
+        ].join(';'),
       ].join('|');
 
   final safeSkip = skipCoarse &&
@@ -683,6 +752,10 @@ List<Json> _windowsOf(
       v = resolvePanditjiVerdict(data, raw, rows,
           act: act, rite: rite, cfg: cfg);
       memo[mk] = v;
+    }
+    if (act == 'vivah') {
+      v = applyVivahCancellations(v,
+          facts: f, ctx: ctxS, sky: sky, jd: a, cfg: cfg);
     }
     if (safeSkip &&
         (v['status'] == 'not_now' || v['status'] == 'contested') &&
@@ -739,6 +812,8 @@ List<Json> _windowsOf(
       'fail_factors': List.of((v['fail_factors'] as List?) ?? const []),
       'supports': List.of((v['supports'] as List?) ?? const []),
       'default_support': List.of((v['default_support'] as List?) ?? const []),
+      'cancellations_applied':
+          List.of((v['cancellations_applied'] as List?) ?? const []),
       'rite': rite,
       'support': scPair,
       '_key': k,
@@ -764,8 +839,12 @@ Json _at(
 ) {
   final (f, ctxS) = _ctxAt(ctx, sky, jd, masa, cache);
   final (raw, rows) = unifiedVerdictExplained(data, act, rite, f, ctxS, cfg);
-  final v =
+  var v =
       resolvePanditjiVerdict(data, raw, rows, act: act, rite: rite, cfg: cfg);
+  if (act == 'vivah') {
+    v = applyVivahCancellations(v,
+        facts: f, ctx: ctxS, sky: sky, jd: jd, cfg: cfg);
+  }
   v['_facts'] = f;
   v['_ctx'] = ctxS;
   return {...v, 'rite': rite};
@@ -776,6 +855,33 @@ Sky _skyFor(List<Sky> skies, double jd) {
     if (sk.startJd - 0.6 <= jd && jd < sk.endJd + 0.6) return sk;
   }
   return skies.last;
+}
+
+List<Json> _mergeCancellations(List<Object?>? a, List<Object?>? b) {
+  final byKey = <(Object?, Object?), Json>{};
+  final order = <(Object?, Object?)>[];
+  for (final lst in [a, b]) {
+    for (final raw in lst ?? const []) {
+      final c = raw! as Json;
+      final k = (c['title'], c['source']);
+      if (!byKey.containsKey(k)) {
+        final row = Map<String, Object?>.of(c);
+        final seenF = <Object?>[];
+        for (final f in (c['cancelled_factors'] as List? ?? const [])) {
+          if (!seenF.contains(f)) seenF.add(f);
+        }
+        row['cancelled_factors'] = seenF;
+        byKey[k] = row;
+        order.add(k);
+      } else {
+        final cur = byKey[k]!['cancelled_factors']! as List<Object?>;
+        for (final f in (c['cancelled_factors'] as List? ?? const [])) {
+          if (!cur.contains(f)) cur.add(f);
+        }
+      }
+    }
+  }
+  return [for (final k in order) byKey[k]!];
 }
 
 List<Json> _intersect(List<List<Json>> groups) {
@@ -793,8 +899,9 @@ List<Json> _intersect(List<List<Json>> groups) {
             : b['end']! as double;
         if (e - s < _min) continue;
         var grade = a['grade'];
-        if (ruleGradeRank(b['grade']) > ruleGradeRank(grade))
+        if (ruleGradeRank(b['grade']) > ruleGradeRank(grade)) {
           grade = b['grade'];
+        }
         var status = a['status']! as String;
         if ((ruleStatusRank[b['status']] ?? 9) >
             (ruleStatusRank[status] ?? 9)) {
@@ -819,6 +926,10 @@ List<Json> _intersect(List<List<Json>> groups) {
           'fail_factors': mer('fail_factors'),
           'supports': mer('supports'),
           'default_support': mer('default_support'),
+          'cancellations_applied': _mergeCancellations(
+            a['cancellations_applied'] as List?,
+            b['cancellations_applied'] as List?,
+          ),
           'rite': 'whole',
           'support': a['support'] ?? b['support'] ?? const [0, 0],
         });
@@ -850,8 +961,13 @@ List<Json> _decorate(List<Sky> skies, List<Json> windows, bool on) {
     final sky = _skyFor(skies, mid);
     final civil = sky.dayOf(mid).$4;
     final day = cache.putIfAbsent(civil, () => almanacForDay(sky, mid));
-    final subs =
-        clipTextWindow(w['start']! as double, w['end']! as double, day, on: on);
+    final subs = clipTextWindow(
+      w['start']! as double,
+      w['end']! as double,
+      day,
+      on: on,
+      cancelledKinds: _almanacCancelledKinds(w),
+    );
     out.add({
       ...w,
       'start_ist': fmtLocal(sky, w['start']! as double),
@@ -960,7 +1076,8 @@ String _verdictLabel(String status, bool caution) {
       ((v['_cautions'] as List?) ?? const []).isNotEmpty;
   if (on && v['status'] == 'doable') {
     final day = almanacForDay(_skyFor(skies, jd), jd);
-    items.addAll(whyFromAlmanac(day, jd));
+    items.addAll(
+        whyFromAlmanac(day, jd, cancelledKinds: _almanacCancelledKinds(v)));
     if (items.any((i) =>
         i['ok'] == false &&
         const {
@@ -992,6 +1109,32 @@ bool _enough(Map<String, List<Json>> collected, double now, int limit,
   return true;
 }
 
+/// Python list equality of the cancellation records.
+bool _sameCancellations(Object? a, Object? b) {
+  final la = (a as List?) ?? const [];
+  final lb = (b as List?) ?? const [];
+  if (la.length != lb.length) return false;
+  for (var i = 0; i < la.length; i++) {
+    final x = la[i] as Json;
+    final y = lb[i] as Json;
+    if (x.length != y.length) return false;
+    for (final k in x.keys) {
+      if (!y.containsKey(k)) return false;
+      final xv = x[k];
+      final yv = y[k];
+      if (xv is List && yv is List) {
+        if (xv.length != yv.length) return false;
+        for (var j = 0; j < xv.length; j++) {
+          if (xv[j] != yv[j]) return false;
+        }
+      } else if (xv != yv) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 List<Json> _mergeAbutting(List<Json> windows) {
   if (windows.isEmpty) return [];
   final sorted = [...windows]..sort((a, b) {
@@ -1003,7 +1146,9 @@ List<Json> _mergeAbutting(List<Json> windows) {
     final prev = out.last;
     final same = prev['status'] == w['status'] &&
         prev['grade'] == w['grade'] &&
-        '${prev['fail_factors']}' == '${w['fail_factors']}';
+        '${prev['fail_factors']}' == '${w['fail_factors']}' &&
+        _sameCancellations(
+            prev['cancellations_applied'], w['cancellations_applied']);
     if (same &&
         ((prev['end']! as double) - (w['start']! as double)).abs() < 1e-9) {
       prev['end'] = (prev['end']! as double) > (w['end']! as double)
@@ -1050,6 +1195,39 @@ int _daysBetween(Ymd a, Ymd b) {
   return db.difference(da).inDays;
 }
 
+String _sortedOptions(Map<String, String> opts) {
+  final ks = opts.keys.toList()..sort();
+  return '{${[for (final k in ks) '$k: ${opts[k]}'].join(', ')}}';
+}
+
+/// Merge cancellation records of several rites, keeping first-seen order.
+List<Json> _mergeCancellationsLists(List<List<Object?>> lists) {
+  final byKey = <(Object?, Object?), Json>{};
+  final order = <(Object?, Object?)>[];
+  for (final lst in lists) {
+    for (final raw in lst) {
+      final c = raw! as Json;
+      final k = (c['title'], c['source']);
+      if (!byKey.containsKey(k)) {
+        final row = Map<String, Object?>.of(c);
+        final seenF = <Object?>[];
+        for (final f in (c['cancelled_factors'] as List? ?? const [])) {
+          if (!seenF.contains(f)) seenF.add(f);
+        }
+        row['cancelled_factors'] = seenF;
+        byKey[k] = row;
+        order.add(k);
+      } else {
+        final cur = byKey[k]!['cancelled_factors']! as List<Object?>;
+        for (final f in (c['cancelled_factors'] as List? ?? const [])) {
+          if (!cur.contains(f)) cur.add(f);
+        }
+      }
+    }
+  }
+  return [for (final k in order) byKey[k]!];
+}
+
 /// Verdict at [when] / [nowJd], the next [limit] IST windows, and Why.
 Json panditScan(
   UnifiedRules data,
@@ -1067,9 +1245,13 @@ Json panditScan(
   RuleCfg? cfg,
   Sky? sky,
   bool skipCoarse = true,
+  bool? cancellationsOn,
 }) {
   final sw = Stopwatch()..start();
   cfg ??= panditjiCfg(data);
+  if (cancellationsOn != null && cfg.cancellationsOn != cancellationsOn) {
+    cfg = cfg.withCancellations(cancellationsOn: cancellationsOn);
+  }
   _activeData = data;
   final tz = '${place['timezone'] ?? 'Asia/Kolkata'}';
   var now = nowJd;
@@ -1095,6 +1277,8 @@ Json panditScan(
     tz,
     '$people',
     '$genuine',
+    cancellationsEnabled(cfg).toString(),
+    _sortedOptions(cancellationOptions(cfg)),
   ].join('|');
   // A caller-supplied sky may cover only a few days; do not cache it
   // under the default 12-month key.
@@ -1135,7 +1319,7 @@ Json panditScan(
   final autoCache = <Ymd, Json>{};
   final endJdScan = localMidnightJd(endDate, getTzinfo({'timezone': tz}));
   final coarse =
-      skipCoarse && sky == null ? _coarseOf(place, now, endJdScan) : null;
+      skipCoarse && sky == null ? _LazyCoarse(place, now, endJdScan) : null;
   final skipTo = <double?>[null];
   double? resumeFrom;
 
@@ -1172,14 +1356,7 @@ Json panditScan(
     } else {
       n = remaining < chunkDays ? remaining : chunkDays;
       final chunkStart = pyDateAddDays(startDate, daysDone);
-      chunk = Sky(
-        latitude: (place['latitude']! as num).toDouble(),
-        longitude: (place['longitude']! as num).toDouble(),
-        timezone: tz,
-        startDate: chunkStart,
-        days: n,
-        month: defaultMonthFn(),
-      );
+      chunk = _skyOf(place, chunkStart, n);
     }
     skyMs += tSky.elapsedMicroseconds / 1000;
     skies.add(chunk);
@@ -1249,6 +1426,8 @@ Json panditScan(
         'grade': v['grade'],
         'caution': caution,
         'why': vwhy,
+        'cancellations_applied':
+            List.of((v['cancellations_applied'] as List?) ?? const []),
         'ist': fmtLocal(skies.first, now),
       },
       'windows': riteWindows,
@@ -1259,6 +1438,7 @@ Json panditScan(
   late Object? wholeGrade;
   late bool wholeCaution;
   late List<Json> wholeWhy;
+  var wholeCancs = <Json>[];
   if (rites.length == 1) {
     final wholeV = verdicts[rites.first]!;
     final r =
@@ -1267,6 +1447,10 @@ Json panditScan(
     wholeWhy = r.$2;
     wholeStatus = wholeV['status']! as String;
     wholeGrade = wholeV['grade'];
+    wholeCancs = [
+      for (final c in (wholeV['cancellations_applied'] as List? ?? const []))
+        c as Json
+    ];
   } else {
     final vs = verdicts.values.toList();
     vs.sort((a, b) {
@@ -1293,6 +1477,10 @@ Json panditScan(
     }
     wholeCaution = cautionAny;
     wholeWhy = whyAll;
+    wholeCancs = _mergeCancellationsLists([
+      for (final v in verdicts.values)
+        (v['cancellations_applied'] as List?) ?? const [],
+    ]);
     if (verdicts.values.any((v) => v['status'] != 'doable')) {
       wholeStatus = verdicts.values
           .firstWhere((v) => v['status'] != 'doable')['status']! as String;
@@ -1316,6 +1504,7 @@ Json panditScan(
       'grade': wholeGrade,
       'caution': wholeCaution,
       'why': wholeWhy,
+      'cancellations_applied': wholeCancs,
       'ist': fmtLocal(skies.first, now),
     },
     'windows': nextWhole,

@@ -14,7 +14,7 @@ import '../../../../core/core.dart' show normalize;
 import 'sky.dart';
 
 const double _jupMean = 360.0 / 4332.589;
-const double _balaDays = 5.0;
+const double _balaDays = 5;
 const Set<int> _ashtakaMasa = {8, 9, 10, 11};
 const Set<String> _venusOwnFriendExalt = {
   'Taurus',
@@ -138,19 +138,77 @@ double? _sankrantiJd(Sky sky, double s) {
   return null;
 }
 
+/// Next-eclipse searches, keyed by the exact search start. Every activity scan
+/// over the same days asks the same questions.
+final Map<(String, double), (int, List<double>)> _eclipseCache = {};
+final Map<String, List<(double, double)>> _eclipseSpans = {};
+int _eclipseEngine = -1;
+
+(int, List<double>) _nextEclipse(String kind, double start) {
+  final key = (kind, start);
+  final hit = _eclipseCache[key];
+  if (hit != null) return hit;
+  var ret = -1;
+  var tret = <double>[0];
+  try {
+    if (kind == 'solar') {
+      final r = jme.solEclipseWhenGlob(start, jme.flgJme, 0, false);
+      ret = r.$1;
+      tret = r.$2;
+    } else {
+      final r = jme.lunEclipseWhen(start, jme.flgJme, false);
+      ret = r.$1;
+      tret = r.$2;
+    }
+  } on Object catch (_) {
+    ret = -1;
+    tret = <double>[0];
+  }
+  final res = (ret, tret);
+  _eclipseCache[key] = res;
+  return res;
+}
+
 Map<String, Object?> _eclipseOnDay(double rise, double? nxt) {
   final end = nxt ?? rise + 1;
   final start = rise - 0.1;
-  var solar = false;
-  var lunar = false;
-  try {
-    final (ret, tret, _) = jme.solEclipseWhenGlob(start, jme.flgJme, 0, false);
-    solar = ret >= 0 && rise <= tret[0] && tret[0] < end;
-  } catch (_) {}
-  try {
-    final (ret, tret, _) = jme.lunEclipseWhen(start, jme.flgJme, false);
-    lunar = ret >= 0 && rise <= tret[0] && tret[0] < end;
-  } catch (_) {}
+  final engine = jme.engineGeneration;
+  if (engine != _eclipseEngine) {
+    _eclipseSpans.clear();
+    _eclipseEngine = engine;
+  }
+
+  bool onDay(String kind) {
+    // An earlier search found the next eclipse. Reuse it while this day
+    // is before that eclipse or the eclipse clearly falls on this day.
+    // Ambiguous cases near a boundary search again from this day's start.
+    final known = _eclipseSpans[kind];
+    if (known != null) {
+      for (var i = known.length - 1; i >= 0; i--) {
+        final (s0, eclipse) = known[i];
+        if (s0 <= start) {
+          if (end < eclipse - 0.01) {
+            return false;
+          }
+          if (rise + 0.01 < eclipse && eclipse < end - 0.01) {
+            return true;
+          }
+        }
+      }
+    }
+    final (ret, tret) = _nextEclipse(kind, start);
+    if (ret >= 0 && tret[0].isFinite && tret[0] > start) {
+      final spans = _eclipseSpans.putIfAbsent(kind, () => <(double, double)>[]);
+      spans.add((start, tret[0]));
+      if (spans.length > 64) {
+        spans.removeAt(0);
+      }
+    }
+    return ret >= 0 && rise <= tret[0] && tret[0] < end;
+  }
+
+  final solar = onDay('solar');
+  final lunar = onDay('lunar');
   return {
     'day.has_eclipse': solar || lunar,
     'day.has_solar_eclipse': solar,
